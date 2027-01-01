@@ -39,7 +39,7 @@ import ps.mgtik.hotspot.data.broadband.BroadbandData
 import ps.mgtik.hotspot.data.broadband.Op
 import ps.mgtik.hotspot.domain.broadband.Broadband as B
 import ps.mgtik.hotspot.domain.network.Row as RouterRow
-import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
+import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog\nimport ps.mgtik.hotspot.ui.designsystem.MgtikButton\nimport ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle\nimport ps.mgtik.hotspot.ui.designsystem.MgtikTextField\nimport ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip\nimport ps.mgtik.hotspot.ui.designsystem.MgtikSearchField
 import java.time.LocalDate
 
 private enum class Section { SUBSCRIBERS, SESSIONS, RENEWALS, PROFILES, STATS, ARCHIVE, LOG;
@@ -188,7 +188,7 @@ fun BroadbandScreen(
     val name = detail
 
     BbScreen(back, state.busy, refresh) {
-        if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (state.busy) ps.mgtik.hotspot.ui.designsystem.MgtikProgressIndicator.Linear(Modifier.fillMaxWidth())
         state.message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
         if (section == null && !adding && name == null) {
             Home(data, state, viewModel, add = { adding = true }, go = { selected = it.name }, list = ::openList)
@@ -452,7 +452,7 @@ private fun Log(data: BroadbandData) {
     BbField("بحث باسم المستخدم أو النص", query) { query = it }
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         (listOf("" to "الكل") + B.EVENT_TYPES).forEach { (key, label) ->
-            FilterChip(type == key, onClick = { type = key }, label = { Text(label) })
+            MgtikFilterChip(selected = type == key, onClick = { type = key }, label = label)
         }
     }
     val matched = data.book.events.filter { e ->
@@ -486,7 +486,7 @@ private fun BbField(label: String, value: String, secret: Boolean = false, onCha
 private fun Pick(label: String, options: List<String>, value: String, onPick: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(onClick = { open = true }) { Text("$label: ${value.ifBlank { "اختر" }}") }
+        MgtikButton(text = "$label: ${value.ifBlank { "اختر" }}", onClick = { open = true }, style = MgtikButtonStyle.Secondary)
         DropdownMenu(open, onDismissRequest = { open = false }) {
             options.forEach { o -> DropdownMenuItem(text = { Text(o) }, onClick = { onPick(o); open = false }) }
         }
@@ -1088,7 +1088,7 @@ private fun Stats(data: BroadbandData, open: (String) -> Unit) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(1 to "اليوم", 7 to "آخر 7 أيام", 30 to "آخر 30 يوماً").forEach { (n, t) ->
-                    FilterChip(period == n, onClick = { period = n }, label = { Text(t) })
+                    MgtikFilterChip(selected = period == n, onClick = { period = n }, label = t)
                 }
             }
             Info("تنزيل ${size(window.values.sumOf { it.down })} · رفع ${size(window.values.sumOf { it.up })}",
