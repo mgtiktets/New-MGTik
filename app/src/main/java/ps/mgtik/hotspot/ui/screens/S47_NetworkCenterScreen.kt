@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+
 import ps.mgtik.hotspot.domain.network.SpeedTestMath
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Surface
@@ -200,10 +202,10 @@ fun S47_NetworkCenterScreen(
     Scaffold(topBar = {
         MgtikTopAppBar(
             title = { Text(stringResource(netSectionTitle(tab))) },
-            navigationIcon = { IconButton(onClick = { if (inSection) tab = -1 else onBack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.umdb_back)) } },
+            navigationIcon = { MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.umdb_back), onClick = { if (inSection) tab = -1 else onBack() }) },
             actions = {
                 if (state.busy) CircularProgressIndicator()
-                else IconButton(onClick = viewModel::refresh) { Icon(Icons.Default.Refresh, stringResource(R.string.net_refresh)) }
+                else MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.net_refresh), onClick = viewModel::refresh)
             }
         )
     }) { padding ->
