@@ -46,8 +46,7 @@ private const val LEVEL_GAP = 104f
 private data class Edge(val from: Pair<Float, Float>, val to: Pair<Float, Float>, val confirmed: Boolean)
 
 /**
- * Network Topology: في مصدر البيانات الحالي لا تُرسم علاقة جهاز إلا عند وجود دليل Bridge Host محفوظ.
- * لا تُستنتج علاقات IP Neighbor أو LLDP/CDP ما لم تُخزَّن علاقة طرف-بطرف موثوقة؛ الأجهزة بلا رابط مثبت تظهر منفصلة.
+ * Topology: solid links are direct Neighbor Discovery announcements. Bridge Host entries are shown separately as learned MAC locations.
  */
 @Composable
 fun TopologyScreen(state: ScreenState, devices: List<DeviceUi>, onOpenDevice: (String) -> Unit, onRetry: () -> Unit, modifier: Modifier = Modifier) {
@@ -166,7 +165,7 @@ private fun DeviceNode(d: DeviceUi, p: Pair<Float, Float>, w: Float, onClick: ()
                 Icon(d.kind.icon(), null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(d.displayName, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-            Text(listOfNotNull(d.linkDetail, d.remoteInterface?.let { "منفذ الجار: " + it }).joinToString(" · ").ifBlank { d.linkSource?.code ?: "دليل مباشر" }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(listOfNotNull(d.linkDetail, d.remoteInterface?.let { "منفذ الجار: " + it }, d.linkAgeMin?.let { "آخر رصد: " + it + " د" }).joinToString(" · ").ifBlank { d.linkSource?.code ?: "دليل مباشر" }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
