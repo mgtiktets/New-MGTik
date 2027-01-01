@@ -388,9 +388,10 @@ fun NotificationsErrorView(onRetry: () -> Unit, modifier: Modifier = Modifier) {
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(Dimens.SpaceLG))
-        Button(onClick = onRetry) {
-            Text(stringResource(R.string.action_retry))
-        }
+        MgtikButton(
+            text = stringResource(R.string.action_retry),
+            onClick = onRetry
+        )
     }
 }
 
