@@ -193,7 +193,11 @@ class CloudBillingDataSource @Inject constructor(
             .snapshots()
             .map { snapshot ->
                 snapshot.documents.map { doc ->
-                    val rawDetail = doc.get("detail") as? Map<String, Any?> ?: emptyMap()
+                    val rawDetail = (doc.get("detail") as? Map<*, *>)
+                        ?.entries
+                        ?.filter { it.key is String }
+                        ?.associate { (it.key as String) to it.value }
+                        .orEmpty()
                     InvoiceEventLog(
                         eventId = doc.id,
                         invoiceId = invoiceId,
@@ -542,7 +546,7 @@ class CloudBillingDataSource @Inject constructor(
                     companyName = doc.getString("companyName") ?: "",
                     companyLogoUrl = doc.getString("companyLogoUrl"),
                     invoiceFooterNote = doc.getString("invoiceFooterNote"),
-                    acceptedPaymentMethods = doc.get("acceptedPaymentMethods") as? List<String> ?: emptyList(),
+                    acceptedPaymentMethods = (doc.get("acceptedPaymentMethods") as? List<*>)?.filterIsInstance<String>().orEmpty(),
                     updatedAt = doc.getTimestamp("updatedAt")?.toDate()?.toSortableIso() ?: ""
                 )
             } else null
