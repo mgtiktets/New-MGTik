@@ -10,6 +10,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
+import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
+import ps.mgtik.hotspot.ui.designsystem.MgtikCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -67,7 +72,7 @@ fun DiscoverySettingsScreen(modifier: Modifier = Modifier, vm: DiscoverySettings
         SectionCard(stringResource(R.string.nd_set_monitor)) {
             Text(stringResource(R.string.nd_set_mon_interval_value, s.monitorIntervalSec), style = MaterialTheme.typography.bodyMedium)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                listOf(30, 60, 120, 300).forEach { sec -> FilterChip(selected = s.monitorIntervalSec == sec, onClick = { vm.change { it.copy(monitorIntervalSec = sec) } }, label = { Text("$sec s") }) }
+                listOf(30, 60, 120, 300).forEach { sec -> MgtikFilterChip(selected = s.monitorIntervalSec == sec, onClick = { vm.change { it.copy(monitorIntervalSec = sec) } }, label = "$sec s") }
             }
             Text(stringResource(R.string.nd_set_misses_value, s.missesToOffline), style = MaterialTheme.typography.bodyMedium)
             Slider(value = s.missesToOffline.toFloat(), onValueChange = { v -> vm.change { it.copy(missesToOffline = v.toInt()) } }, valueRange = 2f..10f, steps = 7)
@@ -90,7 +95,7 @@ fun DiscoverySettingsScreen(modifier: Modifier = Modifier, vm: DiscoverySettings
         SectionCard(stringResource(R.string.nd_set_interval)) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                 listOf(0 to R.string.nd_int_manual, 15 to R.string.nd_int_15m, 60 to R.string.nd_int_1h, 360 to R.string.nd_int_6h).forEach { (min, label) ->
-                    FilterChip(selected = s.discoveryEveryMin == min, onClick = { vm.change { it.copy(discoveryEveryMin = min) } }, label = { Text(stringResource(label)) })
+                    MgtikFilterChip(selected = s.discoveryEveryMin == min, onClick = { vm.change { it.copy(discoveryEveryMin = min) } }, label = stringResource(label))
                 }
             }
             Text(stringResource(R.string.nd_set_interval_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -101,7 +106,7 @@ fun DiscoverySettingsScreen(modifier: Modifier = Modifier, vm: DiscoverySettings
             s.excludedMacs.sorted().forEach { mac ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
                     Text(mac, style = MaterialTheme.typography.bodyMedium, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, modifier = Modifier.weight(1f))
-                    OutlinedButton(onClick = { vm.change { it.copy(excludedMacs = it.excludedMacs - mac) } }) { Text(stringResource(R.string.nd_set_excluded_remove)) }
+                    MgtikButton(text = stringResource(R.string.nd_set_excluded_remove), onClick = { vm.change { it.copy(excludedMacs = it.excludedMacs - mac) } }, style = MgtikButtonStyle.Text)
                 }
             }
         }
@@ -121,12 +126,12 @@ fun DiscoverySettingsScreen(modifier: Modifier = Modifier, vm: DiscoverySettings
         SectionCard(stringResource(R.string.nd_set_retention)) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                 listOf(30 to R.string.nd_ret_30, 90 to R.string.nd_ret_90, 365 to R.string.nd_ret_365).forEach { (days, label) ->
-                    FilterChip(selected = s.retentionDays == days, onClick = { vm.change { it.copy(retentionDays = days) } }, label = { Text(stringResource(label)) })
+                    MgtikFilterChip(selected = s.retentionDays == days, onClick = { vm.change { it.copy(retentionDays = days) } }, label = stringResource(label))
                 }
             }
             Text(stringResource(R.string.nd_set_retention_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
-        OutlinedButton(onClick = vm::reset, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.nd_set_reset)) }
+        MgtikButton(text = stringResource(R.string.nd_set_reset), onClick = vm::reset, modifier = Modifier.fillMaxWidth(), style = MgtikButtonStyle.Secondary)
     }
 }
