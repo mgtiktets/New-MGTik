@@ -2,6 +2,8 @@
 
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -126,7 +128,7 @@ fun S32_UserManSetupScreen(
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.um_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back)) }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = onBack)
                 }
             )
         }
@@ -195,9 +197,7 @@ fun S32_UserManSetupScreen(
                     R.string.um_field_radius_secret, secret, state.fieldErrors[UserManField.RADIUS_SECRET], KeyboardType.Password,
                     visualTransformation = if (showSecret) VisualTransformation.None else PasswordVisualTransformation(),
                     trailing = {
-                        IconButton(onClick = { showSecret = !showSecret }) {
-                            Icon(if (showSecret) Icons.Default.VisibilityOff else Icons.Default.Visibility, contentDescription = null)
-                        }
+                        MgtikIconButton(icon = if (showSecret) Icons.Default.VisibilityOff else Icons.Default.Visibility, contentDescription = stringResource(if (showSecret) R.string.login_hide_password else R.string.login_show_password), onClick = { showSecret = !showSecret })
                     }
                 ) { touched = true; secret = it; viewModel.clearFieldError(UserManField.RADIUS_SECRET) }
                 TextButton(onClick = { touched = true; secret = UserManConfigValidator.generateSecret(); showSecret = true; viewModel.clearFieldError(UserManField.RADIUS_SECRET) }) {
