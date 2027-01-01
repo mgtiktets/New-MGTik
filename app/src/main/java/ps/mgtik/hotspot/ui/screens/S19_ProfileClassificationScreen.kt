@@ -137,9 +137,7 @@ fun S19_ProfileClassificationScreen(
                             label = { Text(stringResource(R.string.class_search_hint)) },
                             trailingIcon = {
                                 if (query.isNotEmpty()) {
-                                    IconButton(onClick = { query = "" }) {
-                                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all))
-                                    }
+                                    MgtikIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { query = "" })
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(Dimens.RadiusMD)
