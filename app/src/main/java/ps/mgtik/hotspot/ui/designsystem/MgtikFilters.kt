@@ -15,17 +15,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -42,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import ps.mgtik.hotspot.R
@@ -159,9 +153,12 @@ fun MgtikFilterSheet(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = { draft = FilterSelection() }, enabled = !draft.isEmpty) {
-                    Text(stringResource(R.string.ds_filter_reset))
-                }
+                MgtikButton(
+                    text = stringResource(R.string.ds_filter_reset),
+                    onClick = { draft = FilterSelection() },
+                    style = MgtikButtonStyle.Text,
+                    enabled = !draft.isEmpty
+                )
             }
             Column(
                 modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
@@ -171,15 +168,12 @@ fun MgtikFilterSheet(
                     var query by remember(group.id) { mutableStateOf("") }
                     val chosen = draft.keys(group.id)
                     Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                        Text(group.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        Text(group.title, style = MaterialTheme.typography.labelLarge)
                         if (group.searchable) {
-                            OutlinedTextField(
-                                value = query,
-                                onValueChange = { query = it },
-                                placeholder = { Text(stringResource(R.string.ds_filter_search_options)) },
-                                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth()
+                            MgtikSearchField(
+                                query = query,
+                                onQueryChange = { query = it },
+                                placeholder = stringResource(R.string.ds_filter_search_options)
                             )
                         }
                         val matching = remember(group.options, query) {
@@ -204,10 +198,10 @@ fun MgtikFilterSheet(
                                 val isSelected = if (group.mode == FilterMode.Single && chosen.isEmpty()) {
                                     opt.key == group.defaultKey
                                 } else opt.key in chosen
-                                FilterChip(
+                                MgtikFilterChip(
                                     selected = isSelected,
                                     onClick = { draft = draft.toggle(group, opt.key) },
-                                    label = { Text(opt.label) }
+                                    label = opt.label
                                 )
                             }
                         }
@@ -221,10 +215,11 @@ fun MgtikFilterSheet(
                     }
                 }
             }
-            Button(
+            MgtikButton(
+                text = stringResource(R.string.ds_filter_apply),
                 onClick = { val result = draft; close { onApply(result) } },
                 modifier = Modifier.fillMaxWidth().padding(bottom = Dimens.SpaceLG)
-            ) { Text(stringResource(R.string.ds_filter_apply)) }
+            )
         }
     }
 }
@@ -257,7 +252,11 @@ fun ActiveFilterChips(
             )
         }
         if (filters.size > 1) {
-            TextButton(onClick = onClearAll) { Text(stringResource(R.string.ds_filter_clear_all)) }
+            MgtikButton(
+                text = stringResource(R.string.ds_filter_clear_all),
+                onClick = onClearAll,
+                style = MgtikButtonStyle.Text
+            )
         }
     }
 }
