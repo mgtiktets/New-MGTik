@@ -189,6 +189,16 @@ class CleanupDataTest {
         return CleanupDatasetBuilder.users(overview(users, emptyList()), CleanupProtection(), 0L, users.associate { it.name to SubscriptionEvidence.ENDED }).items
     }
 
+    @Test fun v6AssignmentSource_isDiscoveredByRouterSchemaBeforeCleanup() = runBlocking {
+        val api = usersApi()
+        val bulk = UmV6AssignmentSource.readAll(api, "/tool/user-manager", USERS, listOf("old", "gone", "busy"))
+        assertNotNull(bulk)
+        assertEquals(ASSIGNMENTS, bulk!!.sourcePath)
+        assertEquals("user", bulk.userField)
+        assertEquals(3, bulk.byUser.size)
+        assertTrue(bulk.complete)
+    }
+
     @Test fun deleteUsers_deletesVerified_leavesSessionsUntouched_skipsLive() = runBlocking {
         val api = usersApi()
         val out = LinkedHashMap<String, ItemOutcome>()
