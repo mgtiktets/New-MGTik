@@ -212,7 +212,7 @@ fun BroadbandScreen(
         )
         if (data == null) {
             state.stale?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            Button(onClick = { viewModel.refresh() }, enabled = !state.busy) { Text("إعادة المحاولة") }
+            MgtikButton(text = "إعادة المحاولة", onClick = { viewModel.refresh() }, enabled = !state.busy, style = MgtikButtonStyle.Secondary)
             return@BbScreen
         }
         Notices(data, state)
@@ -383,7 +383,7 @@ private fun ExpiryCard(data: BroadbandData, busy: Boolean, vm: BroadbandViewMode
             confirm = ("يضيف التطبيق إلى الراوتر سكربتاً ومجدولاً باسم ${ExpiryJob.NAME}، ويكتب تاريخ الانتهاء في تعليق كل حساب PPP محلي له مدة ($dated حساب) دون حذف تعليقك. " +
                 "بعدها يعطّل الراوتر المنتهي ويفصله بنفسه" + (if (overdue > 0) "، ومنها $overdue حساب منتهٍ الآن." else ".")) to Op.EnableExpiry()
         }) { Text(if (job.state == ExpiryJob.State.NOT_INSTALLED) "تفعيل الانتهاء التلقائي" else "إصلاح المهمة") }
-        if (job.state != ExpiryJob.State.NOT_INSTALLED && job.state != ExpiryJob.State.UNKNOWN) TextButton(enabled = !busy, onClick = {
+        if (job.state != ExpiryJob.State.NOT_INSTALLED && job.state != ExpiryJob.State.UNKNOWN) MgtikButton(text = "إيقاف", style = MgtikButtonStyle.Text, enabled = !busy, onClick = {
             confirm = "إيقاف الانتهاء التلقائي؟ لن يعطّل الراوتر الحسابات المنتهية. تبقى التواريخ محفوظة." to Op.DisableExpiry()
         }) { Text("إيقاف") }
     }
@@ -428,7 +428,7 @@ private fun Archive(data: BroadbandData, recreate: (Archived) -> Unit) {
         if (shown.isEmpty()) item { Empty(if (query.isBlank()) "لا حسابات محذوفة بعد. ما تحذفه من المركز يظهر هنا." else "لا نتائج") }
         items(shown) { a ->
             Info("${a.name} · ${a.source}", "${a.meta.fullName} ${a.meta.phone}\n${a.profile} · انتهاء ${date(a.meta.end)}\nحُذف ${a.time}")
-            if (data.accounts.none { it.name == a.name }) TextButton(onClick = { recreate(a) }) { Text("إعادة إنشاء ${a.name}") }
+            if (data.accounts.none { it.name == a.name }) MgtikButton(text = "إعادة إنشاء ${a.name}", onClick = { recreate(a) }, style = MgtikButtonStyle.Text)
         }
         // بيانات إدارية لا حساب لها على الراوتر (بعد استعادة أو حذف من Winbox): لا تضيع
         val orphans = data.book.subs.filter { (name, m) ->
@@ -440,7 +440,7 @@ private fun Archive(data: BroadbandData, recreate: (Archived) -> Unit) {
         items(orphans) { (name, m) ->
             val source = if (m.um) B.Source.USER_MANAGER.label else B.Source.SECRET.label
             Info(name, "${m.fullName} ${m.phone}\nانتهاء ${date(m.end)}")
-            TextButton(onClick = { recreate(Archived("", name, source, "", m)) }) { Text("إنشاء الحساب $name") }
+            MgtikButton(text = "إنشاء الحساب $name", onClick = { recreate(Archived("", name, source, "", m)) }, style = MgtikButtonStyle.Text)
         }
     }
 }
@@ -678,7 +678,7 @@ private fun AddForm(data: BroadbandData, busy: Boolean, vm: BroadbandViewModel, 
             Text("أو ربط حساب User Manager موجود. تأكد أنه ليس حساب هوتسبوت.")
             BbField("ابحث باسم الحساب", link) { link = it }
             if (link.isNotBlank()) data.umUnlinked.filter { it.contains(link, true) }.take(10).forEach { u ->
-                TextButton(onClick = { vm.run(Op.Adopt(u), done) }, enabled = !busy) { Text("ربط $u") }
+                MgtikButton(text = "ربط $u", onClick = { vm.run(Op.Adopt(u), done) }, enabled = !busy, style = MgtikButtonStyle.Secondary)
             }
         }
     }
@@ -751,7 +751,7 @@ private fun Detail(data: BroadbandData, name: String, state: BroadbandState, vm:
                     BbField("الهاتف", phone) { phone = it }
                     BbField("ملاحظات إدارية", notes) { notes = it }
                     BbField("كلمة مرور جديدة (اختياري)", password, secret = true) { password = it }
-                    Button(enabled = !state.busy, onClick = { vm.run(Op.Edit(name, password, fullName, phone, notes)) { password = "" } }) { Text("حفظ البيانات") }
+                    MgtikButton(text = "حفظ البيانات", enabled = !state.busy, onClick = { vm.run(Op.Edit(name, password, fullName, phone, notes)) { password = "" } })
                 }
             }
             DetailTab.SUBSCRIPTION -> {
@@ -760,11 +760,11 @@ private fun Detail(data: BroadbandData, name: String, state: BroadbandState, vm:
                         Info("الاشتراك: ${linked.profileName} · ${stringResource(subscriptionStatusRes(linked.status))}",
                             "ينتهي ${linked.expiresAt.take(10)} · المتبقي عليه ${formatMoney((linked.totalInvoicedMinor - linked.totalPaidMinor).coerceAtLeast(0))}")
                         Row {
-                            Button(enabled = !state.busy, onClick = { confirm = "تجديد الاشتراك بمدته وسعره؟ تصدر فاتورة جديدة." to Op.Renew(name, 0) }) { Text("تجديد الاشتراك") }
-                            TextButton(onClick = { openSubscription(linked.id) }) { Text("الفواتير والدفعات") }
+                            MgtikButton(text = "تجديد الاشتراك", enabled = !state.busy, onClick = { confirm = "تجديد الاشتراك بمدته وسعره؟ تصدر فاتورة جديدة." to Op.Renew(name, 0) })
+                            MgtikButton(text = "الفواتير والدفعات", onClick = { openSubscription(linked.id) }, style = MgtikButtonStyle.Text)
                         }
                     } else if (state.subscriptions != null) {
-                        OutlinedButton(onClick = { sell(name, !local, m.fullName, m.phone) }) { Text("إنشاء اشتراك بفاتورة لهذا الحساب") }
+                        MgtikButton(text = "إنشاء اشتراك بفاتورة لهذا الحساب", onClick = { sell(name, !local, m.fullName, m.phone) }, style = MgtikButtonStyle.Secondary)
                     } else Text("جارٍ قراءة الاشتراكات…")
                 }
                 if (local) item {
@@ -860,9 +860,9 @@ private fun Profiles(data: BroadbandData, busy: Boolean, vm: BroadbandViewModel,
     var pool by rememberSaveable { mutableStateOf("") }
     var ranges by rememberSaveable { mutableStateOf("") }
     Lines {
-        item { Button(onClick = { editing = emptyMap() }) { Text("بروفايل PPP جديد") } }
+        item { MgtikButton(text = "بروفايل PPP جديد", onClick = { editing = emptyMap() }) }
         if (data.umAvailable) {
-            item { OutlinedButton(onClick = openUm) { Text("إدارة باقات User Manager") } }
+            item { MgtikButton(text = "إدارة باقات User Manager", onClick = openUm, style = MgtikButtonStyle.Secondary) }
             items(data.umPackages) { p ->
                 val count = data.accounts.count { it.source == B.Source.USER_MANAGER && it.profile == p.name }
                 PackageCard(p.name, "User Manager", kbps(p.txKbps), "رفع ${kbps(p.rxKbps)}",
@@ -912,7 +912,7 @@ private fun PackageCard(name: String, source: String, down: String, up: String, 
         extra.forEach { (label, value) -> BbInfoRow(label, value) }
         BbInfoRow("المشتركون", subscribers.toString())
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (edit != null) TextButton(onClick = edit) { Text("تعديل") }
+            if (edit != null) MgtikButton(text = "تعديل", onClick = edit, style = MgtikButtonStyle.Text)
             actions()
         }
     }
@@ -956,7 +956,7 @@ private fun ProfileDialog(p: RouterRow, data: BroadbandData, busy: Boolean, save
                 save(Op.SaveProfile(name.trim(), id, up.trim(), down.trim(), local, remote, onlyOne, dns, days.toIntOrNull() ?: 0))
             }) { Text("حفظ") }
         },
-        dismissButton = { TextButton(onClick = cancel) { Text("إلغاء") } }
+        dismissButton = { MgtikButton(text = "إلغاء", onClick = cancel, style = MgtikButtonStyle.Text) }
     )
 }
 
@@ -993,10 +993,10 @@ private fun Sessions(data: BroadbandData, busy: Boolean, vm: BroadbandViewModel,
                     BbInfoRow("الرفع", "${size(t.up)} (${speed(t.upRate)})")
                 }
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
-                    TextButton(enabled = !busy, onClick = { confirm = s.name }) { Text("فصل الجلسة") }
+                    MgtikButton(text = "فصل الجلسة", enabled = !busy, onClick = { confirm = s.name }, style = MgtikButtonStyle.Danger)
                     if (s.name in accounts) {
-                        TextButton(onClick = { open(s.name, DetailTab.DATA) }) { Text("ملف المشترك") }
-                        TextButton(onClick = { open(s.name, DetailTab.HISTORY) }) { Text("سجل الاتصال") }
+                        MgtikButton(text = "ملف المشترك", onClick = { open(s.name, DetailTab.DATA) }, style = MgtikButtonStyle.Text)
+                        MgtikButton(text = "سجل الاتصال", onClick = { open(s.name, DetailTab.HISTORY) }, style = MgtikButtonStyle.Text)
                     }
                 }
             }
