@@ -666,13 +666,7 @@ private fun AddForm(data: BroadbandData, busy: Boolean, vm: BroadbandViewModel, 
         val missing = listOfNotNull("اسم المستخدم".takeIf { name.isBlank() }, "كلمة المرور".takeIf { password.isEmpty() },
             "الباقة".takeIf { profile.isBlank() }, "مدة بين 1 و3650".takeIf { !um && days.isNotBlank() && !B.validDays(d) })
         if (missing.isNotEmpty()) Text("المطلوب: ${missing.joinToString("، ")}", style = MaterialTheme.typography.bodySmall)
-        Button(
-            enabled = !busy && missing.isEmpty(),
-            onClick = {
-                vm.run(Op.Add(name.trim(), password, profile, if (um) B.Source.USER_MANAGER else B.Source.SECRET,
-                    fullName.trim(), phone.trim(), if (um) null else d, notes = from?.meta?.notes.orEmpty()), done)
-            }
-        ) { Text("إنشاء الحساب") }
+        MgtikButton(text = "إنشاء الحساب", enabled = !busy && missing.isEmpty(), onClick = { vm.run(Op.Add(name.trim(), password, profile, if (um) B.Source.USER_MANAGER else B.Source.SECRET, fullName.trim(), phone.trim(), if (um) null else d, notes = from?.meta?.notes.orEmpty()), done) })
         if (data.umUnlinked.isNotEmpty()) {
             HorizontalDivider()
             Text("أو ربط حساب User Manager موجود. تأكد أنه ليس حساب هوتسبوت.")
