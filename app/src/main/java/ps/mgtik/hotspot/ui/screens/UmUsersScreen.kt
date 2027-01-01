@@ -99,22 +99,22 @@ fun UmUsersScreen(
                 placeholder = stringResource(R.string.common_search)
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MgtikFilterChip(selected = state.filter == UmUsersFilter.ALL, onClick = { viewModel.setFilter(UmUsersFilter.ALL) }, label = stringResource(R.string.um_users_all))
-                FilterChip(selected = state.filter == UmUsersFilter.ENABLED, onClick = { viewModel.setFilter(UmUsersFilter.ENABLED) }, label = stringResource(R.string.um_users_enabled))
-                FilterChip(selected = state.filter == UmUsersFilter.DISABLED, onClick = { viewModel.setFilter(UmUsersFilter.DISABLED) }, label = stringResource(R.string.um_users_disabled))
+                MgtikMgtikFilterChip(selected = state.filter == UmUsersFilter.ALL, onClick = { viewModel.setFilter(UmUsersFilter.ALL) }, label = stringResource(R.string.um_users_all))
+                MgtikFilterChip(selected = state.filter == UmUsersFilter.ENABLED, onClick = { viewModel.setFilter(UmUsersFilter.ENABLED) }, label = stringResource(R.string.um_users_enabled))
+                MgtikFilterChip(selected = state.filter == UmUsersFilter.DISABLED, onClick = { viewModel.setFilter(UmUsersFilter.DISABLED) }, label = stringResource(R.string.um_users_disabled))
             }
             if (state.profiles.isNotEmpty()) {
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    FilterChip(
+                    MgtikFilterChip(
                         selected = state.profileFilter == null,
                         onClick = { viewModel.setProfileFilter(null) },
                         label = stringResource(R.string.um_users_profile_all)
                     )
                     state.profiles.forEach { p ->
-                        FilterChip(
+                        MgtikFilterChip(
                             selected = state.profileFilter.equals(p.name, ignoreCase = true),
                             onClick = { viewModel.setProfileFilter(p.name) },
                             label = p.name
@@ -127,10 +127,10 @@ fun UmUsersScreen(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    FilterChip(
+                    MgtikFilterChip(
                         selected = state.subscriptionFilter == UmSubscriptionFilter.ALL,
                         onClick = { viewModel.setSubscriptionFilter(UmSubscriptionFilter.ALL) },
-                        label = { Text(stringResource(R.string.um_users_all)) }
+                        label = stringResource(R.string.um_users_all)
                     )
                     listOf(
                         UmSubscriptionFilter.ACTIVE to R.string.um_users_state_active,
@@ -140,7 +140,7 @@ fun UmUsersScreen(
                         UmSubscriptionFilter.NO_PROFILE to R.string.um_users_state_no_profile,
                         UmSubscriptionFilter.NEEDS_REVIEW to R.string.um_users_state_review
                     ).forEach { (filter, label) ->
-                        FilterChip(
+                        MgtikFilterChip(
                             selected = state.subscriptionFilter == filter,
                             onClick = { viewModel.setSubscriptionFilter(filter) },
                             label = stringResource(label)
@@ -250,7 +250,7 @@ fun UmUsersScreen(
     }
 
     if (showCreate) {
-        AlertDialog(
+        MgtikAlertDialog(
             onDismissRequest = { if (!state.saving) showCreate = false },
             title = { Text(stringResource(R.string.um_users_add)) },
             text = {
