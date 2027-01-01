@@ -94,11 +94,11 @@ class SupportNotifier @Inject constructor(
     }
 
     private suspend fun notifyTicket(t: SupportTicket) {
-        val who = t.username.ifBlank { "#${t.shortId}" }
+        // لا نعرض اسم المستخدم أو نص الرسالة على شاشة القفل؛ قد يحتوي النص بيانات دخول أو معلومات شخصية.
         publisher.publish(
             AppEvent(
                 title = context.getString(R.string.support_notif_title),
-                message = "$who: ${t.lastMessagePreview}",
+                message = context.getString(R.string.support_notif_message_fmt, t.shortId),
                 level = NotificationLevel.INFO,
                 source = NotificationSource.FIRESTORE,
                 targetType = NotificationTarget.SUPPORT,
