@@ -157,8 +157,8 @@ private fun MonthNavigator(state: UsageStatsUiState, onPrev: () -> Unit, onNext:
 
 @Composable
 private fun NeverCollectedCard() {
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) {
-        Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             Text(stringResource(R.string.usage_never_title), style = MaterialTheme.typography.titleSmall)
             Text(stringResource(R.string.usage_never_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -182,8 +182,8 @@ private fun SummaryRow(state: UsageStatsUiState) {
 
 @Composable
 private fun StatCard(modifier: Modifier, label: String, value: String, sub: String? = null) {
-    Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) {
-        Column(Modifier.padding(Dimens.SpaceMD)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard(modifier = modifier) {
+        Column {
             Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value, style = MaterialTheme.typography.titleSmall)
             if (sub != null) Text(sub, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
@@ -199,8 +199,8 @@ private fun ChartCard(state: UsageStatsUiState) {
     val every = when { points.size <= 8 -> 1; points.size <= 24 -> 4; else -> 5 }
     val primary = MaterialTheme.colorScheme.primary
     val outline = MaterialTheme.colorScheme.outlineVariant
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(Dimens.SpaceMD)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+        Column {
             Row(Modifier.fillMaxWidth().height(160.dp), verticalAlignment = Alignment.Bottom) {
                 points.forEach { p ->
                     val value = UsageSeries.valueOf(p, state.metric)
@@ -244,8 +244,8 @@ private fun ChartCard(state: UsageStatsUiState) {
 
 @Composable
 private fun ComparisonCard(c: ps.mgtik.hotspot.domain.usage.MonthComparison) {
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))) {
-        Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
             Text(stringResource(R.string.usage_compare_title, c.days), style = MaterialTheme.typography.titleSmall)
             Text(stringResource(R.string.usage_compare_current, formatBytes(c.currentBytes)), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.usage_compare_previous, formatBytes(c.previousBytes)), style = MaterialTheme.typography.bodySmall)
