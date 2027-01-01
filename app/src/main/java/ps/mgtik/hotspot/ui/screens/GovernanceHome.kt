@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,13 +22,13 @@ import ps.mgtik.hotspot.ui.theme.LocalMgtikExtendedColors
 /** صفحات المركز؛ كل بطاقة شاشة مستقلة. */
 internal enum class GovernancePage(val title: String, val subtitle: String, val icon: ImageVector, val tint: Tint) {
     SNAPSHOTS("اللقطات", "حفظ تكوين الراوتر وإدارة اللقطات", Icons.Default.PhotoCamera, Tint.BLUE),
-    COMPARE("المقارنة", "الفروقات بين لقطتين", Icons.Default.CompareArrows, Tint.BLUE),
+    COMPARE("المقارنة", "الفروقات بين لقطتين", Icons.AutoMirrored.Filled.CompareArrows, Tint.BLUE),
     HISTORY("سجل التغييرات", "ماذا تغيّر ومن نفّذه", Icons.Default.History, Tint.GREEN),
     INSPECTION("فحص التكوين", "أمان الخدمات واتساق الإعدادات", Icons.Default.Security, Tint.GREEN),
     HEALTH("صحة الراوتر", "المعالج والذاكرة والتخزين والواجهات", Icons.Default.MonitorHeart, Tint.AMBER),
     REPORT("تقارير الصيانة", "تقرير محفوظ ومقارنته بالسابق", Icons.Default.Assessment, Tint.AMBER),
     BACKUP("النسخ والاستعادة", "يفتح مركز النسخ الاحتياطي", Icons.Default.Backup, Tint.PURPLE),
-    CHANGES("إدارة التغييرات", "طلبات وتحليل المخاطر والتبعيات", Icons.Default.Rule, Tint.PURPLE),
+    CHANGES("إدارة التغييرات", "طلبات وتحليل المخاطر والتبعيات", Icons.AutoMirrored.Filled.Rule, Tint.PURPLE),
     SCHEDULE("الفحص المجدول", "لقطة دورية وتنبيه بالتغييرات", Icons.Default.Schedule, Tint.GREEN);
 
     enum class Tint { BLUE, GREEN, AMBER, PURPLE }
