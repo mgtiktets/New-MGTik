@@ -132,9 +132,15 @@ fun TopologyScreen(state: ScreenState, devices: List<DeviceUi>, onOpenDevice: (S
 @Composable
 private fun Legend() {
     SectionCard(stringResource(R.string.nd_topo_legend)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-            Text("━━", color = MaterialTheme.colorScheme.outline)
-            Text("جارٍ مباشر مُعلن عبر Neighbor Discovery", style = MaterialTheme.typography.bodySmall)
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+                Text("━━", color = MaterialTheme.colorScheme.outline)
+                Text("جارٍ مباشر مُعلن عبر Neighbor Discovery", style = MaterialTheme.typography.bodySmall)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+                Text("┄┄", color = MaterialTheme.colorScheme.outline)
+                Text("علاقة مباشرة من رصد سابق", style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }
