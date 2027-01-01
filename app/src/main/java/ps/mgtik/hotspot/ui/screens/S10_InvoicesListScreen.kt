@@ -232,15 +232,12 @@ private const val G_SORT = "sort"
 @Composable
 private fun InvoiceRowCard(inv: Invoice, overdue: Boolean, onClick: () -> Unit) {
     val remaining = BillingRules.outstandingMinor(inv)
-    Card(
-        onClick = onClick,
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onClick
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(Dimens.SpaceLG),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)
         ) {
             // الصف الأول: رقم الفاتورة + الشارات (متأخرة تظهر قبل الحالة)
