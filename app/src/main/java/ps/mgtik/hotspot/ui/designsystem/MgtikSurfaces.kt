@@ -68,3 +68,24 @@ fun MgtikBanner(
         }
     }
 }
+
+
+/** قسم موحّد داخل نماذج الإنشاء والتعديل: عنوان واضح ومحتوى بمسافات ثابتة. */
+@Composable
+fun MgtikFormSection(
+    title: String,
+    modifier: Modifier = Modifier,
+    description: String? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)
+    ) {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        if (description != null) {
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM), content = content)
+    }
+}
