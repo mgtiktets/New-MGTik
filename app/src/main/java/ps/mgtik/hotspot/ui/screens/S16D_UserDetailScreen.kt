@@ -6,6 +6,9 @@ import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
 import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikMono
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
+import ps.mgtik.hotspot.ui.components.indicators.MgtikProgressIndicator
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -378,7 +381,7 @@ fun S16_UserDetailScreen(
             contentPadding = PaddingValues(Dimens.ScreenHorizontalPadding),
             verticalArrangement = Arrangement.spacedBy(Dimens.SectionSpacing)
         ) {
-            if (usersState.isProcessing) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+            if (usersState.isProcessing) item { MgtikProgressIndicator.Linear(Modifier.fillMaxWidth(), height = 4.dp) }
 
             // ───────── 1) الملخص والحالة ─────────
             item {
@@ -854,13 +857,14 @@ private fun CurrentSessionCard(
                     Fact(stringResource(R.string.ud_cur_download), formatLimitBytes(live.downloadBytes), Modifier.weight(1f), emphasize = true)
                     Fact(stringResource(R.string.ud_cur_total), formatLimitBytes(live.totalBytes), Modifier.weight(1f), emphasize = true)
                 }
-                OutlinedButton(
-                    onClick = onEnd, enabled = canEnd, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(Dimens.RadiusSM),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                ) {
-                    if (ending) MgtikSpinner(Modifier.size(Dimens.IconSizeMedium), strokeWidth = Dimens.SpaceXXS)
-                    else Text(stringResource(R.string.ud_cur_end))
-                }
+                MgtikButton(
+                    text = stringResource(R.string.ud_cur_end),
+                    onClick = onEnd,
+                    enabled = canEnd,
+                    loading = ending,
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MgtikButtonStyle.Danger
+                )
             } else if (connection == ConnectionStatus.UNKNOWN) {
                 Text(stringResource(R.string.ud_cur_unknown), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
