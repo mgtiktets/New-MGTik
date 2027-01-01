@@ -5,11 +5,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
+import ps.mgtik.hotspot.ui.designsystem.MgtikCard
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
+import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -39,7 +40,7 @@ fun UmPackageComponentsSection(
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.um_detail_section), style = MaterialTheme.typography.titleMedium)
             when {
-                overview == null && state.loading -> CircularProgressIndicator(Modifier.padding(8.dp), strokeWidth = 2.dp)
+                overview == null && state.loading -> MgtikSpinner(Modifier.padding(8.dp))
                 overview == null -> Text(
                     stringResource(state.loadErrorRes ?: R.string.um_err_generic, state.loadErrorArg ?: ""),
                     color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall
@@ -59,7 +60,7 @@ fun UmPackageComponentsSection(
                         Text(stringResource(R.string.um_section_limitations), style = MaterialTheme.typography.labelLarge)
                         if (p.limitations.isEmpty()) Text(stringResource(R.string.um_none), style = MaterialTheme.typography.bodySmall)
                         p.limitations.forEach { l ->
-                            TextButton(onClick = { onOpenUmLimitation(l) }, contentPadding = PaddingValues(0.dp)) { Text("$l  ›") }
+                            MgtikButton("$l  ›", { onOpenUmLimitation(l) }, style = MgtikButtonStyle.Text)
                         }
                         driftLabel(overview.drift(UmComponentType.PROFILE, p.name))?.let {
                             Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
