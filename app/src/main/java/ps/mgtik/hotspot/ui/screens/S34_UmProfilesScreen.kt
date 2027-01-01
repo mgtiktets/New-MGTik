@@ -156,23 +156,19 @@ fun S34_UmProfilesScreen(
             header = {
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM), modifier = Modifier.padding(vertical = Dimens.SpaceSM)) {
                     if (!isOnline) MgtikOfflineBanner(Modifier.padding(horizontal = Dimens.SpaceLG))
-                    OutlinedTextField(
-                        value = query, onValueChange = { query = it }, singleLine = true,
-                        label = { Text(stringResource(R.string.um_search)) },
-                        trailingIcon = {
-                            if (query.isNotEmpty()) {
-                                MgtikIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { query = "" })
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.SpaceLG)
+                    ps.mgtik.hotspot.ui.designsystem.MgtikSearchField(
+                        query = query,
+                        onQueryChange = { query = it },
+                        placeholder = stringResource(R.string.um_search),
+                        modifier = Modifier.padding(horizontal = Dimens.SpaceLG)
                     )
                     Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Dimens.SpaceLG),
                         horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)
                     ) {
-                        FilterChip(selected = originFilter == null, onClick = { originFilter = null }, label = { Text(stringResource(R.string.um_filter_all)) })
+                        ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = originFilter == null, onClick = { originFilter = null }, label = stringResource(R.string.um_filter_all))
                         ComponentOrigin.entries.forEach { o ->
-                            FilterChip(selected = originFilter == o, onClick = { originFilter = o }, label = { Text(originLabel(o)) })
+                            ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = originFilter == o, onClick = { originFilter = o }, label = originLabel(o))
                         }
                     }
                 }
@@ -346,8 +342,8 @@ private fun ProfileFormDialog(
         title = { Text(stringResource(if (isNew) R.string.um_btn_new else R.string.um_btn_edit)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                OutlinedTextField(name, { name = it.trim() }, label = { Text(stringResource(R.string.um_field_name)) }, singleLine = true, enabled = isNew, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(nameForUsers, { nameForUsers = it }, label = { Text(stringResource(R.string.um_field_name_for_users)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                ps.mgtik.hotspot.ui.designsystem.MgtikTextField(name, { name = it.trim() }, stringResource(R.string.um_field_name), enabled = isNew)
+                ps.mgtik.hotspot.ui.designsystem.MgtikTextField(nameForUsers, { nameForUsers = it }, stringResource(R.string.um_field_name_for_users))
                 Text(stringResource(R.string.um_field_validity_value), style = MaterialTheme.typography.labelLarge)
                 UmRadioRow(stringResource(R.string.um_validity_keep), vMode == ValidityMode.KEEP) { vMode = ValidityMode.KEEP }
                 UmRadioRow(stringResource(R.string.um_validity_unlimited), vMode == ValidityMode.UNLIMITED) { vMode = ValidityMode.UNLIMITED }
@@ -356,9 +352,11 @@ private fun ProfileFormDialog(
                     UmNumberField(stringResource(R.string.um_field_validity_value), vValue) { vValue = it }
                     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                         ValidityUnit.entries.forEach { u ->
-                            FilterChip(selected = vUnit == u, onClick = { vUnit = u }, label = {
-                                Text(stringResource(when (u) { ValidityUnit.HOURS -> R.string.um_unit_hours; ValidityUnit.DAYS -> R.string.um_unit_days; ValidityUnit.MONTHS -> R.string.um_unit_months }))
-                            })
+                            ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(
+                                selected = vUnit == u,
+                                onClick = { vUnit = u },
+                                label = stringResource(when (u) { ValidityUnit.HOURS -> R.string.um_unit_hours; ValidityUnit.DAYS -> R.string.um_unit_days; ValidityUnit.MONTHS -> R.string.um_unit_months })
+                            )
                         }
                     }
                 }
@@ -378,7 +376,8 @@ private fun ProfileFormDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+                text = stringResource(R.string.um_btn_save),
                 enabled = name.isNotBlank() && (vMode != ValidityMode.VALUE || (vValue.toLongOrNull() ?: 0L) > 0L) && (sharedUnlimited || shared.isNotBlank() || !isNew),
                 onClick = {
                     val spec = UmProfileSpec(
@@ -390,11 +389,10 @@ private fun ProfileFormDialog(
                         sharedUsers = if (sharedUnlimited || shared == initShared) null else shared.toIntOrNull()?.coerceAtLeast(1),
                         startMode = start
                     )
-                    // إنشاء: القائمة كما اختيرت. تعديل: لا تغيير إلا إن اختلفت الروابط
                     onSave(spec, if (isNew || links != initLinks.toSet()) links.toList() else null)
                 }
-            ) { Text(stringResource(R.string.um_btn_save)) }
+            )
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.um_btn_cancel)) } }
+        dismissButton = { ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.um_btn_cancel), onClick = onDismiss, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text) }
     )
 }
