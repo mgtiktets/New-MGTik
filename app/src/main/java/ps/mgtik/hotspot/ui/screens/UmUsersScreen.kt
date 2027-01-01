@@ -220,7 +220,7 @@ fun UmUsersScreen(
                                             AggregateState.READY -> MgtikStatus.SUSPENDED to R.string.um_users_state_used
                                             AggregateState.EXPIRED -> MgtikStatus.EXPIRED to R.string.um_users_state_expired
                                             AggregateState.NO_PROFILE -> MgtikStatus.UNKNOWN to R.string.um_users_state_no_profile
-                                            AggregateState.NEEDS_REVIEW -> MgtikStatus.WARNING to R.string.um_users_state_review
+                                            AggregateState.NEEDS_REVIEW -> MgtikStatus.PENDING to R.string.um_users_state_review
                                         }
                                         MgtikStatusBadge(status, stringResource(label))
                                     }
