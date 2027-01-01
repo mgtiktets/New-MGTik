@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
+import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -42,14 +45,14 @@ fun DiscoveryLabScreen(modifier: Modifier = Modifier, vm: DiscoveryLabViewModel 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Dimens.ScreenHorizontalPadding), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
         Text("اختبار ميداني على الراوتر المتصل حالياً. يقرأ ARP وDHCP وBridge Host وNeighbor، ثم يحاول التعرف على كل جهاز، ويعرض نتيجة منفصلة لكل جهاز.", style = MaterialTheme.typography.bodySmall)
         Text(st.ouiLine ?: "…", style = MaterialTheme.typography.labelMedium)
-        OutlinedButton(onClick = vm::updateOui, enabled = !st.updating, modifier = Modifier.fillMaxWidth()) { Text(if (st.updating) "جارٍ تحديث قاعدة IEEE…" else "تحديث قاعدة IEEE من الإنترنت") }
+        MgtikButton(text = if (st.updating) "جارٍ تحديث قاعدة IEEE…" else "تحديث قاعدة IEEE من الإنترنت", onClick = vm::updateOui, enabled = !st.updating, modifier = Modifier.fillMaxWidth(), style = MgtikButtonStyle.Secondary, loading = st.updating)
         st.message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        OutlinedTextField(community, { community = it }, singleLine = true, label = { Text("SNMP community (اختياري، مصرَّح بها فقط)") }, modifier = Modifier.fillMaxWidth())
+        MgtikTextField(community, { community = it }, "SNMP community (اختياري، مصرَّح بها فقط)")
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
             Switch(external, { external = it }); Text("بحث خارجي (يرسل أول 6 خانات OUI فقط)", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
         }
-        OutlinedTextField(truth, { truth = it }, minLines = 3, label = { Text("الحقيقة المعروفة (اختياري): MAC=الشركة|الموديل|النوع|الوصف — سطر لكل جهاز") }, modifier = Modifier.fillMaxWidth())
-        Button(onClick = { vm.run(community, truth, external) }, enabled = !st.running, modifier = Modifier.fillMaxWidth()) { Text(if (st.running) "جارٍ الاختبار…" else "ابدأ الاختبار الميداني") }
+        MgtikTextField(truth, { truth = it }, "الحقيقة المعروفة (اختياري): MAC=الشركة|الموديل|النوع|الوصف — سطر لكل جهاز", singleLine = false, minLines = 3)
+        MgtikButton(text = if (st.running) "جارٍ الاختبار…" else "ابدأ الاختبار الميداني", onClick = { vm.run(community, truth, external) }, enabled = !st.running, modifier = Modifier.fillMaxWidth(), loading = st.running)
         st.report?.let { r ->
             OutlinedButton(onClick = {
                 ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, r), null))
