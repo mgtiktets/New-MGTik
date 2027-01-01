@@ -271,8 +271,8 @@ private fun LimitationCard(
     val usage = overview.limitationUsage(lim.name)
     val origin = overview.origin(UmComponentType.LIMITATION, lim.name)
     val drift = overview.drift(UmComponentType.LIMITATION, lim.name)
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             Text(lim.name, style = MaterialTheme.typography.titleMedium, fontWeight = if (highlighted) FontWeight.Bold else FontWeight.SemiBold)
             Text("${stringResource(R.string.um_origin_label)}: ${originLabel(origin)}", style = MaterialTheme.typography.labelMedium)
             driftLabel(drift)?.let {
