@@ -33,6 +33,12 @@ class IdentityEngineTest {
         assertEquals(1, kind(f(Field.MODEL, "cAP lite", EvSource.NEIGHBOR)).candidates.size)
     }
 
+    @Test fun `neighbor system capabilities distinguish access points and bridges`() {
+        assertEquals(DeviceKind.ACCESS_POINT, kind(f(Field.SERVICES, "caps=bridge,wlan-ap,router", EvSource.NEIGHBOR)).top!!.kind)
+        assertEquals(DeviceKind.SWITCH, kind(f(Field.SERVICES, "caps=bridge", EvSource.NEIGHBOR)).top!!.kind)
+        assertTrue(kind(f(Field.SERVICES, "caps=bridge,router", EvSource.NEIGHBOR)).candidates.none { it.kind == DeviceKind.SWITCH })
+    }
+
     @Test fun `independent evidence raises score by noisy or and conflicting kinds are both kept`() {
         val one = kind(f(Field.SERVICES, "http-title=Camera Login", EvSource.HTTP)).top!!.score
         val two = kind(f(Field.SERVICES, "http-title=Camera Login", EvSource.HTTP), f(Field.SERVICES, "_rtsp._tcp.local", EvSource.MDNS)).top!!.score
