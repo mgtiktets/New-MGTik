@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -261,7 +262,7 @@ fun S3_OverviewScreen(
             QuickAction.CREATE_USER -> QuickActionUi(qa, Icons.Default.PersonAdd, stringResource(R.string.overview_act_create_user), onCreateSingleUser)
             QuickAction.GENERATE_CARDS -> QuickActionUi(qa, Icons.Default.Bolt, stringResource(R.string.dashboard_action_generate), onNavigateToGenerator)
             QuickAction.SYNC_USERS -> QuickActionUi(qa, Icons.Default.Sync, stringResource(R.string.overview_act_sync_users), { syncPhase = 1; onSyncUsers() }, loading = isSyncingUsers)
-            QuickAction.OPEN_LOGS -> QuickActionUi(qa, Icons.Default.ListAlt, stringResource(R.string.ov_a_logs), onOpenLogs)
+            QuickAction.OPEN_LOGS -> QuickActionUi(qa, Icons.AutoMirrored.Filled.ListAlt, stringResource(R.string.ov_a_logs), onOpenLogs)
         }
     }
 
@@ -443,7 +444,7 @@ fun S3_OverviewScreen(
                         MgtikKpiCard(
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                             label = stringResource(R.string.overview_monitor_logs), value = logsText,
-                            icon = Icons.Default.ListAlt, onClick = onOpenLogs,
+                            icon = Icons.AutoMirrored.Filled.ListAlt, onClick = onOpenLogs,
                             supportingText = logsSupport,
                             supportingColor = if (insights.logCountFailed) MaterialTheme.colorScheme.error else neutralColor
                         )
@@ -1006,7 +1007,7 @@ private fun SupportOverviewSection(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    if (ticket.unreadByAdmin > 0) Icons.Default.Chat else Icons.Default.SupportAgent,
+                                    if (ticket.unreadByAdmin > 0) Icons.AutoMirrored.Filled.Chat else Icons.Default.SupportAgent,
                                     contentDescription = null,
                                     tint = if (ticket.unreadByAdmin > 0) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
                                 )
