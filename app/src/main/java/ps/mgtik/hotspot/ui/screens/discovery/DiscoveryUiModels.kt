@@ -120,7 +120,11 @@ data class DeviceUi(
     val parentId: String? = null,
     val linkSource: Proto? = null,
     val manageable: Boolean = false,
-    val note: String? = null
+    val note: String? = null,
+    val remoteInterface: String? = null,
+    val attachmentPort: String? = null,
+    val attachmentSource: Proto? = null,
+    val linkDetail: String? = null
 ) {
     val displayName: String get() = name ?: hostname ?: model ?: ip ?: mac ?: id
     /** أعلى ثقة بين الحقول: للعرض المختصر فقط، لا تُستعمل لتأكيد حقل آخر. */
