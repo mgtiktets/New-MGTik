@@ -1,6 +1,9 @@
 package ps.mgtik.hotspot.ui.screens
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import androidx.annotation.StringRes
@@ -429,13 +432,7 @@ private fun AccountCard(
                 Modifier.weight(1f), onClick = onCopyPassword,
                 trailing = if (password != null) {
                     {
-                        IconButton(onClick = onTogglePassword, modifier = Modifier.size(40.dp)) {
-                            Icon(
-                                if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                contentDescription = stringResource(R.string.login_show_password),
-                                modifier = Modifier.size(Dimens.IconSizeMedium)
-                            )
-                        }
+                        MgtikIconButton(icon = if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility, contentDescription = stringResource(if (showPassword) R.string.login_hide_password else R.string.login_show_password), onClick = onTogglePassword)
                     }
                 } else null
             )
