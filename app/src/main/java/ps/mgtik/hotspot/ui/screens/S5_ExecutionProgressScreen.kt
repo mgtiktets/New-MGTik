@@ -2,6 +2,9 @@ package ps.mgtik.hotspot.ui.screens
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
+import ps.mgtik.hotspot.ui.designsystem.MgtikCard
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -23,15 +26,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.rounded.Circle
 import androidx.compose.material.icons.rounded.Error
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -110,12 +108,7 @@ fun S5_ExecutionProgressScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        Card(
-            shape = RoundedCornerShape(Dimens.RadiusLG),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        MgtikCard(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
                 if (batch != null) {
                     InfoRow(stringResource(R.string.gen_res_batch_no), batch.batchNumber)
@@ -193,20 +186,25 @@ fun S5_ExecutionProgressScreen(
         if (running) Text(stringResource(R.string.gen_prog_background_note), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         if (running) {
-            OutlinedButton(
+            MgtikButton(
+                text = stringResource(R.string.gen_btn_cancel),
                 onClick = { confirmCancel = true },
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                modifier = Modifier.fillMaxWidth().height(Dimens.ButtonHeightLarge),
-                shape = RoundedCornerShape(Dimens.RadiusMD)
-            ) { Text(stringResource(R.string.gen_btn_cancel)) }
+                modifier = Modifier.fillMaxWidth(),
+                style = MgtikButtonStyle.Danger
+            )
         }
         if (failed) {
-            Button(onClick = onRetry, modifier = Modifier.fillMaxWidth().height(Dimens.ButtonHeightLarge), shape = RoundedCornerShape(Dimens.RadiusMD)) {
-                Text(stringResource(R.string.gen_btn_retry))
-            }
-            OutlinedButton(onClick = { confirmCancel = true }, modifier = Modifier.fillMaxWidth().height(Dimens.ButtonHeightLarge), shape = RoundedCornerShape(Dimens.RadiusMD)) {
-                Text(stringResource(R.string.gen_btn_cancel))
-            }
+            MgtikButton(
+                text = stringResource(R.string.gen_btn_retry),
+                onClick = onRetry,
+                modifier = Modifier.fillMaxWidth()
+            )
+            MgtikButton(
+                text = stringResource(R.string.gen_btn_cancel),
+                onClick = { confirmCancel = true },
+                modifier = Modifier.fillMaxWidth(),
+                style = MgtikButtonStyle.Danger
+            )
         }
         TextButton(onClick = onBackToOverview) { Text(stringResource(R.string.gen_btn_back_overview)) }
     }
@@ -218,9 +216,11 @@ fun S5_ExecutionProgressScreen(
             title = { Text(stringResource(R.string.gen_cancel_confirm_title), fontWeight = FontWeight.Bold) },
             text = { Text(stringResource(R.string.gen_cancel_confirm_message)) },
             confirmButton = {
-                Button(onClick = { confirmCancel = false; onCancel() }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) {
-                    Text(stringResource(R.string.gen_cancel_confirm_yes))
-                }
+                MgtikButton(
+                    text = stringResource(R.string.gen_cancel_confirm_yes),
+                    onClick = { confirmCancel = false; onCancel() },
+                    style = MgtikButtonStyle.Danger
+                )
             },
             dismissButton = { TextButton(onClick = { confirmCancel = false }) { Text(stringResource(R.string.gen_cancel_confirm_no)) } }
         )
