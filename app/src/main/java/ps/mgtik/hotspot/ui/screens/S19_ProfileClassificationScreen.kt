@@ -213,14 +213,11 @@ fun S19_ProfileClassificationScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ClassificationCard(c: ProfileClassification, linkedCount: Int, usage: ps.mgtik.hotspot.domain.model.ProfileUsage?, loading: Boolean, failed: Boolean, onOpen: () -> Unit) {
-    Card(
-        onClick = onOpen,
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-        modifier = Modifier.fillMaxWidth()
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onOpen
     ) {
-        Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(c.nameAr.ifBlank { c.nameEn }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 AssistChip(onClick = onOpen, label = {
