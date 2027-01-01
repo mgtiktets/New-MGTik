@@ -397,10 +397,13 @@ fun S4_GeneratorWizardScreen(
                 }
             },
             confirmButton = {
-                Button(onClick = {
-                    showConfirm = false
-                    onStartGeneration(profile, currentInput())
-                }) { Text(stringResource(R.string.gen_btn_confirm)) }
+                MgtikButton(
+                    text = stringResource(R.string.gen_btn_confirm),
+                    onClick = {
+                        showConfirm = false
+                        onStartGeneration(profile, currentInput())
+                    }
+                )
             },
             dismissButton = { TextButton(onClick = { showConfirm = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
