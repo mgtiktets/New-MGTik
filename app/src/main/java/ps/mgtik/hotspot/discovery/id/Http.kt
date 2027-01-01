@@ -29,7 +29,22 @@ class HttpProbe : IdentificationProbe {
             c.getHeaderField("WWW-Authenticate")?.let { h ->
                 Regex("realm=\"?([^\",]+)").find(h)?.groupValues?.get(1)?.let { facts += Fact(Field.SERVICES, "http-realm=$it", FactStatus.DIRECT, EvSource.HTTP) }
             }
-            val body = try { (if (code >= 400) c.errorStream else c.inputStream)?.use { it.readNBytes(16 * 1024) }?.toString(Charsets.ISO_8859_1) ?: "" } catch (_: java.io.IOException) { "" }
+            val body = try {
+                (if (code >= 400) c.errorStream else c.inputStream)?.use { input ->
+                    // InputStream.readNBytes is unavailable on older Android API levels.
+                    // Read at most 16 KiB without relying on that newer platform method.
+                    val buffer = ByteArray(2 * 1024)
+                    val output = java.io.ByteArrayOutputStream(16 * 1024)
+                    var remaining = 16 * 1024
+                    while (remaining > 0) {
+                        val count = input.read(buffer, 0, minOf(buffer.size, remaining))
+                        if (count <= 0) break
+                        output.write(buffer, 0, count)
+                        remaining -= count
+                    }
+                    output.toByteArray().toString(Charsets.ISO_8859_1)
+                } ?: ""
+            } catch (_: java.io.IOException) { "" }
             Regex("<title[^>]*>([^<]{1,120})</title>", RegexOption.IGNORE_CASE).find(body)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotEmpty() }
                 ?.let { facts += Fact(Field.SERVICES, "http-title=$it", FactStatus.DIRECT, EvSource.HTTP) }
             facts += Fact(Field.SERVICES, "http-port=${target.httpPort}", FactStatus.DIRECT, EvSource.HTTP)
