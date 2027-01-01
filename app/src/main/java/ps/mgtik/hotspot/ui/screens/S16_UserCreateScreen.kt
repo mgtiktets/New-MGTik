@@ -86,17 +86,17 @@ fun S16_UserCreateScreen(
             ) {
                 Text(stringResource(R.string.user_create_type_label), fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                    FilterChip(
+                    ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(
                         selected = !isSubscription,
                         onClick = { type = SystemClass.NORMAL.name },
                         enabled = !state.isCreating,
-                        label = { Text(stringResource(R.string.sysclass_normal)) }
+                        label = stringResource(R.string.sysclass_normal)
                     )
-                    FilterChip(
+                    ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(
                         selected = isSubscription,
                         onClick = { type = SystemClass.SUBSCRIPTION.name },
                         enabled = !state.isCreating,
-                        label = { Text(stringResource(R.string.sysclass_subscription)) }
+                        label = stringResource(R.string.sysclass_subscription)
                     )
                 }
                 Text(
@@ -171,19 +171,17 @@ private fun NormalUserForm(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Dimens.ScreenHorizontalPadding),
         verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)
     ) {
-        OutlinedTextField(
-            username, { username = it.filter { c -> !c.isWhitespace() } },
-            label = { Text(stringResource(R.string.sub_form_username)) },
-            modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(Dimens.RadiusMD),
-            isError = usernameBad,
-            supportingText = { if (usernameBad) Text(stringResource(R.string.sub_err_username_invalid)) }
+        ps.mgtik.hotspot.ui.designsystem.MgtikTextField(
+            value = username,
+            onValueChange = { username = it.filter { c -> !c.isWhitespace() } },
+            label = stringResource(R.string.sub_form_username),
+            error = if (usernameBad) stringResource(R.string.sub_err_username_invalid) else null
         )
-        OutlinedTextField(
-            password, { password = it.filter { c -> !c.isWhitespace() } },
-            label = { Text(stringResource(R.string.sub_form_password)) },
-            modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(Dimens.RadiusMD),
-            isError = passwordBad,
-            supportingText = { if (passwordBad) Text(stringResource(R.string.sub_err_password_invalid)) },
+        ps.mgtik.hotspot.ui.designsystem.MgtikTextField(
+            value = password,
+            onValueChange = { password = it.filter { c -> !c.isWhitespace() } },
+            label = stringResource(R.string.sub_form_password),
+            error = if (passwordBad) stringResource(R.string.sub_err_password_invalid) else null,
             trailingIcon = { TextButton(onClick = { password = generatePassword() }) { Text(stringResource(R.string.sub_form_generate_password)) } }
         )
 
@@ -204,22 +202,20 @@ private fun NormalUserForm(
             }
         }
 
-        OutlinedTextField(
-            comment, { comment = it },
-            label = { Text(stringResource(R.string.user_create_comment)) },
-            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(Dimens.RadiusMD), minLines = 1
+        ps.mgtik.hotspot.ui.designsystem.MgtikTextField(
+            value = comment,
+            onValueChange = { comment = it },
+            label = stringResource(R.string.user_create_comment)
         )
 
         errorResId?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
 
-        Button(
+        ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+            text = stringResource(R.string.user_create_save),
             onClick = { draft?.let { onSubmit(it, operationKey) } },
             enabled = canSubmit,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-            shape = RoundedCornerShape(Dimens.RadiusMD)
-        ) {
-            if (isCreating) MgtikSpinner(Modifier.size(Dimens.IconSizeMedium), strokeWidth = Dimens.SpaceXXS)
-            else Text(stringResource(R.string.user_create_save), fontWeight = FontWeight.Bold)
-        }
+            loading = isCreating,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
