@@ -793,12 +793,8 @@ private fun SummaryCard(
     firstUse: String?, lastSeen: String?, expectedEnd: String?,
     onCopyUsername: () -> Unit, onCopyPassword: (() -> Unit)?
 ) {
-    Card(
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(username, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, fontFamily = MgtikMono, modifier = Modifier.weight(1f))
                 IconButton(onClick = onCopyUsername) {
