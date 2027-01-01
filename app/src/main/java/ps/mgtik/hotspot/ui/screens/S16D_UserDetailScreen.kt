@@ -1,6 +1,9 @@
 package ps.mgtik.hotspot.ui.screens
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikMono
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
@@ -592,12 +595,7 @@ fun S16_UserDetailScreen(
                             )
                         }
                         if (password != null) {
-                            IconButton(onClick = { showPassword = !showPassword }) {
-                                Icon(
-                                    if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                    contentDescription = stringResource(if (showPassword) R.string.login_hide_password else R.string.login_show_password)
-                                )
-                            }
+                            MgtikIconButton(icon = if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility, contentDescription = stringResource(if (showPassword) R.string.login_hide_password else R.string.login_show_password), onClick = { showPassword = !showPassword })
                         }
                     }
                     DetailRow(
