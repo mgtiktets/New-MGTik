@@ -18,6 +18,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import ps.mgtik.hotspot.ui.designsystem.MgtikSearchField
+import ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,7 +68,7 @@ fun DeviceExplorerScreen(
 
     Column(modifier.fillMaxSize()) {
         if (state == ScreenState.OFFLINE) MgtikOfflineBanner(Modifier.padding(horizontal = Dimens.ScreenHorizontalPadding, vertical = Dimens.SpaceSM))
-        OutlinedTextField(
+        MgtikSearchField(
             value = query, onValueChange = { query = it }, singleLine = true,
             placeholder = { Text(stringResource(R.string.nd_search_hint)) },
             leadingIcon = { Icon(Icons.Default.Search, null) },
@@ -75,11 +78,11 @@ fun DeviceExplorerScreen(
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Dimens.ScreenHorizontalPadding), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             QuickFilter.entries.forEach { f ->
                 val n = applyQuickFilter(data, f).size
-                FilterChip(selected = filter == f, onClick = { filter = f }, label = { Text("${ctx.getString(f.label)} ($n)") })
+                MgtikFilterChip(selected = filter == f, onClick = { filter = f }, label = "${ctx.getString(f.label)} ($n)")
             }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Dimens.ScreenHorizontalPadding, vertical = Dimens.SpaceSM), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-            ViewMode.entries.forEach { v -> FilterChip(selected = view == v, onClick = { view = v }, label = { Text(stringResource(v.label)) }) }
+            ViewMode.entries.forEach { v -> MgtikFilterChip(selected = view == v, onClick = { view = v }, label = stringResource(v.label)) }
         }
 
         if (shown.isEmpty()) {
