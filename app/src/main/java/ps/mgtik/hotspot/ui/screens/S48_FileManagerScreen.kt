@@ -228,11 +228,9 @@ private fun icon(f: RouterFile) = when (FileRules.kindOf(f)) {
 
 @Composable
 private fun Section(title: Int, content: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
-            Text(stringResource(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            content()
-        }
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+        Text(stringResource(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        content()
     }
 }
 
@@ -260,12 +258,10 @@ private fun IconTile(image: ImageVector, tint: Color = MaterialTheme.colorScheme
 
 @Composable
 private fun StatCard(image: ImageVector, value: Int, label: Int, modifier: Modifier, tint: Color = MaterialTheme.colorScheme.primary, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = modifier) {
-        Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
-            Icon(image, null, tint = tint)
-            Text(value.toString(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text(stringResource(label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard(modifier = modifier, onClick = onClick) {
+        Icon(image, null, tint = tint)
+        Text(value.toString(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text(stringResource(label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -293,8 +289,8 @@ private fun Insight(image: ImageVector, tint: Color, title: Int, body: String, o
 private fun StorageOverview(s: FilesUiState) {
     val free = s.info?.freeBytes
     val total = s.info?.totalBytes
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
-        Column(Modifier.padding(Dimens.SpaceXL), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             Text(stringResource(R.string.fm_storage), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             if (free != null && total != null && total > 0) {
                 val percent = (free * 100 / total).toInt()
