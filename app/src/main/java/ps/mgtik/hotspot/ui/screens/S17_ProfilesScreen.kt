@@ -315,14 +315,12 @@ fun S17_ProfilesScreen(
                                 placeholder = stringResource(R.string.profile_search_placeholder),
                                 modifier = Modifier.weight(1f)
                             )
-                            FilledTonalIconButton(
+                            ps.mgtik.hotspot.ui.designsystem.MgtikBadgedIconButton(
+                                icon = Icons.Default.Tune,
+                                contentDescription = filterDesc,
                                 onClick = { showFilterSheet = true },
-                                modifier = Modifier.semantics { contentDescription = filterDesc }
-                            ) {
-                                BadgedBox(badge = { if (selection.activeCount > 0) Badge { Text(selection.activeCount.toString()) } }) {
-                                    Icon(Icons.Default.Tune, contentDescription = null)
-                                }
-                            }
+                                badgeCount = selection.activeCount
+                            )
                         }
                         ActiveFilterChips(
                             filters = activeChips,
