@@ -39,7 +39,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -123,12 +123,12 @@ fun S38_UmDatabaseScreen(
             if (embedded) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = Dimens.SpaceSM), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.umdb_title), Modifier.weight(1f).padding(start = Dimens.SpaceSM), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    IconButton(onClick = { showHistory = true }) { Icon(Icons.Default.History, stringResource(R.string.umdb_history)) }
-                    IconButton(onClick = { showSettings = true }) { Icon(Icons.Default.Settings, stringResource(R.string.umdb_settings)) }
+                    ps.mgtik.hotspot.ui.designsystem.MgtikIconButton(icon = Icons.Default.History, contentDescription = stringResource(R.string.umdb_history), onClick = { showHistory = true })
+                    ps.mgtik.hotspot.ui.designsystem.MgtikIconButton(icon = Icons.Default.Settings, contentDescription = stringResource(R.string.umdb_settings), onClick = { showSettings = true })
                 }
             } else MgtikTopAppBar(
                 title = { Text(stringResource(R.string.umdb_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.umdb_back)) } },
+                navigationIcon = { ps.mgtik.hotspot.ui.designsystem.MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.umdb_back), onClick = onBack) },
                 actions = {
                     IconButton(onClick = { showHistory = true }) { Icon(Icons.Default.History, stringResource(R.string.umdb_history)) }
                     IconButton(onClick = { showSettings = true }) { Icon(Icons.Default.Settings, stringResource(R.string.umdb_settings)) }
@@ -290,7 +290,7 @@ private fun OverviewCard(s: DbBackupUiState, onRefresh: () -> Unit) {
                 }
                 IconButton(onClick = onRefresh, enabled = !s.probeLoading) { Icon(Icons.Default.Refresh, stringResource(R.string.umdb_refresh)) }
             }
-            if (s.probeLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (s.probeLoading) MgtikLinearProgress(Modifier.fillMaxWidth())
             if (probe != null) {
                 Metric(R.string.umdb_db_size, probe.info.sizeBytes?.let { Formatter.formatShortFileSize(ctx, it) } ?: "--")
                 Metric(R.string.umdb_free_disk, probe.info.freeDiskBytes?.let { Formatter.formatShortFileSize(ctx, it) } ?: "--")
@@ -332,8 +332,7 @@ private fun ProgressCard(a: OpProgress) {
         Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             Text(stringResource(opTypeRes(a.type)) + " · " + stringResource(stageRes(a.stage)), fontWeight = FontWeight.Bold)
             a.label?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-            if (a.total > 0) LinearProgressIndicator(progress = { (a.done.toFloat() / a.total.toFloat()).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
-            else LinearProgressIndicator(Modifier.fillMaxWidth())
+            MgtikLinearProgress(Modifier.fillMaxWidth(), if (a.total > 0) a.done.toFloat() / a.total.toFloat() else null)
         }
     }
 }
