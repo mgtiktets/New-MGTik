@@ -63,7 +63,12 @@ class CloudGenerationDataSource @Inject constructor(
         val docRef = executionCollection.document(executionId)
         firestore.runTransaction { transaction ->
             val snapshot = transaction.get(docRef)
-            val steps = snapshot.get("steps") as? List<Map<String, Any?>> ?: return@runTransaction
+            val steps = (snapshot.get("steps") as? List<*>)
+                ?.mapNotNull { raw ->
+                    val map = raw as? Map<*, *> ?: return@mapNotNull null
+                    if (map.keys.any { it !is String }) return@mapNotNull null
+                    map.entries.associate { (key, value) -> key as String to value }
+                } ?: return@runTransaction
             val updatedSteps = steps.map { step ->
                 if (step["step"] == stepName) {
                     step.toMutableMap().apply {
