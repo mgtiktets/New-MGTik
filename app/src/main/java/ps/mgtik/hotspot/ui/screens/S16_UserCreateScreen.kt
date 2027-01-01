@@ -182,7 +182,7 @@ private fun NormalUserForm(
             onValueChange = { password = it.filter { c -> !c.isWhitespace() } },
             label = stringResource(R.string.sub_form_password),
             error = if (passwordBad) stringResource(R.string.sub_err_password_invalid) else null,
-            trailingIcon = { TextButton(onClick = { password = generatePassword() }) { Text(stringResource(R.string.sub_form_generate_password)) } }
+            trailingIcon = { ps.mgtik.hotspot.ui.designsystem.MgtikButton(text = stringResource(R.string.sub_form_generate_password), onClick = { password = generatePassword() }, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text) }
         )
 
         ps.mgtik.hotspot.ui.designsystem.MgtikFormSection(
