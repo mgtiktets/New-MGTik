@@ -161,7 +161,6 @@ fun OperationsCenterScreen(
                 OpsTab.entries.forEachIndexed { i, t ->
                     val badge = when (t) {
                         OpsTab.DIAGNOSTICS -> ops.attentionIssues.size
-                        OpsTab.JOBS -> ops.jobs.count { it.needsAttention }
                         else -> 0
                     }
                     LeadingIconTab(selected = tabIndex == i, onClick = { tabIndex = i }, text = {
