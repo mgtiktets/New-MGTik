@@ -1000,7 +1000,7 @@ private fun SupportOverviewSection(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    if (ticket.unreadByAdmin > 0) Icons.Default.MarkUnreadChatAlt else Icons.Default.SupportAgent,
+                                    if (ticket.unreadByAdmin > 0) Icons.Default.Chat else Icons.Default.SupportAgent,
                                     contentDescription = null,
                                     tint = if (ticket.unreadByAdmin > 0) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
                                 )
