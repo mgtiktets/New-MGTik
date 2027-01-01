@@ -47,6 +47,7 @@ class MgtikApplication : Application(), Configuration.Provider {
     @Inject lateinit var auditRepository: Lazy<IAuditRepository>
     @Inject lateinit var authRepository: Lazy<IAuthRepository>
     @Inject lateinit var connectionNotifier: ps.mgtik.hotspot.data.notification.ConnectionNotifier
+    @Inject lateinit var deviceMonitorService: Lazy<ps.mgtik.hotspot.data.discovery.DeviceMonitorService>
     @Inject lateinit var supportNotifier: Lazy<ps.mgtik.hotspot.data.notification.SupportNotifier>
     @Inject lateinit var dbBackupScheduler: Lazy<ps.mgtik.hotspot.data.dbbackup.BackupScheduler>
     @Inject lateinit var cleanupScheduler: Lazy<ps.mgtik.hotspot.data.cleanup.schedule.CleanupScheduler>
@@ -91,8 +92,19 @@ class MgtikApplication : Application(), Configuration.Provider {
         // دورة حياة التطبيق: المراقبة نبض كل 10ث في المقدمة؛ في الخلفية تتوقف إلا إن كانت خدمة الاتصال الدائمة قائمة
         // (setBackgroundMonitoring) فتستمر، وتُستأنف بنبضة فورية
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onStart(owner: LifecycleOwner) = routerStateManager.setAppForeground(true)
-            override fun onStop(owner: LifecycleOwner) = routerStateManager.setAppForeground(false)
+            override fun onStart(owner: LifecycleOwner) {
+                routerStateManager.setAppForeground(true)
+                // مراقبة الأجهزة المسجّلة تعمل أثناء استخدام التطبيق حتى دون تفعيل الإشعار الدائم.
+                // الخدمة الدائمة تشارك الحلقة نفسها عند السماح لها بالعمل في الخلفية.
+                runCatching { deviceMonitorService.get().ensureStarted() }
+            }
+            override fun onStop(owner: LifecycleOwner) {
+                routerStateManager.setAppForeground(false)
+                // لا نوقف المراقبة إذا كانت خدمة الاتصال الدائمة قد تولّت استمرارها بالخلفية.
+                if (!ps.mgtik.hotspot.data.notification.ConnectionMonitorService.running) {
+                    runCatching { deviceMonitorService.get().stop() }
+                }
+            }
         })
         // ما تراكم أثناء إغلاق التطبيق يُنفَّذ الآن، والدورة الدورية شبكة أمان لما يتعطل لاحقاً
         // تهيئة WorkManager وقاعدته كانت على الخيط الرئيسي هنا؛ صارت في الخلفية
