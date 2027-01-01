@@ -124,7 +124,8 @@ data class DeviceUi(
     val remoteInterface: String? = null,
     val attachmentPort: String? = null,
     val attachmentSource: Proto? = null,
-    val linkDetail: String? = null
+    val linkDetail: String? = null,
+    val linkAgeMin: Int? = null
 ) {
     val displayName: String get() = name ?: hostname ?: model ?: ip ?: mac ?: id
     /** أعلى ثقة بين الحقول: للعرض المختصر فقط، لا تُستعمل لتأكيد حقل آخر. */
