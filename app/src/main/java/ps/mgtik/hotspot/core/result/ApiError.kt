@@ -214,7 +214,7 @@ data class ApiError(
                 else networkUnavailable(referenceId)
             is IOException -> networkUnavailable(referenceId)
             is SerializationException -> serializationError(e, referenceId)
-            is ResponseException -> httpError(e.response.status.value, e.localizedMessage, referenceId)
+            is ResponseException -> httpError(e.response.status.value, e.localizedMessage ?: e.message ?: "HTTP request failed", referenceId)
             else -> businessCodeOf(e)?.let { ApiError(code = it, message = it, retryable = false, referenceId = referenceId) }
                 ?: unexpectedClientError(e, referenceId)
         }
