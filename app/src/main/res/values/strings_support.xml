@@ -118,4 +118,9 @@
     <string name="support_summary_heading_um">ملخص بيانات المستخدم (يوزر مانجر)</string>
     <string name="support_summary_heading_hotspot">ملخص بيانات المستخدم (الهوتسبوت)</string>
     <string name="support_summary_no_hotspot_user">لم يُعثر على هذا المستخدم في الهوتسبوت على الراوتر</string>
+    <string name="support_overview_subtitle">عبء العمل المباشر وأهم الطلبات التي تحتاج متابعة</string>
+    <string name="support_overview_all">عرض الكل</string>
+    <string name="support_overview_waiting_admin">بانتظار الدعم</string>
+    <string name="support_overview_open_queue">فتح قائمة التذاكر</string>
+    <string name="support_overview_empty">لا توجد تذاكر مفتوحة تحتاج متابعة حالياً.</string>
 </resources>
