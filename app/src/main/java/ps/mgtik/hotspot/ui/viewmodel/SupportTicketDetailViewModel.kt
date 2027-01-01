@@ -41,6 +41,7 @@ data class SupportDetailUiState(
     val notFound: Boolean = false,
     val isSending: Boolean = false,
     val history: List<TicketHistoryEvent>? = null,
+    val historyLoading: Boolean = false,
     @StringRes val loadErrorResId: Int? = null,
     @StringRes val actionErrorResId: Int? = null
 ) {
@@ -103,7 +104,10 @@ class SupportTicketDetailViewModel @Inject constructor(
         viewModelScope.launch {
             messageLimit.flatMapLatest { limit ->
                 repository.observeMessages(ticketId, limit).map { limit to it }
-            }.catch { /* خطأ الرسائل لا يخفي بيانات التذكرة؛ تظهر القائمة فارغة مع خطأ التحميل أعلاه */ }
+            }.catch { e ->
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                _uiState.update { it.copy(actionErrorResId = ErrorTranslator.resIdOf(ApiError.mapThrowable(e))) }
+            }
                 .collect { (limit, list) ->
                     _uiState.update { it.copy(messages = list, messageLimit = limit, hasOlder = list.size >= limit) }
                 }
@@ -311,23 +315,26 @@ class SupportTicketDetailViewModel @Inject constructor(
         return SupportUserSummary.build(summaryLabels(R.string.support_summary_heading_um), data)
     }
 
+    /** يمنع النقرات المتزامنة على انتقال الحالة؛ كل انتقال يمر عبر قفل إجراءات الشاشة نفسه. */
     fun changeStatus(to: TicketStatus) {
         val t = _uiState.value.ticket ?: return
         if (!TicketLifecycle.canTransition(t.status, to)) return
-        viewModelScope.launch {
-            when (val r = repository.changeStatus(t, to)) {
-                is AppResult.Error -> _uiState.update { it.copy(actionErrorResId = ErrorTranslator.resIdOf(r.error)) }
-                else -> Unit
-            }
-        }
+        guarded({ repository.changeStatus(t, to) }) { }
     }
 
+    /** تحميل سجل واحد في كل مرة مع حالة تحميل واضحة، وإتاحة إعادة المحاولة بعد الفشل. */
     fun loadHistory() {
+        if (_uiState.value.historyLoading) return
+        _uiState.update { it.copy(historyLoading = true, actionErrorResId = null) }
         viewModelScope.launch {
-            when (val r = repository.history(ticketId)) {
-                is AppResult.Success -> _uiState.update { it.copy(history = r.data) }
-                is AppResult.Error -> _uiState.update { it.copy(history = emptyList(), actionErrorResId = ErrorTranslator.resIdOf(r.error)) }
-                AppResult.Loading -> Unit
+            try {
+                when (val r = repository.history(ticketId)) {
+                    is AppResult.Success -> _uiState.update { it.copy(history = r.data) }
+                    is AppResult.Error -> _uiState.update { it.copy(history = null, actionErrorResId = ErrorTranslator.resIdOf(r.error)) }
+                    AppResult.Loading -> Unit
+                }
+            } finally {
+                _uiState.update { it.copy(historyLoading = false) }
             }
         }
     }
