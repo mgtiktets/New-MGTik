@@ -49,6 +49,8 @@ import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress
 import ps.mgtik.hotspot.ui.designsystem.MgtikSearchField
 import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
+import ps.mgtik.hotspot.ui.designsystem.MgtikDropdownMenu
+import ps.mgtik.hotspot.ui.designsystem.MgtikDropdownMenuItem
 
 @Composable
 fun UmUsersScreen(
@@ -259,9 +261,9 @@ fun UmUsersScreen(
                     MgtikTextField(password, { password = it }, label = stringResource(R.string.um_users_password), visualTransformation = PasswordVisualTransformation())
                     Column {
                         MgtikButton(profile.ifBlank { stringResource(R.string.um_generate_profile) }, { profileMenu = true }, style = MgtikButtonStyle.Secondary)
-                        androidx.compose.material3.DropdownMenu(expanded = profileMenu, onDismissRequest = { profileMenu = false }) {
+                        MgtikDropdownMenu(expanded = profileMenu, onDismissRequest = { profileMenu = false }) {
                             state.profiles.forEach { p ->
-                                androidx.compose.material3.DropdownMenuItem(
+                                MgtikDropdownMenuItem(
                                     text = { Text(p.name) },
                                     onClick = { profile = p.name; profileMenu = false }
                                 )
