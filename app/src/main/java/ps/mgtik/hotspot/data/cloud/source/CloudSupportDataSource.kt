@@ -233,24 +233,24 @@ class CloudSupportDataSource @Inject constructor(
     suspend fun deleteTicket(ticketId: String): AppResult<Unit> = safeApiCall {
         requireAdminUid()
         val ref = tickets.document(ticketId)
-        deleteAll(ref.collection("messages"), strict = true)
-        deleteAll(ref.collection("history"), strict = false)
+        // لا نحذف المستند الأب إذا تعذّر تنظيف أي مجموعة فرعية؛ حذف الأب لا يحذف subcollections في Firestore.
+        deleteAll(ref.collection("messages"))
+        deleteAll(ref.collection("history"))
         withTimeoutOrNull(DELETE_WAIT_MS) { ref.delete().await() } ?: throw java.util.concurrent.TimeoutException("delete ticket")
     }
 
-    private suspend fun deleteAll(col: CollectionReference, strict: Boolean) {
+    private suspend fun deleteAll(col: CollectionReference) {
         repeat(MAX_DELETE_ROUNDS) {
-            val docs = try { col.limit(DELETE_PAGE.toLong()).get().await().documents }
-            catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Exception) { if (strict) throw e else return }
+            val docs = col.limit(DELETE_PAGE.toLong()).get().await().documents
             if (docs.isEmpty()) return
-            val b = firestore.batch()
-            docs.forEach { b.delete(it.reference) }
-            val ok = try { withTimeoutOrNull(DELETE_WAIT_MS) { b.commit().await() } != null }
-            catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Exception) { if (strict) throw e else return }
-            if (!ok) { if (strict) throw java.util.concurrent.TimeoutException("delete page") else return }
+            val batch = firestore.batch()
+            docs.forEach { batch.delete(it.reference) }
+            val committed = withTimeoutOrNull(DELETE_WAIT_MS) { batch.commit().await() }
+            if (committed == null) throw java.util.concurrent.TimeoutException("delete subcollection page")
         }
+        // لا نعتبر التنظيف ناجحاً لمجرد استنفاد عدد الدفعات؛ تحقّق من عدم بقاء مستندات.
+        val remaining = col.limit(1).get().await().documents
+        check(remaining.isEmpty()) { "Support subcollection cleanup limit reached" }
     }
 
     private suspend fun commit(batch: com.google.firebase.firestore.WriteBatch) {
