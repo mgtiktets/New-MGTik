@@ -667,13 +667,7 @@ private fun AboutSection(viewModel: SettingsViewModel, state: SettingsUiState) {
 
 @Composable
 private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
-    Card(
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(vertical = Dimens.SpaceSM, horizontal = Dimens.SpaceSM), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM), content = content)
-    }
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard(content = content)
 }
 
 @Composable
