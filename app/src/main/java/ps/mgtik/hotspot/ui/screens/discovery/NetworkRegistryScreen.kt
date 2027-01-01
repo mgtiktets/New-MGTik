@@ -64,9 +64,7 @@ fun NetworkRegistryScreen(modifier: Modifier = Modifier, vm: NetworkRegistryView
             Text(stringResource(R.string.nd_reg_monitor_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         item {
-            Button(onClick = vm::runDiscovery, enabled = ui.connected && !ui.running, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(if (ui.running) R.string.nd_reg_running else R.string.nd_reg_run))
-            }
+            MgtikButton(text = stringResource(if (ui.running) R.string.nd_reg_running else R.string.nd_reg_run), onClick = vm::runDiscovery, enabled = ui.connected && !ui.running, modifier = Modifier.fillMaxWidth(), loading = ui.running)
             when (val r = ui.lastRun) {
                 is DiscoveryOutcome.Finished -> Text(stringResource(R.string.nd_reg_result, r.devices, r.identifiedFully, r.partial, r.unknown), style = MaterialTheme.typography.bodySmall)
                 is DiscoveryOutcome.Failed -> Text(stringResource(R.string.nd_reg_failed, r.reason), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
