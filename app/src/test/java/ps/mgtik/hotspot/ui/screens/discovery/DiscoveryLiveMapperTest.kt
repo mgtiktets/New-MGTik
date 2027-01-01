@@ -30,7 +30,7 @@ class DiscoveryLiveMapperTest {
         assertEquals(NextStep.PROVIDE_SNMP, ui.next)
         assertEquals(listOf(Outcome.SKIPPED, Outcome.TIMEOUT, Outcome.AUTH_REJECTED), ui.attempts.map { it.outcome })
         assertTrue(ui.evidence.any { it.proto == Proto.OUI && it.status == EvStatus.CONFIRMED })
-        assertEquals(DiscoveryLiveMapper.ROUTER_ID, ui.parentId); assertEquals(Proto.BRIDGE_HOST, ui.linkSource); assertEquals(ConnState.ONLINE, ui.conn)
+        assertNull(ui.parentId); assertEquals(Proto.BRIDGE_HOST, ui.attachmentSource); assertEquals(ConnState.ONLINE, ui.conn)
     }
 
     @Test fun `never identified device is unknown and gets no invented attempts`() {
