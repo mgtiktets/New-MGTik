@@ -687,7 +687,7 @@ private fun RouterClockSection(link: RouterLinkState, clock: OverviewClockState,
         // الضبط الدائم للساعة مكانه NTP Client في مركز خدمات الشبكة؛ الزر أدناه تصحيح لمرة واحدة
         TextButton(onClick = onOpenNtp) { Text(stringResource(R.string.netsvc_ntp_setup)) }
         // حالة الضبط تُعرض فقط مع قراءة حيّة؛ لا حكم على بيانات قديمة
-        if (live && reading != null) {
+        if (live) {
             Spacer(modifier = Modifier.height(Dimens.SpaceSM))
             val (icon, color, text) = when (reading.health) {
                 RouterClockHealth.OK -> Triple(Icons.Default.CheckCircle, MaterialTheme.colorScheme.primary, stringResource(R.string.overview_clock_ok))
