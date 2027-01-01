@@ -315,14 +315,10 @@ private fun EmptyState(message: String) {
 
 @Composable
 private fun InvoiceCard(inv: Invoice, successColor: androidx.compose.ui.graphics.Color, onSelect: (Invoice) -> Unit) {
-    Card(
-        onClick = { onSelect(inv) },
-        shape = RoundedCornerShape(Dimens.RadiusMD),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard(
+        onClick = { onSelect(inv) }
     ) {
-        Row(modifier = Modifier.fillMaxWidth().padding(Dimens.SpaceLG), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column {
                 // رقم الفاتورة المقروء لا معرّف المستند الخام
                 Text(text = inv.invoiceNumber.ifBlank { inv.businessId }.ifBlank { stringResource(R.string.inv_no_number) }, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
@@ -345,14 +341,10 @@ private fun InvoiceCard(inv: Invoice, successColor: androidx.compose.ui.graphics
 
 @Composable
 private fun OrderCard(ord: Order, invoiceNumber: String, onSelect: (Order) -> Unit) {
-    Card(
-        onClick = { onSelect(ord) },
-        shape = RoundedCornerShape(Dimens.RadiusMD),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard(
+        onClick = { onSelect(ord) }
     ) {
-        Row(modifier = Modifier.fillMaxWidth().padding(Dimens.SpaceLG), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column {
                 Text(text = invoiceNumber.ifBlank { ord.id.takeLast(8) }, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                 Text(text = ord.ownerNameSnapshot, style = MaterialTheme.typography.bodySmall)
@@ -365,14 +357,10 @@ private fun OrderCard(ord: Order, invoiceNumber: String, onSelect: (Order) -> Un
 @Composable
 private fun SubscriptionCard(sub: Subscription, onClick: () -> Unit) {
     val currency = LocalCurrencySymbol.current
-    Card(
-        onClick = onClick,
-        shape = RoundedCornerShape(Dimens.RadiusMD),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard(
+        onClick = onClick
     ) {
-        Column(modifier = Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+        Column( verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(text = sub.customerName.ifBlank { sub.customerUsername }, fontWeight = FontWeight.Bold)
