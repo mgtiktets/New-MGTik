@@ -401,10 +401,10 @@ private fun PeriodSelector(
             )
             items(presets.size) { i ->
                 val (preset, label) = presets[i]
-                FilterChip(selected = selectedPreset == preset, onClick = { onPreset(preset) }, label = { Text(stringResource(label)) })
+                ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = selectedPreset == preset, onClick = { onPreset(preset) }, label = stringResource(label))
             }
             item {
-                FilterChip(selected = selectedPreset == null, onClick = { showPicker = true }, label = { Text(stringResource(R.string.reports_preset_custom)) })
+                ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = selectedPreset == null, onClick = { showPicker = true }, label = stringResource(R.string.reports_preset_custom))
             }
         }
     }
@@ -419,7 +419,8 @@ private fun PeriodSelector(
         DatePickerDialog(
             onDismissRequest = { showPicker = false },
             confirmButton = {
-                TextButton(
+                ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+                    text = stringResource(R.string.reports_picker_confirm),
                     enabled = pickerState.selectedStartDateMillis != null && pickerState.selectedEndDateMillis != null,
                     onClick = {
                         val start = pickerState.selectedStartDateMillis
@@ -431,9 +432,9 @@ private fun PeriodSelector(
                         }
                         showPicker = false
                     }
-                ) { Text(stringResource(R.string.reports_picker_confirm)) }
+                )
             },
-            dismissButton = { TextButton(onClick = { showPicker = false }) { Text(stringResource(R.string.common_cancel)) } }
+            dismissButton = { ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.common_cancel), { showPicker = false }, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text) }
         ) {
             DateRangePicker(state = pickerState, modifier = Modifier.height(500.dp))
         }
