@@ -78,14 +78,30 @@ internal object UmV6AssignmentSource {
     }
 
     /**
-     * لا يدعم هذا الجهاز `/console/inspect` (ERR_ROUTER_REJECTED)، ولا يوجد مسار
-     * إسناد مثبت في سجل الراوتر. لا نجرب user-profile بالتخمين كي لا نكرر أوامر مرفوضة.
-     * عند توفر مسار موثق يمكن إعادته هنا مع التحقق من حقول user/profile.
+     * اكتشاف آمن: إذا رفض الراوتر console/inspect نتوقف ولا نجرب مسارات تخمينية.
+     * عند نجاح الاكتشاف نجرب فقط القوائم الفرعية التي أعلنها الراوتر فعلياً.
      */
     private suspend fun locate(api: RouterApi, base: String, userPath: String, probes: List<String>): Found? {
         cached?.let { c ->
             val ttl = if (c.path != null) POSITIVE_TTL_MS else NEGATIVE_TTL_MS
             if (System.currentTimeMillis() - c.atMs < ttl) return c.takeIf { it.path != null }
+        }
+        val baseChildren = UmSchemaAudit.children(api, base.removePrefix("/").split('/'))
+            ?: return Found(null, null, System.currentTimeMillis()).also { cached = it }
+        val userChildren = UmSchemaAudit.children(api, userPath.removePrefix("/").split('/')).orEmpty()
+        val candidates = candidatePaths(base, userPath, baseChildren, userChildren)
+        for (path in candidates) for (key in USER_KEYS) for (probeUser in probes.take(MAX_PROBES)) {
+            val rows = try {
+                api.print(path, query = mapOf(key to probeUser))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                break
+            }
+            val attr = attribute(rows, probeUser)
+            if (attr.attributable && hasProfileField(rows)) {
+                return Found(path, key, System.currentTimeMillis()).also { cached = it }
+            }
         }
         return Found(null, null, System.currentTimeMillis()).also { cached = it }
     }
