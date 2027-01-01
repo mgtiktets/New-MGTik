@@ -437,7 +437,11 @@ internal abstract class BaseDialect : UserManDialect {
 
     private fun JsonObject.burstOf(dir: String) = UmBurstDir(
         rateKbps = UmUnits.parseRateKbps(string("rate-limit-burst-$dir")),
-        thresholdKbps = UmUnits.parseRateKbps(string("$burstThresholdPrefix-$dir")),
+        // نكتب الاسم القياسي في v6/v7، لكن نقرأ أيضاً التهجئة القديمة التي ظهرت في بعض صادرات v6.
+        thresholdKbps = UmUnits.parseRateKbps(
+            string("$burstThresholdPrefix-$dir")
+                ?: string("rate-limit-burst-treshold-$dir")
+        ),
         timeSeconds = UmUnits.parseDurationSeconds(string("rate-limit-burst-time-$dir"))?.takeIf { it > 0 } ?: 0L
     )
 
