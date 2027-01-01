@@ -980,6 +980,9 @@ private fun SupportOverviewSection(
                 SupportOverviewMetric(Modifier.weight(1f), stringResource(R.string.support_overview_waiting_admin), if (state.countsLoaded) pending.toString() else "—", MaterialTheme.colorScheme.error)
                 SupportOverviewMetric(Modifier.weight(1f), stringResource(R.string.support_status_waiting_customer), if (state.countsLoaded) counts.waitingCustomer.toString() else "—", MaterialTheme.colorScheme.tertiary)
             }
+            if (state.countsFailed) {
+                Text(stringResource(R.string.support_overview_counts_failed), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+            }
             when {
                 state.isLoading && state.loaded.isEmpty() -> LinearProgressIndicator(Modifier.fillMaxWidth())
                 state.loadErrorResId != null && state.loaded.isEmpty() -> {
