@@ -129,9 +129,10 @@ object DiscoveryLiveMapper {
         val sources = d.sources.split(",").toSet()
         val neighborInterface = ev.firstOrNull { it.source == "NEIGHBOR" && it.field == "SERVICES" && it.raw == "neighbor-interface" }?.value
         val remoteInterface = ev.firstOrNull { it.source == "NEIGHBOR" && it.field == "SERVICES" && it.raw == "remote-interface" }?.value
+        val neighborEvidenceAt = ev.firstOrNull { it.source == "NEIGHBOR" && it.field == "SERVICES" && it.raw == "neighbor-interface" }?.observedAt
         val discoveredBy = ev.firstOrNull { it.source == "NEIGHBOR" && it.field == "SERVICES" && it.raw == "discovered-by" }?.value
         val directNeighbor = "NEIGHBOR" in sources && !neighborInterface.isNullOrBlank()
-        val learnedBehindPort = "BRIDGE_HOST" in sources && !d.port.isNullOrBlank()
+        val learnedBehindPort = "BRIDGE_HOST" in sources && !d.port.isNullOrBlank() && d.presence == "PRESENT"
         return DeviceUi(
             id = d.deviceKey, name = d.userName, note = d.userNote, ip = d.primaryIp, mac = d.mac,
             macKind = if (macClass == MacClass.UNICAST_LOCAL) MacKind.LOCAL_RANDOM else MacKind.GLOBAL,
@@ -147,7 +148,8 @@ object DiscoveryLiveMapper {
             remoteInterface = remoteInterface,
             attachmentPort = d.port.takeIf { learnedBehindPort },
             attachmentSource = if (learnedBehindPort) Proto.BRIDGE_HOST else null,
-            linkDetail = discoveredBy
+            linkDetail = discoveredBy,
+            linkAgeMin = neighborEvidenceAt?.let { ageMin(now, it) }
         )
     }
 
