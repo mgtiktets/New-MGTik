@@ -159,8 +159,10 @@ class RouterConnectionManager @Inject constructor(
             if (ApiError.isRouterConnectivityCode(e.error.code)) dropApi(api)
             AppResult.Error(e.error)
         } catch (e: Exception) {
-            dropApi(api)
-            AppResult.Error(ApiError.mapThrowable(e))
+            val error = ApiError.mapThrowable(e)
+            // أخطاء التحويل/البيانات أو أخطاء التطبيق لا تعني موت المقبس؛ لا نقطع الجلسة بسببها.
+            if (ApiError.isRouterConnectivityCode(error.code)) dropApi(api)
+            AppResult.Error(error)
         }
     }
 
