@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.util.LocalCurrencySymbol
 import androidx.compose.foundation.layout.*
@@ -78,9 +80,7 @@ fun S21_HistoryScreen(
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.history_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = onBack)
                 },
                 actions = {
                     IconButton(onClick = { viewModel.exportToCsv() }, enabled = tab == 1 && !state.isExporting) {
@@ -120,9 +120,7 @@ fun S21_HistoryScreen(
                         leadingIcon = { Icon(Icons.Default.Search, null) },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
-                                IconButton(onClick = { viewModel.updateSearchQuery("") }) {
-                                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all))
-                                }
+                                MgtikIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { viewModel.updateSearchQuery("") })
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
