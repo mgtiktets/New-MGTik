@@ -83,13 +83,7 @@ fun S21_HistoryScreen(
                     MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = onBack)
                 },
                 actions = {
-                    IconButton(onClick = { viewModel.exportToCsv() }, enabled = tab == 1 && !state.isExporting) {
-                        if (state.isExporting) {
-                            MgtikSpinner(modifier = Modifier.size(Dimens.IconSizeMedium), strokeWidth = Dimens.SpaceXXS)
-                        } else {
-                            Icon(Icons.Default.Download, contentDescription = stringResource(R.string.action_export_csv))
-                        }
-                    }
+                    if (state.isExporting) MgtikSpinner(modifier = Modifier.size(Dimens.IconSizeMedium), strokeWidth = Dimens.SpaceXXS) else MgtikIconButton(icon = Icons.Default.Download, contentDescription = stringResource(R.string.action_export_csv), onClick = { viewModel.exportToCsv() }, enabled = tab == 1)
                 }
             )
         }
