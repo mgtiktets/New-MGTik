@@ -428,6 +428,10 @@ private fun UsersTab(
             badges = {
                 if (st != null) UserStatusBadge(st)
                 if (conn == HsConnection.ONLINE) ConnectionBadge(conn)
+                // شارات استباقية لكل مستخدم، بنفس قواعد العدّ والفلاتر في رأس الشاشة.
+                if (userMatchesStatus(u, T_NEW, ctx)) MgtikStatusChip(stringResource(R.string.hui_tpl_new), StatusTone.INFO)
+                if (userMatchesStatus(u, T_NEAR_EXPIRY, ctx)) MgtikStatusChip(stringResource(R.string.hui_tpl_near_expiry), StatusTone.WARNING)
+                if (userMatchesStatus(u, T_NEAR_DATA, ctx)) MgtikStatusChip(stringResource(R.string.hui_tpl_near_data), StatusTone.WARNING)
             },
             quickActions = { IconButton(onClick = { moreFor = u }) { Icon(Icons.Default.MoreVert, stringResource(R.string.hui_more_actions)) } }
         )
