@@ -1,6 +1,8 @@
 package ps.mgtik.hotspot.ui.screens
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikMono
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
 import ps.mgtik.hotspot.ui.theme.Dimens
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
 import android.content.Intent
@@ -14,12 +16,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -69,10 +69,13 @@ fun S35_ConnectionDiagnosticsScreen(viewModel: RouterStatusViewModel, onBack: ()
         ) {
             ConnectionStatusLines(status = status)
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM), modifier = Modifier.fillMaxWidth()) {
-                Button(onClick = viewModel::retry, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.router_action_retry_connection))
-                }
-                OutlinedButton(
+                MgtikButton(
+                    text = stringResource(R.string.router_action_retry_connection),
+                    onClick = viewModel::retry,
+                    modifier = Modifier.weight(1f)
+                )
+                MgtikButton(
+                    text = stringResource(R.string.conn_diag_export),
                     onClick = {
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
@@ -81,13 +84,17 @@ fun S35_ConnectionDiagnosticsScreen(viewModel: RouterStatusViewModel, onBack: ()
                         context.startActivity(Intent.createChooser(send, null))
                     },
                     enabled = log.isNotEmpty(),
-                    modifier = Modifier.weight(1f)
-                ) { Text(stringResource(R.string.conn_diag_export)) }
+                    modifier = Modifier.weight(1f),
+                    style = MgtikButtonStyle.Secondary
+                )
             }
             if (BuildConfig.DEBUG) {
-                OutlinedButton(onClick = { CrashReporting.testCrash() }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.conn_diag_test_crash))
-                }
+                MgtikButton(
+                    text = stringResource(R.string.conn_diag_test_crash),
+                    onClick = { CrashReporting.testCrash() },
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MgtikButtonStyle.Danger
+                )
             }
             if (log.isEmpty()) {
                 Text(stringResource(R.string.conn_diag_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
