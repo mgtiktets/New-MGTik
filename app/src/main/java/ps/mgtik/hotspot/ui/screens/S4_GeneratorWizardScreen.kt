@@ -2,6 +2,7 @@ package ps.mgtik.hotspot.ui.screens
 
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import ps.mgtik.hotspot.ui.util.LocalCurrencySymbol
 import androidx.compose.foundation.BorderStroke
@@ -24,7 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -340,7 +340,8 @@ fun S4_GeneratorWizardScreen(
 
         generationState.errorMessageResId?.let { FieldError(it) }
 
-        Button(
+        MgtikButton(
+            text = stringResource(R.string.gen_btn_confirm),
             onClick = {
                 val input = currentInput()
                 val violations = GenerationRules.validate(
@@ -353,14 +354,9 @@ fun S4_GeneratorWizardScreen(
                 else onStartGeneration(profile ?: Profile(), input) // يعرض أخطاء الحقول عبر الـ VM
             },
             enabled = !generationState.isSubmitting,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(Dimens.ButtonHeightLarge),
-            shape = RoundedCornerShape(Dimens.RadiusMD)
-        ) {
-            if (generationState.isSubmitting) MgtikSpinner(Modifier.size(Dimens.IconSizeLarge), strokeWidth = Dimens.SpaceXXS, color = MaterialTheme.colorScheme.onPrimary)
-            else Text(stringResource(R.string.gen_btn_confirm), fontWeight = FontWeight.Bold)
-        }
+            loading = generationState.isSubmitting,
+            modifier = Modifier.fillMaxWidth()
+        )
         Spacer(Modifier.height(Dimens.SpaceLG))
     }
     }
