@@ -111,6 +111,9 @@ fun S3_OverviewScreen(
     onOpenReports: () -> Unit = {},
     /** الزر العائم: يفتح طلبات الدعم الفني (S40). */
     onOpenSupport: () -> Unit = {},
+    /** بيانات قائمة الدعم الحية لإظهار أولوية العمل دون استعلام إضافي مستقل. */
+    supportTickets: ps.mgtik.hotspot.ui.viewmodel.SupportTicketsUiState = ps.mgtik.hotspot.ui.viewmodel.SupportTicketsUiState(),
+    onOpenSupportTicket: (String) -> Unit = {},
     // ── إجراءات سريعة (تفتح نموذج التنفيذ أو تستدعي العملية الفعلية) ──
     onCreateSingleUser: () -> Unit = {},
     onCreateMonthlySubscription: () -> Unit = {},
@@ -357,6 +360,15 @@ fun S3_OverviewScreen(
             // 2) ما الذي يحتاج انتباهك؟
             item(key = "attention") {
                 AttentionSection(verdict, findings, showAllFindings, { showAllFindings = !showAllFindings }, onFindingAction)
+            }
+
+            // مساحة عمل الدعم: مؤشرات فعلية من نفس مستمع التذاكر، مع فتح مباشر لأعلى التذاكر أولوية.
+            item(key = "support_overview") {
+                SupportOverviewSection(
+                    state = supportTickets,
+                    onOpenAll = onOpenSupport,
+                    onOpenTicket = onOpenSupportTicket
+                )
             }
 
             // 3) الآن (حي)
@@ -921,5 +933,118 @@ private fun SmartShortcuts(onSpeedTest: () -> Unit) {
                 leadingContent = { Icon(Icons.Default.Speed, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
             )
         }
+    }
+}
+
+
+/** لوحة دعم مختصرة: الأرقام من استعلامات counts، والصفوف من قائمة التذاكر الحية نفسها. */
+@Composable
+private fun SupportOverviewSection(
+    state: ps.mgtik.hotspot.ui.viewmodel.SupportTicketsUiState,
+    onOpenAll: () -> Unit,
+    onOpenTicket: (String) -> Unit
+) {
+    val counts = state.counts
+    val pending = counts.waitingAdmin
+    val recent = state.loaded
+        .filter { it.status != ps.mgtik.hotspot.domain.model.TicketStatus.CLOSED && it.status != ps.mgtik.hotspot.domain.model.TicketStatus.RESOLVED }
+        .sortedByDescending { it.lastMessageAt }
+        .take(3)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(Dimens.RadiusLG),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(
+            Modifier.padding(Dimens.SpaceLG),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.support_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        stringResource(R.string.support_overview_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (pending > 0) {
+                    Badge(containerColor = MaterialTheme.colorScheme.error) { Text(pending.toString()) }
+                }
+                TextButton(onClick = onOpenAll) { Text(stringResource(R.string.support_overview_all)) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+                SupportOverviewMetric(Modifier.weight(1f), stringResource(R.string.support_status_new), counts.new, MaterialTheme.colorScheme.primary)
+                SupportOverviewMetric(Modifier.weight(1f), stringResource(R.string.support_overview_waiting_admin), pending, MaterialTheme.colorScheme.error)
+                SupportOverviewMetric(Modifier.weight(1f), stringResource(R.string.support_status_waiting_customer), counts.waitingCustomer, MaterialTheme.colorScheme.tertiary)
+            }
+            when {
+                state.isLoading && state.loaded.isEmpty() -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                state.loadErrorResId != null && state.loaded.isEmpty() -> {
+                    Text(stringResource(state.loadErrorResId), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = onOpenAll) { Text(stringResource(R.string.support_overview_open_queue)) }
+                }
+                recent.isEmpty() -> Text(stringResource(R.string.support_overview_empty), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                else -> recent.forEach { ticket ->
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Row(
+                        Modifier.fillMaxWidth().clickable { onOpenTicket(ticket.id) }.padding(vertical = Dimens.SpaceXS),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = if (ticket.unreadByAdmin > 0) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    if (ticket.unreadByAdmin > 0) Icons.Default.MarkUnreadChatAlt else Icons.Default.SupportAgent,
+                                    contentDescription = null,
+                                    tint = if (ticket.unreadByAdmin > 0) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                            }
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                ticket.username.ifBlank { ticket.contact.ifBlank { ticket.shortId } },
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                ticket.lastMessagePreview.ifBlank { ticket.description },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(stringResource(ticketStatusRes(ticket.status)), style = MaterialTheme.typography.labelSmall)
+                            if (ticket.unreadByAdmin > 0) Badge { Text(ticket.unreadByAdmin.toString()) }
+                        }
+                    }
+                }
+            }
+            OutlinedButton(onClick = onOpenAll, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.Inbox, contentDescription = null)
+                Spacer(Modifier.width(Dimens.SpaceSM))
+                Text(stringResource(R.string.support_overview_open_queue))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SupportOverviewMetric(modifier: Modifier, label: String, value: Int, tint: Color) {
+    Column(
+        modifier.background(tint.copy(alpha = 0.09f), RoundedCornerShape(Dimens.RadiusMD)).padding(Dimens.SpaceSM),
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXXS)
+    ) {
+        Text(value.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tint)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
     }
 }
