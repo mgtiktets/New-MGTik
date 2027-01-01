@@ -18,14 +18,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
+import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -119,7 +119,7 @@ fun S55_DeviceAccessScreen(onBack: () -> Unit, onOpenUser: () -> Unit, viewModel
         )
     }) { padding ->
         LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (state.busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+            if (state.busy) item { MgtikLinearProgress(Modifier.fillMaxWidth()) }
             state.error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
             items(state.refused) { o ->
                 Text(o.target.key + ": " + refusalLabel(o.refusal!!), color = MaterialTheme.colorScheme.error)
@@ -141,7 +141,7 @@ fun S55_DeviceAccessScreen(onBack: () -> Unit, onOpenUser: () -> Unit, viewModel
                     Button(onClick = { manual = true }, enabled = !state.busy) { Text(stringResource(R.string.dac_manual)) }
                     TextButton(onClick = { viewModel.scan() }, enabled = !state.busy) { Text(stringResource(R.string.dac_scan)) }
                 }
-                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.dac_search)) }, singleLine = true)
+                ps.mgtik.hotspot.ui.designsystem.MgtikSearchField(query = query, onQueryChange = { query = it }, placeholder = stringResource(R.string.dac_search))
                 Picker(DeviceFilter.entries, filter, { stringResource(it.label) }) { filter = it; selected = emptySet() }
             }
             if (chosen.isNotEmpty()) item {
@@ -193,7 +193,7 @@ fun S55_DeviceAccessScreen(onBack: () -> Unit, onOpenUser: () -> Unit, viewModel
     }
     if (manual) ManualDialog({ manual = false }) { manual = false; blocking = listOf(it) }
     unblocking?.takeIf { it.isNotEmpty() }?.let { keys ->
-        AlertDialog(
+        MgtikAlertDialog(
             onDismissRequest = { unblocking = null },
             title = { Text(stringResource(R.string.dac_unblock)) },
             text = { Text(keys.joinToString("\n")) },
@@ -203,7 +203,7 @@ fun S55_DeviceAccessScreen(onBack: () -> Unit, onOpenUser: () -> Unit, viewModel
     }
     rows.firstOrNull { it.key == details }?.let { i ->
         var alias by remember(i.key) { mutableStateOf(i.alias.orEmpty()) }
-        AlertDialog(
+        MgtikAlertDialog(
             onDismissRequest = { details = null },
             title = { Text(i.title) },
             text = {
@@ -242,7 +242,7 @@ private fun BlockDialog(targets: List<BlockTarget>, initialReason: String, origi
     var note by remember { mutableStateOf("") }
     val list = services.lines().map { it.trim() }.filter { it.isNotEmpty() }
     val untilStamp = AccessRules.endOfDay(until)
-    AlertDialog(
+    MgtikAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(targets.singleOrNull()?.key ?: stringResource(R.string.teth_selected, targets.size)) },
         text = {
@@ -281,7 +281,7 @@ private fun BlockDialog(targets: List<BlockTarget>, initialReason: String, origi
 private fun ManualDialog(onDismiss: () -> Unit, onTarget: (BlockTarget) -> Unit) {
     var text by remember { mutableStateOf("") }
     val target = AccessRules.mac(text)?.let { BlockTarget(it, null) } ?: AccessRules.ip(text)?.let { BlockTarget(null, it) }
-    AlertDialog(
+    MgtikAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.dac_manual)) },
         text = { OutlinedTextField(text, { text = it }, label = { Text("MAC / IP") }, singleLine = true) },
