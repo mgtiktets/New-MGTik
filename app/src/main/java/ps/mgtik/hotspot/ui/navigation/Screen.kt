@@ -1,6 +1,7 @@
 package ps.mgtik.hotspot.ui.navigation
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.BarChart
@@ -41,7 +42,7 @@ sealed class Screen(
     object BillingDashboard : Screen("S7", "s7_billing_dashboard", "المالية والفوترة", Icons.Default.Payments, titleRes = R.string.nav_billing, iconOutlined = Icons.Outlined.AccountBalanceWallet)
     object OrdersList : Screen("S8", "s8_orders_list", "قائمة الطلبات", Icons.Default.Receipt)
     object OrderDetail : Screen("S9", "s9_order_detail", "تفاصيل الطلب", Icons.Default.Receipt)
-    object InvoicesList : Screen("S10", "s10_invoices_list", "قائمة الفواتير", Icons.Default.ReceiptLong)
+    object InvoicesList : Screen("S10", "s10_invoices_list", "قائمة الفواتير", Icons.AutoMirrored.Filled.ReceiptLong)
     object InvoiceDetail : Screen("S11", "s11_invoice_detail", "تفاصيل الفاتورة", Icons.Default.Description)
     
     // تصحيح المسميات حسب التكليف (البند 3-19)
@@ -62,7 +63,7 @@ sealed class Screen(
     object UmUsers : Screen("S4UM_USERS", "s4_um_users", "مستخدمو يوزر مانجر", Icons.Default.People)
     object UmArchive : Screen("S4UM_ARCHIVE", "s4_um_archive", "أرشيف يوزر مانجر", Icons.Default.Inventory2)
     object UmGenerate : Screen("S4UM_GENERATE", "s4_um_generate", "توليد يوزر مانجر", Icons.Default.ConfirmationNumber)
-    object Logs : Screen("S36", "s36_logs", "السجلات", Icons.Default.ManageSearch)
+    object Logs : Screen("S36", "s36_logs", "السجلات", Icons.AutoMirrored.Filled.ManageSearch)
     object UmCleanup : Screen("S37", "s37_um_cleanup", "تنظيف المستخدمين والسجلات", Icons.Default.DeleteSweep)
     object BackupCenter : Screen("S38", "s38_backup_center", "النسخ الاحتياطي والاستعادة", Icons.Default.Backup)
     object UmLimitations : Screen("S33", "s33_um_limitations", "قيود الاستخدام", Icons.Default.DataUsage)
@@ -94,7 +95,7 @@ sealed class Screen(
     object NotificationCenter : Screen("S20", "s20_notification_center", "مركز الإشعارات", Icons.Default.Notifications, isPhase2 = true)
     object HistoryBatches : Screen("S21", "s21_history_batches", "سجل الدفعات", Icons.Default.HistoryEdu, isPhase2 = true)
     object HistoricalUsersArchive : Screen("S22", "s22_historical_users_archive", "أرشيف المستخدمين", Icons.Default.Archive, isPhase2 = true)
-    object TemplatePicker : Screen("S23", "s23_template_picker", "قوالب الكروت", Icons.Default.ViewQuilt, isPhase2 = true)
+    object TemplatePicker : Screen("S23", "s23_template_picker", "قوالب الكروت", Icons.AutoMirrored.Filled.ViewQuilt, isPhase2 = true)
     object Settings : Screen("S24", "s24_settings", "الإعدادات", Icons.Default.Settings, isPhase2 = true, titleRes = R.string.nav_settings, iconOutlined = Icons.Outlined.Settings)
     object Reports : Screen("S25", "s25_reports", "التقارير", Icons.Default.Assessment, titleRes = R.string.nav_reports, iconOutlined = Icons.Outlined.BarChart)
 
