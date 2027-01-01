@@ -19,6 +19,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -145,21 +148,21 @@ private fun ExpandedPart(d: RegisteredItem, endpoints: List<Endpoint>, outages: 
         endpoints.forEach { e ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                 Text(e.label + (e.port?.let { " :$it" } ?: "") + if (!e.verified) " *" else "", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                if (e.kind == EndpointKind.WINBOX) OutlinedButton(onClick = {
+                if (e.kind == EndpointKind.WINBOX) MgtikButton(text = stringResource(R.string.nd_reg_open), style = MgtikButtonStyle.Secondary, onClick = {
                     (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("winbox", "${e.host}:${e.port}"))
                 }) { Text(stringResource(R.string.nd_reg_copy)) }
-                else if (e.url != null) OutlinedButton(onClick = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(e.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }) { Text(stringResource(R.string.nd_reg_open)) }
+                else if (e.url != null) MgtikButton(text = stringResource(R.string.nd_reg_open), style = MgtikButtonStyle.Secondary, onClick = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(e.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } })
             }
         }
-        TextButton(onClick = { vm.refreshAccess(d.key) }, enabled = !actionRunning) { Text(stringResource(R.string.nd_reg_refresh_access)) }
-        OutlinedTextField(name, { name = it }, singleLine = true, label = { Text(stringResource(R.string.nd_reg_name)) }, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(url, { url = it }, singleLine = true, label = { Text(stringResource(R.string.nd_reg_url)) }, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(notes, { notes = it }, label = { Text(stringResource(R.string.nd_reg_notes)) }, modifier = Modifier.fillMaxWidth())
+        MgtikButton(text = stringResource(R.string.nd_reg_refresh_access), onClick = { vm.refreshAccess(d.key) }, enabled = !actionRunning, style = MgtikButtonStyle.Text)
+        MgtikTextField(name, { name = it }, stringResource(R.string.nd_reg_name))
+        MgtikTextField(url, { url = it }, stringResource(R.string.nd_reg_url), keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri))
+        MgtikTextField(notes, { notes = it }, stringResource(R.string.nd_reg_notes), singleLine = false, minLines = 2)
         Row(verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.nd_reg_monitor), Modifier.weight(1f)); Switch(monitored, { monitored = it }) }
         Row(verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.nd_reg_critical), Modifier.weight(1f)); Switch(critical, { critical = it }) }
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             Button(onClick = { vm.save(d.key, name, null, critical, monitored, url, notes) }, enabled = !actionRunning) { Text(stringResource(R.string.nd_reg_save)) }
-            OutlinedButton(onClick = { vm.unregister(d.key) }, enabled = !actionRunning) { Text(stringResource(R.string.nd_reg_unregister)) }
+            MgtikButton(text = stringResource(R.string.nd_reg_unregister), onClick = { vm.unregister(d.key) }, enabled = !actionRunning, style = MgtikButtonStyle.Danger)
         }
         Text(stringResource(R.string.nd_reg_history), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         if (outages.isEmpty()) Text(stringResource(R.string.nd_reg_no_history), style = MaterialTheme.typography.bodySmall)
