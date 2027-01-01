@@ -1,5 +1,8 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import androidx.activity.compose.BackHandler
@@ -87,19 +90,13 @@ fun S18_ProfileCategoryScreen(
             MgtikTopAppBar(
                 title = { Text(selected?.let { it.nameAr.ifBlank { it.nameEn } } ?: stringResource(R.string.profile_cat_title)) },
                 navigationIcon = {
-                    IconButton(onClick = { if (selected != null) viewModel.closeCategoryDetail() else onBack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = { if (selected != null) viewModel.closeCategoryDetail() else onBack() })
                 },
                 actions = {
                     if (selected != null) {
-                        IconButton(onClick = { editing = selected }) {
-                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.profile_cat_action_edit))
-                        }
+                        MgtikIconButton(icon = Icons.Default.Edit, contentDescription = stringResource(R.string.profile_cat_action_edit), onClick = { editing = selected })
                     } else {
-                        IconButton(onClick = viewModel::openCreateCategoryDialog) {
-                            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.profile_cat_action_add))
-                        }
+                        MgtikIconButton(icon = Icons.Default.Add, contentDescription = stringResource(R.string.profile_cat_action_add), onClick = viewModel::openCreateCategoryDialog)
                     }
                 }
             )
@@ -153,9 +150,7 @@ fun S18_ProfileCategoryScreen(
                         label = { Text(stringResource(R.string.class_search_hint)) },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
-                                IconButton(onClick = { query = "" }) {
-                                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all))
-                                }
+                                MgtikIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { query = "" })
                             }
                         },
                         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(Dimens.RadiusMD)
@@ -418,9 +413,7 @@ private fun CategoryItemCard(
                 }
             }
             Box {
-                IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.profile_menu_actions))
-                }
+                MgtikIconButton(icon = Icons.Default.MoreVert, contentDescription = stringResource(R.string.profile_menu_actions), onClick = { menuOpen = true })
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(text = { Text(stringResource(R.string.profile_cat_action_edit)) }, onClick = { menuOpen = false; onEdit() })
                     if (category.status != CategoryStatus.ACTIVE) {
@@ -519,9 +512,7 @@ private fun CategoryDetail(
                     )
                 }
                 Switch(checked = r.active, onCheckedChange = { onToggle(r, it) }, enabled = !isSaving)
-                IconButton(onClick = { onDeleteRule(r) }, enabled = !isSaving) {
-                    Icon(Icons.Default.DeleteOutline, contentDescription = stringResource(R.string.profile_btn_delete), tint = MaterialTheme.colorScheme.error)
-                }
+                MgtikIconButton(icon = Icons.Default.DeleteOutline, contentDescription = stringResource(R.string.profile_btn_delete), onClick = { onDeleteRule(r) }, enabled = !isSaving, style = MgtikIconButtonStyle.Danger)
             }
         }
         if (!active) {
