@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.designsystem.MgtikButton
@@ -151,7 +153,7 @@ fun S4_GeneratorWizardScreen(
         topBar = {
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.gen_wizard_title)) },
-                navigationIcon = { androidx.compose.material3.IconButton(onClick = onBack) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, androidx.compose.ui.res.stringResource(ps.mgtik.hotspot.R.string.common_back)) } }
+                navigationIcon = { MgtikIconButton(icon = androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, contentDescription = androidx.compose.ui.res.stringResource(ps.mgtik.hotspot.R.string.common_back), onClick = onBack) }
             )
         }
     ) { innerPadding ->
