@@ -139,13 +139,8 @@ fun ConfidenceMeter(conf: Conf, modifier: Modifier = Modifier, showLabel: Boolea
 
 @Composable
 fun SectionCard(title: String, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard(modifier = modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 trailing?.invoke()
