@@ -2,14 +2,15 @@ package ps.mgtik.hotspot.ui.screens
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikEmptyStateWithAction
 import ps.mgtik.hotspot.ui.designsystem.MgtikOfflineBanner
+import ps.mgtik.hotspot.ui.designsystem.MgtikCard
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
 import ps.mgtik.hotspot.ui.designsystem.rememberIsOnline
-import androidx.compose.foundation.BorderStroke
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
@@ -103,12 +104,7 @@ fun S23_TemplatePickerScreen(
 
 @Composable
 private fun TemplateCard(template: RuntimeTemplate, isDefault: Boolean, onSetDefault: () -> Unit) {
-    Card(
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
-    ) {
+    MgtikCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(Dimens.SpaceMD)) {
             Box(
                 modifier = Modifier
@@ -125,18 +121,13 @@ private fun TemplateCard(template: RuntimeTemplate, isDefault: Boolean, onSetDef
             
             Spacer(modifier = Modifier.height(Dimens.SpaceSM))
             
-            Button(
+            MgtikButton(
+                text = stringResource(if (isDefault) R.string.template_is_default else R.string.template_adopt),
                 onClick = onSetDefault,
                 enabled = !isDefault,
                 modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(Dimens.SpaceNone),
-                shape = RoundedCornerShape(Dimens.RadiusSM)
-            ) {
-                Text(
-                    androidx.compose.ui.res.stringResource(if (isDefault) R.string.template_is_default else R.string.template_adopt),
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
+                style = MgtikButtonStyle.Secondary
+            )
         }
     }
 }
