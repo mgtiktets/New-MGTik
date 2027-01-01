@@ -519,29 +519,24 @@ private fun SubscriptionPaymentDialog(balanceMinor: Long, currency: String, onDi
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
                 Text(stringResource(R.string.sub_dialog_payment_balance, formatMoney(balanceMinor), currency), style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(
+                ps.mgtik.hotspot.ui.designsystem.MgtikTextField(
                     value = amountStr,
                     onValueChange = { new -> if (new.all { it.isDigit() || it == '.' } && new.count { it == '.' } <= 1) amountStr = new },
-                    label = { Text(stringResource(R.string.owner_dialog_amount_label)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(Dimens.RadiusMD),
-                    singleLine = true,
-                    isError = amountStr.isNotBlank() && !valid,
-                    supportingText = {
-                        when {
-                            exceeds -> Text(stringResource(R.string.sub_error_payment_exceeds))
-                            amountStr.isNotBlank() && parsed == null -> Text(stringResource(R.string.owner_error_amount_invalid))
-                        }
+                    label = stringResource(R.string.owner_dialog_amount_label),
+                    error = when {
+                        exceeds -> stringResource(R.string.sub_error_payment_exceeds)
+                        amountStr.isNotBlank() && parsed == null -> stringResource(R.string.owner_error_amount_invalid)
+                        else -> null
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done)
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                    FilterChip(selected = method == "cash", onClick = { method = "cash" }, label = { Text(stringResource(R.string.owner_method_cash)) })
-                    FilterChip(selected = method == "transfer", onClick = { method = "transfer" }, label = { Text(stringResource(R.string.owner_method_transfer)) })
+                    ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = method == "cash", onClick = { method = "cash" }, label = stringResource(R.string.owner_method_cash))
+                    ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = method == "transfer", onClick = { method = "transfer" }, label = stringResource(R.string.owner_method_transfer))
                 }
             }
         },
-        confirmButton = { Button(onClick = { parsed?.let { onConfirm(it, method) } }, enabled = valid) { Text(stringResource(R.string.owner_btn_confirm_save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_back)) } }
+        confirmButton = { ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.owner_btn_confirm_save), onClick = { parsed?.let { onConfirm(it, method) } }, enabled = valid) },
+        dismissButton = { ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.common_back), onClick = onDismiss, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text) }
     )
 }
