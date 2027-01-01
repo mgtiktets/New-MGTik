@@ -181,5 +181,4 @@
     <string name="crm_bulk_status_done">انتهى التنفيذ</string>
     <string name="crm_bulk_status_running">جارٍ تغيير الحالة…</string>
     <string name="crm_bulk_status_result_fmt">نجح %1$d · فشل %2$d · استُبعد %3$d</string>
-    <string name="crm_settings_moved">إعدادات رمز الدولة واسم الموظف وسلوك الدعم أصبحت في: الإعدادات ← الدعم الفني.</string>
 </resources>
