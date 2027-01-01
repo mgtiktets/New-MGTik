@@ -159,6 +159,24 @@ class NetworkDiscoveryService @Inject constructor(
         for (d in snap.merge.devices) rows += d.toEntity(byKey[d.key], storedByKey.getValue(d.key), now)
         for (p in previous) if (p.deviceKey !in current) storedByKey[p.deviceKey]?.let { s -> rows += p.copy(missingCount = s.missingCount, presence = s.presence.name, updatedAt = now) }
         dao.upsertDevices(rows)
+        // Refresh topology facts on every collection, even when fingerprinting is skipped by cooldown.
+        val topologyEvidence = snap.merge.devices.flatMap { device ->
+            buildList {
+                fun addNeighborFact(key: String, raw: String) {
+                    device.neighborInfo[key]?.takeIf { it.isNotBlank() }?.let { value ->
+                        add(NetEvidenceEntity(deviceKey = device.key, field = "SERVICES", source = "NEIGHBOR", value = value,
+                            status = "DIRECT", strength = 1.0, observedAt = now, raw = raw))
+                    }
+                }
+                addNeighborFact("interface", "neighbor-interface")
+                addNeighborFact("interface-name", "remote-interface")
+                addNeighborFact("discovered-by", "discovered-by")
+                addNeighborFact("age", "neighbor-age")
+                addNeighborFact("address6", "neighbor-address6")
+                addNeighborFact("system-caps-enabled", "system-caps-enabled")
+            }
+        }
+        dao.replaceNeighborTopologyEvidence(routerId, topologyEvidence)
         if (det.events.isNotEmpty()) dao.insertEvents(det.events.map { NetEventEntity(routerId = routerId, deviceKey = it.key, type = it.type.name, field = it.field, fromValue = it.from, toValue = it.to, at = it.at) })
 
         // سجلات Smart Logs والتنبيهات للتغيّرات الفعلية فقط. «الجولة الأولى» (لا أجهزة محفوظة قبلها) لا تنبّه بجهاز جديد
