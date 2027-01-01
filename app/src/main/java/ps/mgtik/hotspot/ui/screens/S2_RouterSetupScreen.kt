@@ -30,7 +30,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Circle
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Error
-import androidx.compose.material.icons.rounded.HelpCenter
+import androidx.compose.material.icons.automirrored.rounded.HelpCenter
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Pin
@@ -340,7 +340,7 @@ fun S2_RouterSetupScreen(
                 shape = RoundedCornerShape(Dimens.RadiusMD)
             ) {
                 Row(modifier = Modifier.padding(Dimens.SpaceLG), verticalAlignment = Alignment.Top) {
-                    Icon(Icons.Rounded.HelpCenter, null, tint = MaterialTheme.colorScheme.secondary)
+                    Icon(Icons.AutoMirrored.Rounded.HelpCenter, null, tint = MaterialTheme.colorScheme.secondary)
                     Spacer(modifier = Modifier.width(Dimens.SpaceMD))
                     Column {
                         Text(
