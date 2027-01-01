@@ -206,9 +206,10 @@ private fun ClassificationCard(c: ProfileClassification, linkedCount: Int, usage
         Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(c.nameAr.ifBlank { c.nameEn }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                AssistChip(onClick = onOpen, label = {
-                    Text(stringResource(if (c.status == CategoryStatus.ACTIVE) R.string.status_active else R.string.status_archived))
-                })
+                ps.mgtik.hotspot.ui.designsystem.MgtikStatusBadge(
+                    status = if (c.status == CategoryStatus.ACTIVE) ps.mgtik.hotspot.ui.designsystem.MgtikStatus.ACTIVE else ps.mgtik.hotspot.ui.designsystem.MgtikStatus.DISABLED,
+                    label = stringResource(if (c.status == CategoryStatus.ACTIVE) R.string.status_active else R.string.status_archived)
+                )
             }
             c.description?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             Text(stringResource(R.string.class_linked_count, linkedCount), style = MaterialTheme.typography.bodySmall)
