@@ -1,5 +1,8 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+
 import ps.mgtik.hotspot.ui.screens.modules.CenterHomeScreen
 import ps.mgtik.hotspot.ui.screens.modules.CenterGroup
 import ps.mgtik.hotspot.ui.screens.modules.CenterCard
@@ -99,11 +102,9 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, viewModel: ServicesPackagesVi
     } else Scaffold(topBar = {
         MgtikTopAppBar(
             title = { Text(stringResource(TABS.getOrElse(tab) { R.string.drawer_item_services_packages })) },
-            navigationIcon = { IconButton(onClick = { tab = NO_SECTION }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.umdb_back)) } },
+            navigationIcon = { MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.umdb_back), onClick = { tab = NO_SECTION }) },
             actions = {
-                IconButton(onClick = viewModel::refresh, enabled = !busy) {
-                    Icon(Icons.Default.Refresh, stringResource(R.string.net_refresh))
-                }
+                MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.net_refresh), onClick = viewModel::refresh, enabled = !busy)
             }
         )
     }) { padding ->
