@@ -28,6 +28,7 @@ import ps.mgtik.hotspot.ui.components.chips.StatusTone
 import ps.mgtik.hotspot.ui.designsystem.MgtikStatusBadge
 import ps.mgtik.hotspot.ui.designsystem.MgtikStatus
 import ps.mgtik.hotspot.ui.designsystem.MgtikCard
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
 
 /** عناصر عرض شاشات مركز البرودباند: إطار الشاشة، الحبات الملونة، البلاطات والصفوف. بلا أي منطق. */
 
@@ -75,8 +76,8 @@ internal fun BbScreen(onBack: () -> Unit, busy: Boolean, refresh: () -> Unit, co
     Scaffold(topBar = {
         MgtikTopAppBar(
             title = {},
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
-            actions = { IconButton(onClick = refresh, enabled = !busy) { Icon(Icons.Default.Refresh, "تحديث") } }
+            navigationIcon = { MgtikIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back), onBack) },
+            actions = { MgtikIconButton(Icons.Default.Refresh, "تحديث", refresh, enabled = !busy) }
         )
     }) { padding ->
         Column(
