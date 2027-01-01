@@ -19,6 +19,9 @@ internal class UserManV6Dialect(private val customer: String = "admin") : BaseDi
     // v6 لا يملك reset-counters-interval على Limitation (التصفير الدوري هناك بسكربت مجدول خارجي على /tool user-manager user reset-counters)
     override val supportsResetInterval = false
 
+    // RouterOS v6 legacy API spelling (documented/observed as "treshold", without the second h).
+    override val burstThresholdPrefix = "rate-limit-burst-treshold"
+
     private val base = "/tool/user-manager"
     private val user = "$base/user"
     private val profile = "$base/profile"
