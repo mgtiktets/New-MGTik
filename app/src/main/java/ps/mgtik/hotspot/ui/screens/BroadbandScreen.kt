@@ -497,6 +497,7 @@ private fun Confirm(text: String, onYes: () -> Unit, onNo: () -> Unit) {
     MgtikAlertDialog(onDismissRequest = onNo, title = { Text("تأكيد") }, text = { Text(text) },
         confirmButton = { MgtikButton(text = "تنفيذ", onClick = { onYes(); onNo() }) },
         dismissButton = { MgtikButton(text = "إلغاء", onClick = onNo, style = MgtikButtonStyle.Text) }
+    )
 }
 
 @Composable
@@ -843,10 +844,7 @@ private fun Detail(data: BroadbandData, name: String, state: BroadbandState, vm:
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     MgtikButton(text = if (a.disabled) "إعادة التفعيل" else "إيقاف الاشتراك", modifier = Modifier.fillMaxWidth(), enabled = !state.busy, style = MgtikButtonStyle.Secondary, onClick = { confirm = (if (a.disabled) "إعادة التفعيل؟" else "تعليق الاشتراك؟ يُعطَّل الحساب ويُفصل فوراً، ولا يعيده التجديد وحده.") to Op.Enable(name, a.disabled) })
                     MgtikButton(text = "فصل الجلسة", modifier = Modifier.fillMaxWidth(), enabled = !state.busy && sessions.isNotEmpty(), style = MgtikButtonStyle.Danger, onClick = { confirm = "فصل الاتصال؟" to Op.Disconnect(name) })
-                    if (manual) TextButton(enabled = !state.busy,
-                        onClick = { confirm = "حذف $name من الراوتر؟ تبقى بياناته في الأرشيف، ولا تُستعاد كلمة المرور." to Op.Delete(name) }) {
-                        Text("حذف الحساب", color = MaterialTheme.colorScheme.error)
-                    }
+                    if (manual) MgtikButton(text = "حذف الحساب", enabled = !state.busy, style = MgtikButtonStyle.Danger, onClick = { confirm = "حذف $name من الراوتر؟ تبقى بياناته في الأرشيف، ولا تُستعاد كلمة المرور." to Op.Delete(name) })
                     else if (linked != null) Text("الحساب مرتبط باشتراك؛ حذفه يتم من الاشتراك.", style = MaterialTheme.typography.bodySmall)
                 }
             }
