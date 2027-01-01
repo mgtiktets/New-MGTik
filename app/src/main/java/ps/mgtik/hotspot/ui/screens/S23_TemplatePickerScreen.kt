@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+
 import ps.mgtik.hotspot.ui.designsystem.MgtikEmptyStateWithAction
 import ps.mgtik.hotspot.ui.designsystem.MgtikOfflineBanner
 import ps.mgtik.hotspot.ui.designsystem.MgtikCard
@@ -48,14 +50,10 @@ fun S23_TemplatePickerScreen(
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.template_gallery_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                    }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back), onClick = onBack)
                 },
                 actions = {
-                    IconButton(onClick = { viewModel.syncTemplates() }, enabled = !state.isLoading) {
-                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.template_refresh))
-                    }
+                    MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.template_refresh), onClick = { viewModel.syncTemplates() }, enabled = !state.isLoading)
                 }
             )
         }
