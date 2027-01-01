@@ -123,7 +123,8 @@ class RouterConnectionManager @Inject constructor(
         } ?: run {
             // اتصال قائم وسليم حتى هذه العملية = بلغت سقفها الكلي لطولها (لا مشكلة اتصال): رسالة واضحة ولا إبلاغ للمراقب
             val connectionWasAlive = activeApi?.isUsable() == true && isLastConnectionHealthy
-            dropApi(null) // اتصال علق: يُغلق ليُعاد بناؤه في الطلب التالي
+            // لا نُسقط activeApi هنا بلا هوية: قد يكون طلب أحدث قد أنشأ جلسة جديدة بعد بدء هذه المهلة.
+            // الإلغاء التعاوني يوقف الطلب القديم، والطلب التالي يتحقق من صلاحية الاتصال قبل إعادة استخدامه.
             AppResult.Error(if (connectionWasAlive) ApiError.operationTimeout() else ApiError.timeout())
         }
         // فشل اتصال حقيقي أثناء عملية تشغيلية: نبلّغ المراقب المركزي ليتحقق فوراً (لا ينتظر دورته)
@@ -164,7 +165,8 @@ class RouterConnectionManager @Inject constructor(
             if (e.error.code != ApiError.CODE_ROUTER_OFFLINE) dropApi(null)
             return AppResult.Error(e.error)
         } catch (e: Exception) {
-            dropApi(null)
+            // فشل إنشاء الاتصال لا يملك حق إسقاط اتصال أحدث ربما أنشأه طلب متزامن بعد انتهاء هذه المحاولة.
+            // getOrConnect ينظف النقل القديم بنفسه قبل محاولة الفتح، وdropApi(api) أدناه يقيّد الإسقاط بهوية النقل.
             return AppResult.Error(ApiError.mapThrowable(e))
         }
 
