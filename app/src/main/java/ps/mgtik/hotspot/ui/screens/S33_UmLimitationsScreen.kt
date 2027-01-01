@@ -1,6 +1,8 @@
 package ps.mgtik.hotspot.ui.screens
 
 import ps.mgtik.hotspot.ui.theme.Dimens
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
@@ -131,12 +133,10 @@ fun S33_UmLimitationsScreen(
         topBar = {
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.um_limitations_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } },
+                navigationIcon = { MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back), onClick = onBack) },
                 actions = {
-                    IconButton(onClick = viewModel::refresh, enabled = !state.busy) {
-                        if (state.busy) MgtikSpinner(Modifier.padding(Dimens.SpaceXS), strokeWidth = Dimens.SpaceXXS) else Icon(Icons.Default.Refresh, null)
-                    }
-                    IconButton(onClick = { dialog = LimDialog.Create }, enabled = overview != null && !state.busy) { Icon(Icons.Default.Add, stringResource(R.string.um_btn_new)) }
+                    if (state.busy) MgtikSpinner(Modifier.padding(Dimens.SpaceXS), strokeWidth = Dimens.SpaceXXS) else MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.common_refresh), onClick = viewModel::refresh, enabled = !state.busy)
+                    MgtikIconButton(icon = Icons.Default.Add, contentDescription = stringResource(R.string.um_btn_new), onClick = { dialog = LimDialog.Create }, enabled = overview != null && !state.busy)
                 }
             )
         },
@@ -157,9 +157,7 @@ fun S33_UmLimitationsScreen(
                         label = { Text(stringResource(R.string.um_search)) },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
-                                IconButton(onClick = { query = "" }) {
-                                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all))
-                                }
+                                MgtikIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { query = "" })
                             }
                         },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.SpaceLG)
@@ -296,12 +294,12 @@ private fun LimitationCard(
             Text("${stringResource(R.string.um_section_packages)}: ${usage.packages.joinToString().ifBlank { stringResource(R.string.um_none) }}", style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.um_count_users, usage.users.size), style = MaterialTheme.typography.bodySmall)
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceNone)) {
-                IconButton(onClick = onEdit, enabled = !busy) { Icon(Icons.Default.Edit, stringResource(R.string.um_btn_edit)) }
-                IconButton(onClick = onClone, enabled = !busy) { Icon(Icons.Default.ContentCopy, stringResource(R.string.um_btn_clone)) }
-                IconButton(onClick = onRename, enabled = !busy) { Icon(Icons.Default.DriveFileRenameOutline, stringResource(R.string.um_btn_rename)) }
-                IconButton(onClick = onHistory) { Icon(Icons.Default.History, stringResource(R.string.um_btn_history)) }
-                if (origin == ComponentOrigin.EXTERNAL) IconButton(onClick = onImport, enabled = !busy) { Icon(Icons.Default.FileDownload, stringResource(R.string.um_btn_import)) }
-                IconButton(onClick = onDelete, enabled = !busy) { Icon(Icons.Default.Delete, stringResource(R.string.um_btn_delete), tint = MaterialTheme.colorScheme.error) }
+                MgtikIconButton(icon = Icons.Default.Edit, contentDescription = stringResource(R.string.um_btn_edit), onClick = onEdit, enabled = !busy)
+                MgtikIconButton(icon = Icons.Default.ContentCopy, contentDescription = stringResource(R.string.um_btn_clone), onClick = onClone, enabled = !busy)
+                MgtikIconButton(icon = Icons.Default.DriveFileRenameOutline, contentDescription = stringResource(R.string.um_btn_rename), onClick = onRename, enabled = !busy)
+                MgtikIconButton(icon = Icons.Default.History, contentDescription = stringResource(R.string.um_btn_history), onClick = onHistory)
+                if (origin == ComponentOrigin.EXTERNAL) MgtikIconButton(icon = Icons.Default.FileDownload, contentDescription = stringResource(R.string.um_btn_import), onClick = onImport, enabled = !busy)
+                MgtikIconButton(icon = Icons.Default.Delete, contentDescription = stringResource(R.string.um_btn_delete), onClick = onDelete, enabled = !busy, style = MgtikIconButtonStyle.Danger)
             }
         }
     }
