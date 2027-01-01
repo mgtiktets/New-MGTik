@@ -57,7 +57,9 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.CircularProgressIndicator
+import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
+import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
+import ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -155,7 +157,7 @@ fun S51_SwitchManagerScreen(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         device?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f)) }
                         TextButton(onClick = viewModel::refresh, enabled = !state.loading) {
-                            if (state.loading) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                            if (state.loading) MgtikSpinner(Modifier.size(16.dp), strokeWidth = 2.dp)
                             else Text(stringResource(R.string.net_refresh))
                         }
                     }
@@ -170,7 +172,7 @@ fun S51_SwitchManagerScreen(
             title = { Text(stringResource(swSectionTitle(tab))) },
             navigationIcon = { MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.umdb_back), onClick = { tab = -1 }) },
             actions = {
-                if (state.loading) CircularProgressIndicator()
+                if (state.loading) MgtikSpinner()
                 else MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.net_refresh), onClick = viewModel::refresh)
             }
         )
@@ -186,10 +188,11 @@ fun S51_SwitchManagerScreen(
                 )
             }
             state.error?.let { Text(it, Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.error) }
-            if (tab in setOf(1, 2, 3, 4, 5, 6, 7, 8)) OutlinedTextField(
-                value = search, onValueChange = { search = it }, singleLine = true,
-                label = { Text(stringResource(R.string.sw_search)) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            if (tab in setOf(1, 2, 3, 4, 5, 6, 7, 8)) ps.mgtik.hotspot.ui.designsystem.MgtikSearchField(
+                query = search,
+                onQueryChange = { search = it },
+                placeholder = stringResource(R.string.sw_search),
+                modifier = Modifier.padding(horizontal = 16.dp)
             )
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // التوثيق والسجل من القاعدة المحلية: متاحان دون اتصال
@@ -370,19 +373,19 @@ private fun ChangeDialog(pending: PendingChange, onDismiss: () -> Unit, onConfir
     val check = pending.check
     // التعطيل لا يُعرض تأكيده إلا بعد فحص يثبت أن المنفذ خارج مسار الإدارة
     val allowed = pending.kind != ChangeKind.DISABLE || (check != null && check.pathKnown && !check.isManagement)
-    AlertDialog(
+    MgtikAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("${stringResource(changeText(pending.kind))} · ${pending.port.name}") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when (pending.kind) {
                     ChangeKind.COMMENT -> {
-                        OutlinedTextField(comment, { comment = it }, label = { Text(stringResource(R.string.sw_comment)) }, modifier = Modifier.fillMaxWidth())
+                        ps.mgtik.hotspot.ui.designsystem.MgtikTextField(value = comment, onValueChange = { comment = it }, label = stringResource(R.string.sw_comment), singleLine = false, minLines = 2)
                         Text(stringResource(R.string.sw_comment_note), style = MaterialTheme.typography.bodySmall)
                     }
                     ChangeKind.ENABLE -> Text(stringResource(R.string.sw_enable_warning))
                     ChangeKind.DISABLE -> when {
-                        check == null -> CircularProgressIndicator()
+                        check == null -> MgtikSpinner()
                         !check.pathKnown -> Text(stringResource(R.string.sw_refuse_path_unknown), color = MaterialTheme.colorScheme.error)
                         check.isManagement -> Text(stringResource(R.string.sw_refuse_management), color = MaterialTheme.colorScheme.error)
                         else -> {
@@ -408,7 +411,7 @@ private fun ResultDialog(result: ChangeResult, onDismiss: () -> Unit) {
         is SwitchControl.Outcome.Refused -> reasonText(o.reason) to o.detail
         is SwitchControl.Outcome.Lost -> (if (o.guarded) R.string.sw_lost_guarded else R.string.sw_lost) to o.detail
     }
-    AlertDialog(
+    MgtikAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("${stringResource(changeText(result.kind))} · ${result.port}") },
         text = { Text(listOf(stringResource(message), detail).filter { it.isNotEmpty() }.joinToString("\n")) },
@@ -453,30 +456,27 @@ private fun DocDialog(
     onSave: (PortDoc) -> Unit
 ) {
     var doc by remember(initial) { mutableStateOf(initial) }
-    AlertDialog(
+    MgtikAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(initial.port) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 PortDoc.Field.entries.forEach { field ->
-                    OutlinedTextField(
+                    ps.mgtik.hotspot.ui.designsystem.MgtikTextField(
                         value = doc.value(field),
                         onValueChange = { doc = doc.with(field, it) },
-                        label = { Text(stringResource(fieldText(field))) },
+                        label = stringResource(fieldText(field)),
                         singleLine = field != PortDoc.Field.NOTES,
-                        modifier = Modifier.fillMaxWidth()
+                        minLines = if (field == PortDoc.Field.NOTES) 3 else 1
                     )
                 }
             }
         },
         confirmButton = {
-            TextButton(enabled = !saving, onClick = { onSave(doc) }) {
-                if (saving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                else Text(stringResource(R.string.sw_save))
-            }
+            ps.mgtik.hotspot.ui.designsystem.MgtikButton(text = stringResource(R.string.sw_save), onClick = { onSave(doc) }, enabled = !saving, loading = saving)
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(stringResource(R.string.net_cancel)) } }
+        dismissButton = { ps.mgtik.hotspot.ui.designsystem.MgtikButton(text = stringResource(R.string.net_cancel), onClick = onDismiss, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text, enabled = !saving) }
     )
 }
 
