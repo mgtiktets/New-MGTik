@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+
 import ps.mgtik.hotspot.ui.util.LocalCurrencySymbol
 import androidx.compose.foundation.BorderStroke
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
@@ -123,9 +125,7 @@ fun S12_OwnerDirectoryScreen(
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.owner_directory_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = onBack)
                 }
             )
         },
@@ -182,9 +182,7 @@ fun S12_OwnerDirectoryScreen(
                             leadingIcon = { Icon(Icons.Default.Search, null) },
                             trailingIcon = {
                                 if (state.searchQuery.isNotEmpty()) {
-                                    IconButton(onClick = { onSearchQueryChanged("") }) {
-                                        Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.ds_filter_clear_all))
-                                    }
+                                    MgtikIconButton(icon = Icons.Default.Clear, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { onSearchQueryChanged("") })
                                 }
                             },
                             singleLine = true,
