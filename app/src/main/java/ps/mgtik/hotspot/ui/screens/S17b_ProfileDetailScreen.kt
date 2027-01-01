@@ -4,6 +4,7 @@ import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import ps.mgtik.hotspot.ui.designsystem.MgtikButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
+import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -454,21 +455,19 @@ private fun AdminEditDialog(profile: Profile, state: ProfilesUiState, vm: Profil
         title = { Text(stringResource(R.string.profile_detail_edit_admin_title), fontWeight = FontWeight.Bold) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
-                OutlinedTextField(
-                    value = nameAr, onValueChange = { nameAr = it }, singleLine = true, enabled = !busy,
-                    label = { Text(stringResource(R.string.profile_field_ar_name)) },
-                    isError = err != null, supportingText = err?.let { { Text(it) } },
-                    shape = RoundedCornerShape(Dimens.RadiusMD), modifier = Modifier.fillMaxWidth()
+                MgtikTextField(
+                    value = nameAr, onValueChange = { nameAr = it },
+                    label = stringResource(R.string.profile_field_ar_name),
+                    error = err, enabled = !busy
                 )
-                OutlinedTextField(
-                    value = nameEn, onValueChange = { nameEn = it }, singleLine = true, enabled = !busy,
-                    label = { Text(stringResource(R.string.profile_field_en_name)) },
-                    shape = RoundedCornerShape(Dimens.RadiusMD), modifier = Modifier.fillMaxWidth()
+                MgtikTextField(
+                    value = nameEn, onValueChange = { nameEn = it },
+                    label = stringResource(R.string.profile_field_en_name), enabled = !busy
                 )
-                OutlinedTextField(
-                    value = desc, onValueChange = { desc = it }, enabled = !busy, minLines = 2,
-                    label = { Text(stringResource(R.string.profile_detail_description)) },
-                    shape = RoundedCornerShape(Dimens.RadiusMD), modifier = Modifier.fillMaxWidth()
+                MgtikTextField(
+                    value = desc, onValueChange = { desc = it },
+                    label = stringResource(R.string.profile_detail_description),
+                    enabled = !busy, singleLine = false, minLines = 2
                 )
                 OptionalDropdownField(
                     label = stringResource(R.string.profile_field_category),
@@ -491,12 +490,13 @@ private fun AdminEditDialog(profile: Profile, state: ProfilesUiState, vm: Profil
             }
         },
         confirmButton = {
-            TextButton(
-                enabled = !busy,
+            MgtikButton(
+                text = stringResource(R.string.action_save),
+                enabled = !busy, loading = busy,
                 onClick = { vm.saveAdminSection(profile, ProfileDetailRules.AdminInput(nameAr, nameEn, desc, categoryId, classKey)) }
-            ) { Text(stringResource(R.string.action_save)) }
+            )
         },
-        dismissButton = { TextButton(onClick = { vm.closeSection() }, enabled = !busy) { Text(stringResource(R.string.common_cancel)) } }
+        dismissButton = { MgtikButton(stringResource(R.string.common_cancel), { vm.closeSection() }, enabled = !busy, style = MgtikButtonStyle.Text) }
     )
 }
 
