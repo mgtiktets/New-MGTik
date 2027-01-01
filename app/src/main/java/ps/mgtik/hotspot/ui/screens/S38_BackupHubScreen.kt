@@ -2,6 +2,9 @@
 
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
@@ -110,8 +113,8 @@ fun S38_BackupHubScreen(
         topBar = {
             MgtikTopAppBar(
                 title = { Text(stringResource(page?.title ?: R.string.rb_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.umdb_back)) } },
-                actions = { IconButton(onClick = viewModel::refresh, enabled = !s.loading) { Icon(Icons.Default.Refresh, stringResource(R.string.umdb_refresh)) } }
+                navigationIcon = { MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.umdb_back), onClick = onBack) },
+                actions = { MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.umdb_refresh), onClick = viewModel::refresh, enabled = !s.loading) }
             )
         },
         snackbarHost = { SnackbarHost(snackbar) }
