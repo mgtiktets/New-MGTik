@@ -70,6 +70,9 @@ private class FakeRouterApi : RouterApi {
 
 class UserManDialectTest {
 
+    /** لا تشارك اختبارات اللهجة ذاكرة اكتشاف مسارات RouterOS بين راوترات وهمية مستقلة. */
+    @org.junit.Before fun resetV6AssignmentDiscovery() = UmV6AssignmentSource.invalidate()
+
     private val spec = UmPackageSpec(
         name = "gold-1m", rxKbps = 512, txKbps = 1024, sharedUsers = 2,
         uptimeSeconds = 7_200, transferBytes = 1_073_741_824L, validitySeconds = 86_400
