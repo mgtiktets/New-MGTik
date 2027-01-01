@@ -5,6 +5,7 @@ import ps.mgtik.hotspot.ui.designsystem.MgtikStatusBadge
 import ps.mgtik.hotspot.ui.designsystem.MgtikStatus
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
+import ps.mgtik.hotspot.ui.components.indicators.MgtikProgressIndicator
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import ps.mgtik.hotspot.ui.util.LocalCurrencySymbol
 import androidx.annotation.StringRes
