@@ -122,7 +122,7 @@ object DeviceMerger {
             sources = recs.map { it.source }.toCollection(LinkedHashSet()),
             leaseActive = lease.firstNotNullOfOrNull { it.active },
             arpComplete = arp.firstNotNullOfOrNull { it.active },
-            neighborInfo = nbr.firstOrNull()?.extra.orEmpty(),
+            neighborInfo = nbr.fold(LinkedHashMap<String, String>()) { acc, record -> acc.apply { putAll(record.extra) } },
             ipConflict = ips.any { it in conflictIps }
         )
     }
