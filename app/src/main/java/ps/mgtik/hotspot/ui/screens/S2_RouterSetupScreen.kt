@@ -579,15 +579,8 @@ fun S2_RouterSetupScreen(
 
             // خطوات الفحص ونتيجته
             if (state.isTesting || state.testResult != null) {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shape = RoundedCornerShape(Dimens.RadiusMD)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(Dimens.SpaceLG),
-                        verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)
-                    ) {
+                ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                         state.testSteps.forEach { step ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 when (step.status) {
