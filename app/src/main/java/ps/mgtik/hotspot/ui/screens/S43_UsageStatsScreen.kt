@@ -2,6 +2,9 @@
 
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -89,10 +92,10 @@ fun S43_UsageStatsScreen(onBack: () -> Unit, viewModel: UsageStatsViewModel = hi
         topBar = {
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.usage_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.umdb_back)) } },
+                navigationIcon = { MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.umdb_back), onClick = onBack) },
                 actions = {
                     if (state.refreshing) CircularProgressIndicator(Modifier.size(24.dp).padding(end = 4.dp), strokeWidth = 2.dp)
-                    else IconButton(onClick = viewModel::refresh) { Icon(Icons.Default.Refresh, stringResource(R.string.usage_refresh)) }
+                    else MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.usage_refresh), onClick = viewModel::refresh)
                 }
             )
         }
@@ -146,12 +149,12 @@ private fun MetricChips(current: UsageMetric, onSelect: (UsageMetric) -> Unit) {
 @Composable
 private fun MonthNavigator(state: UsageStatsUiState, onPrev: () -> Unit, onNext: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        IconButton(onClick = onPrev) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.usage_prev_month)) }
+        MgtikIconButton(icon = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.usage_prev_month), onClick = onPrev)
         Text(
             state.month.month.getDisplayName(TextStyle.FULL, Locale.getDefault()) + " " + state.month.year,
             style = MaterialTheme.typography.titleSmall
         )
-        IconButton(onClick = onNext, enabled = state.canGoNextMonth) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.usage_next_month)) }
+        MgtikIconButton(icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.usage_next_month), onClick = onNext, enabled = state.canGoNextMonth)
     }
 }
 
