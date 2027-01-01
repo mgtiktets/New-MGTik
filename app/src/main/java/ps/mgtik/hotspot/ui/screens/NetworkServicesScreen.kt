@@ -201,7 +201,7 @@ fun NetworkServicesScreen(
         }) { padding ->
             Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(Dimens.SpaceLG),
                 verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
-                if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (state.busy) ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress(Modifier.fillMaxWidth())
                 state.message?.let { CenterBanner(it) }
                 if (data == null) OutlinedButton(onClick = { viewModel.refresh() }, enabled = !state.busy) { Text("إعادة القراءة") }
                 state.log.firstOrNull { it.id == state.lastUndoable && it.undo != NetworkChangeLog.Undo.DONE }?.let { entry ->
@@ -210,7 +210,7 @@ fun NetworkServicesScreen(
                 if (data != null) {
                     val status = data.report.statuses.getValue(service)
                     Header(service, status, state.busy, onWizard = { viewModel.clearMessage(); wizard = service.name }, onTest = { viewModel.test(service) })
-                    if (state.testService == service && state.testLines.isNotEmpty()) Card(Modifier.fillMaxWidth()) {
+                    if (state.testService == service && state.testLines.isNotEmpty()) ps.mgtik.hotspot.ui.designsystem.MgtikCard(modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(Dimens.SpaceMD), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
                             Text("نتيجة الاختبار", style = MaterialTheme.typography.titleSmall)
                             state.testLines.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
@@ -301,7 +301,7 @@ private fun Issues(list: List<NetworkServices.Issue>) {
 private fun Preview(pending: PendingChange, onConfirm: () -> Unit, onCancel: () -> Unit) {
     val plan = pending.plan
     var acknowledged by remember(pending) { mutableStateOf(false) }
-    AlertDialog(
+    ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(
         onDismissRequest = onCancel,
         title = { Text("معاينة: ${pending.title}") },
         text = {
@@ -368,19 +368,19 @@ private fun LogScreen(state: NetServicesState, viewModel: NetworkServicesViewMod
         LazyColumn(Modifier.padding(padding).fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (state.busy) ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress(Modifier.fillMaxWidth())
                     (state.message ?: exported)?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
                     NetField("بحث", query) { query = it }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("الكل", "فاشلة", "قابلة للتراجع").forEach {
-                            FilterChip(selected = filter == it, onClick = { filter = it }, label = { Text(it) })
+                            ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = filter == it, onClick = { filter = it }, label = it)
                         }
                     }
                     if (shown.isEmpty()) Text("لا عمليات")
                 }
             }
             items(shown, key = { it.id }) { e ->
-                Card(onClick = { open = if (open == e.id) null else e.id }, modifier = Modifier.fillMaxWidth()) {
+                ps.mgtik.hotspot.ui.designsystem.MgtikCard(onClick = { open = if (open == e.id) null else e.id }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp)) {
                         Text("${status(e)} · ${e.title}", style = MaterialTheme.typography.titleSmall)
                         Text("${time(e.atMs)} · ${e.host}" + if (e.undo == NetworkChangeLog.Undo.DONE) " · تم التراجع" else "",
@@ -438,7 +438,7 @@ private fun RouterAccessScreen(data: ps.mgtik.hotspot.data.network.NetServicesDa
         var address by rememberSaveable(editing) { mutableStateOf(row["address"].orEmpty()) }
         val name = row["name"].orEmpty()
         val suggestedNetwork = remember(editing, data?.tables) { suggestedPrivateNetwork(data?.tables.orEmpty()) }
-        AlertDialog(onDismissRequest = { editing = null }, title = { Text("معالج " + name.uppercase()) },
+        ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(onDismissRequest = { editing = null }, title = { Text("معالج " + name.uppercase()) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                     Text(if (name == "ftp") "FTP لإدارة ملفات الراوتر فقط. لا تستخدمه عبر الإنترنت؛ الأفضل SFTP عبر SSH. شغّله فقط داخل شبكة خاصة أو VPN." else if (name == "winbox") "Winbox يمنح صلاحية إدارة واسعة. احصر الوصول في شبكة الإدارة أو VPN." else if (name == "ssh") "SSH اتصال مشفر. اسمح فقط لشبكة الإدارة، واستخدم بيانات دخول قوية." else "حدد المنفذ وشبكة الإدارة المسموح لها. لن يضيف المعالج قاعدة Firewall أو يفتح الخدمة على الإنترنت.", style = MaterialTheme.typography.bodySmall)
@@ -622,7 +622,7 @@ private fun HotspotServerCreateDialog(
     var html by rememberSaveable { mutableStateOf("hotspot") }
     var withDhcp by rememberSaveable { mutableStateOf(true) }
     var radius by rememberSaveable { mutableStateOf(false) }
-    AlertDialog(
+    ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("إنشاء خادم Hotspot مستقل") },
         text = {
@@ -667,7 +667,7 @@ private fun HotspotServerProfileDialog(initial: RouterRow?, busy: Boolean, onDis
     var radius by rememberSaveable(initial?.get(".id")) { mutableStateOf(initial?.get("use-radius") in setOf("true", "yes")) }
     var loginBy by rememberSaveable(initial?.get(".id")) { mutableStateOf(initial?.get("login-by").orEmpty().ifBlank { "http-chap,http-pap,cookie" }) }
     var https by rememberSaveable(initial?.get(".id")) { mutableStateOf(initial?.get("https-redirect") in setOf("true", "yes")) }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(if (isNew) "بروفايل خادم جديد" else "تعديل بروفايل " + initial?.get("name").orEmpty()) },
+    ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(onDismissRequest = onDismiss, title = { Text(if (isNew) "بروفايل خادم جديد" else "تعديل بروفايل " + initial?.get("name").orEmpty()) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                 if (isNew) NetField("اسم البروفايل", name, support = "مثال: hotspot-main") { name = it }
@@ -735,7 +735,7 @@ private fun Reservation(tables: Map<String, List<RouterRow>>, busy: Boolean, vm:
     var ip by rememberSaveable { mutableStateOf("") }
     OutlinedButton(onClick = { open = true }, enabled = !busy) { Text("تثبيت عنوان لجهاز") }
     if (!open) return
-    AlertDialog(
+    ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(
         onDismissRequest = { open = false },
         title = { Text("تثبيت عنوان لجهاز") },
         text = {
@@ -764,7 +764,7 @@ private fun DnsTools(tables: Map<String, List<RouterRow>>, busy: Boolean, vm: Ne
     OutlinedButton(onClick = vm::flushDns, enabled = !busy) { Text("تفريغ الذاكرة المؤقتة") }
     if (dialog.isEmpty()) return
     val record = dialog == "record"
-    AlertDialog(
+    ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(
         onDismissRequest = { dialog = "" },
         title = { Text(if (record) "سجل DNS ثابت" else "حماية DNS") },
         text = {
@@ -861,7 +861,7 @@ private fun EditDialog(
         "use-radius", "one-session-per-host" -> listOf("yes", "no")
         else -> emptyList()
     }
-    AlertDialog(
+    ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(
         onDismissRequest = onCancel,
         title = { Text("تعديل ${itemTitle(path, row)}") },
         text = {
