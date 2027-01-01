@@ -15,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import ps.mgtik.hotspot.R
 
@@ -29,6 +28,7 @@ fun MgtikTextField(
     hint: String? = null,
     enabled: Boolean = true,
     singleLine: Boolean = true,
+    minLines: Int = 1,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     changed: Boolean = false,
@@ -44,6 +44,7 @@ fun MgtikTextField(
         supportingText = if (support != null) ({ Text(support) }) else null,
         enabled = enabled,
         singleLine = singleLine,
+        minLines = minLines,
         keyboardOptions = keyboardOptions,
         visualTransformation = visualTransformation,
         trailingIcon = trailingIcon,
