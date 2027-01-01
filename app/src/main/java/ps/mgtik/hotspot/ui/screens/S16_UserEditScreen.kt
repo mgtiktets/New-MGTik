@@ -126,7 +126,7 @@ fun S16_UserEditScreen(
                 .padding(Dimens.ScreenHorizontalPadding),
             verticalArrangement = Arrangement.spacedBy(Dimens.SectionSpacing)
         ) {
-            if (saving) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            if (saving) ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress(modifier = Modifier.fillMaxWidth())
 
             // هوية السجل (للقراءة فقط)
             ps.mgtik.hotspot.ui.designsystem.MgtikCard {
@@ -235,15 +235,13 @@ private fun OwnerPickerDialog(owners: List<OwnerAccount>, onPick: (OwnerAccount)
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
                     items(owners, key = { it.ownerId }) { owner ->
-                        TextButton(onClick = { onPick(owner) }, modifier = Modifier.fillMaxWidth()) {
-                            Text(owner.name, modifier = Modifier.fillMaxWidth())
-                        }
+                        ps.mgtik.hotspot.ui.designsystem.MgtikButton(owner.name, { onPick(owner) }, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text, modifier = Modifier.fillMaxWidth())
                     }
                 }
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } }
+        dismissButton = { ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.common_cancel), onDismiss, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text) }
     )
 }
 
