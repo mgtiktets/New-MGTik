@@ -115,7 +115,7 @@ fun S25_ReportsScreen(
                 }
 
                 if (state.isGenerating) {
-                    item { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
+                    item { ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress(modifier = Modifier.fillMaxWidth()) }
                 } else if (state.reportFailed) {
                     item { ReportFailedCard(onRetry = viewModel::retryReport) }
                 } else if (state.reportType != null) {
@@ -207,16 +207,10 @@ private fun ReportTypeSelector(enabled: Boolean, onSelect: (String) -> Unit) {
 
 @Composable
 private fun ReportFailedCard(onRetry: () -> Unit) {
-    Card(
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-            Text(stringResource(R.string.reports_failed), color = MaterialTheme.colorScheme.onErrorContainer, fontWeight = FontWeight.Bold)
-            OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.reports_retry)) }
-        }
-    }
+    ps.mgtik.hotspot.ui.designsystem.MgtikErrorState(
+        title = stringResource(R.string.reports_failed),
+        onRetry = onRetry
+    )
 }
 
 @androidx.annotation.StringRes
