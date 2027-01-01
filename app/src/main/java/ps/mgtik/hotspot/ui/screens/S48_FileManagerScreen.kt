@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
@@ -348,7 +349,7 @@ private fun Home(
                 QuickAction(Icons.Default.FolderOpen, R.string.fm_explore, true, Modifier.weight(1f)) { go(Tab.EXPLORER) }
                 QuickAction(Icons.Default.Upload, R.string.fm_upload, connected, Modifier.weight(1f), onUpload)
                 QuickAction(Icons.Default.Download, R.string.fm_download, connected, Modifier.weight(1f)) { go(Tab.EXPLORER) }
-                QuickAction(Icons.Default.ManageSearch, R.string.fm_analyze, connected, Modifier.weight(1f), onAnalyze)
+                QuickAction(Icons.AutoMirrored.Filled.ManageSearch, R.string.fm_analyze, connected, Modifier.weight(1f), onAnalyze)
             }
         }
         if (review > 0 || backups > 0) item {
@@ -393,7 +394,7 @@ private fun Explorer(
                 else Icon(Icons.Default.Storage, null, Modifier.padding(Dimens.SpaceMD))
                 Text("/" + s.dir, Modifier.weight(1f), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 MgtikIconButton(icon = Icons.Default.UploadFile, contentDescription = stringResource(R.string.fm_upload), onClick = onUpload, enabled = connected)
-                MgtikIconButton(icon = Icons.Default.NoteAdd, contentDescription = stringResource(R.string.fm_new_file), onClick = { onName(NameAction.NEW_FILE, null) }, enabled = connected)
+                MgtikIconButton(icon = Icons.AutoMirrored.Filled.NoteAdd, contentDescription = stringResource(R.string.fm_new_file), onClick = { onName(NameAction.NEW_FILE, null) }, enabled = connected)
                 MgtikIconButton(icon = Icons.Default.CreateNewFolder, contentDescription = stringResource(R.string.fm_new_folder), onClick = { onName(NameAction.NEW_FOLDER, null) }, enabled = connected)
             }
         }
@@ -455,7 +456,7 @@ private fun Explorer(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     MgtikIconButton(icon = Icons.Default.Download, contentDescription = stringResource(R.string.fm_download), onClick = onDownloadMany, enabled = connected)
                     MgtikIconButton(icon = Icons.Default.ContentCopy, contentDescription = stringResource(R.string.fm_copy), onClick = { onName(NameAction.COPY, null) }, enabled = connected)
-                    MgtikIconButton(icon = Icons.Default.DriveFileMove, contentDescription = stringResource(R.string.fm_move), onClick = { onName(NameAction.MOVE, null) }, enabled = connected)
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.DriveFileMove, contentDescription = stringResource(R.string.fm_move), onClick = { onName(NameAction.MOVE, null) }, enabled = connected)
                     MgtikIconButton(icon = Icons.Default.Delete, contentDescription = stringResource(R.string.fm_delete), onClick = { onDelete(s.selectedFiles) }, enabled = connected, style = MgtikIconButtonStyle.Danger)
                 }
             }
