@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+
 import androidx.compose.material3.ExperimentalMaterial3Api
 import ps.mgtik.hotspot.ui.util.LocalCurrencySymbol
 import androidx.compose.foundation.layout.Arrangement
@@ -64,7 +66,7 @@ fun S6_GenerationResultScreen(
         topBar = {
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.gen_res_screen_title)) },
-                navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } }
+                navigationIcon = { MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = onDone) }
             )
         }
     ) { innerPadding ->
