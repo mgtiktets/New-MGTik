@@ -1,6 +1,8 @@
 package ps.mgtik.hotspot.ui.screens
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import kotlinx.coroutines.launch
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
