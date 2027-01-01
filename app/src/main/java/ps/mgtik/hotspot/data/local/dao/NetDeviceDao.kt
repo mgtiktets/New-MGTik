@@ -30,6 +30,10 @@ interface NetDeviceDao {
     @Query("SELECT * FROM nd_device WHERE device_key = :key")
     suspend fun device(key: String): NetDeviceEntity?
 
+    /** هل رُصدت عودة الجهاز بعد اختفاء منذ أول مشاهدة؟ يمنع اعتبار عمر السجل دليلاً على استقرار الحضور. */
+    @Query("SELECT EXISTS(SELECT 1 FROM nd_event WHERE device_key = :key AND type = 'REAPPEARED' AND at >= :since)")
+    suspend fun hasReappearedSince(key: String, since: Long): Boolean
+
     /**
      * Upsert without SQLite REPLACE: REPLACE deletes the parent row before inserting it again,
      * which fires ON DELETE CASCADE and silently erases nd_evidence for this device.
