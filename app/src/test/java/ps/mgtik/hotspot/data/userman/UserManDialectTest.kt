@@ -106,6 +106,22 @@ class UserManDialectTest {
     }
 
     @Test
+    fun `v6 limitation uses legacy treshold spelling while v7 uses threshold`() = runBlocking {
+        val burst = UmBurstDir(rateKbps = 2048, thresholdKbps = 1024, timeSeconds = 10)
+        val v6Api = FakeRouterApi()
+        UserManV6Dialect().upsertPackage(v6Api, spec.copy(burstRx = burst))
+        val v6Limit = v6Api.tables["/tool/user-manager/profile/limitation"]!!.single()
+        assertEquals("1024k", v6Limit["rate-limit-burst-treshold-rx"])
+        assertFalse("rate-limit-burst-threshold-rx" in v6Limit)
+
+        val v7Api = FakeRouterApi()
+        UserManV7Dialect().upsertPackage(v7Api, spec.copy(burstRx = burst))
+        val v7Limit = v7Api.tables["/user-manager/limitation"]!!.single()
+        assertEquals("1024k", v7Limit["rate-limit-burst-threshold-rx"])
+        assertFalse("rate-limit-burst-treshold-rx" in v7Limit)
+    }
+
+    @Test
     fun `v6 activation uses create-and-activate-profile with customer and user id`() = runBlocking {
         val api = FakeRouterApi(); val d = UserManV6Dialect()
         d.upsertPackage(api, spec)
