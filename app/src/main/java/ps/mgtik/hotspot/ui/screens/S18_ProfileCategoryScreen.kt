@@ -145,27 +145,22 @@ fun S18_ProfileCategoryScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    OutlinedTextField(
-                        value = query, onValueChange = { query = it }, singleLine = true,
-                        label = { Text(stringResource(R.string.class_search_hint)) },
-                        trailingIcon = {
-                            if (query.isNotEmpty()) {
-                                MgtikIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { query = "" })
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(Dimens.RadiusMD)
+                    ps.mgtik.hotspot.ui.designsystem.MgtikSearchField(
+                        query = query,
+                        onQueryChange = { query = it },
+                        placeholder = stringResource(R.string.class_search_hint)
                     )
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
-                        FilterChip(selected = classFilter == null, onClick = { classFilter = null }, label = { Text(stringResource(R.string.filter_all)) })
+                        ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = classFilter == null, onClick = { classFilter = null }, label = stringResource(R.string.filter_all))
                         SystemClass.entries.forEach { c ->
-                            FilterChip(selected = classFilter == c, onClick = { classFilter = c }, label = { Text(stringResource(systemClassLabelRes(c))) })
+                            ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = classFilter == c, onClick = { classFilter = c }, label = stringResource(systemClassLabelRes(c)))
                         }
                     }
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
-                        FilterChip(selected = statusFilter == null, onClick = { statusFilter = null }, label = { Text(stringResource(R.string.filter_all)) })
-                        FilterChip(selected = statusFilter == CategoryStatus.ACTIVE, onClick = { statusFilter = CategoryStatus.ACTIVE }, label = { Text(stringResource(R.string.status_active)) })
-                        FilterChip(selected = statusFilter == CategoryStatus.DISABLED, onClick = { statusFilter = CategoryStatus.DISABLED }, label = { Text(stringResource(R.string.profile_cat_status_disabled)) })
-                        FilterChip(selected = statusFilter == CategoryStatus.ARCHIVED, onClick = { statusFilter = CategoryStatus.ARCHIVED }, label = { Text(stringResource(R.string.status_archived)) })
+                        ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = statusFilter == null, onClick = { statusFilter = null }, label = stringResource(R.string.filter_all))
+                        ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = statusFilter == CategoryStatus.ACTIVE, onClick = { statusFilter = CategoryStatus.ACTIVE }, label = stringResource(R.string.status_active))
+                        ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = statusFilter == CategoryStatus.DISABLED, onClick = { statusFilter = CategoryStatus.DISABLED }, label = stringResource(R.string.profile_cat_status_disabled))
+                        ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = statusFilter == CategoryStatus.ARCHIVED, onClick = { statusFilter = CategoryStatus.ARCHIVED }, label = stringResource(R.string.status_archived))
                     }
                 }
             }
@@ -234,11 +229,9 @@ fun S18_ProfileCategoryScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = viewModel::confirmDeleteCategory, enabled = count == 0) {
-                    Text(stringResource(R.string.profile_btn_delete), color = MaterialTheme.colorScheme.error)
-                }
+                ps.mgtik.hotspot.ui.designsystem.MgtikButton(text = stringResource(R.string.profile_btn_delete), onClick = viewModel::confirmDeleteCategory, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Danger, enabled = count == 0)
             },
-            dismissButton = { TextButton(onClick = viewModel::dismissDeleteCategory) { Text(stringResource(R.string.action_cancel)) } }
+            dismissButton = { ps.mgtik.hotspot.ui.designsystem.MgtikButton(text = stringResource(R.string.action_cancel), onClick = viewModel::dismissDeleteCategory, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text) }
         )
     }
 }
@@ -334,19 +327,15 @@ private fun CreateCategoryDialog(
             }
         },
         confirmButton = {
-            Button(
+            ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+                text = stringResource(R.string.action_save),
                 onClick = { onSubmit(nameAr, nameEn, description, systemClass, currency.ifBlank { defaultCurrency }, retail, wholesale) },
-                enabled = !isSubmitting && nameAr.isNotBlank() && systemClass != null
-            ) {
-                if (isSubmitting) {
-                    MgtikSpinner(modifier = Modifier.size(Dimens.IconSizeMedium), strokeWidth = Dimens.SpaceXXS, color = MaterialTheme.colorScheme.onPrimary)
-                } else {
-                    Text(stringResource(R.string.action_save))
-                }
-            }
+                enabled = !isSubmitting && nameAr.isNotBlank() && systemClass != null,
+                loading = isSubmitting
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !isSubmitting) { Text(stringResource(R.string.action_cancel)) }
+            ps.mgtik.hotspot.ui.designsystem.MgtikButton(text = stringResource(R.string.action_cancel), onClick = onDismiss, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text, enabled = !isSubmitting)
         }
     )
 }
@@ -528,7 +517,7 @@ private fun CategoryDetail(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             SaleContext.entries.forEach { c ->
-                FilterChip(selected = ctx == c, onClick = { ctx = c }, enabled = !isSaving, label = { Text(stringResource(ctxLabel(c))) })
+                ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = ctx == c, onClick = { ctx = c }, enabled = !isSaving, label = stringResource(ctxLabel(c)))
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM), verticalAlignment = Alignment.CenterVertically) {
@@ -538,10 +527,12 @@ private fun CategoryDetail(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.weight(1f), shape = RoundedCornerShape(Dimens.RadiusMD)
             )
-            Button(
+            ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+                text = stringResource(R.string.action_save),
                 onClick = { selectedOwner?.let { onSaveOwnerPrice(it, ctx, priceText) }; priceText = "" },
-                enabled = !isSaving && active && selectedOwner != null && priceText.isNotBlank()
-            ) { Text(stringResource(R.string.action_save)) }
+                enabled = !isSaving && active && selectedOwner != null && priceText.isNotBlank(),
+                loading = isSaving
+            )
         }
 
         HorizontalDivider()
