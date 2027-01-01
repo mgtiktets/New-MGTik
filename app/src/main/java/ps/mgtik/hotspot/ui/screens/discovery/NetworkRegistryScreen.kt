@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
 import ps.mgtik.hotspot.ui.designsystem.MgtikButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
@@ -25,7 +24,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -101,7 +99,7 @@ fun NetworkRegistryScreen(modifier: Modifier = Modifier, vm: NetworkRegistryView
                             Text(c.device.neighborIdentity ?: c.device.dhcpHostname ?: c.device.model ?: c.device.primaryIp ?: c.device.mac, fontWeight = FontWeight.SemiBold)
                             Text(listOfNotNull(c.kind.name, c.device.vendor, c.device.model, c.device.primaryIp).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Button(onClick = { vm.adopt(c.device.deviceKey, c.kind) }, enabled = !ui.actionRunning) { Text(stringResource(R.string.nd_reg_adopt)) }
+                        MgtikButton(text = stringResource(R.string.nd_reg_adopt), onClick = { vm.adopt(c.device.deviceKey, c.kind) }, enabled = !ui.actionRunning)
                     }
                 }
             }
