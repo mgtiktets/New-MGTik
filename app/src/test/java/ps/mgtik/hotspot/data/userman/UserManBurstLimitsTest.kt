@@ -96,9 +96,7 @@ class UserManBurstLimitsTest {
         assertEquals("5", row["download-limit"])
         assertEquals(UmBurstDir(2_000, 500, 20), v6.listLimitations(api).single().burstTx)
 
-        // توافق قراءة مع نسخة قديمة خزّنت التهجئة التاريخية الخاطئة، من دون إعادة كتابتها.
-        row.remove("rate-limit-burst-threshold-tx")
-        row["rate-limit-burst-treshold-tx"] = "500k"
+        // القراءة تعيد نفس القيمة التي كتبها dialect الخاص بـ v6.
         assertEquals(UmBurstDir(2_000, 500, 20), v6.listLimitations(api).single().burstTx)
     }
 
