@@ -33,6 +33,8 @@ import ps.mgtik.hotspot.domain.model.TicketType
 import ps.mgtik.hotspot.domain.support.SupportDateRange
 import ps.mgtik.hotspot.domain.support.SupportSort
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
 import ps.mgtik.hotspot.ui.designsystem.*
 import ps.mgtik.hotspot.ui.theme.Dimens
 import ps.mgtik.hotspot.ui.util.formatIsoDateTime
@@ -132,15 +134,11 @@ fun S40_SupportTicketsScreen(
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.support_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = onBack)
                 },
                 actions = {
-                    IconButton(onClick = bulk::toggleMode) {
-                        Icon(if (bulkState.selectionMode) Icons.Default.Close else Icons.Default.Checklist, contentDescription = stringResource(R.string.crm_select_mode))
-                    }
-                    IconButton(onClick = onOpenTools) { Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.crm_tools)) }
+                    MgtikIconButton(icon = if (bulkState.selectionMode) Icons.Default.Close else Icons.Default.Checklist, contentDescription = stringResource(R.string.crm_select_mode), onClick = bulk::toggleMode, style = if (bulkState.selectionMode) MgtikIconButtonStyle.Selected else MgtikIconButtonStyle.Neutral)
+                    MgtikIconButton(icon = Icons.Default.Settings, contentDescription = stringResource(R.string.crm_tools), onClick = onOpenTools)
                 }
             )
         },
@@ -213,9 +211,7 @@ fun S40_SupportTicketsScreen(
                             leadingIcon = { Icon(Icons.Default.Search, null) },
                             trailingIcon = {
                                 if (state.query.isNotEmpty()) {
-                                    IconButton(onClick = { viewModel.setQuery("") }) {
-                                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all))
-                                    }
+                                    MgtikIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { viewModel.setQuery("") })
                                 }
                             },
                             modifier = Modifier.weight(1f),
