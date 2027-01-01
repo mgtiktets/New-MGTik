@@ -14,8 +14,9 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import ps.mgtik.hotspot.ui.designsystem.MgtikCard
+import ps.mgtik.hotspot.ui.designsystem.MgtikStatusBadge
+import ps.mgtik.hotspot.ui.designsystem.MgtikStatus
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -106,11 +107,19 @@ fun UserPackagesSection(router: RouterUserSnapshot?, gapResId: Int, fallbackProf
 @Composable
 private fun PackageCardView(c: UserPackageCardRules.Card) {
     val (stateRes, stateIcon, stateSem) = stateSemantic(c.state)
-    Card(shape = RoundedCornerShape(Dimens.RadiusMD), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(Dimens.SpaceMD), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+    MgtikCard {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                 Text(c.profile, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
-                SemanticBadge(stringResource(stateRes), stateIcon, stateSem)
+                MgtikStatusBadge(
+                    status = when (c.state) {
+                        UserProfileState.ACTIVE -> MgtikStatus.ACTIVE
+                        UserProfileState.WAITING -> MgtikStatus.PENDING
+                        UserProfileState.USED -> MgtikStatus.SUSPENDED
+                        UserProfileState.ENDED -> MgtikStatus.EXPIRED
+                        UserProfileState.UNKNOWN -> MgtikStatus.UNKNOWN
+                    },
+                    label = stringResource(stateRes)
+                )
             }
             if (c.stateDerived) Text(stringResource(R.string.upk_state_derived), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             c.endEpochSeconds?.takeIf { c.state != UserProfileState.WAITING }?.let { end ->
@@ -135,7 +144,6 @@ private fun PackageCardView(c: UserPackageCardRules.Card) {
             if (!c.usageAttributed && c.limitationsResolved) {
                 Text(stringResource(R.string.upk_usage_hidden), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        }
     }
 }
 
