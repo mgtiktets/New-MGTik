@@ -20,7 +20,7 @@ internal class UserManV6Dialect(private val customer: String = "admin") : BaseDi
     override val supportsResetInterval = false
 
     // RouterOS v6.49 reports the historical `treshold` spelling on profile/limitation (confirmed on a live v6 router).
-    override val burstThresholdPrefix = "rate-limit-burst-treshold".
+    override val burstThresholdPrefix = "rate-limit-burst-treshold"
 
     private val base = "/tool/user-manager"
     private val user = "$base/user"
