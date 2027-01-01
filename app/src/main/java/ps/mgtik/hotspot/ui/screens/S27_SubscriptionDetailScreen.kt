@@ -208,7 +208,7 @@ fun S27_SubscriptionDetailScreen(
             verticalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing),
             contentPadding = PaddingValues(bottom = Dimens.SpaceXXL)
         ) {
-            if (busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+            if (busy) item { MgtikProgressIndicator.Linear(Modifier.fillMaxWidth(), height = 4.dp) }
 
             // ── الترويسة
             item {
