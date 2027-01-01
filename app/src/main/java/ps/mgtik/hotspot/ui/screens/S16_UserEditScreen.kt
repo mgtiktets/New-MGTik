@@ -129,13 +129,8 @@ fun S16_UserEditScreen(
             if (saving) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
 
             // هوية السجل (للقراءة فقط)
-            Card(
-                shape = RoundedCornerShape(Dimens.RadiusLG),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
+            ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+                Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
                     Text(base.routerUsername, style = ltrText.copy(fontWeight = FontWeight.Bold))
                     Text(
                         stringResource(if (canEditOwner) R.string.user_origin_adopted else R.string.user_origin_generated),
