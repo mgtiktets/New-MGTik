@@ -15,6 +15,10 @@ import kotlinx.coroutines.launch
 import ps.mgtik.hotspot.R
 import ps.mgtik.hotspot.data.cloud.source.CloudAuthDataSource
 import ps.mgtik.hotspot.domain.model.NotificationTarget
+import ps.mgtik.hotspot.domain.model.NotificationLevel
+import ps.mgtik.hotspot.domain.model.NotificationSource
+import ps.mgtik.hotspot.domain.notification.AppEvent
+import ps.mgtik.hotspot.domain.repository.INotificationPublisher
 import ps.mgtik.hotspot.domain.model.SupportTicket
 import ps.mgtik.hotspot.domain.repository.ISupportRepository
 import javax.inject.Inject
@@ -30,7 +34,7 @@ class SupportNotifier @Inject constructor(
     @ApplicationContext private val context: Context,
     private val repository: ISupportRepository,
     private val authDataSource: CloudAuthDataSource,
-    private val systemNotifier: SystemNotifier
+    private val publisher: INotificationPublisher
 ) {
     private var job: Job? = null
 
@@ -67,11 +71,15 @@ class SupportNotifier @Inject constructor(
                 first = false
                 list.forEach { seen[it.id] = it.unreadByAdmin }
                 if (list.isNotEmpty()) {
-                    systemNotifier.show(
-                        "SUP-SUMMARY",
-                        context.getString(R.string.support_notif_title),
-                        context.getString(R.string.support_notif_summary_fmt, list.size),
-                        NotificationTarget.SUPPORT, null
+                    publisher.publish(
+                        AppEvent(
+                            eventId = "SUP-SUMMARY",
+                            title = context.getString(R.string.support_notif_title),
+                            message = context.getString(R.string.support_notif_summary_fmt, list.size),
+                            level = NotificationLevel.INFO,
+                            source = NotificationSource.FIRESTORE,
+                            targetType = NotificationTarget.SUPPORT
+                        )
                     )
                 }
                 return@collect
@@ -84,13 +92,18 @@ class SupportNotifier @Inject constructor(
         }
     }
 
-    private fun notifyTicket(t: SupportTicket) {
+    private suspend fun notifyTicket(t: SupportTicket) {
         val who = t.username.ifBlank { "#${t.shortId}" }
-        systemNotifier.show(
-            "SUP-${t.id}",
-            context.getString(R.string.support_notif_title),
-            "$who: ${t.lastMessagePreview}",
-            NotificationTarget.SUPPORT, t.id
+        publisher.publish(
+            AppEvent(
+                title = context.getString(R.string.support_notif_title),
+                message = "$who: ${t.lastMessagePreview}",
+                level = NotificationLevel.INFO,
+                source = NotificationSource.FIRESTORE,
+                targetType = NotificationTarget.SUPPORT,
+                targetId = t.id,
+                dedupKey = "SUP-${t.id}"
+            )
         )
     }
 
