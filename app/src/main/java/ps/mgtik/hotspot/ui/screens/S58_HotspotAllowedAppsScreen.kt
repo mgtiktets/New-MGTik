@@ -1,5 +1,8 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -66,9 +69,7 @@ fun S58_HotspotAllowedAppsScreen(
             MgtikTopAppBar(
                 title = { Text("بروفايلات التطبيقات المسموحة") },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
-                    }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع", onClick = onBack)
                 }
             )
         }
@@ -92,9 +93,7 @@ fun S58_HotspotAllowedAppsScreen(
                                 onSelect = viewModel::selectProfile,
                                 modifier = Modifier.weight(1f)
                             )
-                            IconButton(onClick = viewModel::refresh, enabled = !state.busy) {
-                                Icon(Icons.Default.Refresh, contentDescription = "تحديث")
-                            }
+                            MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = "تحديث", onClick = viewModel::refresh, enabled = !state.busy)
                         }
                         Text(
                             "تُربط أجهزة مستخدمي هذا البروفايل بقائمة مصدر عند تسجيل الدخول. يُحجب الإنترنت عنهم إلا الوجهات المختارة، مع إبقاء الشبكات المحلية متاحة.",
