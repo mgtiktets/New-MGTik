@@ -166,9 +166,9 @@ fun S33_UmLimitationsScreen(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Dimens.SpaceLG),
                         horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)
                     ) {
-                        FilterChip(selected = originFilter == null, onClick = { originFilter = null }, label = { Text(stringResource(R.string.um_filter_all)) })
+                        ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = originFilter == null, onClick = { originFilter = null }, label = stringResource(R.string.um_filter_all))
                         ComponentOrigin.entries.forEach { o ->
-                            FilterChip(selected = originFilter == o, onClick = { originFilter = o }, label = { Text(originLabel(o)) })
+                            ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = originFilter == o, onClick = { originFilter = o }, label = originLabel(o))
                         }
                     }
                 }
