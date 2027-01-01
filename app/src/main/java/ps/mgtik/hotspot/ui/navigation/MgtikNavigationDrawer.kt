@@ -88,7 +88,8 @@ private class DrawerCenter(
 ) : DrawerNode()
 
 private val topNodes = listOf(
-    DrawerDestination(Screen.Overview, R.string.nav_overview)
+    DrawerDestination(Screen.Overview, R.string.nav_overview),
+    DrawerDestination(Screen.NotificationCenter, R.string.drawer_item_notifications)
 )
 
 private fun NavigationEntry.destination() = DrawerDestination(screen, titleRes, childRoutes, route, icon, danger)
