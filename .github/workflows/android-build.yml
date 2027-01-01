@@ -2,10 +2,6 @@ name: Android Debug APK Build
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ "main", "feat/speed-test-engine-multi-wan" ]
-  pull_request:
-    branches: [ "main" ]
 
 permissions:
   contents: write
