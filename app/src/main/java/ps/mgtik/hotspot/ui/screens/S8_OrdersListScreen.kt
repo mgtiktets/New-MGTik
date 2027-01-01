@@ -5,7 +5,7 @@ import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
 import ps.mgtik.hotspot.ui.util.LocalCurrencySymbol
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.filled.SearchOff
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.ReceiptLong
 import ps.mgtik.hotspot.ui.util.tone
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.saveable.rememberSaveable
