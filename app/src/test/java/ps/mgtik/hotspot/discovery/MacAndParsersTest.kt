@@ -52,6 +52,7 @@ class MacAndParsersTest {
         assertNull(RecordParsers.bridgeHost(mapOf("mac-address" to "48:8F:5A:3C:11:20", "local" to "true", "on-interface" to "ether2")))
         val h = RecordParsers.bridgeHost(mapOf("mac-address" to "08:10:76:A1:44:9C", "on-interface" to "ether3", "bridge" to "bridge", "local" to "false", "dynamic" to "true", "age" to "00:00:10"))!!
         assertEquals("ether3", h.iface); assertEquals("bridge", h.bridge); assertNull(h.ip)
+        assertNull(RecordParsers.bridgeHost(mapOf("mac-address" to "08:10:76:A1:44:9D", "on-interface" to "ether4", "local" to "false", "dynamic" to "false")))
     }
 
     @Test fun `neighbor parser keeps announced identity and platform`() {
