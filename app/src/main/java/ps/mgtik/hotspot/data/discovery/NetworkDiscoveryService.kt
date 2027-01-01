@@ -160,12 +160,13 @@ class NetworkDiscoveryService @Inject constructor(
         for (p in previous) if (p.deviceKey !in current) storedByKey[p.deviceKey]?.let { s -> rows += p.copy(missingCount = s.missingCount, presence = s.presence.name, updatedAt = now) }
         dao.upsertDevices(rows)
         // Refresh topology facts on every collection, even when fingerprinting is skipped by cooldown.
+        val neighborObservedAt = snap.collection.outcomes[SourceKind.NEIGHBOR]?.readAtMillis ?: now
         val topologyEvidence = snap.merge.devices.flatMap { device ->
             buildList {
                 fun addNeighborFact(key: String, raw: String) {
                     device.neighborInfo[key]?.takeIf { it.isNotBlank() }?.let { value ->
                         add(NetEvidenceEntity(deviceKey = device.key, field = "SERVICES", source = "NEIGHBOR", value = value,
-                            status = "DIRECT", strength = 1.0, observedAt = now, raw = raw))
+                            status = "DIRECT", strength = 1.0, observedAt = neighborObservedAt, raw = raw))
                     }
                 }
                 addNeighborFact("interface", "neighbor-interface")
