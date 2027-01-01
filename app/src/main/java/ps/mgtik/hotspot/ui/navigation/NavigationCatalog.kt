@@ -2,6 +2,7 @@ package ps.mgtik.hotspot.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import ps.mgtik.hotspot.R
@@ -69,13 +70,13 @@ internal object NavigationCatalog {
     val sharedServices = listOf(
         NavigationEntry("connected", Screen.ActiveUsers, R.string.drawer_item_active_users, null, "${Screen.ActiveUsers.route}/ALL", Icons.Default.WifiTethering, listOf(Screen.UserWorkspace.route)),
         NavigationEntry("generation-log", Screen.HistoryBatches, R.string.drw_gen_log, null, icon = Icons.Default.HistoryEdu),
-        NavigationEntry("templates", Screen.TemplatePicker, R.string.drawer_item_templates, null, icon = Icons.Default.ViewQuilt),
+        NavigationEntry("templates", Screen.TemplatePicker, R.string.drawer_item_templates, null, icon = Icons.AutoMirrored.Filled.ViewQuilt),
         NavigationEntry("archive", Screen.HistoricalUsersArchive, R.string.drawer_item_archive, null, icon = Icons.Default.Archive)
     )
 
     val finance = listOf(
         NavigationEntry("dashboard", Screen.BillingDashboard, R.string.nav_billing, null, childRoutes = listOf("${Screen.SubscriptionDetail.route}/{subscriptionId}?scope=FINANCE", "${Screen.SubscriptionForm.route}/finance"), icon = Icons.Default.Payments),
-        NavigationEntry("invoices", Screen.InvoicesList, R.string.drawer_item_invoices, null, childRoutes = listOf(Screen.InvoiceDetail.route), icon = Icons.Default.ReceiptLong),
+        NavigationEntry("invoices", Screen.InvoicesList, R.string.drawer_item_invoices, null, childRoutes = listOf(Screen.InvoiceDetail.route), icon = Icons.AutoMirrored.Filled.ReceiptLong),
         NavigationEntry("orders", Screen.OrdersList, R.string.drawer_item_orders, null, childRoutes = listOf(Screen.OrderDetail.route), icon = Icons.Default.Receipt),
         NavigationEntry("distributors", Screen.OwnerDirectory, R.string.drw_distributors, null, childRoutes = listOf(Screen.OwnerForm.route, Screen.OwnerDetail.route), icon = Icons.Default.Groups),
         NavigationEntry("reports", Screen.Reports, R.string.nav_reports, null, icon = Icons.Default.Assessment),
@@ -97,7 +98,7 @@ internal object NavigationCatalog {
 
     val operations = listOf(
         NavigationEntry("operations", Screen.OperationsCenter, R.string.drawer_item_ops_center, null, childRoutes = listOf(Screen.ConnectionDiagnostics.route), icon = Icons.Default.MonitorHeart),
-        NavigationEntry("smart-logs", Screen.Logs, R.string.more_smart_logs, null, icon = Icons.Default.ManageSearch),
+        NavigationEntry("smart-logs", Screen.Logs, R.string.more_smart_logs, null, icon = Icons.AutoMirrored.Filled.ManageSearch),
         NavigationEntry("governance", Screen.Governance, R.string.gov_title, null, icon = Icons.Default.Gavel),
         NavigationEntry("routeros-packages", Screen.ServicesPackages, R.string.drawer_item_services_packages, null, icon = Icons.Default.Extension),
         NavigationEntry("execution-tools", Screen.ExecutionTools, R.string.drawer_item_execution_tools, null, icon = Icons.Default.Terminal)
@@ -118,7 +119,7 @@ internal object NavigationCatalog {
     val support = listOf(
         NavigationEntry("tickets", Screen.SupportTickets, R.string.drawer_item_support, null, childRoutes = listOf(Screen.SupportTicketDetail.route), icon = Icons.Default.SupportAgent),
         NavigationEntry("templates", Screen.SupportTools, R.string.drawer_item_templates, null, "${Screen.SupportTools.route}?tab=0", Icons.Default.Quickreply),
-        NavigationEntry("customer-logs", Screen.SupportTools, R.string.drawer_item_customer_logs, null, "${Screen.SupportTools.route}?tab=1", Icons.Default.ReceiptLong)
+        NavigationEntry("customer-logs", Screen.SupportTools, R.string.drawer_item_customer_logs, null, "${Screen.SupportTools.route}?tab=1", Icons.AutoMirrored.Filled.ReceiptLong)
     )
 
     fun allEntries(): List<NavigationEntry> =
