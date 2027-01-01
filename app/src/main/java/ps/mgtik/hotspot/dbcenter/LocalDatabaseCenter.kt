@@ -101,8 +101,24 @@ class LocalDatabaseCenter(
         }
     }
 
-    suspend fun cleanOrphans(check: CleanupEngine.OrphanCheck): Long = tracked(ActivityType.CLEANUP, check.db, check.title.ar, "orphans:${check.child}") {
-        val n = cleanup.deleteOrphans(check); Done(n, rows = n, detail = "orphans in ${check.child}")
+    suspend fun cleanOrphans(check: CleanupEngine.OrphanCheck): Long = tracked(ActivityType.CLEANUP, check.db, check.title.ar, "orphans:${check.child}") { report ->
+        val managed = dbs[check.db]
+        val before = inspector.dbStat(managed.db, check.db, managed.file).totalBytes
+        val candidates = cleanup.countOrphans(check)
+        if (candidates <= 0L) return@tracked Done(0L, rows = 0L, before = before, after = before, detail = "no orphans in ${check.child}")
+
+        // هذه جداول تشغيلية غير قابلة لإعادة البناء؛ لا حذف قبل نسخة أمان قابلة للاستعادة.
+        val safety = backups.create(
+            check.db,
+            BackupKind.SAFETY_BEFORE_CLEANUP,
+            listOf(check.child),
+            note = "before orphan cleanup: ${check.child}",
+            report = report
+        )
+        val deleted = cleanup.deleteOrphans(check)
+        managed.notifyRawWrite()
+        val after = inspector.dbStat(managed.db, check.db, managed.file).totalBytes
+        Done(deleted, rows = deleted, before = before, after = after, detail = "orphans in ${check.child}; safety=${safety.id}")
     }
 
     // ───── النسخ الاحتياطي ─────
