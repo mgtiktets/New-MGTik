@@ -191,11 +191,12 @@ fun S16_UserDetailScreen(
             if (record.recordUuid in usersState.missingKeys || usersState.usage is UsageStatsState.Loaded && MissingFromRouterRules.evaluate(listOf(record), usersState.missingKeys, (usersState.usage as UsageStatsState.Loaded).snapshot).isNotEmpty()) {
                 Text(stringResource(R.string.user_archive_body_missing), color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodySmall)
             }
-            OutlinedTextField(
+            ps.mgtik.hotspot.ui.designsystem.MgtikTextField(
                 value = reason,
                 onValueChange = { reason = it },
-                label = { Text(stringResource(R.string.user_archive_reason)) },
-                modifier = Modifier.fillMaxWidth()
+                label = stringResource(R.string.user_archive_reason),
+                singleLine = false,
+                minLines = 2
             )
         }
     }
