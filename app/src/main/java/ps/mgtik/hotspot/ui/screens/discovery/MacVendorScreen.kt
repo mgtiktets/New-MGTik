@@ -14,6 +14,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeviceUnknown
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -71,15 +73,13 @@ fun MacVendorScreen(
                 KeyValue(stringResource(R.string.nd_vdb_source), ouiSource)
                 KeyValue(stringResource(R.string.nd_vdb_updated), ouiUpdatedAt)
                 KeyValue(stringResource(R.string.nd_vdb_external), stringResource(R.string.nd_vdb_external_value))
-                Button(onClick = onUpdate, enabled = !updating, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (updating) "جارٍ تحديث قاعدة IEEE…" else stringResource(R.string.nd_vdb_update))
-                }
+                MgtikButton(text = if (updating) "جارٍ تحديث قاعدة IEEE…" else stringResource(R.string.nd_vdb_update), onClick = onUpdate, enabled = !updating, modifier = Modifier.fillMaxWidth(), loading = updating)
                 updateMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = if (it.startsWith("فشل") || it.startsWith("تعذر")) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary) }
                 if (state == ScreenState.OFFLINE) Text("تحديث قاعدة IEEE لا يحتاج اتصال الراوتر؛ يحتاج اتصال إنترنت فقط.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         item {
-            FilterChip(selected = onlyDiff, onClick = { onlyDiff = !onlyDiff }, label = { Text(stringResource(R.string.nd_vendor_diff_only)) })
+            MgtikFilterChip(selected = onlyDiff, onClick = { onlyDiff = !onlyDiff }, label = stringResource(R.string.nd_vendor_diff_only))
         }
         if (shown.isEmpty()) item {
             MgtikEmptyStateWithAction(Icons.Default.DeviceUnknown, stringResource(R.string.nd_vendor_empty), hint = stringResource(R.string.nd_vendor_empty_hint), modifier = Modifier.fillMaxWidth())
