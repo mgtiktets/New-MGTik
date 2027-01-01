@@ -132,20 +132,11 @@ fun S19_ProfileClassificationScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        OutlinedTextField(
-                            value = query, onValueChange = { query = it }, singleLine = true,
-                            label = { Text(stringResource(R.string.class_search_hint)) },
-                            trailingIcon = {
-                                if (query.isNotEmpty()) {
-                                    MgtikIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { query = "" })
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(Dimens.RadiusMD)
-                        )
+                        ps.mgtik.hotspot.ui.designsystem.MgtikSearchField(query = query, onQueryChange = { query = it }, placeholder = stringResource(R.string.class_search_hint))
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                            FilterChip(selected = statusFilter == null, onClick = { statusFilter = null }, label = { Text(stringResource(R.string.filter_all)) })
-                            FilterChip(selected = statusFilter == CategoryStatus.ACTIVE, onClick = { statusFilter = CategoryStatus.ACTIVE }, label = { Text(stringResource(R.string.status_active)) })
-                            FilterChip(selected = statusFilter == CategoryStatus.ARCHIVED, onClick = { statusFilter = CategoryStatus.ARCHIVED }, label = { Text(stringResource(R.string.status_archived)) })
+                            ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = statusFilter == null, onClick = { statusFilter = null }, label = stringResource(R.string.filter_all))
+                            ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = statusFilter == CategoryStatus.ACTIVE, onClick = { statusFilter = CategoryStatus.ACTIVE }, label = stringResource(R.string.status_active))
+                            ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = statusFilter == CategoryStatus.ARCHIVED, onClick = { statusFilter = CategoryStatus.ARCHIVED }, label = stringResource(R.string.status_archived))
                         }
                     }
                 }
@@ -256,9 +247,9 @@ private fun ClassificationDetail(
 
         HorizontalDivider()
         if (c.status == CategoryStatus.ACTIVE) {
-            OutlinedButton(onClick = { onStatus(CategoryStatus.ARCHIVED) }) { Text(stringResource(R.string.class_archive_title)) }
+            ps.mgtik.hotspot.ui.designsystem.MgtikButton(text = stringResource(R.string.class_archive_title), onClick = { onStatus(CategoryStatus.ARCHIVED) }, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Secondary)
         } else {
-            OutlinedButton(onClick = { onStatus(CategoryStatus.ACTIVE) }) { Text(stringResource(R.string.class_restore_title)) }
+            ps.mgtik.hotspot.ui.designsystem.MgtikButton(text = stringResource(R.string.class_restore_title), onClick = { onStatus(CategoryStatus.ACTIVE) }, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Secondary)
         }
     }
 }
@@ -281,17 +272,14 @@ private fun ClassificationFormDialog(
         title = { Text(stringResource(if (existing == null) R.string.profile_class_action_add else R.string.class_action_edit)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                OutlinedTextField(nameAr, { nameAr = it }, label = { Text(stringResource(R.string.class_field_name_ar)) }, singleLine = true, enabled = !isSubmitting, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(nameEn, { nameEn = it }, label = { Text(stringResource(R.string.class_field_name_en)) }, singleLine = true, enabled = !isSubmitting, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(desc, { desc = it }, label = { Text(stringResource(R.string.class_field_desc)) }, enabled = !isSubmitting, modifier = Modifier.fillMaxWidth())
+                ps.mgtik.hotspot.ui.designsystem.MgtikTextField(value = nameAr, onValueChange = { nameAr = it }, label = stringResource(R.string.class_field_name_ar), singleLine = true, enabled = !isSubmitting)
+                ps.mgtik.hotspot.ui.designsystem.MgtikTextField(value = nameEn, onValueChange = { nameEn = it }, label = stringResource(R.string.class_field_name_en), singleLine = true, enabled = !isSubmitting)
+                ps.mgtik.hotspot.ui.designsystem.MgtikTextField(value = desc, onValueChange = { desc = it }, label = stringResource(R.string.class_field_desc), enabled = !isSubmitting, singleLine = false, minLines = 2)
             }
         },
         confirmButton = {
-            Button(onClick = { onSubmit(ClassificationForm(nameAr, nameEn, desc)) }, enabled = !isSubmitting) {
-                if (isSubmitting) MgtikSpinner(Modifier.size(Dimens.IconSizeSmall), strokeWidth = Dimens.SpaceXXS)
-                else Text(stringResource(R.string.action_save))
-            }
+            ps.mgtik.hotspot.ui.designsystem.MgtikButton(text = stringResource(R.string.action_save), onClick = { onSubmit(ClassificationForm(nameAr, nameEn, desc)) }, enabled = !isSubmitting && (nameAr.isNotBlank() || nameEn.isNotBlank()), loading = isSubmitting)
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !isSubmitting) { Text(stringResource(R.string.action_cancel)) } }
+        dismissButton = { ps.mgtik.hotspot.ui.designsystem.MgtikButton(text = stringResource(R.string.action_cancel), onClick = onDismiss, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text, enabled = !isSubmitting) }
     )
 }
