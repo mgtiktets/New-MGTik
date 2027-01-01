@@ -25,6 +25,8 @@ data class SupportTicketsUiState(
     /** نتيجة الخادم (مرشَّحة بالحالة/النوع) قبل البحث وغير المقروء والتاريخ. */
     val loaded: List<SupportTicket> = emptyList(),
     val counts: SupportCounts = SupportCounts(),
+    val countsLoaded: Boolean = false,
+    val countsFailed: Boolean = false,
     val status: TicketStatus? = null,
     val type: TicketType? = null,
     val unreadOnly: Boolean = false,
@@ -100,7 +102,11 @@ class SupportTicketsViewModel @Inject constructor(
         countsJob?.cancel()
         countsJob = viewModelScope.launch {
             delay(600)
-            (repository.counts() as? AppResult.Success)?.let { r -> _uiState.update { it.copy(counts = r.data) } }
+            when (val result = repository.counts()) {
+                is AppResult.Success -> _uiState.update { it.copy(counts = result.data, countsLoaded = true, countsFailed = false) }
+                is AppResult.Error -> _uiState.update { it.copy(countsFailed = true) }
+                AppResult.Loading -> Unit
+            }
         }
     }
 
