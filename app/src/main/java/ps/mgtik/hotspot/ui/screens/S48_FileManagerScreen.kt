@@ -57,6 +57,12 @@ import ps.mgtik.hotspot.domain.files.*
 import ps.mgtik.hotspot.domain.model.RouterConnectionState
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
+import ps.mgtik.hotspot.ui.designsystem.MgtikSearchField
+import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
+import ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip
+import ps.mgtik.hotspot.ui.designsystem.MgtikCard
 import ps.mgtik.hotspot.ui.theme.Dimens
 import ps.mgtik.hotspot.ui.viewmodel.FileManagerViewModel
 import ps.mgtik.hotspot.ui.viewmodel.FilesUiState
@@ -119,7 +125,7 @@ fun S48_FileManagerScreen(onBack: () -> Unit, onOpenBackups: () -> Unit, viewMod
             if (s.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (!connected) Row(Modifier.padding(Dimens.SpaceLG), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.fm_offline), Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
-                TextButton(onClick = viewModel::retryConnection) { Text(stringResource(R.string.fm_retry)) }
+                MgtikButton(stringResource(R.string.fm_retry), viewModel::retryConnection, style = MgtikButtonStyle.Text)
             }
             s.error?.let {
                 Row(Modifier.padding(horizontal = Dimens.SpaceLG), verticalAlignment = Alignment.CenterVertically) {
@@ -160,8 +166,8 @@ fun S48_FileManagerScreen(onBack: () -> Unit, onOpenBackups: () -> Unit, viewMod
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { if (tab == Tab.REVIEW) viewModel.cleanup(confirmDelete) else viewModel.delete(confirmDelete); confirmDelete = emptyList(); tab = Tab.OPS }) { Text(stringResource(R.string.fm_delete)) } },
-        dismissButton = { TextButton(onClick = { confirmDelete = emptyList() }) { Text(stringResource(R.string.fm_cancel)) } }
+        confirmButton = { MgtikButton(stringResource(R.string.fm_delete), { if (tab == Tab.REVIEW) viewModel.cleanup(confirmDelete) else viewModel.delete(confirmDelete); confirmDelete = emptyList(); tab = Tab.OPS }, style = MgtikButtonStyle.Danger) },
+        dismissButton = { MgtikButton(stringResource(R.string.fm_cancel), { confirmDelete = emptyList() }, style = MgtikButtonStyle.Text) }
     )
 
     overwrite?.let { (uris, names) ->
@@ -169,8 +175,8 @@ fun S48_FileManagerScreen(onBack: () -> Unit, onOpenBackups: () -> Unit, viewMod
             onDismissRequest = { overwrite = null },
             title = { Text(stringResource(R.string.fm_overwrite_title)) },
             text = { Text(names.joinToString("\n")) },
-            confirmButton = { TextButton(onClick = { viewModel.upload(uris, overwrite = true); overwrite = null }) { Text(stringResource(R.string.fm_overwrite)) } },
-            dismissButton = { TextButton(onClick = { overwrite = null }) { Text(stringResource(R.string.fm_cancel)) } }
+            confirmButton = { MgtikButton(stringResource(R.string.fm_overwrite), { viewModel.upload(uris, overwrite = true); overwrite = null }) },
+            dismissButton = { MgtikButton(stringResource(R.string.fm_cancel), { overwrite = null }, style = MgtikButtonStyle.Text) }
         )
     }
 
@@ -188,15 +194,14 @@ fun S48_FileManagerScreen(onBack: () -> Unit, onOpenBackups: () -> Unit, viewMod
             title = { Text(stringResource(title)) },
             text = {
                 Column {
-                    OutlinedTextField(value, { value = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(if (action == NameAction.MOVE || action == NameAction.COPY) R.string.fm_target_dir else R.string.fm_name)) })
+                    MgtikTextField(value, { value = it }, label = stringResource(if (action == NameAction.MOVE || action == NameAction.COPY) R.string.fm_target_dir else R.string.fm_name))
                     if (action == NameAction.RENAME || action == NameAction.MOVE || action == NameAction.NEW_FOLDER) {
                         Text(stringResource(R.string.fm_unverified), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                MgtikButton(stringResource(R.string.fm_ok), {
                     when (action) {
                         NameAction.NEW_FILE -> viewModel.createTextFile(value)
                         NameAction.NEW_FOLDER -> viewModel.createFolder(value)
@@ -205,9 +210,9 @@ fun S48_FileManagerScreen(onBack: () -> Unit, onOpenBackups: () -> Unit, viewMod
                         NameAction.COPY -> viewModel.transferSelected(value, move = false)
                     }
                     nameAction = null
-                }) { Text(stringResource(R.string.fm_ok)) }
+                })
             },
-            dismissButton = { TextButton(onClick = { nameAction = null }) { Text(stringResource(R.string.fm_cancel)) } }
+            dismissButton = { MgtikButton(stringResource(R.string.fm_cancel), { nameAction = null }, style = MgtikButtonStyle.Text) }
         )
     }
 
@@ -373,19 +378,16 @@ private fun Explorer(
     var propertiesOf by remember { mutableStateOf<RouterFile?>(null) }
     propertiesOf?.let { PropertiesDialog(it, s.all, onClose = { propertiesOf = null }) }
     Column(Modifier.fillMaxSize()) {
-        OutlinedTextField(s.query, vm::query, Modifier.fillMaxWidth().padding(horizontal = Dimens.SpaceLG), singleLine = true,
-            placeholder = { Text(stringResource(R.string.fm_search)) }, leadingIcon = { Icon(Icons.Default.Search, null) })
+        MgtikSearchField(s.query, vm::query, stringResource(R.string.fm_search), Modifier.padding(horizontal = Dimens.SpaceLG))
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Dimens.SpaceLG), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             FileSort.entries.forEach { sort ->
-                FilterChip(s.sort == sort, { vm.sort(sort) }, label = {
-                    Text(stringResource(when (sort) { FileSort.NAME -> R.string.fm_sort_name; FileSort.SIZE -> R.string.fm_sort_size; FileSort.DATE -> R.string.fm_sort_date }))
-                })
+                MgtikFilterChip(s.sort == sort, { vm.sort(sort) }, label = stringResource(when (sort) { FileSort.NAME -> R.string.fm_sort_name; FileSort.SIZE -> R.string.fm_sort_size; FileSort.DATE -> R.string.fm_sort_date }))
             }
             FileKind.entries.filter { k -> s.all.any { FileRules.kindOf(it) == k } }.forEach { k ->
-                FilterChip(s.kind == k, { vm.filter(if (s.kind == k) null else k) }, label = { Text(k.name.lowercase()) })
+                MgtikFilterChip(s.kind == k, { vm.filter(if (s.kind == k) null else k) }, label = k.name.lowercase())
             }
         }
-        Card(Modifier.fillMaxWidth().padding(horizontal = Dimens.SpaceLG, vertical = Dimens.SpaceXS)) {
+        MgtikCard(Modifier.fillMaxWidth().padding(horizontal = Dimens.SpaceLG, vertical = Dimens.SpaceXS)) {
             Row(Modifier.padding(Dimens.SpaceXS), verticalAlignment = Alignment.CenterVertically) {
                 if (s.dir.isNotEmpty()) MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.fm_back), onClick = { vm.openDir(s.dir.substringBeforeLast('/', "")) })
                 else Icon(Icons.Default.Storage, null, Modifier.padding(Dimens.SpaceMD))
