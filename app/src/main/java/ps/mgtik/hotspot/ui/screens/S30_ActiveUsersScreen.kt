@@ -2,6 +2,9 @@ package ps.mgtik.hotspot.ui.screens
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+import ps.mgtik.hotspot.ui.designsystem.MgtikSearchField
+import ps.mgtik.hotspot.ui.designsystem.MgtikBadgedIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -217,26 +220,18 @@ fun S30_ActiveUsersScreen(
                             verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                                OutlinedTextField(
-                                    value = query, onValueChange = { query = it }, singleLine = true,
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(Dimens.RadiusMD),
-                                    placeholder = { Text(stringResource(R.string.active_users_search_hint)) },
-                                    leadingIcon = { Icon(Icons.Default.Search, null) },
-                                    trailingIcon = {
-                                        if (query.isNotEmpty()) {
-                                            MgtikIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { query = "" })
-                                        }
-                                    }
+                                MgtikSearchField(
+                                    query = query,
+                                    onQueryChange = { query = it },
+                                    placeholder = stringResource(R.string.active_users_search_hint),
+                                    modifier = Modifier.weight(1f)
                                 )
-                                FilledTonalIconButton(
+                                MgtikBadgedIconButton(
+                                    icon = Icons.Default.Tune,
+                                    contentDescription = filterDesc,
                                     onClick = { showFilterSheet = true },
-                                    modifier = Modifier.semantics { contentDescription = filterDesc }
-                                ) {
-                                    BadgedBox(badge = { if (selection.activeCount > 0) Badge { Text(selection.activeCount.toString()) } }) {
-                                        Icon(Icons.Default.Tune, contentDescription = null)
-                                    }
-                                }
+                                    badgeCount = selection.activeCount
+                                )
                             }
                             KindFilterRow(
                                 selected = kind, total = state.active.size, umCount = umCount, hotspotCount = hotspotCount,
@@ -337,10 +332,10 @@ private fun KindFilterRow(selected: KindFilter, total: Int, umCount: Int, hotspo
     )
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
         options.forEach { (k, label, n) ->
-            FilterChip(
+            MgtikFilterChip(
                 selected = selected == k,
                 onClick = { onSelect(k) },
-                label = { Text(stringResource(R.string.active_users_kind_chip_fmt, stringResource(label), n), maxLines = 1) }
+                label = stringResource(R.string.active_users_kind_chip_fmt, stringResource(label), n)
             )
         }
     }
