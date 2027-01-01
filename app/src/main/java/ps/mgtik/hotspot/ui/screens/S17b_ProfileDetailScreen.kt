@@ -2,7 +2,8 @@ package ps.mgtik.hotspot.ui.screens
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
-import androidx.compose.foundation.BorderStroke
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +28,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -407,12 +407,13 @@ private fun ActionsSection(profile: Profile, lastSequence: Long, vm: ProfilesVie
 
 @Composable
 private fun ActionButton(labelRes: Int, enabled: Boolean = true, destructive: Boolean = false, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth(),
-        border = BorderStroke(1.dp, if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline)
-    ) {
-        Text(stringResource(labelRes), color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
-    }
+    MgtikButton(
+        text = stringResource(labelRes),
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth(),
+        style = if (destructive) MgtikButtonStyle.Danger else MgtikButtonStyle.Secondary
+    )
 }
 
 // ============================================================================================ نوافذ التعديل
