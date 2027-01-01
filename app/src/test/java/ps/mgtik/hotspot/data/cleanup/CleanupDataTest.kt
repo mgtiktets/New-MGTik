@@ -267,6 +267,19 @@ class CleanupDataTest {
         assertEquals(3, api.table(USERS).size)
     }
 
+    @Test fun deleteUsers_archiveCancellation_propagatesAndNeverDeletes() = runBlocking {
+        val api = usersApi()
+        val out = LinkedHashMap<String, ItemOutcome>()
+        val cancelled = runCatching {
+            UmCleanupOps.deleteUsers(api, d, userItems().filter { it.key == "old" }, out) {
+                throw kotlinx.coroutines.CancellationException("user cancelled")
+            }
+        }.exceptionOrNull()
+        assertTrue(cancelled is kotlinx.coroutines.CancellationException)
+        assertEquals(3, api.table(USERS).size)
+        assertTrue(out.isEmpty())
+    }
+
     @Test fun records_archiveOmitsPassword() {
         val files = CleanupRecordFiles(java.nio.file.Files.createTempDirectory("rec").toFile())
         files.archiveUmUser(UmUser("*1", "u", false, null, "c", "s3cret", mapOf("password" to "s3cret", "owner" to "admin")), "192.0.2.1", 1L)
