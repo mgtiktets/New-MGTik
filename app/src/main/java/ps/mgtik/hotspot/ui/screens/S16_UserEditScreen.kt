@@ -187,7 +187,8 @@ fun S16_UserEditScreen(
                 Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             }
 
-            Button(
+            ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+                text = stringResource(R.string.user_edit_save),
                 onClick = {
                     viewModel.editUser(
                         UserEditRequest(
@@ -198,9 +199,9 @@ fun S16_UserEditScreen(
                     )
                 },
                 enabled = canSave,
-                modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.ButtonHeightLarge),
-                shape = RoundedCornerShape(Dimens.RadiusMD)
-            ) { Text(stringResource(R.string.user_edit_save)) }
+                loading = saving,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
@@ -218,7 +219,7 @@ private fun InfoBanner(text: String, isError: Boolean, actionLabel: String? = nu
             horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)
         ) {
             Text(text, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-            if (actionLabel != null && onAction != null) TextButton(onClick = onAction) { Text(actionLabel) }
+            if (actionLabel != null && onAction != null) ps.mgtik.hotspot.ui.designsystem.MgtikButton(actionLabel, onAction, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text)
         }
     }
 }
