@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+
 import ps.mgtik.hotspot.ui.designsystem.MgtikMono
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import androidx.compose.foundation.BorderStroke
@@ -244,14 +246,10 @@ fun S16_UserDetailScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = onBack)
                 },
                 actions = {
-                    IconButton(onClick = { detailViewModel.refresh(); onRetryActivity() }, enabled = record != null) {
-                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.ud_btn_refresh))
-                    }
+                    MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.ud_btn_refresh), onClick = { detailViewModel.refresh(); onRetryActivity() }, enabled = record != null)
                 }
             )
         },
@@ -797,9 +795,7 @@ private fun SummaryCard(
         Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(username, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, fontFamily = MgtikMono, modifier = Modifier.weight(1f))
-                IconButton(onClick = onCopyUsername) {
-                    Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.ud_copy_username), modifier = Modifier.size(20.dp))
-                }
+                MgtikIconButton(icon = Icons.Default.ContentCopy, contentDescription = stringResource(R.string.ud_copy_username), onClick = onCopyUsername)
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM), verticalAlignment = Alignment.CenterVertically) {
                 ConnectionBadge(connection)
