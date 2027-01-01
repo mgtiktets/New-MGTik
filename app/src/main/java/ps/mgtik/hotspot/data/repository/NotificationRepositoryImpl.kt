@@ -109,13 +109,13 @@ class NotificationRepositoryImpl @Inject constructor(
                 dao.adoptOrphans(uid)
                 // دفعات صغيرة: أول دورة تمنع تراكماً طويلاً بعد انقطاع، وما بقي يُستكمل في الدورة التالية
                 // السجل المحلي محدود بـ 500؛ استكمل دفعاته كلها عند الإقلاع/النشر بدل ترك ما بعد أول 50 معلقاً.
-                repeat(MAX_SYNC_ROUNDS) {
+                for (round in 0 until MAX_SYNC_ROUNDS) {
                     val pending = dao.pendingSync(uid, SYNC_BATCH)
-                    if (pending.isEmpty()) return@repeat
+                    if (pending.isEmpty()) break
                     var synced = 0
                     pending.forEach { row -> if (pushOne(row.toDomain(), uid, row.timestamp)) synced++ }
                     // لا نكرر دورة فاشلة بلا تقدم؛ تبقى الصفوف معلقة للمحاولة التالية.
-                    if (synced == 0) return@repeat
+                    if (synced == 0) break
                 }
                 pruneLocal(uid)
             }
