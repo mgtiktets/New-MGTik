@@ -78,7 +78,8 @@ class SupportNotifier @Inject constructor(
                             message = context.getString(R.string.support_notif_summary_fmt, list.size),
                             level = NotificationLevel.INFO,
                             source = NotificationSource.FIRESTORE,
-                            targetType = NotificationTarget.SUPPORT
+                            targetType = NotificationTarget.SUPPORT,
+                            dedupKey = "SUP-SUMMARY"
                         )
                     )
                 }
