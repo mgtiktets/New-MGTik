@@ -25,8 +25,8 @@ import ps.mgtik.hotspot.domain.firewall.FirewallAnalyzer
 import ps.mgtik.hotspot.domain.firewall.FirewallTemplates
 import ps.mgtik.hotspot.core.result.AppResult
 import ps.mgtik.hotspot.domain.repository.IRouterStateManager
-import MgtikAlertDialog
-import MgtikTextField
+import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
+import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
 import javax.inject.Inject
 
 @HiltViewModel
