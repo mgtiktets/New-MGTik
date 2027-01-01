@@ -206,20 +206,23 @@ private fun GeneralSection(viewModel: SettingsViewModel) {
         ChoiceRow(stringResource(R.string.settings_theme_light), theme == ThemeMode.LIGHT) { viewModel.setThemeMode(ThemeMode.LIGHT) }
         ChoiceRow(stringResource(R.string.settings_theme_dark), theme == ThemeMode.DARK) { viewModel.setThemeMode(ThemeMode.DARK) }
     }
-    OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) {
-        Icon(Icons.Default.RestartAlt, contentDescription = null)
-        Spacer(Modifier.width(Dimens.SpaceSM))
-        Text(stringResource(R.string.settings_reset_defaults))
-    }
+    ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+        text = stringResource(R.string.settings_reset_defaults),
+        onClick = { confirmReset = true },
+        style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Secondary,
+        icon = Icons.Default.RestartAlt,
+        modifier = Modifier.fillMaxWidth()
+    )
     if (confirmReset) {
         MgtikAlertDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text(stringResource(R.string.settings_reset_confirm_title), fontWeight = FontWeight.Bold) },
             text = { Text(stringResource(R.string.settings_reset_confirm_body)) },
             confirmButton = {
-                Button(onClick = { confirmReset = false; viewModel.resetLocalDefaults(); activity?.recreate() }) {
-                    Text(stringResource(R.string.settings_reset_defaults))
-                }
+                ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+                    text = stringResource(R.string.settings_reset_defaults),
+                    onClick = { confirmReset = false; viewModel.resetLocalDefaults(); activity?.recreate() }
+                )
             },
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.common_cancel)) } }
         )
@@ -263,10 +266,10 @@ private fun SupportSettingsSection(vm: ps.mgtik.hotspot.ui.viewmodel.SupportSett
         var agent by remember(st.agentName) { mutableStateOf(st.agentName) }
         GroupTitle(stringResource(R.string.crm_settings_phone))
         Column(Modifier.padding(horizontal = Dimens.SpaceSM), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-            OutlinedTextField(value = country, onValueChange = { country = it.take(5) }, singleLine = true, label = { Text(stringResource(R.string.crm_country_code)) }, modifier = Modifier.fillMaxWidth())
+            ps.mgtik.hotspot.ui.designsystem.MgtikTextField(value = country, onValueChange = { country = it.take(5) }, label = stringResource(R.string.crm_country_code))
             Text(stringResource(R.string.crm_country_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(value = agent, onValueChange = { agent = it.take(60) }, singleLine = true, label = { Text(stringResource(R.string.crm_agent_name)) }, modifier = Modifier.fillMaxWidth())
-            Button(onClick = { vm.saveContactSettings(country, agent) }) { Text(stringResource(R.string.crm_save)) }
+            ps.mgtik.hotspot.ui.designsystem.MgtikTextField(value = agent, onValueChange = { agent = it.take(60) }, label = stringResource(R.string.crm_agent_name))
+            ps.mgtik.hotspot.ui.designsystem.MgtikButton(text = stringResource(R.string.crm_save), onClick = { vm.saveContactSettings(country, agent) })
         }
     }
 }
