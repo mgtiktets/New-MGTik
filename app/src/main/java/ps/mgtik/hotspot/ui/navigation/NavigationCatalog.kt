@@ -108,7 +108,6 @@ internal object NavigationCatalog {
         NavigationEntry("file-manager", Screen.FileManager, R.string.drw_files, null, icon = Icons.Default.FolderOpen),
         NavigationEntry("local-database", Screen.LocalDatabaseCenter, R.string.drawer_item_local_db_center, null, icon = Icons.Default.Storage),
         NavigationEntry("pending-sync", Screen.OfflineQueue, R.string.drawer_item_queue, null, icon = Icons.Default.Sync),
-        NavigationEntry("cleanup", Screen.UmCleanup, R.string.more_cleanup, null, icon = Icons.Default.DeleteSweep, danger = true)
     )
 
     val settings = listOf(
