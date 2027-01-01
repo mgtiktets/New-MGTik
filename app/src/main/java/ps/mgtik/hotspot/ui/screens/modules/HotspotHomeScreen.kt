@@ -38,10 +38,22 @@ fun HotspotHomeScreen(onOpen: (String) -> Unit, viewModel: HotspotViewModel = hi
     val state by viewModel.uiState.collectAsState()
     LaunchedEffect(Unit) { viewModel.loadUsers(); viewModel.loadProfiles(); viewModel.loadSessions() }
     fun <T> HotspotSection<T>.metric() = if (loaded) items.size.toString() else null
-    @Composable fun <T> HotspotSection<T>.status(): String? = when {
-        loading -> stringResource(R.string.center_loading)
-        errorResId != null -> null
-        loaded && items.isEmpty() -> stringResource(R.string.center_empty)
+    val usersStatus = when {
+        state.users.loading -> stringResource(R.string.center_loading)
+        state.users.errorResId != null -> null
+        state.users.loaded && state.users.items.isEmpty() -> stringResource(R.string.center_empty)
+        else -> null
+    }
+    val sessionsStatus = when {
+        state.sessions.loading -> stringResource(R.string.center_loading)
+        state.sessions.errorResId != null -> null
+        state.sessions.loaded && state.sessions.items.isEmpty() -> stringResource(R.string.center_empty)
+        else -> null
+    }
+    val profilesStatus = when {
+        state.profiles.loading -> stringResource(R.string.center_loading)
+        state.profiles.errorResId != null -> null
+        state.profiles.loaded && state.profiles.items.isEmpty() -> stringResource(R.string.center_empty)
         else -> null
     }
     fun tab(i: Int) = "${Screen.Hotspot.route}/tab/$i"
@@ -67,12 +79,13 @@ fun HotspotHomeScreen(onOpen: (String) -> Unit, viewModel: HotspotViewModel = hi
         secondary = CenterAction(R.string.hotspot_refresh, Icons.Default.Refresh) { viewModel.refreshOverview() },
         main = NavigationCatalog.hotspot.map { entry ->
             when (entry.key) {
-                "accounts" -> CenterCard(entry.titleRes, entry.descriptionRes!!, entry.icon, entry.route, state.users.metric(), state.users.status())
-                "connected" -> CenterCard(entry.titleRes, entry.descriptionRes!!, entry.icon, entry.route, state.sessions.metric(), state.sessions.status())
-                "packages" -> CenterCard(entry.titleRes, entry.descriptionRes!!, entry.icon, entry.route, state.profiles.metric(), state.profiles.status())
+                "accounts" -> CenterCard(entry.titleRes, entry.descriptionRes!!, entry.icon, entry.route, state.users.metric(), usersStatus)
+                "connected" -> CenterCard(entry.titleRes, entry.descriptionRes!!, entry.icon, entry.route, state.sessions.metric(), sessionsStatus)
+                "packages" -> CenterCard(entry.titleRes, entry.descriptionRes!!, entry.icon, entry.route, state.profiles.metric(), profilesStatus)
                 else -> CenterCard(entry.titleRes, entry.descriptionRes!!, entry.icon, entry.route)
             }
-        }
+        },
+        more = emptyList()
     )
 }
 
