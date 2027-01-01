@@ -367,13 +367,11 @@ private fun KindBadge(kind: ActiveSessionKind) {
 private fun SessionCard(s: ActiveSession, busy: Boolean, actionsEnabled: Boolean, onDisconnect: () -> Unit, onOpen: () -> Unit) {
     val unknown = "—"
     val isUm = s.kind == ActiveSessionKind.USER_MANAGER
-    Card(
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = BorderStroke(1.dp, if (isUm) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f) else MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)),
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen)
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onOpen
     ) {
-        Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM), verticalAlignment = Alignment.CenterVertically) {
                 Text(s.username.ifBlank { unknown }, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 KindBadge(s.kind)
