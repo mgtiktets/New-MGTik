@@ -309,19 +309,11 @@ fun S17_ProfilesScreen(
                         verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                            OutlinedTextField(
-                                value = searchQuery,
-                                onValueChange = { searchQuery = it },
-                                placeholder = { Text(stringResource(R.string.profile_search_placeholder)) },
-                                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                                trailingIcon = {
-                                    if (searchQuery.isNotEmpty()) {
-                                        MgtikIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { searchQuery = "" })
-                                    }
-                                },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(Dimens.RadiusMD),
-                                singleLine = true
+                            ps.mgtik.hotspot.ui.designsystem.MgtikSearchField(
+                                query = searchQuery,
+                                onQueryChange = { searchQuery = it },
+                                placeholder = stringResource(R.string.profile_search_placeholder),
+                                modifier = Modifier.weight(1f)
                             )
                             FilledTonalIconButton(
                                 onClick = { showFilterSheet = true },
