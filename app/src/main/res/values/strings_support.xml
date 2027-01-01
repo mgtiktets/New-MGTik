@@ -123,4 +123,5 @@
     <string name="support_overview_waiting_admin">بانتظار الدعم</string>
     <string name="support_overview_open_queue">فتح قائمة التذاكر</string>
     <string name="support_overview_empty">لا توجد تذاكر مفتوحة تحتاج متابعة حالياً.</string>
+    <string name="support_overview_counts_failed">تعذر تحديث مؤشرات الدعم؛ الأرقام غير متاحة حالياً.</string>
 </resources>
