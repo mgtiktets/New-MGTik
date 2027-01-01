@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.padding
 import ps.mgtik.hotspot.ui.designsystem.MgtikCard
 import ps.mgtik.hotspot.ui.designsystem.MgtikButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
-import ps.mgtik.hotspot.ui.designsystem.MgtikButton
-import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
