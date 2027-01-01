@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -93,5 +96,28 @@ fun MgtikIconButton(
             modifier = Modifier.size(Dimens.IconSizeMedium),
             tint = if (enabled) tint else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
         )
+    }
+}
+
+/** زر إجراء مع شارة عددية موحّدة؛ تُخفى الشارة عندما لا يوجد عدد موجب. */
+@Composable
+fun MgtikBadgedIconButton(
+    icon: ImageVector,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    badgeCount: Int = 0,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    FilledTonalIconButton(onClick = onClick, modifier = modifier.size(Dimens.MinTouchTarget), enabled = enabled) {
+        BadgedBox(
+            badge = {
+                if (badgeCount > 0) {
+                    Badge { Text(if (badgeCount > 99) "99+" else badgeCount.toString()) }
+                }
+            }
+        ) {
+            Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(Dimens.IconSizeMedium))
+        }
     }
 }
