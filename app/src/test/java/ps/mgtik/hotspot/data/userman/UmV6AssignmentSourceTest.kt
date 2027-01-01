@@ -32,7 +32,7 @@ class UmV6AssignmentSourceTest {
         assertFalse(UmV6AssignmentSource.hasProfileField(listOf(row("user" to "a", "state" to "used"))))
     }
 
-    @Test fun candidates_excludeDefinitions_preferUserProfile_andAreBounded() {
+    @Test fun candidates_useOnlyDiscoveredPaths_andNeverGuessUserProfile() {
         val c = UmV6AssignmentSource.candidatePaths(
             "/tool/user-manager", "/tool/user-manager/user",
             baseChildren = listOf("customer", "profile", "profile-limitation", "limitation", "user-profile", "session", "x-profile"),
@@ -43,5 +43,8 @@ class UmV6AssignmentSourceTest {
         assertFalse("/tool/user-manager/profile-limitation" in c)
         assertTrue("/tool/user-manager/user/profile-state" in c)
         assertTrue(c.size <= 6 && c.distinct().size == c.size)
+        assertTrue(UmV6AssignmentSource.candidatePaths(
+            "/tool/user-manager", "/tool/user-manager/user", emptyList(), emptyList()
+        ).isEmpty())
     }
 }
