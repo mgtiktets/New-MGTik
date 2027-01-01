@@ -185,19 +185,22 @@ private fun NormalUserForm(
             trailingIcon = { TextButton(onClick = { password = generatePassword() }) { Text(stringResource(R.string.sub_form_generate_password)) } }
         )
 
-        Text(stringResource(R.string.sub_form_profile), fontWeight = FontWeight.Bold)
-        if (profiles.isEmpty()) {
-            Text(stringResource(R.string.user_create_no_normal_profiles), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-        }
-        profiles.forEach { p ->
-            ps.mgtik.hotspot.ui.designsystem.MgtikCard(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = { profileId = p.id }
-            ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected = p.id == profileId, onClick = { profileId = p.id })
-                    Text(p.displayNameAr.ifBlank { p.displayNameEn }.ifBlank { p.linkedProfileName }, modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium)
-                    Text("${formatMoney(retailPrices[p.id] ?: 0L)} $currency", fontWeight = FontWeight.Bold)
+        ps.mgtik.hotspot.ui.designsystem.MgtikFormSection(
+            title = stringResource(R.string.sub_form_profile)
+        ) {
+            if (profiles.isEmpty()) {
+                Text(stringResource(R.string.user_create_no_normal_profiles), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+            profiles.forEach { p ->
+                ps.mgtik.hotspot.ui.designsystem.MgtikCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { profileId = p.id }
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = p.id == profileId, onClick = { profileId = p.id })
+                        Text(p.displayNameAr.ifBlank { p.displayNameEn }.ifBlank { p.linkedProfileName }, modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium)
+                        Text("${formatMoney(retailPrices[p.id] ?: 0L)} $currency", fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }
