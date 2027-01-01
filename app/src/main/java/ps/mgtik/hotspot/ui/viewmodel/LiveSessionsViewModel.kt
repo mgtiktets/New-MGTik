@@ -101,7 +101,8 @@ class LiveSessionsViewModel @Inject constructor(
     private val getRouterConfig: GetRouterConfigUseCase,
     private val getSessionState: GetSessionStateUseCase,
     private val auditRepository: IAuditRepository,
-    private val hotspotSource: HotspotSource
+    private val hotspotSource: HotspotSource,
+    private val routerState: ps.mgtik.hotspot.domain.repository.IRouterStateManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LiveSessionsUiState(tracksHotspot = true))
@@ -116,6 +117,15 @@ class LiveSessionsViewModel @Inject constructor(
     }
 
     init {
+        // عند استعادة الاتصال أو العودة من الخلفية، أي شاشة جلسات ظاهرة تطلب لقطة جديدة فوراً.
+        routerState.events
+            .onEach { event ->
+                if (event is ps.mgtik.hotspot.domain.model.RouterStateEvent.Reconnected ||
+                    event is ps.mgtik.hotspot.domain.model.RouterStateEvent.ConnectionResumed
+                ) refresh()
+            }
+            .launchIn(viewModelScope)
+
         // خروج المستخدم: لا تبقى جلسات الراوتر في الذاكرة لمن يدخل بعده
         getSessionState()
             .map { it.isAuthenticated }
