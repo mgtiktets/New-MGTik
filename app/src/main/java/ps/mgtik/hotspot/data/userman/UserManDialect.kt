@@ -355,7 +355,7 @@ internal abstract class BaseDialect : UserManDialect {
     /** هل يملك هذا الجيل reset-counters-interval على Limitation؟ v7 نعم. v6 لا (لا خاصية مدمجة؛ المعروف جدولة سكربت خارجي). */
     protected open val supportsResetInterval: Boolean get() = true
 
-    /** اسم خاصية Burst threshold يختلف في User Manager القديم (v6): treshold تهجئة RouterOS التاريخية. */
+    /** اسم خاصية Burst threshold تحدده اللهجة؛ v6 يختار التهجئة التاريخية المثبتة على الراوتر. */
     protected open val burstThresholdPrefix: String get() = "rate-limit-burst-threshold"
 
     private fun MutableMap<String, Any?>.putBurst(dir: String, b: UmBurstDir) {
