@@ -370,15 +370,12 @@ private fun CategoryItemCard(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val inactive = category.status != CategoryStatus.ACTIVE
-    Card(
-        onClick = onOpen,
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onOpen
     ) {
         Row(
-            modifier = Modifier.padding(Dimens.SpaceLG).fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
