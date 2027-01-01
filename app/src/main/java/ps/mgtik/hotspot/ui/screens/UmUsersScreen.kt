@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import ps.mgtik.hotspot.R
 import ps.mgtik.hotspot.data.userman.UmUser
+import ps.mgtik.hotspot.domain.umengine.AggregateState
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
 import ps.mgtik.hotspot.ui.viewmodel.UmUsersFilter
 import ps.mgtik.hotspot.ui.viewmodel.UmSubscriptionFilter
@@ -193,7 +194,7 @@ fun UmUsersScreen(
                 items(state.visibleUsers, key = { it.id.ifBlank { it.name } }) { user ->
                     MgtikCard {
                         Row(
-                            Modifier.fillMaxWidth().padding(14.dp),
+                            Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
@@ -210,6 +211,20 @@ fun UmUsersScreen(
                                     status = if (user.disabled) MgtikStatus.DISABLED else MgtikStatus.ACTIVE,
                                     label = stringResource(if (user.disabled) R.string.um_users_disabled else R.string.um_users_enabled)
                                 )
+                                if (state.subscriptionStatesAvailable) {
+                                    val assignment = state.assignmentStates[user.name.lowercase()]
+                                    if (assignment != null) {
+                                        val (status, label) = when (assignment) {
+                                            AggregateState.ACTIVE -> MgtikStatus.ACTIVE to R.string.um_users_state_active
+                                            AggregateState.WAITING -> MgtikStatus.PENDING to R.string.um_users_state_waiting
+                                            AggregateState.READY -> MgtikStatus.SUSPENDED to R.string.um_users_state_used
+                                            AggregateState.EXPIRED -> MgtikStatus.EXPIRED to R.string.um_users_state_expired
+                                            AggregateState.NO_PROFILE -> MgtikStatus.UNKNOWN to R.string.um_users_state_no_profile
+                                            AggregateState.NEEDS_REVIEW -> MgtikStatus.WARNING to R.string.um_users_state_review
+                                        }
+                                        MgtikStatusBadge(status, stringResource(label))
+                                    }
+                                }
                             }
                             MgtikIconButton(Icons.Default.Edit, stringResource(R.string.owner_btn_edit), onClick = {
                                 editTarget = user
