@@ -3,12 +3,12 @@ package ps.mgtik.hotspot.ui.screens
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -124,24 +124,17 @@ fun S13_OwnerFormSheet(
 
             Spacer(modifier = Modifier.weight(1f))
 
-            Button(
+            MgtikButton(
+                text = stringResource(R.string.action_save),
                 onClick = {
                     if (OwnerInputValidator.isNameValid(name) && OwnerInputValidator.isPhoneValid(phone) && !isSaving) {
                         onSave(name.trim(), phone.trim())
                     }
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(Dimens.RadiusMD),
-                enabled = OwnerInputValidator.isNameValid(name) && OwnerInputValidator.isPhoneValid(phone) && !isSaving
-            ) {
-                if (isSaving) {
-                    MgtikSpinner(color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(Dimens.IconSizeLarge))
-                } else {
-                    Text(stringResource(R.string.action_save), fontWeight = FontWeight.Bold)
-                }
-            }
+                modifier = Modifier.fillMaxWidth(),
+                enabled = OwnerInputValidator.isNameValid(name) && OwnerInputValidator.isPhoneValid(phone) && !isSaving,
+                loading = isSaving
+            )
         }
     }
 }
