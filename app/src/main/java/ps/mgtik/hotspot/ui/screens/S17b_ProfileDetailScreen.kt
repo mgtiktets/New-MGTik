@@ -732,22 +732,18 @@ private fun CommercialEditDialog(profile: Profile, category: ProfileCategory?, s
         title = { Text(stringResource(R.string.profile_detail_edit_commercial_title), fontWeight = FontWeight.Bold) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
-                OutlinedTextField(
-                    value = retail, onValueChange = { retail = it.filter { ch -> ch.isDigit() || ch == '.' } }, singleLine = true, enabled = !busy,
-                    label = { Text(stringResource(R.string.profile_detail_retail) + " ($currency)") },
+                MgtikTextField(
+                    value = retail, onValueChange = { retail = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                    label = stringResource(R.string.profile_detail_retail) + " ($currency)",
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    isError = state.detailErrors.containsKey(ProfileDetailRules.Field.RETAIL),
-                    supportingText = errorText(state, ProfileDetailRules.Field.RETAIL)?.let { { Text(it) } },
-                    shape = RoundedCornerShape(Dimens.RadiusMD), modifier = Modifier.fillMaxWidth()
+                    error = errorText(state, ProfileDetailRules.Field.RETAIL), enabled = !busy
                 )
                 if (category != null) {
-                    OutlinedTextField(
-                        value = wholesale, onValueChange = { wholesale = it.filter { ch -> ch.isDigit() || ch == '.' } }, singleLine = true, enabled = !busy,
-                        label = { Text(stringResource(R.string.profile_detail_wholesale) + " ($currency)") },
+                    MgtikTextField(
+                        value = wholesale, onValueChange = { wholesale = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                        label = stringResource(R.string.profile_detail_wholesale) + " ($currency)",
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        isError = state.detailErrors.containsKey(ProfileDetailRules.Field.WHOLESALE),
-                        supportingText = errorText(state, ProfileDetailRules.Field.WHOLESALE)?.let { { Text(it) } },
-                        shape = RoundedCornerShape(Dimens.RadiusMD), modifier = Modifier.fillMaxWidth()
+                        error = errorText(state, ProfileDetailRules.Field.WHOLESALE), enabled = !busy
                     )
                     Text(
                         stringResource(R.string.profile_detail_commercial_category_warning_fmt, category.nameAr, siblings),
@@ -758,10 +754,10 @@ private fun CommercialEditDialog(profile: Profile, category: ProfileCategory?, s
             }
         },
         confirmButton = {
-            TextButton(
-                enabled = !busy,
+            MgtikButton(
+                text = stringResource(R.string.action_save), enabled = !busy, loading = busy,
                 onClick = { vm.saveCommercialSection(category, ProfileDetailRules.CommercialInput(retail, wholesale)) }
-            ) { Text(stringResource(R.string.action_save)) }
+            )
         },
         dismissButton = { TextButton(onClick = { vm.closeSection() }, enabled = !busy) { Text(stringResource(R.string.common_cancel)) } }
     )
