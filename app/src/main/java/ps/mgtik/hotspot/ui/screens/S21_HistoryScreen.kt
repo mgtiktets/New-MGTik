@@ -165,12 +165,8 @@ fun S21_HistoryScreen(
 
 @Composable
 private fun HistoricalBatchCard(batch: HistoricalBatch) {
-    Card(
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
                     text = stringResource(R.string.history_label_batch, batch.batchId), 
