@@ -55,6 +55,7 @@ import ps.mgtik.hotspot.ui.designsystem.MgtikDropdownMenuItem
 import ps.mgtik.hotspot.ui.designsystem.MgtikStatusBadge
 import ps.mgtik.hotspot.ui.designsystem.MgtikStatus
 import ps.mgtik.hotspot.ui.designsystem.MgtikStatTile
+import ps.mgtik.hotspot.ui.theme.Dimens
 
 @Composable
 fun UmUsersScreen(
@@ -95,8 +96,8 @@ fun UmUsersScreen(
         }
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            Modifier.fillMaxSize().padding(padding).padding(horizontal = Dimens.ScreenHorizontalPadding, vertical = Dimens.SpaceSM),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)
         ) {
             Text(stringResource(R.string.um_users_local_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             val enabledCount = state.visibleUsers.count { !it.disabled }
