@@ -85,14 +85,9 @@ internal fun OwnerStatusBadge(status: OwnerStatus) {
 
 @Composable
 internal fun OwnerStatTile(label: String, value: String, modifier: Modifier = Modifier, valueColor: Color = Color.Unspecified) {
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(Dimens.RadiusMD),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard(modifier = modifier) {
         Column(
-            modifier = Modifier.padding(Dimens.SpaceMD).fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(value, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, color = valueColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -289,12 +284,9 @@ fun S14_OwnerDetailScreen(
 
             // ── الترويسة: الهوية + التواصل + الأرقام الرئيسية
             item {
-                Card(
-                    shape = RoundedCornerShape(Dimens.RadiusLG),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.1f))
-                ) {
+                ps.mgtik.hotspot.ui.designsystem.MgtikCard {
                     Column(
-                        modifier = Modifier.padding(Dimens.SpaceLG).fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
