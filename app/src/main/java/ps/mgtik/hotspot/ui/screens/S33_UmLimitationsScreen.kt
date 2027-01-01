@@ -135,7 +135,7 @@ fun S33_UmLimitationsScreen(
                 title = { Text(stringResource(R.string.um_limitations_title)) },
                 navigationIcon = { MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back), onClick = onBack) },
                 actions = {
-                    if (state.busy) MgtikSpinner(Modifier.padding(Dimens.SpaceXS), strokeWidth = Dimens.SpaceXXS) else MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.common_refresh), onClick = viewModel::refresh, enabled = !state.busy)
+                    if (state.busy) MgtikSpinner(Modifier.padding(Dimens.SpaceXS), strokeWidth = Dimens.SpaceXXS) else MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.active_users_refresh), onClick = viewModel::refresh, enabled = !state.busy)
                     MgtikIconButton(icon = Icons.Default.Add, contentDescription = stringResource(R.string.um_btn_new), onClick = { dialog = LimDialog.Create }, enabled = overview != null && !state.busy)
                 }
             )
