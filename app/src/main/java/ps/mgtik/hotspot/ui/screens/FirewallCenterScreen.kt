@@ -157,13 +157,13 @@ fun FirewallCenterScreen(onBack: () -> Unit, vm: FirewallViewModel = hiltViewMod
             else -> emptyList()
         }
         val input = remember(old) { mutableStateMapOf<String, String>().apply { keys.forEach { put(it, old[it].orEmpty()) } } }
-        AlertDialog(onDismissRequest = { editing = null },
+        ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(onDismissRequest = { editing = null },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(if (old[".id"] == null) "قاعدة جديدة: تُحذف بعد 5 دقائق ما لم تثبّتها."
                         else "التعديل فوري بلا تراجع تلقائي، وقد يقطع اتصالك. ترك الحقل فارغاً لا يمسحه.")
                     if (table == "mangle") Text("تغيير Mangle قد يعطل PCC أو الطوابير أو الهوتسبوت.")
-                    keys.forEach { k -> OutlinedTextField(input[k].orEmpty(), { input[k] = it.trim() }, label = { Text(k) }) }
+                    keys.forEach { k -> ps.mgtik.hotspot.ui.designsystem.MgtikTextField(input[k].orEmpty(), { input[k] = it.trim() }, label = k) }
                 }
             },
             confirmButton = {
@@ -198,7 +198,7 @@ fun FirewallCenterScreen(onBack: () -> Unit, vm: FirewallViewModel = hiltViewMod
         item {
             Row { TextButton(onBack) { Text("رجوع") }; TextButton({ vm.act(null) }, enabled = !vm.busy) { Text("تحديث") } }
             Text("مركز الحماية المتقدم", style = MaterialTheme.typography.headlineSmall)
-            if (vm.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (vm.busy) ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress(Modifier.fillMaxWidth())
             if (vm.message.isNotBlank()) Text(vm.message, color = MaterialTheme.colorScheme.error)
             val filter = d["/ip/firewall/filter"].orEmpty()
             Text("قواعد Filter المفعّلة: ${filter.count { it["disabled"] != "true" }}، المعطلة: ${filter.count { it["disabled"] == "true" }}")
@@ -235,7 +235,7 @@ fun FirewallCenterScreen(onBack: () -> Unit, vm: FirewallViewModel = hiltViewMod
                         "متوسط" -> MaterialTheme.colorScheme.tertiary
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     }
-                    Card(Modifier.fillMaxWidth()) {
+                    ps.mgtik.hotspot.ui.designsystem.MgtikCard(modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(12.dp)) {
                             Text(finding.level, color = color, style = MaterialTheme.typography.labelLarge)
                             Text(finding.text)
@@ -281,12 +281,12 @@ fun FirewallCenterScreen(onBack: () -> Unit, vm: FirewallViewModel = hiltViewMod
                 if (step == 1) {
                     Text("منفذ WAN (الإنترنت):")
                     d["/interface"].orEmpty().mapNotNull { it["name"] }.forEach { name ->
-                        FilterChip(selected = wan == name, onClick = { wan = name }, label = { Text(name) })
+                        ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = wan == name, onClick = { wan = name }, label = name)
                     }
-                    OutlinedTextField(mgmt, { mgmt = it.trim() }, label = { Text("شبكة الإدارة (192.168.88.0/24)") })
+                    ps.mgtik.hotspot.ui.designsystem.MgtikTextField(mgmt, { mgmt = it.trim() }, label = "شبكة الإدارة (192.168.88.0/24)")
                     Text("منفذ الهوتسبوت (لقالب حمايته فقط):")
                     d["/interface"].orEmpty().mapNotNull { it["name"] }.forEach { name ->
-                        FilterChip(selected = hotspot == name, onClick = { hotspot = name }, label = { Text(name) })
+                        ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = hotspot == name, onClick = { hotspot = name }, label = name)
                     }
                 } else if (step == 2) {
                     FirewallTemplates.Template.entries.forEach { t ->
