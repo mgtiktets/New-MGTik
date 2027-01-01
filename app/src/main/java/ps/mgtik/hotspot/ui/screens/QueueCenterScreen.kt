@@ -127,7 +127,7 @@ fun QueueCenterScreen(onBack: () -> Unit, vm: QueueCenterViewModel = hiltViewMod
         item {
             Row { TextButton(onBack) { Text("رجوع") }; TextButton({ vm.refresh(null) }, enabled = !vm.busy) { Text("تحديث") } }
             Text(stringResource(R.string.drawer_item_speed_queues), style = MaterialTheme.typography.headlineSmall)
-            if (vm.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (vm.busy) ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress(Modifier.fillMaxWidth())
             ScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp) {
                 listOf("نظرة عامة", "Simple", "Tree", "Types", "القوالب", "الهوتسبوت", "البرودباند", "المعالج", "الباقات", "الجودة", "المتصلون", "القالب الموحد").forEachIndexed { i, title ->
                     Tab(selected = tab == i, onClick = { tab = i }, text = { Text(title) })
@@ -195,7 +195,7 @@ fun QueueCenterScreen(onBack: () -> Unit, vm: QueueCenterViewModel = hiltViewMod
                 item {
                     Text("هوتسبوت ${d.subscribers.count { !it.pppoe }}، برودباند ${d.subscribers.count { it.pppoe }}، " +
                         "حد مكرر ${d.subscribers.count { it.policy.name == "DOUBLE" }}")
-                    OutlinedTextField(search, { search = it }, label = { Text("بحث") }, modifier = Modifier.fillMaxWidth())
+                    ps.mgtik.hotspot.ui.designsystem.MgtikSearchField(query = search, onQueryChange = { search = it }, placeholder = "بحث")
                 }
                 items(d.subscribers.filter { it.user.contains(search, true) || it.address.contains(search) }) { s ->
                     Text("${s.user} (${s.address})\n${if (s.pppoe) "برودباند" else "الهوتسبوت"}، " +
@@ -233,7 +233,7 @@ fun QueueCenterScreen(onBack: () -> Unit, vm: QueueCenterViewModel = hiltViewMod
                 items(rows.filter { search.isBlank() || it.values.any { v -> v.contains(search, true) } }) { q ->
                     val off = q["disabled"] == "true"
                     val id = q[".id"]
-                    Card(Modifier.fillMaxWidth()) {
+                    ps.mgtik.hotspot.ui.designsystem.MgtikCard(modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(12.dp)) {
                             Text(q["name"].orEmpty(), style = MaterialTheme.typography.titleSmall)
                             if (tab <= 2 && q["dynamic"] != "true" && id != null) Checkbox(picked[id] == true, { picked[id] = it })
@@ -259,11 +259,11 @@ fun QueueCenterScreen(onBack: () -> Unit, vm: QueueCenterViewModel = hiltViewMod
         val old = editing
         val input = remember(old, path) { mutableStateMapOf<String, String>().apply { fields(path).forEach { put(it, old?.get(it).orEmpty()) } } }
         val changed = input.filter { (k, v) -> v != old?.get(k).orEmpty() }
-        AlertDialog(
+        ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(
             onDismissRequest = { adding = false; editing = null },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    fields(path).filter { tab <= 3 || it == "parent-queue" }.forEach { k -> OutlinedTextField(input[k].orEmpty(), { input[k] = it }, label = { Text(k) }, singleLine = true) }
+                    fields(path).filter { tab <= 3 || it == "parent-queue" }.forEach { k -> ps.mgtik.hotspot.ui.designsystem.MgtikTextField(input[k].orEmpty(), { input[k] = it }, label = k) }
                 }
             },
             confirmButton = {
@@ -276,7 +276,7 @@ fun QueueCenterScreen(onBack: () -> Unit, vm: QueueCenterViewModel = hiltViewMod
             dismissButton = { TextButton({ adding = false; editing = null }) { Text("إلغاء") } })
     }
     confirm?.let { (text, act) ->
-        AlertDialog(onDismissRequest = { confirm = null }, text = { Text(text) },
+        ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(onDismissRequest = { confirm = null }, text = { Text(text) },
             confirmButton = { TextButton({ confirm = null; act() }) { Text("تنفيذ") } },
             dismissButton = { TextButton({ confirm = null }) { Text("إلغاء") } })
     }
