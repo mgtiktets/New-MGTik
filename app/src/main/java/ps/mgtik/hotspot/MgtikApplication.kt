@@ -69,6 +69,9 @@ class MgtikApplication : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        // إنشاء قنوات الإشعارات كلها مبكراً؛ لا نغيّر القنوات القائمة حتى تبقى تفضيلات Android للمستخدم محفوظة.
+        ps.mgtik.hotspot.data.notification.NotificationChannels.ensureAll(this)
+        ps.mgtik.hotspot.data.notification.ConnectionNotificationFactory.ensureChannel(this)
         CrashReporting.install(this)
         ps.mgtik.hotspot.ops.android.CrashCapture.install(this, BuildConfig.VERSION_NAME) // يلفّ المعالج أعلاه ويسلّمه دائماً
         if (BuildConfig.DEBUG) enableStrictMode()
