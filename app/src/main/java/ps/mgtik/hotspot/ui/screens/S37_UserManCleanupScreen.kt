@@ -27,7 +27,8 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Router
 import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material3.AlertDialog
+import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
+import ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -35,7 +36,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -348,7 +348,7 @@ private fun StartStep(page: CleanupPage, s: CleanupUiState, vm: CleanupViewModel
     }
     val pending = toDelete
     if (pending != null) {
-        AlertDialog(
+        MgtikAlertDialog(
             onDismissRequest = { toDelete = null },
             title = { Text(stringResource(R.string.clw_template_delete_title)) },
             text = { Text(stringResource(R.string.clw_template_delete_msg, pending.name)) },
@@ -371,7 +371,7 @@ private fun SourceCard(page: CleanupPage, count: Int?, scan: CleanupScanState, o
                 )
                 MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.clw_suggest_refresh), onClick = onRefresh, enabled = !scan.loading)
             }
-            if (scan.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (scan.loading) MgtikLinearProgress(Modifier.fillMaxWidth())
             scan.errorRes?.let {
                 Text(stringResource(R.string.clw_suggest_failed), color = MaterialTheme.colorScheme.error)
                 Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
@@ -393,13 +393,13 @@ private fun DiskLoggingCard(vm: CleanupViewModelBase) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             OutlinedButton(onClick = { confirm = true }, enabled = !running, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.umc_disk)) }
-            if (running) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (running) MgtikLinearProgress(Modifier.fillMaxWidth())
             result?.let {
                 Text(stringResource(if (it) R.string.umc_disk_done else R.string.umc_disk_failed), color = if (it) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
             }
         }
     }
-    if (confirm) AlertDialog(
+    if (confirm) MgtikAlertDialog(
         onDismissRequest = { confirm = false },
         title = { Text(stringResource(R.string.umc_disk)) },
         text = { Text(stringResource(R.string.umc_disk_confirm)) },
@@ -533,17 +533,17 @@ private fun CriteriaStep(s: CleanupUiState, vm: CleanupViewModelBase) {
 internal fun SaveTemplateDialog(vm: CleanupViewModelBase, initialName: String, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf(initialName) }
     val exists = vm.templateNameExists(name)
-    AlertDialog(
+    MgtikAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.clw_save_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                OutlinedTextField(value = name, onValueChange = { name = it.take(40) }, singleLine = true, label = { Text(stringResource(R.string.clw_template_name)) }, modifier = Modifier.fillMaxWidth())
+                ps.mgtik.hotspot.ui.designsystem.MgtikTextField(value = name, onValueChange = { name = it.take(40) }, label = stringResource(R.string.clw_template_name))
                 if (exists) Text(stringResource(R.string.clw_template_overwrite), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
         },
-        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { vm.saveTemplate(name); onDismiss() }) { Text(stringResource(R.string.clw_save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.clw_cancel)) } }
+        confirmButton = { ps.mgtik.hotspot.ui.designsystem.MgtikButton(text = stringResource(R.string.clw_save), onClick = { vm.saveTemplate(name); onDismiss() }, enabled = name.isNotBlank()) },
+        dismissButton = { ps.mgtik.hotspot.ui.designsystem.MgtikButton(text = stringResource(R.string.clw_cancel), onClick = onDismiss, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text) }
     )
 }
 
@@ -566,9 +566,9 @@ private fun ProtectionCard(s: CleanupUiState, vm: CleanupViewModelBase) {
         Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             Text(stringResource(R.string.umc_section_protect), fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.umc_protect_note), style = MaterialTheme.typography.bodySmall)
-            OutlinedTextField(value = s.protectedUsernames, onValueChange = vm::setProtectedUsernames, label = { Text(stringResource(R.string.umc_protect_usernames)) }, modifier = Modifier.fillMaxWidth())
+            ps.mgtik.hotspot.ui.designsystem.MgtikTextField(value = s.protectedUsernames, onValueChange = vm::setProtectedUsernames, label = stringResource(R.string.umc_protect_usernames), singleLine = false, minLines = 2)
             if (s.target == CleanupTarget.USERS || s.target == CleanupTarget.HOTSPOT_USERS) {
-                OutlinedTextField(value = s.protectedProfiles, onValueChange = vm::setProtectedProfiles, label = { Text(stringResource(R.string.umc_protect_profiles)) }, modifier = Modifier.fillMaxWidth())
+                ps.mgtik.hotspot.ui.designsystem.MgtikTextField(value = s.protectedProfiles, onValueChange = vm::setProtectedProfiles, label = stringResource(R.string.umc_protect_profiles), singleLine = false, minLines = 2)
             }
         }
     }
