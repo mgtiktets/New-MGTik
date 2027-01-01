@@ -148,9 +148,9 @@ private fun ExpandedPart(d: RegisteredItem, endpoints: List<Endpoint>, outages: 
         endpoints.forEach { e ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                 Text(e.label + (e.port?.let { " :$it" } ?: "") + if (!e.verified) " *" else "", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                if (e.kind == EndpointKind.WINBOX) MgtikButton(text = stringResource(R.string.nd_reg_open), style = MgtikButtonStyle.Secondary, onClick = {
+                if (e.kind == EndpointKind.WINBOX) MgtikButton(text = stringResource(R.string.nd_reg_copy), style = MgtikButtonStyle.Secondary, onClick = {
                     (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("winbox", "${e.host}:${e.port}"))
-                }) { Text(stringResource(R.string.nd_reg_copy)) }
+                })
                 else if (e.url != null) MgtikButton(text = stringResource(R.string.nd_reg_open), style = MgtikButtonStyle.Secondary, onClick = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(e.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } })
             }
         }
