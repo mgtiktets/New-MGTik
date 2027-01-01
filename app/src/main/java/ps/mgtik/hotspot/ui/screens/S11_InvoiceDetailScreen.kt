@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import androidx.compose.foundation.BorderStroke
@@ -142,18 +144,14 @@ fun S11_InvoiceDetailScreen(
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.owner_title_manage_invoice)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = onBack)
                 },
                 actions = {
                     if (pdf.isGenerating) {
                         MgtikSpinner(modifier = Modifier.size(Dimens.IconSizeLarge), strokeWidth = Dimens.SpaceXXS)
                         Spacer(Modifier.width(Dimens.SpaceMD))
                     } else {
-                        IconButton(onClick = onPreparePdf) {
-                            Icon(Icons.Default.PictureAsPdf, contentDescription = stringResource(R.string.inv_action_preview_pdf))
-                        }
+                        MgtikIconButton(icon = Icons.Default.PictureAsPdf, contentDescription = stringResource(R.string.inv_action_preview_pdf), onClick = onPreparePdf)
                     }
                 }
             )
@@ -188,9 +186,7 @@ fun S11_InvoiceDetailScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(due, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, color = if (overdue) MaterialTheme.colorScheme.error else Color.Unspecified)
                                     if (invoice.status.acceptsPayment) {
-                                        IconButton(onClick = { showDueDatePicker = true }, enabled = !isProcessing, modifier = Modifier.size(32.dp)) {
-                                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.inv_action_set_due_date), modifier = Modifier.size(16.dp))
-                                        }
+                                        MgtikIconButton(icon = Icons.Default.Edit, contentDescription = stringResource(R.string.inv_action_set_due_date), onClick = { showDueDatePicker = true }, enabled = !isProcessing)
                                     }
                                 }
                             } else if (invoice.status.acceptsPayment) {
