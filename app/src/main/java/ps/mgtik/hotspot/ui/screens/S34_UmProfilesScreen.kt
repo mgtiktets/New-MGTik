@@ -285,8 +285,8 @@ private fun ProfileCard(
     val usage = overview.profileUsage(p.name)
     val origin = overview.origin(UmComponentType.PROFILE, p.name)
     val drift = overview.drift(UmComponentType.PROFILE, p.name)
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             Text(p.name, style = MaterialTheme.typography.titleMedium, fontWeight = if (highlighted) FontWeight.Bold else FontWeight.SemiBold)
             if (p.nameForUsers.isNotBlank() && p.nameForUsers != p.name) Text(p.nameForUsers, style = MaterialTheme.typography.bodySmall)
             Text("${stringResource(R.string.um_origin_label)}: ${originLabel(origin)}", style = MaterialTheme.typography.labelMedium)
