@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import ps.mgtik.hotspot.ui.designsystem.MgtikCard
@@ -92,7 +94,7 @@ fun S5_ExecutionProgressScreen(
         topBar = {
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.gen_prog_title)) },
-                navigationIcon = { IconButton(onClick = onBackToOverview) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } }
+                navigationIcon = { MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = onBackToOverview) }
             )
         }
     ) { innerPadding ->
