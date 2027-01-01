@@ -1,5 +1,8 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -131,14 +134,10 @@ fun S52_AntiTetheringScreen(onBack: () -> Unit, onOpenDevice: () -> Unit, viewMo
         MgtikTopAppBar(
             title = { Text(stringResource(current?.title ?: R.string.teth_title)) },
             navigationIcon = {
-                IconButton(onClick = { if (current == null) onBack() else section = null }) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.teth_back))
-                }
+                MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.teth_back), onClick = { if (current == null) onBack() else section = null })
             },
             actions = {
-                if (current == null) IconButton(onClick = { section = TetherSection.SETTINGS }) {
-                    Icon(Icons.Default.Settings, stringResource(R.string.teth_s_settings))
-                }
+                if (current == null) MgtikIconButton(icon = Icons.Default.Settings, contentDescription = stringResource(R.string.teth_s_settings), onClick = { section = TetherSection.SETTINGS })
             }
         )
     }) { padding ->
