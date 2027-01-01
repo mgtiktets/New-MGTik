@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
 import ps.mgtik.hotspot.ui.designsystem.MgtikMono
 import ps.mgtik.hotspot.ui.designsystem.MgtikButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
@@ -58,7 +60,7 @@ fun S35_ConnectionDiagnosticsScreen(viewModel: RouterStatusViewModel, onBack: ()
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.conn_diag_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = onBack)
                 }
             )
         }
