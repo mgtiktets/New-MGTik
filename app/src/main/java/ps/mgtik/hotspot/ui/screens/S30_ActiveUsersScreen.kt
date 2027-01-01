@@ -375,7 +375,7 @@ private fun SessionCard(s: ActiveSession, busy: Boolean, actionsEnabled: Boolean
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM), verticalAlignment = Alignment.CenterVertically) {
                 Text(s.username.ifBlank { unknown }, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 KindBadge(s.kind)
-                AssistChip(onClick = {}, enabled = false, label = { Text(stringResource(R.string.active_users_status_connected)) })
+                ps.mgtik.hotspot.ui.designsystem.MgtikStatusBadge(ps.mgtik.hotspot.ui.designsystem.MgtikStatus.ONLINE, stringResource(R.string.active_users_status_connected))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
                 Field(stringResource(R.string.active_users_f_kind), stringResource(if (isUm) R.string.active_users_kind_um else R.string.active_users_kind_hotspot), Modifier.weight(1f))
@@ -405,10 +405,14 @@ private fun SessionCard(s: ActiveSession, busy: Boolean, actionsEnabled: Boolean
                 Field(stringResource(R.string.active_users_f_upload), formatLimitBytes(s.uploadBytes), Modifier.weight(1f))
             }
             // الفصل من هذه الشاشة لكلا النوعين: User Manager (على NAS) وHotspot (إزالة الجلسة النشطة)
-            OutlinedButton(onClick = onDisconnect, enabled = actionsEnabled && !busy, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(Dimens.RadiusSM)) {
-                if (busy) MgtikSpinner(Modifier.size(Dimens.IconSizeMedium), strokeWidth = Dimens.SpaceXXS)
-                else Text(stringResource(R.string.live_disconnect_btn))
-            }
+            ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+                text = stringResource(R.string.live_disconnect_btn),
+                onClick = onDisconnect,
+                modifier = Modifier.fillMaxWidth(),
+                style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Danger,
+                enabled = actionsEnabled,
+                loading = busy
+            )
         }
     }
 }
