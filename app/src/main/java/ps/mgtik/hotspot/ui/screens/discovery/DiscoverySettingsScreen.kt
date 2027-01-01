@@ -114,7 +114,7 @@ fun DiscoverySettingsScreen(modifier: Modifier = Modifier, vm: DiscoverySettings
         SectionCard(stringResource(R.string.nd_set_db_title)) {
             ui.dbLine?.let { (n, src) -> Text(stringResource(R.string.nd_set_db_status, n, src), style = MaterialTheme.typography.bodyMedium) }
             ui.dbBuilt?.let { Text(stringResource(R.string.nd_set_db_built, it), style = MaterialTheme.typography.bodySmall) }
-            Button(onClick = vm::updateDb, enabled = !ui.updating, modifier = Modifier.fillMaxWidth()) { Text(stringResource(if (ui.updating) R.string.nd_set_db_updating else R.string.nd_set_db_update)) }
+            MgtikButton(text = stringResource(if (ui.updating) R.string.nd_set_db_updating else R.string.nd_set_db_update), onClick = vm::updateDb, enabled = !ui.updating, modifier = Modifier.fillMaxWidth(), loading = ui.updating)
             ui.updateResult?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
 
