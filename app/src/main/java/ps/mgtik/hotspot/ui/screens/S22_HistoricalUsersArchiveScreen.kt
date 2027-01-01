@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import androidx.compose.foundation.layout.*
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
@@ -157,9 +159,7 @@ fun S22_HistoricalUsersArchiveScreen(
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.archive_users_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = onBack)
                 }
             )
         }
@@ -181,9 +181,7 @@ fun S22_HistoricalUsersArchiveScreen(
                             leadingIcon = { Icon(Icons.Default.Search, null) },
                             trailingIcon = {
                                 if (query.isNotEmpty()) {
-                                    IconButton(onClick = { query = "" }) {
-                                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all))
-                                    }
+                                    MgtikIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { query = "" })
                                 }
                             },
                             modifier = Modifier.weight(1f),
