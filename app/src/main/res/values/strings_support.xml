@@ -83,7 +83,8 @@
     <string name="support_history_reopened">إعادة فتح الطلب</string>
     <string name="support_history_transition_fmt">%1$s ← %2$s</string>
 
-    <string name="support_notif_title">طلب دعم فني جديد</string>
+    <string name="support_notif_title">رسالة دعم فني جديدة</string>
+    <string name="support_notif_message_fmt">وصلت رسالة جديدة على التذكرة #%1$s</string>
     <string name="support_notif_summary_fmt">لديك %1$d طلب دعم بانتظار الرد</string>
     <string name="support_msg_copied">تم نسخ الرسالة</string>
     <string name="support_msg_copy">نسخ</string>
