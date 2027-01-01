@@ -179,7 +179,7 @@ private fun TemplateEditor(initial: ReplyTemplate?, categories: List<ReplyCatego
             Text(stringResource(if (initial == null) R.string.crm_new_template else R.string.crm_edit_template), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             MgtikTextField(value = title, onValueChange = { title = it.take(120) }, singleLine = true, label = stringResource(R.string.crm_template_title), modifier = Modifier.fillMaxWidth())
             Box {
-                OutlinedButton(onClick = { catMenu = true }) { Text(categories.firstOrNull { it.id == categoryId }?.name ?: stringResource(R.string.crm_category_general)) }
+                MgtikButton(text = categories.firstOrNull { it.id == categoryId }?.name ?: stringResource(R.string.crm_category_general), onClick = { catMenu = true }, style = MgtikButtonStyle.Secondary)
                 DropdownMenu(expanded = catMenu, onDismissRequest = { catMenu = false }) {
                     categories.forEach { c -> DropdownMenuItem(text = { Text(c.name) }, onClick = { categoryId = c.id; catMenu = false }) }
                 }
