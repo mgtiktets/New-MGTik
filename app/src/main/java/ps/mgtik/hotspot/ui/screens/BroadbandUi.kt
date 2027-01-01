@@ -24,6 +24,10 @@ import androidx.compose.ui.unit.dp
 import ps.mgtik.hotspot.R
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
 import ps.mgtik.hotspot.ui.theme.LocalMgtikExtendedColors
+import ps.mgtik.hotspot.ui.components.chips.StatusTone
+import ps.mgtik.hotspot.ui.designsystem.MgtikStatusBadge
+import ps.mgtik.hotspot.ui.designsystem.MgtikStatus
+import ps.mgtik.hotspot.ui.designsystem.MgtikCard
 
 /** عناصر عرض شاشات مركز البرودباند: إطار الشاشة، الحبات الملونة، البلاطات والصفوف. بلا أي منطق. */
 
@@ -44,10 +48,14 @@ private fun toneColors(tone: BbTone): Pair<Color, Color> {
 
 @Composable
 internal fun BbPill(text: String, tone: BbTone) {
-    val (bg, fg) = toneColors(tone)
-    Surface(shape = RoundedCornerShape(50), color = bg, contentColor = fg) {
-        Text(text, Modifier.padding(horizontal = 12.dp, vertical = 5.dp), style = MaterialTheme.typography.labelMedium)
+    val status = when (tone) {
+        BbTone.INFO -> MgtikStatus.SYNCING
+        BbTone.SUCCESS -> MgtikStatus.ACTIVE
+        BbTone.NEUTRAL -> MgtikStatus.UNKNOWN
+        BbTone.WARNING -> MgtikStatus.EXPIRING
+        BbTone.DANGER -> MgtikStatus.EXPIRED
     }
+    MgtikStatusBadge(status, text)
 }
 
 /** مرشح على شكل حبة ملونة؛ المحدد له إطار. */
@@ -95,13 +103,7 @@ internal fun BbSectionTitle(text: String) =
 /** بطاقة بإطار رمادي فاتح. */
 @Composable
 internal fun BbPanel(onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-    ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp), content = content)
-    }
+    MgtikCard(onClick = onClick, content = content)
 }
 
 /** رقم كبير وتحته وصفه؛ null = «—» (لم يُقرأ)، لا صفر مختلقاً. */
