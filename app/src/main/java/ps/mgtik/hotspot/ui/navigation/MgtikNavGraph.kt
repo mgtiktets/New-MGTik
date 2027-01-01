@@ -659,6 +659,9 @@ fun MgtikNavGraph(
         composable(Screen.Overview.route) {
             val usersState by usersViewModel.uiState.collectAsState()
             val liveState by liveSessionsViewModel.uiState.collectAsState()
+            // نفس ViewModel قائمة الدعم: مستمع واحد فقط يغذي القائمة والمؤشرات في لوحة Overview.
+            val supportTicketsViewModel: ps.mgtik.hotspot.ui.viewmodel.SupportTicketsViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+            val supportTicketsState by supportTicketsViewModel.uiState.collectAsState()
             // تحديث دوري للمتصلين ما دامت نظرة عامة مرئية فقط
             ps.mgtik.hotspot.ui.components.live.LiveSessionsPolling(liveSessionsViewModel)
             // ساعة الراوتر وعدد Logs والنسخ الاحتياطية: قراءات فعلية بالاتصال المركزي، وتتوقف بإخفاء الشاشة
@@ -703,6 +706,8 @@ fun MgtikNavGraph(
                 onOpenInvoices = { navController.navigate(Screen.InvoicesList.route) { launchSingleTop = true } },
                 onOpenReports = { navController.navigate(Screen.Reports.route) { launchSingleTop = true } },
                 onOpenSupport = { navController.navigate(Screen.SupportTickets.route) { launchSingleTop = true } },
+                supportTickets = supportTicketsState,
+                onOpenSupportTicket = { id -> navController.navigateSingle("${Screen.SupportTicketDetail.route}/${android.net.Uri.encode(id)}") },
                 // إجراءات سريعة: نماذج التنفيذ الموجودة نفسها (لا منطق مكرر)
                 onCreateSingleUser = { navController.navigate(Screen.UserCreate.route) { launchSingleTop = true } },
                 onCreateMonthlySubscription = { navController.navigate(Screen.SubscriptionForm.route + "/user-manager") { launchSingleTop = true } },
