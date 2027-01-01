@@ -152,15 +152,11 @@ fun S33_UmLimitationsScreen(
             header = {
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM), modifier = Modifier.padding(vertical = Dimens.SpaceSM)) {
                     if (!isOnline) MgtikOfflineBanner(Modifier.padding(horizontal = Dimens.SpaceLG))
-                    OutlinedTextField(
-                        value = query, onValueChange = { query = it }, singleLine = true,
-                        label = { Text(stringResource(R.string.um_search)) },
-                        trailingIcon = {
-                            if (query.isNotEmpty()) {
-                                MgtikIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { query = "" })
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.SpaceLG)
+                    ps.mgtik.hotspot.ui.designsystem.MgtikSearchField(
+                        query = query,
+                        onQueryChange = { query = it },
+                        placeholder = stringResource(R.string.um_search),
+                        modifier = Modifier.padding(horizontal = Dimens.SpaceLG)
                     )
                     Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Dimens.SpaceLG),
@@ -342,7 +338,7 @@ private fun LimitationFormDialog(existing: UmLimitation?, onDismiss: () -> Unit,
         title = { Text(stringResource(if (existing == null) R.string.um_btn_new else R.string.um_btn_edit)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                OutlinedTextField(name, { name = it.trim() }, label = { Text(stringResource(R.string.um_field_name)) }, singleLine = true, enabled = existing == null, modifier = Modifier.fillMaxWidth())
+                ps.mgtik.hotspot.ui.designsystem.MgtikTextField(value = name, onValueChange = { name = it.trim() }, label = stringResource(R.string.um_field_name), enabled = existing == null)
                 UmNumberField(stringResource(R.string.um_field_rx), rx) { rx = it }
                 UmNumberField(stringResource(R.string.um_field_tx), tx) { tx = it }
                 UmNumberField(stringResource(R.string.um_field_uptime_hours), uptime) { uptime = it }
