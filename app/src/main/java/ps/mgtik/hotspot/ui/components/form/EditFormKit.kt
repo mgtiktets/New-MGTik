@@ -19,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -47,6 +46,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import kotlinx.coroutines.launch
 import ps.mgtik.hotspot.R
 import ps.mgtik.hotspot.domain.usecase.FieldProblem
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.theme.Dimens
 import ps.mgtik.hotspot.ui.viewmodel.FormSaveState
@@ -124,7 +125,12 @@ fun ChoiceField(
                 label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f),
                 color = if (changed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
             )
-            if (changed && onRevert != null) TextButton(onClick = onRevert, enabled = enabled) { Text(stringResource(R.string.hform_revert_field)) }
+            if (changed && onRevert != null) MgtikButton(
+                text = stringResource(R.string.hform_revert_field),
+                onClick = onRevert,
+                enabled = enabled,
+                style = MgtikButtonStyle.Text
+            )
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             options.forEach { (k, t) -> FilterChip(selected = value.trim() == k, onClick = { onChange(k) }, enabled = enabled, label = { Text(t) }) }
@@ -211,17 +217,17 @@ fun EditSheet(
             }
             content(!saving)
             if (save is FormSaveState.Failed) SaveFailureBanner(save, failedFieldLabel)
-            Button(onClick = onSave, enabled = blockedReason == null && !saving, modifier = Modifier.fillMaxWidth()) {
-                when {
-                    saving -> {
-                        MgtikSpinner(Modifier.size(Dimens.IconSizeMedium), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = Dimens.SpaceXXS)
-                        Spacer(Modifier.width(Dimens.SpaceSM))
-                        Text(stringResource(R.string.hform_saving))
-                    }
-                    save is FormSaveState.Failed -> Text(stringResource(R.string.hform_retry))
-                    else -> Text(stringResource(R.string.hotspot_action_save))
-                }
-            }
+            MgtikButton(
+                text = when {
+                    saving -> stringResource(R.string.hform_saving)
+                    save is FormSaveState.Failed -> stringResource(R.string.hform_retry)
+                    else -> stringResource(R.string.hotspot_action_save)
+                },
+                onClick = onSave,
+                enabled = blockedReason == null && !saving,
+                loading = saving,
+                modifier = Modifier.fillMaxWidth()
+            )
             if (blockedReason != null && !saving) {
                 Text(blockedReason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -232,8 +238,15 @@ fun EditSheet(
             onDismissRequest = { askDiscard = false; scope.launch { sheetState.show() } },
             title = { Text(stringResource(R.string.discard_changes_title)) },
             text = { Text(stringResource(R.string.discard_changes_message)) },
-            confirmButton = { Button(onClick = { askDiscard = false; onDismiss() }) { Text(stringResource(R.string.discard_changes_confirm)) } },
-            dismissButton = { TextButton(onClick = { askDiscard = false; scope.launch { sheetState.show() } }) { Text(stringResource(R.string.discard_changes_stay)) } }
+            confirmButton = { MgtikButton(
+                text = stringResource(R.string.discard_changes_confirm),
+                onClick = { askDiscard = false; onDismiss() }
+            ) },
+            dismissButton = { MgtikButton(
+                text = stringResource(R.string.discard_changes_stay),
+                onClick = { askDiscard = false; scope.launch { sheetState.show() } },
+                style = MgtikButtonStyle.Text
+            ) }
         )
     }
 }
