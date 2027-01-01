@@ -206,13 +206,8 @@ fun S36_LogsScreen(
 
 @Composable
 private fun SearchForm(form: UmLogQuery, needCriterion: Boolean, searching: Boolean, vm: LogsViewModel, onSearch: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Column(Modifier.padding(Dimens.SpaceMD), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             Text(stringResource(R.string.logs_form_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             OutlinedTextField(
                 value = form.username.orEmpty(), onValueChange = vm::setUsername, modifier = Modifier.fillMaxWidth(), singleLine = true,
@@ -314,13 +309,10 @@ private fun ResultSummary(r: UmLogSearchResult, zone: ZoneId, stale: Boolean, on
 @Composable
 private fun EventRow(e: UmLogEntry, zone: ZoneId, onClick: () -> Unit) {
     val color = categoryColor(e.category)
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(Dimens.RadiusMD),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard(
+        onClick = onClick
     ) {
-        Row(Modifier.padding(Dimens.SpaceMD), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMD), verticalAlignment = Alignment.CenterVertically) {
+        Row( horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMD), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(10.dp).background(color, CircleShape))
             Column(Modifier.weight(1f)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
