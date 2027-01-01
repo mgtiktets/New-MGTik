@@ -66,7 +66,7 @@ object RecordParsers {
         if (row.b("local") == true) return null
         val mac = Mac.normalize(row.s("mac-address")) ?: return null
         return RawRecord(SourceKind.BRIDGE_HOST, mac, null, row.s("on-interface") ?: row.s("interface"), bridge = row.s("bridge"),
-            extra = buildMap { row.s("vid")?.let { put("vid", it) }; row.b("external")?.let { put("external", it.toString()) } })
+            extra = buildMap { row.s("vid")?.let { put("vid", it) }; row.b("external")?.let { put("external", it.toString()) }; row.b("dynamic")?.let { put("dynamic", it.toString()) }; row.s("age")?.let { put("age", it) } })
     }
 
     fun neighbor(row: Map<String, String>): RawRecord? {
