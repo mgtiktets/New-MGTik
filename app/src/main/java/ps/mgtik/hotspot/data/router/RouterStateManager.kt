@@ -180,6 +180,8 @@ class RouterStateManager internal constructor(
     private val _log = MutableStateFlow<List<ConnectionLogEntry>>(emptyList())
     override val connectionLog: StateFlow<List<ConnectionLogEntry>> = _log.asStateFlow()
     private val foreground = MutableStateFlow(true)
+    /** العودة من الخلفية تتطلب فحصاً كاملاً مرة واحدة، لا مجرد نبضة قد تعتمد على مقبس قديم. */
+    private val resumeValidationPending = AtomicBoolean(false)
     /** خدمة الاتصال الدائمة قائمة: المراقبة تعمل حتى والتطبيق في الخلفية. */
     private val backgroundMonitoring = MutableStateFlow(false)
 
@@ -214,8 +216,12 @@ class RouterStateManager internal constructor(
     }
 
     override fun setAppForeground(foreground: Boolean) {
+        val wasForeground = this.foreground.value
         this.foreground.value = foreground
-        if (foreground) wake.trySend(Unit) // العودة للمقدمة: نبضة فورية قبل تفاعل المستخدم
+        if (foreground) {
+            if (!wasForeground) resumeValidationPending.set(true)
+            wake.trySend(Unit) // العودة للمقدمة: فحص فوري قبل تفاعل المستخدم
+        }
     }
 
     override fun exportConnectionLog(): String = journal.export { formatTime(it) }
@@ -642,9 +648,28 @@ class RouterStateManager internal constructor(
                     else -> break // صاحب القرار الآن حلقة إعادة الاتصال أو محاولة أخرى أو المستخدم
                 }
                 if (configuring > 0) continue
-                // عملية تشغيلية جارية على نفس الاتصال = دليل حياة؛ لا نزاحمها بنبضة (حدّ أقصى لتخطي متتالٍ كي لا تُحجب المراقبة)
-                if (connectionManager.hasOperationInFlight() && skippedPulses < MAX_SKIPPED_PULSES) { skippedPulses++; continue }
+                // عملية تشغيلية جارية على نفس الاتصال = دليل حياة؛ لا نزاحمها ولا نسقط المقبس تحتها.
+                if (connectionManager.hasOperationInFlight()) {
+                    if (skippedPulses < MAX_SKIPPED_PULSES) { skippedPulses++; continue }
+                    // عند العودة من الخلفية نؤجل التحقق الكامل حتى تنتهي العملية الجارية.
+                    if (resumeValidationPending.get()) { skippedPulses++; continue }
+                }
                 skippedPulses = 0
+                if (resumeValidationPending.compareAndSet(true, false)) {
+                    // قد يبقى المقبس قابلاً للاستخدام شكلياً بعد تعليق Android/الشبكة؛ أعد فتحه ثم اقرأ معلومات الراوتر كاملة.
+                    connectionManager.reset()
+                    when (val resumed = RouterProbe.info(connectionManager, st.config)) {
+                        is AppResult.Success -> {
+                            if (!onResumeValidationSuccess(st.config, resumed.data)) break
+                            continue
+                        }
+                        is AppResult.Error -> {
+                            if (!onPulseFailure(st.config, resumed.error)) break
+                            continue
+                        }
+                        AppResult.Loading -> continue
+                    }
+                }
                 val t0 = elapsedClock()
                 val probe = RouterProbe.health(connectionManager, st.config)
                 val rtt = elapsedClock() - t0
@@ -655,6 +680,34 @@ class RouterStateManager internal constructor(
                 }
             }
         }
+    }
+
+    /**
+     * فحص كامل بعد العودة من خلفية التطبيق: يحدّث معلومات الراوتر والصحة مع الحفاظ على مدة الاتصال
+     * وسجل الجلسة إذا لم يحدث انقطاع فعلي. هذا يعالج الجلسات التي يبدو مقبسها صالحاً بعد استئناف Android لكنه لم يعد يستجيب.
+     */
+    private fun onResumeValidationSuccess(cfg: RouterConfig, info: RouterInfo): Boolean {
+        val current = _status.value
+        if (current.state != RouterConnectionState.CONNECTED || !cfg.sameEndpoint(current.config)) return false
+        failureWindow.onSuccess()
+        qualityTracker.reset()
+        lastUptimeSeconds = UptimeParser.seconds(info.uptimeFormatted)
+        connectionManager.setOperationGate(null)
+        val updated = transition("resume-validated") {
+            if (it.state == RouterConnectionState.CONNECTED && cfg.sameEndpoint(it.config)) {
+                it.copy(
+                    info = info,
+                    health = RouterProbe.healthFrom(info),
+                    errorCode = null,
+                    attentionRequired = false,
+                    rttMs = null,
+                    quality = null,
+                    lastCheckedAtMillis = wallClock()
+                )
+            } else it
+        }
+        if (updated) log(RouterConnectionState.CONNECTED, null, null, "resume-ok")
+        return updated
     }
 
     /** يعيد false إن بدأ انقطاع (إعادة تشغيل الراوتر) فتتوقف حلقة النبض. */
