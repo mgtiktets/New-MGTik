@@ -844,7 +844,7 @@ private fun CurrentSessionCard(
     ) {
         Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
             Text(stringResource(R.string.ud_cur_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            if (online && live != null) {
+            if (online) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
                     Fact(stringResource(R.string.ud_session_start), startText, Modifier.weight(1f))
                     Fact(stringResource(R.string.ud_session_duration), live.uptimeSeconds?.let { formatSessionDuration(it) }, Modifier.weight(1f), emphasize = true)
