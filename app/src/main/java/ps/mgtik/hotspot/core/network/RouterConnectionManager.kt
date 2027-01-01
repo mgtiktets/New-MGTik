@@ -41,8 +41,14 @@ class RouterConnectionManager @Inject constructor(
      * قبل أي اتصال بدل انتظار مهلة جديدة. يضبطها مدير الحالة المركزي وحده؛ الفحص والمراقبة يتجاوزانها (bypassGate).
      */
     @Volatile private var gateError: ApiError? = null
+    /** يميّز العمليات التي بدأت قبل إغلاق/تبديل بوابة الجلسة عن العمليات الجديدة. */
+    @Volatile private var gateGeneration: Long = 0
 
-    fun setOperationGate(error: ApiError?) { gateError = error }
+    @Synchronized
+    fun setOperationGate(error: ApiError?) {
+        if (error != null) gateGeneration++
+        gateError = error
+    }
 
     /** عدد العمليات التشغيلية الجارية الآن (غير الفحص). المراقب المركزي يتجنّب إسقاط الاتصال/فحصه وعملية تعمل عليه. */
     private val inFlight = AtomicInteger(0)
@@ -94,6 +100,9 @@ class RouterConnectionManager @Inject constructor(
         block: suspend (RouterApi) -> T
     ): AppResult<T> {
         if (!bypassGate) gateError?.let { return AppResult.Error(it) }
+        // لقطة جيل البوابة: لا نسمح لطلب انتظر دور التنفيذ أن يفتح جلسة بعد تسجيل الخروج/الانقطاع،
+        // حتى لو أُعيد فتح البوابة قبل أن يصل دوره.
+        val operationGateGeneration = gateGeneration
         // كل عمل الراوتر (اتصال + تبادل + فك JSON) على Dispatchers.IO لا على خيط الاستدعاء (قد يكون الرئيسي)،
         // بمهلة قراءة حسب النوع ومهلة كلية تمنع استمرار العملية بلا حدود
         val counted = !bypassGate
@@ -105,8 +114,8 @@ class RouterConnectionManager @Inject constructor(
                         // انتظار الدور محدود بسقف خاص (ضمن المهلة الكلية للعملية)
                         val got = withTimeoutOrNull(BULK_WAIT_MS) { bulkPermit.acquire(); true } == true
                         if (!got) return@withTimeoutOrNull AppResult.Error(ApiError.timeout())
-                        try { executeInternal(config, meta, block) } finally { bulkPermit.release() }
-                    } else executeInternal(config, meta, block)
+                        try { executeInternal(config, meta, bypassGate, operationGateGeneration, block) } finally { bulkPermit.release() }
+                    } else executeInternal(config, meta, bypassGate, operationGateGeneration, block)
                 }
             }
         } finally {
@@ -127,14 +136,32 @@ class RouterConnectionManager @Inject constructor(
     private suspend fun <T> executeInternal(
         config: RouterConfig,
         meta: ExecMeta?,
+        bypassGate: Boolean,
+        operationGateGeneration: Long,
         block: suspend (RouterApi) -> T
     ): AppResult<T> {
         val api = try {
-            mutex.withLock { getOrConnect(config) }
+            mutex.withLock {
+                if (!bypassGate && (gateGeneration != operationGateGeneration || gateError != null)) {
+                    throw RouterApiException(gateError ?: ApiError.routerOffline())
+                }
+                val connected = getOrConnect(config)
+                // قد تُغلق البوابة أثناء إنشاء الاتصال؛ لا نُعيد اتصالاً أنشأه طلب قديم بعد انتهاء الجلسة.
+                if (!bypassGate && (gateGeneration != operationGateGeneration || gateError != null)) {
+                    if (activeApi === connected) {
+                        connected.close()
+                        activeApi = null
+                        currentConfig = null
+                        isLastConnectionHealthy = false
+                    }
+                    throw RouterApiException(gateError ?: ApiError.routerOffline())
+                }
+                connected
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: RouterApiException) {
-            dropApi(null)
+            if (e.error.code != ApiError.CODE_ROUTER_OFFLINE) dropApi(null)
             return AppResult.Error(e.error)
         } catch (e: Exception) {
             dropApi(null)
