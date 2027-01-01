@@ -178,7 +178,7 @@ class CloudOrderDataSource @Inject constructor(
             id = doc.id,
             ownerId = doc.getString("ownerId") ?: "",
             status = status,
-            linkedBatchIds = doc.get("linkedBatchIds") as? List<String> ?: emptyList(),
+            linkedBatchIds = (doc.get("linkedBatchIds") as? List<*>)?.filterIsInstance<String>().orEmpty(),
             invoiceId = doc.getString("invoiceId"),
             createdAt = doc.getTimestamp("createdAt")?.toDate()?.toSortableIso() ?: "",
             closedAt = doc.getTimestamp("closedAt")?.toDate()?.toSortableIso(),
