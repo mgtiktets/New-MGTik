@@ -250,8 +250,8 @@ private fun LazyListScope.overviewTab(state: ServicesPackagesUiState, inv: Inven
     item { Text(stringResource(R.string.sp_recommendations), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold) }
     if (state.findings.isEmpty()) item { Muted(stringResource(R.string.sp_no_findings)) }
     items(state.findings) { f ->
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(Dimens.SpaceMD), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
+        ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+            Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
                 Text(stringResource(findingTitle(f.code), f.subject), color = levelColor(f.level), fontWeight = FontWeight.Bold)
                 Text(stringResource(findingHint(f.code)), style = MaterialTheme.typography.bodySmall)
                 f.suggested?.let { change ->
@@ -278,8 +278,8 @@ private fun LazyListScope.packagesTab(inv: Inventory, query: String, onQuery: (S
     }
     item { Muted(stringResource(R.string.sp_packages_read_only)) }
     items(packages.filter { it.name.contains(query.trim(), ignoreCase = true) }, key = { "${it.name}-${it.availableOnly}" }) { p ->
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(Dimens.SpaceMD)) {
+        ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+            Column {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(p.name, fontWeight = FontWeight.Bold)
                     val (label, color) = when {
@@ -306,8 +306,8 @@ private fun LazyListScope.servicesTab(inv: Inventory, busy: Boolean, vm: Service
         return
     }
     items(services, key = { it.ref }) { s ->
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(Dimens.SpaceMD), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
+        ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+            Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(s.name, fontWeight = FontWeight.Bold)
                     Badge(
@@ -414,8 +414,10 @@ private fun ResultDialog(result: ChangeResult, onDismiss: () -> Unit) {
 private fun LazyListScope.activityTab(events: List<OpsEvent>, onOpen: (OpsEvent) -> Unit) {
     if (events.isEmpty()) item { Muted(stringResource(R.string.sp_no_activity)) }
     items(events, key = { it.id }) { e ->
-        Card(Modifier.fillMaxWidth().clickable { onOpen(e) }) {
-            Column(Modifier.padding(Dimens.SpaceMD)) {
+        ps.mgtik.hotspot.ui.designsystem.MgtikCard(
+            onClick = { onOpen(e) }
+        ) {
+            Column {
                 Text(
                     listOfNotNull(e.operation.removePrefix("svcpkg:"), e.target).joinToString(" · "),
                     fontWeight = FontWeight.Bold,
@@ -449,8 +451,8 @@ private fun EventDialog(e: OpsEvent, onDismiss: () -> Unit) {
 
 @Composable
 private fun SectionCard(@StringRes title: Int, content: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(Dimens.SpaceMD), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
             Text(stringResource(title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             content()
         }
