@@ -1,5 +1,8 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+
 import androidx.compose.foundation.layout.*
 import ps.mgtik.hotspot.ui.theme.Dimens
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
@@ -97,21 +100,13 @@ fun S20_NotificationCenterScreen(
                 scrollBehavior = scrollBehavior,
                 title = { Text(stringResource(R.string.notifications_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                    }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back), onClick = onBack)
                 },
                 actions = {
                     if (state.notifications.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.markAllAsRead() }) {
-                            Icon(Icons.Default.DoneAll, contentDescription = stringResource(R.string.notifications_mark_all_read))
-                        }
-                        IconButton(onClick = { viewModel.clearRead() }) {
-                            Icon(Icons.Default.ClearAll, contentDescription = stringResource(R.string.notifications_clear_read))
-                        }
-                        IconButton(onClick = { showClearConfirm = true }) {
-                            Icon(Icons.Default.DeleteSweep, contentDescription = stringResource(R.string.notifications_clear_all), tint = MaterialTheme.colorScheme.error)
-                        }
+                        MgtikIconButton(icon = Icons.Default.DoneAll, contentDescription = stringResource(R.string.notifications_mark_all_read), onClick = { viewModel.markAllAsRead() })
+                        MgtikIconButton(icon = Icons.Default.ClearAll, contentDescription = stringResource(R.string.notifications_clear_read), onClick = { viewModel.clearRead() })
+                        MgtikIconButton(icon = Icons.Default.DeleteSweep, contentDescription = stringResource(R.string.notifications_clear_all), onClick = { showClearConfirm = true }, style = MgtikIconButtonStyle.Danger)
                     }
                 }
             )
