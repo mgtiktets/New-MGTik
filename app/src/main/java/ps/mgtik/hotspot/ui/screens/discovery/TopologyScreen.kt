@@ -70,6 +70,7 @@ fun TopologyScreen(state: ScreenState, devices: List<DeviceUi>, onOpenDevice: (S
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Dimens.ScreenHorizontalPadding), verticalArrangement = Arrangement.spacedBy(Dimens.SectionSpacing)) {
         if (state == ScreenState.OFFLINE) MgtikOfflineBanner()
+        Text("خطوط Neighbor Discovery تثبت أن الجهاز أعلن عن نفسه ضمن نطاق الطبقة الثانية الذي استقبله الراوتر على الواجهة؛ لا تثبت وحدها وجود كابل مباشر. أجهزة Bridge Host تُعرض منفصلة كمواقع تعلّم MAC.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Legend()
 
         if (level2.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -135,11 +136,11 @@ private fun Legend() {
         Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                 Text("━━", color = MaterialTheme.colorScheme.outline)
-                Text("جارٍ مباشر مُعلن عبر Neighbor Discovery", style = MaterialTheme.typography.bodySmall)
+                Text("جارٍ مُعلن ضمن نطاق Layer 2 عبر Neighbor Discovery", style = MaterialTheme.typography.bodySmall)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                 Text("┄┄", color = MaterialTheme.colorScheme.outline)
-                Text("علاقة مباشرة من رصد سابق", style = MaterialTheme.typography.bodySmall)
+                Text("علاقة من رصد سابق (قديمة)", style = MaterialTheme.typography.bodySmall)
             }
         }
     }
