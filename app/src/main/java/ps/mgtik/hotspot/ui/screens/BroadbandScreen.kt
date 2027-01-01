@@ -571,9 +571,9 @@ private fun Subscribers(data: BroadbandData, state: BroadbandState, vm: Broadban
                 if (chosen.isNotEmpty()) {
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
                         Text("${chosen.size}:", Modifier.align(Alignment.CenterVertically))
-                        TextButton(enabled = !busy, onClick = { ask("تفعيل") { Op.Enable(it, true) } }) { Text("تفعيل") }
-                        TextButton(enabled = !busy, onClick = { ask("تعليق", note = "\nيُفصل المتصلون منهم فوراً.") { Op.Enable(it, false) } }) { Text("تعليق") }
-                        TextButton(enabled = !busy && chosenOnline.isNotEmpty(), onClick = { ask("فصل", chosenOnline) { Op.Disconnect(it) } }) { Text("فصل") }
+                        MgtikButton(text = "تفعيل", onClick = { ask("تفعيل") { Op.Enable(it, true) } }, enabled = !busy, style = MgtikButtonStyle.Text)
+                        MgtikButton(text = "تعليق", onClick = { ask("تعليق", note = "\nيُفصل المتصلون منهم فوراً.") { Op.Enable(it, false) } }, enabled = !busy, style = MgtikButtonStyle.Text)
+                        MgtikButton(text = "فصل", onClick = { ask("فصل", chosenOnline) { Op.Disconnect(it) } }, enabled = !busy && chosenOnline.isNotEmpty(), style = MgtikButtonStyle.Danger)
                         val d = days.toLongOrNull()
                         TextButton(enabled = !busy && B.validDays(d), onClick = {
                             ask("تجديد $d يوماً", note = "\nالمرتبطون باشتراك يُجددون بمدة اشتراكهم وتصدر لهم فاتورة." + if (umChosen > 0) "\nمنهم $umChosen من User Manager يُجددون بمدة باقتهم لا بهذا العدد." else "") {
