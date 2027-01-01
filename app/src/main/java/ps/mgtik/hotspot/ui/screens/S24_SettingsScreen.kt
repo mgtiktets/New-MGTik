@@ -2,6 +2,8 @@
 
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import android.content.Intent
@@ -107,13 +109,9 @@ fun S24_SettingsScreen(
                 title = { Text(stringResource(section?.titleRes() ?: R.string.settings_title)) },
                 navigationIcon = {
                     if (section != null) {
-                        IconButton(onClick = { sectionName = null }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                        }
+                        MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = { sectionName = null })
                     } else {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                        }
+                        MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = onBack)
                     }
                 }
             )
@@ -718,9 +716,9 @@ private fun StepperRow(label: String, value: String, onMinus: () -> Unit, onPlus
     ) {
         Text(label, style = MaterialTheme.typography.bodyMedium)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onMinus) { Icon(Icons.Default.Remove, contentDescription = null) }
+            MgtikIconButton(icon = Icons.Default.Remove, contentDescription = null, onClick = onMinus)
             Text(value, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 32.dp))
-            IconButton(onClick = onPlus) { Icon(Icons.Default.Add, contentDescription = null) }
+            MgtikIconButton(icon = Icons.Default.Add, contentDescription = null, onClick = onPlus)
         }
     }
 }
