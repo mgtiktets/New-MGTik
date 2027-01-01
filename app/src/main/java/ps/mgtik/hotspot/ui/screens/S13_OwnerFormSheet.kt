@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
 import androidx.compose.foundation.layout.*
@@ -70,9 +72,7 @@ fun S13_OwnerFormSheet(
             MgtikTopAppBar(
                 title = { Text(stringResource(if (isEdit) R.string.owner_form_edit_title else R.string.owner_form_add_title)) },
                 navigationIcon = {
-                    IconButton(onClick = requestBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = requestBack)
                 }
             )
         }
