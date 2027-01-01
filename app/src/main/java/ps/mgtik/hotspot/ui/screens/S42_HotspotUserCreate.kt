@@ -265,9 +265,11 @@ internal fun UserCreateSheet(
                 activeFavorite?.let { id ->
                     OutlinedButton(onClick = { vm.setDefault(id) }) { Text(stringResource(R.string.ucf_set_default)) }
                     MgtikButton(stringResource(R.string.ucf_new_favorite), { activeFavorite = null; favoriteName = "" }, style = MgtikButtonStyle.Text)
-                    TextButton(onClick = { vm.delete(id); activeFavorite = null; favoriteName = "" }) {
-                        Text(stringResource(R.string.ucf_delete_favorite), color = MaterialTheme.colorScheme.error)
-                    }
+                    MgtikButton(
+                        stringResource(R.string.ucf_delete_favorite),
+                        { vm.delete(id); activeFavorite = null; favoriteName = "" },
+                        style = MgtikButtonStyle.Danger
+                    )
                 }
             }
 
