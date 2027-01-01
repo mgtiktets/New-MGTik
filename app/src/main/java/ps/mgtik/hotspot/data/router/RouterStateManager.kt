@@ -396,7 +396,7 @@ class RouterStateManager internal constructor(
 
     // ── الجلسة والإعدادات ─────────────────────────────────────────────────────
 
-    private fun onAuth(authenticated: Boolean) {
+    private suspend fun onAuth(authenticated: Boolean) {
         teardown()
         forceStatus(RouterStatus())
         if (authenticated) {
@@ -405,7 +405,7 @@ class RouterStateManager internal constructor(
         }
     }
 
-    private fun teardown() {
+    private suspend fun teardown() {
         networkMonitor.stop() // إلغاء تسجيل NetworkCallback
         configJob?.cancel(); configJob = null
         monitorJob?.cancel(); monitorJob = null
@@ -422,7 +422,8 @@ class RouterStateManager internal constructor(
         // لا تسمح لأي مستودع بإعادة فتح اتصال باستخدام إعداد قديم أثناء تبديل الجلسة/تحميل الإعدادات.
         // فحوص RouterProbe تتجاوز البوابة صراحةً، وتُفتح العمليات فقط بعد onConnectedWith.
         connectionManager.setOperationGate(ApiError.routerOffline())
-        scope.launch { connectionManager.reset() }
+        // إتمام إغلاق الجلسة القديمة قبل بدء مراقبة الإعدادات أو فتح اتصال الجلسة الجديدة.
+        connectionManager.reset()
     }
 
     private fun startConfigObserver() {
