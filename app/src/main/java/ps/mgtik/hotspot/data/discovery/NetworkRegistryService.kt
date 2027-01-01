@@ -134,7 +134,13 @@ class NetworkRegistryService @Inject constructor(
             val kind = kindOf(d.userKind) ?: kindOf(d.kind) ?: return@mapNotNull null
             val level = if (d.userKind != null) Level.CONFIRMED else lvl(d.kindLevel)
             val mc = runCatching { MacClass.valueOf(d.macClass) }.getOrDefault(MacClass.INVALID)
-            val dec = AdoptionPolicy.decide(false, kind, level, mc, d.hasConflict, now - d.firstSeen, s)
+            // firstSeen وحده لا يثبت الاستقرار: قد يكون الجهاز غاب ثم عاد مع بقاء تاريخ السجل.
+            // نطلب مشاهدتين تفصل بينهما مدة السياسة، وألا توجد عودة مسجلة بعد اختفاء.
+            val observedSpan = (d.lastSeen - d.firstSeen).coerceAtLeast(0L)
+            val stableMs = if (observedSpan >= s.minStableMs &&
+                !devices.hasReappearedSince(d.deviceKey, d.firstSeen)
+            ) observedSpan else 0L
+            val dec = AdoptionPolicy.decide(false, kind, level, mc, d.hasConflict, stableMs, s)
             if (dec == AdoptionDecision.NOT_ELIGIBLE) null else AdoptionCandidate(d, kind, dec)
         }
     }
