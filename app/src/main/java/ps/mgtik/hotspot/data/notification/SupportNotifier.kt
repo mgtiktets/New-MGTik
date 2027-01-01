@@ -4,11 +4,13 @@ import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 import ps.mgtik.hotspot.R
 import ps.mgtik.hotspot.data.cloud.source.CloudAuthDataSource
@@ -54,7 +56,13 @@ class SupportNotifier @Inject constructor(
     private suspend fun listen() {
         val seen = HashMap<String, Int>()
         var first = true
-        repository.observeUnreadTickets().collect { list ->
+        repository.observeUnreadTickets()
+            .retryWhen { cause, attempt ->
+                if (cause is CancellationException) throw cause
+                delay((1_000L * (1L shl attempt.coerceAtMost(5).toInt())).coerceAtMost(MAX_RETRY_DELAY_MS))
+                true
+            }
+            .collect { list ->
             if (first) {
                 first = false
                 list.forEach { seen[it.id] = it.unreadByAdmin }
@@ -85,4 +93,6 @@ class SupportNotifier @Inject constructor(
             NotificationTarget.SUPPORT, t.id
         )
     }
+
+    private companion object { const val MAX_RETRY_DELAY_MS = 30_000L }
 }
