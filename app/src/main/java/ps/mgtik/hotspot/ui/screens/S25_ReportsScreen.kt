@@ -164,12 +164,8 @@ private fun FinancialSummaryGrid(dashboard: FinancialDashboard) {
 
 @Composable
 private fun KpiCard(modifier: Modifier, label: String, value: String, color: Color) {
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-    ) {
-        Column(modifier = Modifier.padding(Dimens.SpaceLG)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard(modifier = modifier) {
+        Column {
             Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(modifier = Modifier.height(Dimens.SpaceSM))
             Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = color)
@@ -286,12 +282,8 @@ private fun ReportResultCard(
         stringResource(R.string.reports_csv_metric), stringResource(R.string.reports_csv_value)
     )
     val unknownOwner = stringResource(R.string.reports_owner_unknown)
-    Card(
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             Text(stringResource(R.string.reports_result_title), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
             if (reportType == "owner_balances") {
                 Text(stringResource(R.string.reports_snapshot_balances_note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
