@@ -478,8 +478,7 @@ private fun Info(title: String, body: String, onClick: (() -> Unit)? = null) {
 
 @Composable
 private fun BbField(label: String, value: String, secret: Boolean = false, onChange: (String) -> Unit) {
-    OutlinedTextField(value, onChange, Modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true,
-        visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None)
+    MgtikTextField(value, onChange, label, visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None)
 }
 
 @Composable
@@ -496,8 +495,8 @@ private fun Pick(label: String, options: List<String>, value: String, onPick: (S
 @Composable
 private fun Confirm(text: String, onYes: () -> Unit, onNo: () -> Unit) {
     MgtikAlertDialog(onDismissRequest = onNo, title = { Text("تأكيد") }, text = { Text(text) },
-        confirmButton = { Button(onClick = { onYes(); onNo() }) { Text("تنفيذ") } },
-        dismissButton = { TextButton(onClick = onNo) { Text("إلغاء") } })
+        confirmButton = { MgtikButton(text = "تنفيذ", onClick = { onYes(); onNo() }) },
+        dismissButton = { MgtikButton(text = "إلغاء", onClick = onNo, style = MgtikButtonStyle.Text) }
 }
 
 @Composable
@@ -575,14 +574,8 @@ private fun Subscribers(data: BroadbandData, state: BroadbandState, vm: Broadban
                         MgtikButton(text = "تعليق", onClick = { ask("تعليق", note = "\nيُفصل المتصلون منهم فوراً.") { Op.Enable(it, false) } }, enabled = !busy, style = MgtikButtonStyle.Text)
                         MgtikButton(text = "فصل", onClick = { ask("فصل", chosenOnline) { Op.Disconnect(it) } }, enabled = !busy && chosenOnline.isNotEmpty(), style = MgtikButtonStyle.Danger)
                         val d = days.toLongOrNull()
-                        TextButton(enabled = !busy && B.validDays(d), onClick = {
-                            ask("تجديد $d يوماً", note = "\nالمرتبطون باشتراك يُجددون بمدة اشتراكهم وتصدر لهم فاتورة." + if (umChosen > 0) "\nمنهم $umChosen من User Manager يُجددون بمدة باقتهم لا بهذا العدد." else "") {
-                                Op.Renew(it, d!!)
-                            }
-                        }) { Text("تجديد") }
-                        TextButton(enabled = !busy, onClick = {
-                            ask("حذف وأرشفة", note = "\nتُحذف الحسابات من الراوتر ولا تُستعاد كلمات مرورها.") { Op.Delete(it) }
-                        }) { Text("حذف") }
+                        MgtikButton(text = "تجديد", enabled = !busy && B.validDays(d), style = MgtikButtonStyle.Text, onClick = { ask("تجديد $d يوماً", note = "\nالمرتبطون باشتراك يُجددون بمدة اشتراكهم وتصدر لهم فاتورة." + if (umChosen > 0) "\nمنهم $umChosen من User Manager يُجددون بمدة باقتهم لا بهذا العدد." else "") { Op.Renew(it, d!!) } })
+                        MgtikButton(text = "حذف", enabled = !busy, style = MgtikButtonStyle.Danger, onClick = { ask("حذف وأرشفة", note = "\nتُحذف الحسابات من الراوتر ولا تُستعاد كلمات مرورها.") { Op.Delete(it) } })
                     }
                     BbField("مدة التجديد الجماعي (يوم)", days) { days = it }
                     if (chosenLocal.isNotEmpty()) Pick("تغيير الباقة المحلية", data.profiles.mapNotNull { it["name"] }, profile) { p ->
@@ -848,12 +841,8 @@ private fun Detail(data: BroadbandData, name: String, state: BroadbandState, vm:
             }
             DetailTab.ACTIONS -> item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = !state.busy,
-                        onClick = { confirm = (if (a.disabled) "إعادة التفعيل؟" else "تعليق الاشتراك؟ يُعطَّل الحساب ويُفصل فوراً، ولا يعيده التجديد وحده.") to Op.Enable(name, a.disabled) }) {
-                        Text(if (a.disabled) "إعادة التفعيل" else "إيقاف الاشتراك")
-                    }
-                    OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = !state.busy && sessions.isNotEmpty(),
-                        onClick = { confirm = "فصل الاتصال؟" to Op.Disconnect(name) }) { Text("فصل الجلسة") }
+                    MgtikButton(text = if (a.disabled) "إعادة التفعيل" else "إيقاف الاشتراك", modifier = Modifier.fillMaxWidth(), enabled = !state.busy, style = MgtikButtonStyle.Secondary, onClick = { confirm = (if (a.disabled) "إعادة التفعيل؟" else "تعليق الاشتراك؟ يُعطَّل الحساب ويُفصل فوراً، ولا يعيده التجديد وحده.") to Op.Enable(name, a.disabled) })
+                    MgtikButton(text = "فصل الجلسة", modifier = Modifier.fillMaxWidth(), enabled = !state.busy && sessions.isNotEmpty(), style = MgtikButtonStyle.Danger, onClick = { confirm = "فصل الاتصال؟" to Op.Disconnect(name) })
                     if (manual) TextButton(enabled = !state.busy,
                         onClick = { confirm = "حذف $name من الراوتر؟ تبقى بياناته في الأرشيف، ولا تُستعاد كلمة المرور." to Op.Delete(name) }) {
                         Text("حذف الحساب", color = MaterialTheme.colorScheme.error)
