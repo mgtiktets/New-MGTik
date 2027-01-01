@@ -47,7 +47,7 @@ jobs:
           ./gradlew assembleDebug 2>&1 | tee "$RUNNER_TEMP/apk.log"
 
       - name: Upload APK Artifact
-        if: steps.apk.outcome == 'success'
+        if: ${{ !cancelled() && steps.apk.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
