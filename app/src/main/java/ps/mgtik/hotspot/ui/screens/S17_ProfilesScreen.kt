@@ -591,13 +591,11 @@ private fun ProfileCard(
     // السعر مصدره الفئة وحدها (لا حقل سعر في الباقة)
     val retail = category?.retailPriceMinor
 
-    Card(
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-        modifier = Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.profile_detail_open)) { onOpen(profile) }
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = { onOpen(profile) }
     ) {
-        Column(modifier = Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
