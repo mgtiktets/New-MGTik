@@ -208,7 +208,7 @@ private fun ActiveScanPanel(
                 MgtikSpinner(Modifier.size(18.dp))
                 Text(stringResource(R.string.nd_active_scan_running), style = MaterialTheme.typography.bodySmall)
             }
-            OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.nd_cancel)) }
+            MgtikButton(text = stringResource(R.string.nd_cancel), onClick = onCancel, modifier = Modifier.fillMaxWidth(), style = MgtikButtonStyle.Secondary)
         } else {
             MgtikButton(text = stringResource(R.string.nd_active_scan_start), icon = Icons.Default.Search, onClick = { onStart(cidr.trim()) }, enabled = !offline && !busy && valid && acknowledged, modifier = Modifier.fillMaxWidth())
         }
@@ -260,7 +260,7 @@ private fun RunProgress(run: LiveRunUi) {
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
                 when (st) {
-                    PhaseState.RUNNING -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    PhaseState.RUNNING -> MgtikSpinner(Modifier.size(18.dp))
                     PhaseState.DONE -> Icon(Icons.Default.CheckCircle, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
                     PhaseState.WARNING -> Icon(Icons.Default.Warning, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.tertiary)
                     PhaseState.PENDING -> Icon(Icons.Default.RadioButtonUnchecked, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.outline)
