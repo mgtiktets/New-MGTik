@@ -91,6 +91,15 @@ interface NetDeviceDao {
     @Transaction
     suspend fun replaceEvidence(key: String, items: List<NetEvidenceEntity>) { clearEvidence(key); if (items.isNotEmpty()) insertEvidence(items) }
 
+    @Query("DELETE FROM nd_evidence WHERE device_key IN (SELECT device_key FROM nd_device WHERE router_id = :routerId) AND source = 'NEIGHBOR' AND field = 'SERVICES' AND raw IN ('neighbor-interface', 'remote-interface', 'discovered-by', 'neighbor-age', 'neighbor-address6', 'system-caps-enabled')")
+    suspend fun clearNeighborTopologyEvidence(routerId: String)
+
+    @Transaction
+    suspend fun replaceNeighborTopologyEvidence(routerId: String, items: List<NetEvidenceEntity>) {
+        clearNeighborTopologyEvidence(routerId)
+        if (items.isNotEmpty()) insertEvidence(items)
+    }
+
     @Insert
     suspend fun insertEvents(items: List<NetEventEntity>)
 
