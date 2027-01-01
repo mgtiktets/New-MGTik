@@ -9,6 +9,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -55,5 +56,40 @@ fun MgtikButton(
                 contentColor = MaterialTheme.colorScheme.onError
             )
         ) { content() }
+    }
+}
+
+
+enum class MgtikIconButtonStyle { Neutral, Selected, Danger }
+
+/**
+ * إجراء أيقوني موحّد: مساحة لمس ثابتة، حجم أيقونة ثابت، وألوان دلالية متسقة
+ * للحذف والتحديد وبقية الإجراءات في جميع الشاشات.
+ */
+@Composable
+fun MgtikIconButton(
+    icon: ImageVector,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    style: MgtikIconButtonStyle = MgtikIconButtonStyle.Neutral
+) {
+    val tint = when (style) {
+        MgtikIconButtonStyle.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
+        MgtikIconButtonStyle.Selected -> MaterialTheme.colorScheme.primary
+        MgtikIconButtonStyle.Danger -> MaterialTheme.colorScheme.error
+    }
+    IconButton(
+        onClick = onClick,
+        modifier = modifier.size(Dimens.MinTouchTarget),
+        enabled = enabled
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(Dimens.IconSizeMedium),
+            tint = if (enabled) tint else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        )
     }
 }
