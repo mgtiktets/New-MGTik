@@ -103,6 +103,8 @@ object DefaultRules {
         ClassRule("nbr-board-switch", DeviceKind.SWITCH, 0.90, listOf(c(Field.MODEL, Op.REGEX, "^(CRS|CSS)", EvSource.NEIGHBOR))),
         ClassRule("nbr-board-ap", DeviceKind.ACCESS_POINT, 0.75, listOf(c(Field.MODEL, Op.REGEX, APBOARD, EvSource.NEIGHBOR))),
         ClassRule("nbr-board-router", DeviceKind.ROUTER, 0.80, listOf(c(Field.MODEL, Op.REGEX, "^(RB|hEX|hAP|CCR|CHR)", EvSource.NEIGHBOR), c(Field.MODEL, Op.REGEX, APBOARD, EvSource.NEIGHBOR, n = true), c(Field.MODEL, Op.REGEX, "^(CRS|CSS)", EvSource.NEIGHBOR, n = true))),
+        ClassRule("neighbor-capability-ap", DeviceKind.ACCESS_POINT, 0.88, listOf(c(Field.SERVICES, Op.CONTAINS, "caps=wlan-ap", EvSource.NEIGHBOR)), "LLDP system capability: WLAN access point"),
+        ClassRule("neighbor-capability-switch", DeviceKind.SWITCH, 0.62, listOf(c(Field.SERVICES, Op.CONTAINS, "caps=bridge", EvSource.NEIGHBOR), c(Field.SERVICES, Op.CONTAINS, "caps=wlan-ap", EvSource.NEIGHBOR, n = true)), "LLDP system capability: bridge without WLAN AP"),
         // ── HTTP ──
         ClassRule("http-camera", DeviceKind.CAMERA, 0.60, listOf(c(Field.SERVICES, Op.REGEX, "http-title=.*(camera|dvr|nvr|ipcam)", EvSource.HTTP))),
         ClassRule("http-printer", DeviceKind.PRINTER, 0.65, listOf(c(Field.SERVICES, Op.REGEX, "http-title=.*(printer|laserjet|inkjet)", EvSource.HTTP))),
