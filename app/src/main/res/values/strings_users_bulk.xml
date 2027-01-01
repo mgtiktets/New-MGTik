@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="users_filter_group_router">الراوتر</string>
+    <string name="users_filter_missing_fmt">مفقودون عن الراوتر (%1$d)</string>
+    <string name="users_badge_not_created">لم يُنشأ بعد</string>
+    <string name="users_missing_reason_both">غير موجود على الراوتر: سجّلته المطابقة غائباً وأكدته آخر قراءة ناجحة ليوزر مانجر.</string>
+    <string name="users_missing_reason_registry">سجّلت آخر مطابقة ناجحة غيابه عن الراوتر.</string>
+    <string name="users_missing_reason_read">غائب عن آخر قراءة ناجحة ليوزر مانجر (أُخذت بعد آخر تعديل على سجله).</string>
+    <string name="users_missing_reason_not_created">لم يُنشأ على الراوتر بعد: مزامنة السجل معلّقة أو فاشلة (ليس حذفاً من الراوتر).</string>
+    <string name="users_bulk_result_fmt">%1$s: اكتمل %2$d، بانتظار التنفيذ %3$d، فشل %4$d</string>
+    <string name="users_bulk_action_fmt">%1$s (%2$d)</string>
+    <string name="users_bulk_sheet_title_fmt">إجراءات على %1$d مستخدم</string>
+    <string name="users_bulk_none_applicable">لا إجراء ينطبق على المحدَّدين (قد يكون لبعضهم أمر معلّق، أو هم مشتركون شهريون تُدار عملياتهم من شاشة الاشتراك).</string>
+    <string name="users_bulk_sheet_hint">تُطبَّق العملية على من تنطبق عليه فقط، وسيُطلب تأكيدك قبل التنفيذ.</string>
+    <string name="users_bulk_subject_fmt">%1$d مستخدم</string>
+    <string name="users_bulk_confirm_title_fmt">%1$s — %2$d مستخدم</string>
+    <string name="users_bulk_summary_applied">سيُنفَّذ على</string>
+    <string name="users_bulk_summary_skipped">سيُتخطّى</string>
+    <string name="users_bulk_summary_users">المستخدمون</string>
+    <string name="users_bulk_confirm_fmt">%1$s (%2$d)</string>
+    <string name="users_bulk_skipped_hint">المتخطّون لا تنطبق عليهم العملية (حالتهم الحالية أو أمر معلّق أو مشترك شهري).</string>
+    <string name="users_bulk_selected_fmt">%1$d محدد</string>
+    <string name="users_bulk_exit">إنهاء التحديد</string>
+    <string name="users_bulk_select_all">تحديد الكل</string>
+    <string name="users_bulk_deselect_all">إلغاء التحديد</string>
+    <string name="users_bulk_enter">تحديد مستخدمين</string>
+    <string name="users_bulk_running_fmt">جارٍ التنفيذ %1$d من %2$d</string>
+    <string name="users_bulk_selected_of_fmt">%1$d من %2$d محدد</string>
+    <string name="users_bulk_actions_btn">إجراءات</string>
+    <string name="users_bulk_body_enable">سيُفعَّل الحساب على الراوتر لكل المستخدمين المذكورين.</string>
+    <string name="users_bulk_body_disable">سيُعطَّل الحساب على الراوتر لكل المستخدمين المذكورين ولن يستطيعوا الدخول.</string>
+    <string name="users_bulk_body_retry">ستُعاد مزامنة سجلات المستخدمين المذكورين مع الراوتر (يُنشأ الحساب إن كان غائباً).</string>
+    <string name="users_bulk_body_reexport">سيُعاد إنشاء حسابات المستخدمين المذكورين على الراوتر من بياناتهم المحفوظة.</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shc_intro">Manage shared services and policies across subscriber systems.</string>
+    <string name="shc_status">Center status</string>
+    <string name="shc_running">Running</string>
+    <string name="shc_idle">Idle</string>
+    <string name="shc_services">Active services</string>
+    <string name="shc_alerts">Active alerts</string>
+    <string name="shc_enabled_policies">Enabled policies</string>
+    <string name="shc_updated">Last update</string>
+    <string name="shc_main">Main services</string>
+    <string name="shc_on">On</string>
+    <string name="shc_sharing_d">Detect sharing and manage protection policies.</string>
+    <string name="shc_protection">Protection status</string>
+    <string name="shc_protection_on">Protection on</string>
+    <string name="shc_protection_off">Protection off</string>
+    <string name="shc_watch">Protection monitor</string>
+    <string name="shc_watch_d">Track accounts and devices and detect sharing patterns.</string>
+    <string name="shc_controls">Controls</string>
+    <string name="shc_block_d">Block or restrict devices and unblock them.</string>
+    <string name="shc_apps_d">Allow selected apps before login.</string>
+    <string name="shc_tools">Other tools</string>
+    <string name="shc_not_applied">Not applied</string>
+    <string name="shc_apps_enabled">Enabled apps</string>
+    <string name="shc_learned">Learned addresses</string>
+</resources>

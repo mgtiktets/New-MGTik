@@ -1,0 +1,59 @@
+package ps.mgtik.hotspot.ui.designsystem
+
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import ps.mgtik.hotspot.ui.theme.Dimens
+
+enum class MgtikButtonStyle { Primary, Secondary, Tonal, Text, Danger }
+
+@Composable
+fun MgtikButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    style: MgtikButtonStyle = MgtikButtonStyle.Primary,
+    icon: ImageVector? = null,
+    enabled: Boolean = true,
+    loading: Boolean = false
+) {
+    val sized = modifier.heightIn(min = Dimens.MinTouchTarget)
+    val active = enabled && !loading
+    val content: @Composable () -> Unit = {
+        if (loading) {
+            CircularProgressIndicator(Modifier.size(Dimens.IconSizeSmall), color = LocalContentColor.current, strokeWidth = Dimens.SpaceXXS)
+            Spacer(Modifier.width(Dimens.SpaceSM))
+        } else if (icon != null) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(Dimens.IconSizeMedium))
+            Spacer(Modifier.width(Dimens.SpaceSM))
+        }
+        Text(text)
+    }
+    when (style) {
+        MgtikButtonStyle.Primary -> Button(onClick, sized, active) { content() }
+        MgtikButtonStyle.Secondary -> OutlinedButton(onClick, sized, active) { content() }
+        MgtikButtonStyle.Tonal -> FilledTonalButton(onClick, sized, active) { content() }
+        MgtikButtonStyle.Text -> TextButton(onClick, sized, active) { content() }
+        MgtikButtonStyle.Danger -> Button(
+            onClick, sized, active,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.error,
+                contentColor = MaterialTheme.colorScheme.onError
+            )
+        ) { content() }
+    }
+}

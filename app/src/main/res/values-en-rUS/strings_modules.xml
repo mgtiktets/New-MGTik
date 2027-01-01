@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="module_stats">Overview statistics</string>
+    <string name="module_stats_collapse">Collapse statistics</string>
+    <string name="module_stats_expand">Expand statistics</string>
+    <string name="module_sec_functions">Sections</string>
+    <string name="module_stat_subscriptions">Subscriptions</string>
+    <string name="module_activity_log">Activity log</string>
+    <string name="module_shared_short">Shared</string>
+    <string name="drawer_section_modules">Modules</string>
+    <string name="nav_finance">Finance</string>
+    <string name="more_sec_users">Users and services</string>
+    <string name="more_sec_ops">Operations and maintenance</string>
+    <string name="more_sec_data">Data and files</string>
+    <string name="more_switching">Switching</string>
+    <string name="more_cleanup">Cleanup Center</string>
+    <string name="more_smart_logs">Smart Logs</string>
+    <string name="more_terminal">Terminal</string>
+    <string name="more_backup">Backup</string>
+    <string name="finance_home_due">Outstanding amount</string>
+    <string name="finance_home_failed">Couldn’t load financial data</string>
+    <string name="finance_home_unpaid">Unpaid invoices</string>
+    <string name="finance_home_open_orders">Open orders</string>
+    <string name="settings_group_app">App</string>
+    <string name="settings_group_business">Business and connection</string>
+    <string name="settings_group_system">Data and account</string>
+</resources>

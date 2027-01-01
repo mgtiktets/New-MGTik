@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drw_services">Services</string>
+    <string name="drw_admin">Administration</string>
+    <string name="drw_bb_subs_sessions">Subscribers and sessions</string>
+    <string name="drw_renew_stats">Renewals and statistics</string>
+    <string name="drw_archive_log">Archive and log</string>
+    <string name="drw_um_users">Users and sessions</string>
+    <string name="drw_archive_cleanup">Archive and cleanup</string>
+    <string name="drw_packages_settings">Packages and settings</string>
+    <string name="drw_um_packages">UM packages</string>
+    <string name="drw_search">Global search and filters</string>
+    <string name="drw_app_rules">Allow rules and exceptions</string>
+    <string name="drw_gen_log">Generation history</string>
+    <string name="drw_billing_orders">Billing and orders</string>
+    <string name="drw_distributors">Distributors</string>
+    <string name="drw_reports_usage">Reports and usage</string>
+    <string name="drw_queue">Network quality center</string>
+    <string name="drw_firewall">Advanced protection center</string>
+    <string name="drw_routing">Routes and ports</string>
+    <string name="drw_files">File manager</string>
+    <string name="drw_app_settings">App settings</string>
+    <string name="drw_session">Session and account</string>
+    <string name="drw_home">Home</string>
+    <string name="drw_services_users">Subscriber management</string>
+    <string name="drw_network">Network management</string>
+    <string name="drw_operations">System and operations management</string>
+    <string name="drw_finance">Financial management</string>
+    <string name="drw_router_connected">Router connected</string>
+    <string name="drw_router_connecting">Connecting</string>
+    <string name="drw_router_disconnected">Disconnected</string>
+    <string name="drw_router_not_configured">Router not configured</string>
+    <string name="drw_expand">Expand %1$s</string>
+    <string name="drw_collapse">Collapse %1$s</string>
+    <string name="drw_um_checking">Checking</string>
+    <string name="drw_um_unavailable">Unavailable</string>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rh_title">Router health and system information</string>
+    <string name="rh_refresh">Refresh</string>
+    <string name="rh_updated_fmt">Last updated: %1$s</string>
+    <string name="rh_reading">Reading…</string>
+    <string name="rh_auto">Auto-refresh every 30 seconds</string>
+    <string name="rh_auto_hint">Off by default; stops when you leave the screen or close the details.</string>
+    <string name="rh_error_kept">Refresh failed; the last successful reading stays shown.</string>
+    <string name="rh_g_system">System</string>
+    <string name="rh_g_resources">Resources</string>
+    <string name="rh_g_network">Network and services</string>
+    <string name="rh_g_hardware">Hardware</string>
+    <string name="rh_version">RouterOS version</string>
+    <string name="rh_arch">Architecture</string>
+    <string name="rh_board">Board</string>
+    <string name="rh_uptime">Uptime</string>
+    <string name="rh_boot">Last reboot (approx.)</string>
+    <string name="rh_cpu">CPU</string>
+    <string name="rh_cpu_cores">CPU cores</string>
+    <string name="rh_ram">Memory</string>
+    <string name="rh_storage">Storage</string>
+    <string name="rh_temp">Temperature</string>
+    <string name="rh_volt">Supply voltage</string>
+    <string name="rh_used_free_fmt">%1$d%% used · %2$s free of %3$s</string>
+    <string name="rh_ifaces">Interfaces</string>
+    <string name="rh_ifaces_fmt">%1$d up of %2$d · %3$d disabled</string>
+    <string name="rh_down_title">Enabled but down</string>
+    <string name="rh_wan">WAN status</string>
+    <string name="rh_internet">Internet</string>
+    <string name="rh_svc_bridge">Bridge</string>
+    <string name="rh_svc_dhcp">DHCP Server</string>
+    <string name="rh_svc_dns">DNS</string>
+    <string name="rh_svc_hotspot">Hotspot</string>
+    <string name="rh_svc_radius">RADIUS</string>
+    <string name="rh_svc_on_fmt">Enabled (%1$d of %2$d)</string>
+    <string name="rh_svc_off">Not enabled</string>
+    <string name="rh_svc_none">Not defined</string>
+    <string name="rh_hw_model">Board model</string>
+    <string name="rh_hw_serial">Serial number</string>
+    <string name="rh_hw_fw">Firmware</string>
+    <string name="rh_st_unsupported">Not supported by the device</string>
+    <string name="rh_st_version">Not available in this RouterOS version</string>
+    <string name="rh_st_failed">Read failed</string>
+    <string name="rh_st_not_tested">Not tested yet (no verification mechanism in the app)</string>
+    <string name="rh_wan_internet">WAN and internet</string>
+</resources>

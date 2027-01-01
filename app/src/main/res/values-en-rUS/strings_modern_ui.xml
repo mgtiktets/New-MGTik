@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Design System: filters -->
+    <string name="ds_filter_title">Filter &amp; sort</string>
+    <string name="ds_filter_reset">Reset</string>
+    <string name="ds_filter_apply">Apply</string>
+    <string name="ds_filter_search_options">Search options…</string>
+    <string name="ds_filter_no_match">No matching options</string>
+    <string name="ds_filter_more_fmt">Showing %1$d of %2$d options; refine the search to see the rest</string>
+    <string name="ds_filter_remove_fmt">Remove filter %1$s</string>
+    <string name="ds_filter_clear_all">Clear all</string>
+    <string name="ds_filter_open">Open filters</string>
+    <string name="ds_filter_open_count_fmt">Filters (%1$d active)</string>
+    <!-- Design System: states -->
+    <string name="ds_offline_title">No internet connection</string>
+    <string name="ds_offline_body">Showing the last saved data. Router operations may fail until the connection returns.</string>
+    <string name="ds_error_title">Couldn\'t load the data</string>
+    <string name="ds_empty_filtered_title">No matching results</string>
+    <string name="ds_empty_filtered_hint">Try changing the search or removing some filters.</string>
+    <string name="ds_empty_clear_filters">Clear search and filters</string>
+    <!-- Users (S16) -->
+    <string name="users_filter_group_class">User type</string>
+    <string name="users_filter_group_status">Status</string>
+    <string name="users_filter_group_agg">Package state (all assignments)</string>
+    <string name="users_agg_active">Active</string>
+    <string name="users_agg_waiting">Waiting</string>
+    <string name="users_agg_ready">Ready</string>
+    <string name="users_agg_expired">Expired</string>
+    <string name="users_agg_no_profile">No profile</string>
+    <string name="users_agg_needs_review">Needs review</string>
+    <string name="users_filter_group_owner">Owner</string>
+    <string name="users_filter_group_stat">Usage indicator</string>
+    <string name="users_filter_group_sort">Sort</string>
+    <string name="users_tab_count_fmt">%1$s · %2$d</string>
+    <string name="users_action_more">More actions</string>
+    <string name="users_sheet_owner_fmt">Owner: %1$s</string>
+    <string name="users_summary_user">User</string>
+    <string name="users_summary_owner">Owner</string>
+    <string name="users_result_count_fmt">%1$d results</string>
+    <string name="inv_filter_group_status">Status</string>
+    <string name="owner_filter_group">Filter</string>
+    <string name="archive_users_sort_group">Sort</string>
+    <string name="logs_filter_group_period">Period</string>
+    <string name="logs_filter_group_category">Category</string>
+    <string name="profile_search_placeholder">Search by package or router profile name</string>
+    <string name="profile_filter_group_status">Status</string>
+    <string name="profile_filter_group_category">Category</string>
+    <string name="profile_filter_group_classification">Classification</string>
+    <string name="ds_section_collapse">Collapse section %1$s</string>
+    <string name="ds_section_expand">Expand section %1$s</string>
+</resources>

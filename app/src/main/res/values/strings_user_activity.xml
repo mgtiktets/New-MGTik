@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ua_title">تحليل نشاط المستخدم</string>
+    <string name="ua_loading">جارٍ قراءة سجل يوزر مانجر وجلسات المستخدم…</string>
+    <string name="ua_retry">إعادة المحاولة</string>
+    <string name="ua_section_stats">إحصائيات المستخدم</string>
+    <string name="ua_stat_consumption">استهلاك الفترة</string>
+    <string name="ua_stat_time">وقت الفترة المستخدم</string>
+    <string name="ua_stat_events">إجمالي الأحداث</string>
+    <string name="ua_stat_login_ok">دخول ناجح</string>
+    <string name="ua_stat_login_fail">محاولات فاشلة</string>
+    <string name="ua_stat_sessions">عدد الجلسات</string>
+    <string name="ua_stat_disconnects">أحداث الانقطاع</string>
+    <string name="ua_stat_last_login">آخر دخول</string>
+    <string name="ua_stat_first_use">أول استخدام</string>
+    <string name="ua_stat_active_days">أيام النشاط</string>
+    <string name="ua_stat_connection_time">إجمالي زمن الاتصال (من الجلسات)</string>
+    <string name="ua_hint_login_share">نسبة الدخول الناجح/الفاشل من محاولات الدخول المسجّلة.</string>
+    <string name="ua_hint_donut_period">الرقم في مركز الدائرة ونسبتها = استهلاك الفترة الحالية من حد الباقة، ويتلوّن أخضر ثم برتقالي ثم أحمر كلما اقترب من الحد، وتحتها المتبقي. الإجمالي التاريخي منفصل في بطاقة «الاستهلاك والمتبقي».</string>
+    <string name="ua_section_package">حالة الباقة</string>
+    <string name="ua_stat_consumption_all">إجمالي الاستهلاك</string>
+    <string name="ua_stat_time_all">إجمالي وقت الاستخدام</string>
+    <string name="ua_usage_all_sessions_hint">الأرقام لكل جلسات المستخدم (الراوتر لا يحدد بداية الفترة): المتبقي = الحد − مجموع المستهلك.</string>
+    <string name="ua_snapshot_failed_title">تعذّرت قراءة عدّادات الباقة</string>
+    <string name="ua_hint_usage_all_time">يعمل نظام مايكروتك 6 بلا بداية فترة معروفة: المستهلك والمتبقي محسوبان من كل جلسات المستخدم وليس من الفترة الحالية فقط، فقد يظهر الاستهلاك أعلى من الحقيقي بعد تجديد الباقة.</string>
+    <string name="ua_hint_no_counters">تعذّرت قراءة عدّادات الباقة من الراوتر، لذلك لا تتوفر نسب الاستهلاك والوقت.</string>
+    <string name="ua_hint_time_incomplete">بعض الجلسات بلا زمن مسجَّل، فقد يقل الإجمالي عن الحقيقي.</string>
+    <string name="ua_times_unresolved">ساعة الراوتر غير مقروءة: لا يمكن تحويل أوقات السجلات، لذلك لا تتوفر بعض المؤشرات.</string>
+    <string name="ua_truncated_fmt">قُرئ %1$d سجلاً من الراوتر واقتُصر التحليل على الأحدث، فقد تغيب أحداث قديمة.</string>
+    <string name="ua_no_time_fmt">%1$d حدثاً بلا وقت قابل للتحويل: محسوب في الإجماليات وغير ظاهر في المخططات.</string>
+    <string name="ua_no_events">لا توجد سجلات في يوزر مانجر مرتبطة بهذا المستخدم.</string>
+    <string name="ua_section_groups">تصنيف الأحداث</string>
+    <string name="ua_group_auth">تسجيل الدخول والمصادقة</string>
+    <string name="ua_group_sessions">الجلسات والاتصال</string>
+    <string name="ua_group_package">استخدام الباقة</string>
+    <string name="ua_group_lifecycle">التفعيل والتجديد والانتهاء</string>
+    <string name="ua_group_disconnects">الانقطاعات</string>
+    <string name="ua_group_errors">الأخطاء والأحداث غير الطبيعية</string>
+    <string name="ua_group_empty">لا أحداث في هذه الفئة.</string>
+    <string name="ua_show_all_fmt">عرض الكل (%1$d)</string>
+    <string name="ua_show_less">عرض أقل</string>
+    <string name="ua_other_fmt">%1$d حدثاً آخر لا ينتمي لأي من الفئات الست (غير مصنّف).</string>
+    <string name="ua_usage_title">الاستهلاك والمتبقي</string>
+    <string name="ua_usage_data">البيانات</string>
+    <string name="ua_usage_time">مدة الاستخدام</string>
+    <string name="ua_usage_download">التحميل</string>
+    <string name="ua_usage_upload">الرفع</string>
+    <string name="ua_usage_used">المستهلك</string>
+    <string name="ua_usage_remaining">المتبقي</string>
+    <string name="ua_usage_limit">الحد</string>
+    <string name="ua_usage_exhausted">استُنفد هذا الحد.</string>
+    <string name="ua_usage_period_hint">الأرقام لفترة الباقة الحالية: المتبقي = الحد − المستهلك في الفترة.</string>
+    <string name="ua_usage_alltime_fmt">الإجمالي التاريخي (كل الفترات، لا يدخل في المتبقي): %1$s · %2$s</string>
+    <string name="ua_caption_remaining_fmt">المتبقي: %1$s</string>
+    <string name="ua_stat_validity">الصلاحية</string>
+    <string name="ua_validity_days_fmt">%1$d يوم</string>
+    <string name="ua_validity_months_fmt">%1$d شهر</string>
+    <string name="ua_validity_hours_fmt">%1$d ساعة</string>
+    <string name="ua_validity_not_started">لم تبدأ بعد</string>
+    <string name="ua_validity_expired">انتهت الصلاحية</string>
+    <string name="ua_hint_validity">الصلاحية: الرقم في المركز = مدة صلاحية الباقة، والقوس واللون = الوقت المتبقي منها (يقلّ القوس ويتحول للأحمر كلما اقتربت من الانتهاء). تُحسب من أول استخدام للمستخدم + صلاحية ملف الباقة − الوقت الحالي.</string>
+    <string name="ua_caption_remaining_dir_fmt">المتبقي (%2$s): %1$s</string>
+    <string name="ua_health_healthy">سليمة</string>
+    <string name="ua_health_warning">قاربت على النفاد</string>
+    <string name="ua_health_critical">حرجة</string>
+    <string name="ua_health_exhausted">مستنفدة</string>
+    <string name="ua_health_expired">منتهية الصلاحية</string>
+    <string name="ua_health_not_started">لم تبدأ</string>
+    <string name="ua_health_unknown">غير معروفة</string>
+    <string name="ua_level_normal">طبيعي</string>
+    <string name="ua_level_warning">تحذير</string>
+    <string name="ua_level_critical">حرج</string>
+    <string name="ua_level_exhausted">مستنفد</string>
+    <string name="ua_level_unlimited">بلا حد</string>
+    <string name="ua_level_unknown">غير مقروء</string>
+</resources>

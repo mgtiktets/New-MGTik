@@ -1,0 +1,272 @@
+{
+ "version": 1,
+ "categories": [
+  {
+   "id": "seed_cat_welcome",
+   "name": "الترحيب والتواصل",
+   "sortOrder": 0
+  },
+  {
+   "id": "seed_cat_network",
+   "name": "مشكلات الاتصال والشبكة",
+   "sortOrder": 1
+  },
+  {
+   "id": "seed_cat_cards",
+   "name": "البطاقات والباقات",
+   "sortOrder": 2
+  },
+  {
+   "id": "seed_cat_customer_data",
+   "name": "بيانات العملاء",
+   "sortOrder": 3
+  },
+  {
+   "id": "seed_cat_actions",
+   "name": "الإجراءات والدعم الفني",
+   "sortOrder": 4
+  },
+  {
+   "id": "seed_cat_smart",
+   "name": "ردود ذكية حسب السياق",
+   "sortOrder": 5
+  }
+ ],
+ "templates": [
+  {
+   "id": "seed_apology_weather",
+   "categoryId": "seed_cat_network",
+   "title": "الاعتذار عن الانقطاعات وسوء الأحوال الجوية",
+   "topics": [
+    "OUTAGE",
+    "UNSTABLE"
+   ],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "عملاءنا الكرام،\n\nنعتذر عن الانقطاعات المتكررة وضعف استقرار الشبكة خلال الفترة الحالية، وذلك بسبب المنخفض الجوي وسوء الأحوال الجوية، وما نتج عنه من توقف متكرر للمولدات الكهربائية.\n\nنقدّر تفهّمكم ونعتذر عن أي إزعاج أو تجربة غير مرضية.\n\nفي حال واجهتم أي مشكلة أو لم تتمكنوا من الاستفادة من البطاقة بسبب الانقطاع، يمكنكم طلب إعادة تفعيل البطاقة من خلال التواصل مع فريق الدعم الفني عبر المحادثة المباشرة، وسيتم مساعدتكم وفق شروط إعادة التفعيل المعتمدة.\n\nشكرًا لثقتكم وتفهّمكم، ونسأل الله السلامة للجميع."
+   }
+  },
+  {
+   "id": "seed_welcome_close",
+   "categoryId": "seed_cat_welcome",
+   "title": "رسالة ترحيب وإنهاء المحادثة",
+   "topics": [],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "نسعد دائمًا بخدمتكم، ونرحّب بتواصلكم معنا في أي وقت، فرضاكم غايتنا. ❤️"
+   }
+  },
+  {
+   "id": "seed_activation_confirm",
+   "categoryId": "seed_cat_actions",
+   "title": "تأكيد تفعيل الباقة",
+   "topics": [
+    "ACTIVATE_CARD"
+   ],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "نود إعلامكم بأنه تم تفعيل الباقة بنجاح، ويمكنكم الآن تسجيل الدخول باستخدام بيانات البطاقة."
+   }
+  },
+  {
+   "id": "seed_ask_username",
+   "categoryId": "seed_cat_customer_data",
+   "title": "طلب اسم المستخدم",
+   "topics": [
+    "LOGIN"
+   ],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "الرجاء إرسال اسم المستخدم لنتمكن من التحقق من بيانات الاشتراك ومساعدتكم."
+   }
+  },
+  {
+   "id": "seed_define_problem",
+   "categoryId": "seed_cat_customer_data",
+   "title": "تحديد المشكلة",
+   "topics": [],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "الرجاء توضيح المشكلة التي تواجهكم، حتى نتمكن من تحديد سببها وتقديم المساعدة المناسبة."
+   }
+  },
+  {
+   "id": "seed_ask_phone",
+   "categoryId": "seed_cat_customer_data",
+   "title": "طلب رقم الهاتف",
+   "topics": [
+    "ACTIVATE_CARD",
+    "REACTIVATE"
+   ],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "الرجاء إرسال رقم الهاتف الذي تم شراء البطاقة من خلاله، لمساعدتنا في التحقق من عملية الشراء."
+   }
+  },
+  {
+   "id": "seed_data_finished",
+   "categoryId": "seed_cat_cards",
+   "title": "استهلاك كامل الباقة",
+   "topics": [
+    "DATA_FINISHED"
+   ],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "نود إعلامكم بأنه تم استهلاك كامل حجم البيانات المخصص للباقة."
+   }
+  },
+  {
+   "id": "seed_expired",
+   "categoryId": "seed_cat_cards",
+   "title": "انتهاء صلاحية الباقة",
+   "topics": [
+    "EXPIRED"
+   ],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "نود إعلامكم بأن صلاحية الباقة قد انتهت، ويمكنكم الاستفادة من الخدمة من خلال تفعيل بطاقة جديدة."
+   }
+  },
+  {
+   "id": "seed_reactivation_terms",
+   "categoryId": "seed_cat_cards",
+   "title": "شروط إعادة التفعيل",
+   "topics": [
+    "REACTIVATE"
+   ],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "يمكنكم طلب إعادة تفعيل البطاقة غير المنتهية خلال 24 ساعة من شرائها، بشرط ألا يكون قد تم استهلاك أكثر من نصف حجم الباقة، وأن يكون سبب إعادة التفعيل ناتجًا عن خلل فني في الشبكة."
+   }
+  },
+  {
+   "id": "seed_usage_duration_explain",
+   "categoryId": "seed_cat_cards",
+   "title": "توضيح مدة استهلاك الباقة",
+   "topics": [
+    "DATA_FINISHED"
+   ],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "تم استهلاك كامل حجم الباقة خلال {{usage_duration}} من الاستخدام.\n\nنود التنويه إلى أن الشبكة تتوقف يوميًا من الساعة 4:30 عصرًا حتى 5:20 مساءً.\n\nشكرًا لتفهّمكم."
+   }
+  },
+  {
+   "id": "seed_ask_correct_data",
+   "categoryId": "seed_cat_customer_data",
+   "title": "طلب بيانات صحيحة",
+   "topics": [
+    "LOGIN"
+   ],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "نحن دائمًا في خدمتكم. يرجى إرسال اسم المستخدم بشكل صحيح، أو رقم الهاتف الذي تم شراء البطاقة من خلاله، لنتمكن من مساعدتكم."
+   }
+  },
+  {
+   "id": "seed_data_before_time",
+   "categoryId": "seed_cat_cards",
+   "title": "توضيح انتهاء الحجم قبل المدة الزمنية",
+   "topics": [
+    "DATA_FINISHED",
+    "EXPIRED"
+   ],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "هذه البطاقة مرتبطة بحجم تحميل محدد، وقد تنتهي الباقة قبل انتهاء مدة صلاحيتها الزمنية في حال استهلاك كامل حجم البيانات المخصص لها."
+   }
+  },
+  {
+   "id": "seed_send_card_credentials",
+   "categoryId": "seed_cat_actions",
+   "title": "إرسال بيانات البطاقة",
+   "topics": [
+    "ACTIVATE_CARD",
+    "LOGIN"
+   ],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "نود إعلامكم بأنه تم تفعيل الباقة، ويمكنكم تسجيل الدخول باستخدام البيانات التالية:\n\nاسم المستخدم: {{username}}\n\nكلمة المرور: {{password}}"
+   }
+  },
+  {
+   "id": "seed_smart_first_reply",
+   "categoryId": "seed_cat_smart",
+   "title": "رد أول ذكي (تحية + تعريف)",
+   "topics": [
+    "LOGIN",
+    "SLOW",
+    "OUTAGE",
+    "UNSTABLE"
+   ],
+   "favorite": true,
+   "variants": {
+    "STANDARD": "{{greeting}} {{customer_name|عزيزي العميل}}،\n\n{{#pick}}شكرًا لتواصلكم معنا||أهلًا بكم في الدعم الفني||نسعد بخدمتكم{{/pick}}.\n{{#if first_reply}}معكم {{agent_name|فريق الدعم}} وسنتابع طلبكم رقم {{ticket_number|}} بإذن الله.{{#else}}نتابع معكم بخصوص طلبكم.{{/if}}\n\nيرجى توضيح المشكلة بالتفصيل (متى بدأت وما الرسالة التي تظهر لكم) لنساعدكم بأسرع وقت.",
+    "SHORT": "{{greeting}} {{customer_name|عزيزي العميل}}، كيف نقدر نساعدك؟"
+   }
+  },
+  {
+   "id": "seed_smart_repeated_apology",
+   "categoryId": "seed_cat_smart",
+   "title": "اعتذار عن مشكلة متكررة",
+   "topics": [
+    "SLOW",
+    "OUTAGE",
+    "UNSTABLE"
+   ],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "{{customer_name|عزيزي العميل}}،\n\n{{#if repeated_issue}}نعتذر منكم لتكرار المشكلة معكم، ونقدّر صبركم، وسنعطي حالتكم أولوية في المتابعة.{{#else}}نعتذر عن الإزعاج الذي واجهتموه.{{/if}}\n\n{{#unless follow_up}}سنراجع الأمر ونوافيكم بالنتيجة قريبًا.{{/unless}}{{#if follow_up}}نعمل على المتابعة ونوافيكم بأي تحديث فور توفره.{{/if}}",
+    "FORMAL": "حضرة {{customer_name|العميل الكريم}}،\n\nنأسف لما واجهتموه من مشكلة {{issue_topic|في الخدمة}}، ونؤكد حرصنا على معالجتها في أقرب وقت ممكن."
+   }
+  },
+  {
+   "id": "seed_smart_payment",
+   "categoryId": "seed_cat_smart",
+   "title": "استفسار عن الدفع والأسعار",
+   "topics": [
+    "PAYMENT"
+   ],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "{{greeting}} {{customer_name|عزيزي العميل}}،\n\nبخصوص استفسارك عن الأسعار والدفع: يرجى تزويدنا بالباقة المطلوبة وسنوضح لك السعر وطريقة الدفع المعتمدة.\n{{#if repeated_issue}}نعتذر إن تكرر هذا الاستفسار دون حل واضح.{{/if}}"
+   }
+  },
+  {
+   "id": "seed_smart_coverage",
+   "categoryId": "seed_cat_smart",
+   "title": "التغطية وقوة الإشارة",
+   "topics": [
+    "COVERAGE"
+   ],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "{{customer_name|عزيزي العميل}}،\n\nضعف الإشارة قد يكون بسبب بعد الجهاز عن نقطة البث أو وجود حواجز. يرجى الاقتراب من نقطة البث وإعادة المحاولة، وإن استمر الضعف أخبرنا بموقعك التقريبي لنتحقق من التغطية."
+   }
+  },
+  {
+   "id": "seed_smart_device",
+   "categoryId": "seed_cat_smart",
+   "title": "مشكلة في جهاز العميل",
+   "topics": [
+    "DEVICE"
+   ],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "{{customer_name|عزيزي العميل}}،\n\nجرّب إيقاف الواي فاي في جهازك ثم تشغيله، ونسيان الشبكة وإعادة الاتصال. {{#pick}}هل ما زالت المشكلة قائمة؟||أخبرنا إن تحسّن الوضع.{{/pick}}"
+   }
+  },
+  {
+   "id": "seed_smart_thanks",
+   "categoryId": "seed_cat_smart",
+   "title": "شكر وإغلاق الطلب",
+   "topics": [
+    "THANKS"
+   ],
+   "favorite": false,
+   "variants": {
+    "STANDARD": "{{#pick}}يسعدنا أن المشكلة حُلّت||شكرًا لكم على تواصلكم{{/pick}} {{customer_name|عزيزي العميل}}، ونبقى بخدمتكم دائمًا. {{#if days_left}}علمًا أن اشتراككم متبقٍ منه {{days_left}} يومًا.{{/if}}"
+   }
+  }
+ ]
+}

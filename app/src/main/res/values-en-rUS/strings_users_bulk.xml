@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="users_filter_group_router">Router</string>
+    <string name="users_filter_missing_fmt">Missing from router (%1$d)</string>
+    <string name="users_badge_not_created">Not created yet</string>
+    <string name="users_missing_reason_both">Not on the router: the registry check flagged it and the last successful User Manager read confirms it.</string>
+    <string name="users_missing_reason_registry">The last successful registry check found it absent from the router.</string>
+    <string name="users_missing_reason_read">Absent from the last successful User Manager read (taken after the record\'s last change).</string>
+    <string name="users_missing_reason_not_created">Not created on the router yet: record sync is pending or failed (not deleted from the router).</string>
+    <string name="users_bulk_result_fmt">%1$s: %2$d done, %3$d queued, %4$d failed</string>
+    <string name="users_bulk_action_fmt">%1$s (%2$d)</string>
+    <string name="users_bulk_sheet_title_fmt">Actions on %1$d users</string>
+    <string name="users_bulk_none_applicable">No action applies to the selection (some may have a pending operation, or are monthly subscribers managed from the subscription screen).</string>
+    <string name="users_bulk_sheet_hint">Each action applies only to users it fits, and asks for confirmation first.</string>
+    <string name="users_bulk_subject_fmt">%1$d users</string>
+    <string name="users_bulk_confirm_title_fmt">%1$s — %2$d users</string>
+    <string name="users_bulk_summary_applied">Will apply to</string>
+    <string name="users_bulk_summary_skipped">Will skip</string>
+    <string name="users_bulk_summary_users">Users</string>
+    <string name="users_bulk_confirm_fmt">%1$s (%2$d)</string>
+    <string name="users_bulk_skipped_hint">Skipped users don\'t fit this action (current state, a pending operation, or a monthly subscriber).</string>
+    <string name="users_bulk_selected_fmt">%1$d selected</string>
+    <string name="users_bulk_exit">Exit selection</string>
+    <string name="users_bulk_select_all">Select all</string>
+    <string name="users_bulk_deselect_all">Clear selection</string>
+    <string name="users_bulk_enter">Select users</string>
+    <string name="users_bulk_running_fmt">Running %1$d of %2$d</string>
+    <string name="users_bulk_selected_of_fmt">%1$d of %2$d selected</string>
+    <string name="users_bulk_actions_btn">Actions</string>
+    <string name="users_bulk_body_enable">The account will be enabled on the router for every listed user.</string>
+    <string name="users_bulk_body_disable">The account will be disabled on the router for every listed user; they won\'t be able to log in.</string>
+    <string name="users_bulk_body_retry">The listed users\' records will be re-synced with the router (the account is created if absent).</string>
+    <string name="users_bulk_body_reexport">The listed users\' accounts will be re-created on the router from their saved data.</string>
+</resources>

@@ -1,0 +1,17 @@
+# Baseline Profile يدوي لمسار الإقلاع (الإصدار الأول): Application وActivity والتنقل والثيم وشاشة النظرة العامة والدخول.
+# يُثبَّت عبر androidx.profileinstaller فتُترجَم هذه الطرق مسبقاً بدل تفسيرها في أول تشغيل.
+# الأدق لاحقاً: توليد ملف حقيقي بوحدة Macrobenchmark (BaselineProfileGenerator) وجهاز فعلي ليحل محل هذا.
+Lps/mgtik/hotspot/MgtikApplication;
+HSPLps/mgtik/hotspot/MgtikApplication;->**(**)**
+Lps/mgtik/hotspot/MainActivity;
+HSPLps/mgtik/hotspot/MainActivity;->**(**)**
+Lps/mgtik/hotspot/ui/navigation/**;
+HSPLps/mgtik/hotspot/ui/navigation/**;->**(**)**
+Lps/mgtik/hotspot/ui/theme/**;
+HSPLps/mgtik/hotspot/ui/theme/**;->**(**)**
+Lps/mgtik/hotspot/ui/screens/S3_OverviewScreen**;
+HSPLps/mgtik/hotspot/ui/screens/S3_OverviewScreen**;->**(**)**
+Lps/mgtik/hotspot/ui/viewmodel/AuthViewModel;
+HSPLps/mgtik/hotspot/ui/viewmodel/AuthViewModel;->**(**)**
+Lps/mgtik/hotspot/data/router/RouterStateManager**;
+HSPLps/mgtik/hotspot/data/router/RouterStateManager**;->**(**)**

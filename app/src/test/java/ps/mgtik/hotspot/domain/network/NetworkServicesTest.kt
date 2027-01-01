@@ -1,0 +1,70 @@
+package ps.mgtik.hotspot.domain.network
+
+import org.junit.Assert.*
+import org.junit.Test
+import ps.mgtik.hotspot.domain.network.NetworkServices as N
+
+class NetworkServicesTest {
+    private fun row(vararg p: Pair<String, String>): Row = mapOf(*p)
+
+    private val healthy = mapOf(
+        N.ADDRESS to listOf(row("address" to "10.0.0.1/24", "interface" to "bridge1")),
+        N.POOL to listOf(row("name" to "hs", "ranges" to "10.0.0.10-10.0.0.200")),
+        N.DHCP to listOf(row("name" to "d1", "interface" to "bridge1", "address-pool" to "hs")),
+        N.DHCP_NETWORK to listOf(row("address" to "10.0.0.0/24", "dns-server" to "10.0.0.1")),
+        N.HOTSPOT to listOf(row("name" to "h1", "interface" to "bridge1", "address-pool" to "hs", "profile" to "p1")),
+        N.HOTSPOT_PROFILE to listOf(row("name" to "p1", "use-radius" to "true")),
+        N.RADIUS to listOf(row("service" to "hotspot", "address" to "127.0.0.1", N.HAS_SECRET to "true")),
+        N.DNS to listOf(row("servers" to "1.1.1.1", "allow-remote-requests" to "true"))
+    )
+
+    private fun N.Report.state(s: N.Service) = statuses.getValue(s).state
+    private fun N.Report.codes() = issues.map { it.code }.toSet()
+
+    @Test fun healthySetupIsEnabledAndPppoeNeedsSetup() {
+        val r = N.analyze(healthy)
+        listOf(N.Service.DHCP, N.Service.HOTSPOT, N.Service.RADIUS, N.Service.DNS).forEach { assertEquals(N.State.ENABLED, r.state(it)) }
+        assertEquals(N.State.NEEDS_SETUP, r.state(N.Service.PPPOE))
+        assertNull(r.statuses.getValue(N.Service.HOTSPOT).activeSessions)
+    }
+
+    @Test fun disablingDnsReachesHotspotAndDhcp() {
+        val affected = N.analyze(healthy).impactOfDisabling(N.Service.DNS).map { it.from }.toSet()
+        assertEquals(setOf(N.Service.HOTSPOT, N.Service.DHCP), affected)
+        assertEquals(listOf(N.Service.HOTSPOT), N.analyze(healthy).impactOfDisabling(N.Service.RADIUS).map { it.from })
+    }
+
+    @Test fun disabledRadiusBreaksHotspot() {
+        val r = N.analyze(healthy + (N.RADIUS to listOf(row("service" to "hotspot", "disabled" to "true"))))
+        assertEquals(N.State.PROBLEM, r.state(N.Service.HOTSPOT))
+        assertEquals(N.State.STOPPED, r.state(N.Service.RADIUS))
+    }
+
+    @Test fun dnsRemoteOffBreaksDhcpClients() {
+        val r = N.analyze(healthy + (N.DNS to listOf(row("servers" to "1.1.1.1", "allow-remote-requests" to "false"))))
+        assertTrue("remote-off" in r.codes())
+        assertEquals(N.State.PROBLEM, r.state(N.Service.DNS))
+    }
+
+    @Test fun overlapSlavePortAndMissingPool() {
+        val r = N.analyze(healthy +
+            (N.POOL to listOf(row("name" to "hs", "ranges" to "10.0.0.10-10.0.0.200"), row("name" to "x", "ranges" to "10.0.0.192/27"))) +
+            (N.BRIDGE_PORT to listOf(row("interface" to "bridge1", "bridge" to "br0"))) +
+            (N.HOTSPOT to listOf(row("name" to "h1", "interface" to "bridge1", "address-pool" to "gone", "profile" to "p1"))))
+        assertTrue(r.codes().containsAll(setOf("pool-overlap", "slave-port", "pool-missing")))
+    }
+
+    @Test fun rejectedPathIsUnavailableNotEmpty() {
+        val r = N.analyze(healthy - N.PPPOE, setOf(N.PPPOE))
+        assertEquals(N.State.UNAVAILABLE, r.state(N.Service.PPPOE))
+    }
+
+    @Test fun pppoeWithRadiusButNoPppClient() {
+        val r = N.analyze(healthy +
+            (N.PPPOE to listOf(row("service-name" to "s", "interface" to "ether3", "default-profile" to "default"))) +
+            (N.PPP_PROFILE to listOf(row("name" to "default"))) +
+            (N.PPP_AAA to listOf(row("use-radius" to "true"))))
+        assertEquals(N.State.PROBLEM, r.state(N.Service.PPPOE))
+        assertTrue(r.codes().containsAll(setOf("radius-missing", "no-local-address", "no-remote-address")))
+    }
+}

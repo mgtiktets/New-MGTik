@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ads_f_font">Font</string>
+    <string name="ads_font_TAHOMA">Tahoma</string>
+    <string name="ads_font_ARIAL">Arial</string>
+    <string name="ads_font_SYSTEM">System</string>
+    <string name="ads_font_SERIF">Serif</string>
+    <string name="ads_font_MONO">Mono</string>
+    <string name="ads_f_align">Alignment</string>
+    <string name="ads_align_START">Start</string>
+    <string name="ads_align_CENTER">Center</string>
+    <string name="ads_align_END">End</string>
+    <string name="ads_c_bg">Background color (#RRGGBB)</string>
+    <string name="ads_c_bg2">Second gradient color</string>
+    <string name="ads_c_title">Title color</string>
+    <string name="ads_c_text">Text color</string>
+    <string name="ads_c_overlay">Backdrop color</string>
+    <string name="ads_c_border">Border color</string>
+    <string name="ads_c_button">Button color</string>
+    <string name="ads_c_button_text">Button text color</string>
+    <string name="ads_s_gradient">Gradient background</string>
+    <string name="ads_s_angle">Gradient angle</string>
+    <string name="ads_s_opacity">Background opacity (100 = solid)</string>
+    <string name="ads_s_overlay_opacity">Backdrop darkness</string>
+    <string name="ads_s_radius">Corner radius</string>
+    <string name="ads_s_title_size">Title size</string>
+    <string name="ads_s_text_size">Text size</string>
+    <string name="ads_s_max_width">Max width</string>
+    <string name="ads_s_padding">Padding</string>
+    <string name="ads_s_button_radius">Button radius</string>
+    <string name="ads_issue_BAD_COLOR">Invalid color; use #RRGGBB.</string>
+    <string name="ads_issue_STYLE_RANGE">A design value is outside the allowed range.</string>
+    <string name="ads_issue_TOO_LARGE">The ad is too large (usually an embedded image); use a smaller image or a link.</string>
+    <string name="ads_warn_contrast">Low contrast in %1$s (ratio %2$s); may be hard to read.</string>
+    <string name="ads_warn_hosts">Image/links use external hosts: %1$s. Before login they only load if the hosts are allowed in the router\'s Walled Garden (the app does not add them).</string>
+    <string name="ads_where_title">title</string>
+    <string name="ads_where_text">text</string>
+    <string name="ads_where_button">button</string>
+    <string name="ads_where_ticker">ticker</string>
+</resources>

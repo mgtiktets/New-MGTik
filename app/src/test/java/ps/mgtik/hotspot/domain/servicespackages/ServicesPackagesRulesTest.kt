@@ -1,0 +1,126 @@
+package ps.mgtik.hotspot.domain.servicespackages
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ServicesPackagesRulesTest {
+
+    private fun row(name: String, port: Int, disabled: Boolean = false, vararg extra: Pair<String, String>) =
+        mapOf(".id" to "*$name", "name" to name, "port" to "$port", "disabled" to "$disabled") + extra
+
+    private val services = InventoryParser.services(
+        listOf(
+            row("telnet", 23), row("ftp", 21, true), row("www", 80, true), row("ssh", 22, false, "address" to "192.168.88.0/24"),
+            row("winbox", 8291), row("api", 8728), row("api-ssl", 8729, true, "certificate" to "none")
+        )
+    )
+    private val link = ActiveLink("api", 8728)
+
+    private fun plan(change: ServiceChange, list: List<RouterService> = services) = ServiceRules.plan(change, list, link)
+
+    @Test
+    fun dynamicAndConnectionRowsAreNotServices() {
+        val parsed = InventoryParser.services(
+            listOf(row("ssh", 22), row("resolver", 53, false, "dynamic" to "true"), row("api", 8728, false, "connection" to "true"))
+        )
+        assertEquals(listOf("ssh"), parsed.map { it.name })
+    }
+
+    @Test
+    fun allowedListKeyFollowsWhatTheRouterReturned() {
+        val s = InventoryParser.services(listOf(row("ssh", 22, false, "available-from" to "10.0.0.0/8,::/0"), row("www", 80)))
+        assertEquals("available-from", s[0].allowedFromKey)
+        assertEquals(listOf("10.0.0.0/8", "::/0"), s[0].allowedFrom)
+        assertNull(s[1].allowedFromKey)
+    }
+
+    @Test
+    fun appConnectionCannotBeCut() {
+        listOf(
+            ServiceChange("api", disabled = true),
+            ServiceChange("api", port = 9000),
+            ServiceChange("api", allowedFrom = listOf("10.0.0.0/8"))
+        ).forEach { assertEquals(listOf(ChangeBlock.CUTS_APP_CONNECTION), plan(it).blocks) }
+    }
+
+    @Test
+    fun invalidInputIsBlocked() {
+        assertEquals(listOf(ChangeBlock.INVALID_PORT), plan(ServiceChange("ssh", port = 70000)).blocks)
+        assertEquals(listOf(ChangeBlock.PORT_IN_USE), plan(ServiceChange("ssh", port = 8291)).blocks)
+        assertEquals(listOf(ChangeBlock.SERVICE_NOT_FOUND), plan(ServiceChange("nope", disabled = true)).blocks)
+        assertEquals(listOf(ChangeBlock.NOTHING_TO_CHANGE), plan(ServiceChange("ssh", port = 22, disabled = false)).blocks)
+        listOf("abc", "300.1.1.1", "10.0.0.1/33", "example.com").forEach {
+            assertEquals(it, listOf(ChangeBlock.INVALID_ADDRESS), plan(ServiceChange("ssh", allowedFrom = listOf(it))).blocks)
+        }
+    }
+
+    @Test
+    fun warningsDescribeTheImpact() {
+        assertEquals(
+            listOf(ChangeWarning.ENABLES_PLAINTEXT, ChangeWarning.OPEN_TO_ANY_ADDRESS),
+            plan(ServiceChange("ftp", disabled = false)).warnings
+        )
+        assertTrue(ChangeWarning.NEEDS_CERTIFICATE in plan(ServiceChange("api-ssl", disabled = false)).warnings)
+        val onlySsh = services.map { if (it.name == "ssh") it else it.copy(disabled = true) }
+        assertTrue(ChangeWarning.LAST_REMOTE_MANAGEMENT in plan(ServiceChange("ssh", disabled = true), onlySsh).warnings)
+    }
+
+    @Test
+    fun routerAddedPrefixStillMatches() {
+        val ssh = services.first { it.name == "ssh" }
+        assertTrue(ServiceRules.matches(ServiceChange("ssh", allowedFrom = listOf("10.0.0.5")), ssh.copy(allowedFrom = listOf("10.0.0.5/32"))))
+        assertTrue(ServiceRules.matches(ServiceChange("ssh", allowedFrom = listOf("192.168.88.7/24")), ssh))
+        assertTrue(ServiceRules.matches(ServiceChange("ssh", allowedFrom = listOf("FE80:0:0:0:0:0:0:1")), ssh.copy(allowedFrom = listOf("fe80::1/128"))))
+        assertFalse(ServiceRules.matches(ServiceChange("ssh", allowedFrom = listOf("10.0.0.6")), ssh))
+    }
+
+    @Test
+    fun versionsCompare() {
+        fun v(s: String) = RosVersion.parse(s)!!
+        assertEquals(v("6.49.23"), v("6.49.23 (long-term)"))
+        assertTrue(v("7.15beta4") < v("7.15rc1"))
+        assertTrue(v("7.15rc1") < v("7.15"))
+        assertTrue(v("6.49.9") < v("6.49.23"))
+        assertNull(RosVersion.parse(""))
+        assertNull(UpdateInfo("stable", "6.49.23", null, "ERROR").updateAvailable)
+        assertEquals(true, UpdateInfo("stable", "7.14", "7.15", null).updateAvailable)
+    }
+
+    private fun inventory(free: Long?, packages: List<RouterPackage>, version: String = "6.49.23 (long-term)") = Inventory(
+        0, link,
+        InventoryParser.system(
+            buildMap { put("version", version); put("total-hdd-space", "16777216"); free?.let { put("free-hdd-space", "$it") } }, null
+        ),
+        services, packages
+    )
+
+    @Test
+    fun advisorUsesReadingsOnly() {
+        val packages = InventoryParser.packages(
+            listOf(
+                mapOf("name" to "system", "version" to "6.49.23"),
+                mapOf("name" to "dude", "version" to "6.49.10"),
+                mapOf("name" to "ipv6", "version" to "6.49.23", "disabled" to "true", "scheduled" to "scheduled for enable")
+            )
+        )
+        val found = Advisor.analyze(inventory(500_000, packages))
+        assertEquals(FindingLevel.CRITICAL, found.first { it.code == FindingCode.LOW_STORAGE }.level)
+        assertEquals("dude", found.single { it.code == FindingCode.PACKAGE_VERSION_MISMATCH }.subject)
+        assertEquals("ipv6", found.single { it.code == FindingCode.PACKAGE_CHANGE_PENDING }.subject)
+        // لا يُقترح تعطيل خدمة التطبيق
+        assertNull(found.single { it.code == FindingCode.PLAINTEXT_SERVICE && it.subject == "api" }.suggested)
+        assertTrue(found.any { it.code == FindingCode.PLAINTEXT_SERVICE && it.subject == "telnet" && it.suggested != null })
+        // قراءة غائبة = لا توصية
+        assertFalse(Advisor.analyze(inventory(null, emptyList())).any { it.code == FindingCode.LOW_STORAGE })
+    }
+
+    @Test
+    fun availablePackagesAreNotInstalledOnes() {
+        val p = InventoryParser.packages(listOf(mapOf("name" to "container", "available" to "true", "version" to "")))
+        assertTrue(p.single().availableOnly)
+        assertNull(p.single().version)
+    }
+}

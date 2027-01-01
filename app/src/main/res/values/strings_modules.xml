@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="module_stats">إحصائيات عامة</string>
+    <string name="module_stats_collapse">طي الإحصائيات</string>
+    <string name="module_stats_expand">عرض الإحصائيات</string>
+    <string name="module_sec_functions">الأقسام</string>
+    <string name="module_stat_subscriptions">الاشتراكات</string>
+    <string name="module_activity_log">سجل النشاط</string>
+    <string name="module_shared_short">المشتركة</string>
+    <string name="drawer_section_modules">الوحدات</string>
+    <string name="nav_finance">المالية</string>
+    <string name="more_sec_users">المستخدمون والخدمات</string>
+    <string name="more_sec_ops">العمليات والصيانة</string>
+    <string name="more_sec_data">البيانات والملفات</string>
+    <string name="more_switching">المسارات والمنافذ</string>
+    <string name="more_cleanup">مركز التنظيف</string>
+    <string name="more_smart_logs">Smart Logs</string>
+    <string name="more_terminal">Terminal</string>
+    <string name="more_backup">النسخ الاحتياطي</string>
+    <string name="finance_home_due">المستحق غير المحصّل</string>
+    <string name="finance_home_failed">تعذّر تحميل البيانات المالية</string>
+    <string name="finance_home_unpaid">فواتير بانتظار السداد</string>
+    <string name="finance_home_open_orders">طلبات مفتوحة</string>
+    <string name="settings_group_app">التطبيق</string>
+    <string name="settings_group_business">النشاط والاتصال</string>
+    <string name="settings_group_system">البيانات والحساب</string>
+</resources>

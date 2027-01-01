@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wt_title">ترافيك منافذ المزودين</string>
+    <string name="wt_total">الإجمالي</string>
+    <string name="wt_now">الآن</string>
+    <string name="wt_note">↓ تنزيل و↑ رفع. الإجمالي منذ آخر تشغيل للراوتر أو تصفير العدّاد. النصيب يصف توزيع الحركة الآن، لا سرعة المنفذ القصوى.</string>
+    <string name="wt_failed">تعذر قراءة عدّادات الراوتر</string>
+    <string name="wt_share">نصيبه من الحركة الآن</string>
+    <string name="wt_down">المنفذ غير متصل</string>
+</resources>

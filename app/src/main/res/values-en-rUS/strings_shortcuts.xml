@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ov_shortcuts_title">Smart shortcuts</string>
+    <string name="ov_shortcut_speed">Internet speed test</string>
+    <string name="ov_shortcut_speed_desc">Starts immediately and uses about 12 MB</string>
+    <string name="net_chk_latency">Latency: %1$d ms</string>
+    <string name="net_chk_upload">Phone upload: %1$s Mbps</string>
+    <string name="net_chk_upload_failed">Upload could not be measured</string>
+    <string name="net_speed_offline">No network connection. Join the router network and try again.</string>
+    <string name="net_speed_no_router">Set up the router connection first to run the test</string>
+</resources>

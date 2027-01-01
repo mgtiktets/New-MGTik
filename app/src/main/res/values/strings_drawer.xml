@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drw_services">الخدمات</string>
+    <string name="drw_admin">الإدارة</string>
+    <string name="drw_bb_subs_sessions">المشتركون والجلسات</string>
+    <string name="drw_renew_stats">التجديدات والإحصائيات</string>
+    <string name="drw_archive_log">الأرشيف والسجل</string>
+    <string name="drw_um_users">المستخدمون والجلسات</string>
+    <string name="drw_archive_cleanup">الأرشيف ومركز التنظيف</string>
+    <string name="drw_packages_settings">الباقات والإعدادات</string>
+    <string name="drw_um_packages">باقات UM</string>
+    <string name="drw_search">البحث الشامل والفلاتر</string>
+    <string name="drw_app_rules">قواعد السماح والاستثناءات</string>
+    <string name="drw_gen_log">سجل عمليات التوليد</string>
+    <string name="drw_billing_orders">الفوترة والطلبات</string>
+    <string name="drw_distributors">الموزعون</string>
+    <string name="drw_reports_usage">التقارير وإحصائيات الاستخدام</string>
+    <string name="drw_queue">مركز إدارة جودة الشبكة</string>
+    <string name="drw_firewall">مركز الحماية المتقدم</string>
+    <string name="drw_routing">المسارات والمنافذ</string>
+    <string name="drw_files">مدير الملفات</string>
+    <string name="drw_app_settings">إعدادات التطبيق</string>
+    <string name="drw_session">الجلسة والحساب</string>
+    <string name="drw_home">الرئيسية</string>
+    <string name="drw_services_users">إدارة المشتركين</string>
+    <string name="drw_network">إدارة الشبكة</string>
+    <string name="drw_operations">إدارة النظام والعمليات</string>
+    <string name="drw_finance">الإدارة المالية</string>
+    <string name="drw_router_connected">متصل بالراوتر</string>
+    <string name="drw_router_connecting">جارٍ الاتصال</string>
+    <string name="drw_router_disconnected">غير متصل</string>
+    <string name="drw_router_not_configured">لم يتم إعداد الراوتر</string>
+    <string name="drw_expand">توسيع %1$s</string>
+    <string name="drw_collapse">طي %1$s</string>
+    <string name="drw_um_checking">جارٍ التحقق</string>
+    <string name="drw_um_unavailable">غير متاح</string>
+</resources>

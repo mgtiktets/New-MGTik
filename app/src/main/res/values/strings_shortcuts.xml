@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ov_shortcuts_title">اختصارات ذكية</string>
+    <string name="ov_shortcut_speed">اختبار سرعة الإنترنت</string>
+    <string name="ov_shortcut_speed_desc">يبدأ فوراً ويستهلك نحو 12 ميغابايت</string>
+    <string name="net_chk_latency">زمن الاستجابة: %1$d ms</string>
+    <string name="net_chk_upload">رفع الهاتف: %1$s Mbps</string>
+    <string name="net_chk_upload_failed">تعذر قياس الرفع</string>
+    <string name="net_speed_offline">لا يوجد اتصال بالشبكة. اتصل بشبكة الراوتر ثم أعد المحاولة.</string>
+    <string name="net_speed_no_router">أعدّ اتصال الراوتر أولاً لتشغيل الاختبار</string>
+</resources>

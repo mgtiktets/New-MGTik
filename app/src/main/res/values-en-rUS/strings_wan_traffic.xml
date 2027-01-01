@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wt_title">WAN traffic</string>
+    <string name="wt_total">Total</string>
+    <string name="wt_now">Now</string>
+    <string name="wt_note">↓ download, ↑ upload. Totals since the last router boot or counter reset. Share describes how traffic is split now, not a port’s maximum speed.</string>
+    <string name="wt_failed">Could not read router counters</string>
+    <string name="wt_share">Share of current traffic</string>
+    <string name="wt_down">Interface is down</string>
+</resources>

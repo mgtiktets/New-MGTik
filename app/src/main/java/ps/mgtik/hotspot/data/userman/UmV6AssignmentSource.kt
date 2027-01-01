@@ -1,0 +1,101 @@
+package ps.mgtik.hotspot.data.userman
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.json.JsonObject
+import ps.mgtik.hotspot.core.network.RouterApi
+import ps.mgtik.hotspot.core.network.string
+
+/**
+ * مصدر ارتباطات المستخدم بالباقات على RouterOS 6 (user-profile). مسار القائمة في v6.49.23 غير مثبت على راوتر،
+ * فلا يُفترض: يُكتشف وقت التشغيل من `/console/inspect` (قوائم فرعية باسم profile) ثم يُتحقق بقراءة فعلية؛ فشل الاكتشاف ⇒ لا تعيينات
+ * (يبقى السلوك السابق: الباقة الجارية وحدها). النتيجة تُخزَّن مؤقتاً (ناجحة 10 دقائق، سلبية دقيقتان) كي لا تتكرر الاستكشافات.
+ * قراءة فقط. الصفوف تُنسب للمستخدم بحقل user/username فعلياً؛ صف بلا حقل مستخدم لا يُنسب لأحد.
+ */
+internal object UmV6AssignmentSource {
+    private const val POSITIVE_TTL_MS = 600_000L
+    private const val NEGATIVE_TTL_MS = 120_000L
+    private const val MAX_CANDIDATES = 6
+    private const val MAX_ROWS = 20_000
+    private const val MAX_PROBES = 3
+    private val USER_KEYS = listOf("user", "username")
+
+    private data class Found(val path: String?, val userKey: String?, val atMs: Long)
+    @Volatile private var cached: Found? = null
+
+    fun invalidate() { cached = null }
+
+    // ── دوال نقية (قابلة للاختبار)
+
+    /** يستخرج صفوف مستخدم واحد. [attributable] = وُجد حقل مستخدم في صف واحد على الأقل (وإلا لا يمكن النسب فلا يُعتمد المصدر). */
+    data class Attribution(val rows: List<JsonObject>, val attributable: Boolean)
+
+    fun attribute(rows: List<JsonObject>, username: String): Attribution {
+        var attributable = false
+        val mine = rows.filter { r ->
+            val owner = USER_KEYS.firstNotNullOfOrNull { k -> r.string(k) }
+            if (owner != null) attributable = true
+            owner != null && owner.equals(username, ignoreCase = true)
+        }
+        return Attribution(mine, attributable)
+    }
+
+    fun hasProfileField(rows: List<JsonObject>): Boolean = rows.any { !it.string("profile").isNullOrBlank() }
+
+    /** أسماء القوائم المرشحة المكتشفة، الأرجح أولاً (user-profile ثم ما تحت user)؛ تعريفات الباقات والقيود مستبعدة. */
+    fun candidatePaths(base: String, userPath: String, baseChildren: List<String>, userChildren: List<String>): List<String> {
+        val definitions = setOf("profile", "profile-limitation", "limitation")
+        val fromBase = baseChildren.filter { it.contains("profile", true) && it.lowercase() !in definitions }.map { "$base/$it" }
+        val fromUser = userChildren.filter { it.contains("profile", true) }.map { "$userPath/$it" }
+        val fallback = listOf("$base/user-profile")
+        return (fromBase.sortedBy { if (it.endsWith("/user-profile")) 0 else 1 } + fromUser + fallback).distinct().take(MAX_CANDIDATES)
+    }
+
+    // ── القراءة
+
+    /**
+     * صفوف تعيينات [username] الخام، أو null إن لم يوجد مصدر موثوق. [bulk] = كل صفوف المصدر بلا تصفية (للفلاتر)، مقيّدة بسقف.
+     */
+    suspend fun read(api: RouterApi, base: String, userPath: String, username: String): List<JsonObject>? {
+        val src = locate(api, base, userPath, listOf(username)) ?: return null
+        val rows = fetch(api, src.path!!, src.userKey!!, username) ?: run { invalidate(); return null }
+        return attribute(rows, username).rows
+    }
+
+    /** كل التعيينات مجمّعة بالمستخدم (حروف صغيرة) للفلاتر، أو null إن لم يُكتشف المصدر. [complete] false إن بلغ السقف. */
+    data class Bulk(
+        val byUser: Map<String, List<JsonObject>>,
+        val complete: Boolean,
+        val sourcePath: String,
+        val userField: String
+    )
+
+    suspend fun readAll(api: RouterApi, base: String, userPath: String, probeUsers: List<String>): Bulk? {
+        val src = (cached?.takeIf { it.path != null && System.currentTimeMillis() - it.atMs < POSITIVE_TTL_MS }
+            ?: locate(api, base, userPath, probeUsers))?.takeIf { it.path != null } ?: return null
+        val rows = try { api.print(src.path!!) } catch (e: CancellationException) { throw e } catch (e: Exception) { invalidate(); return null }
+        val capped = rows.take(MAX_ROWS)
+        val grouped = capped.groupBy { r -> USER_KEYS.firstNotNullOfOrNull { k -> r.string(k) }?.lowercase() ?: "" }.filterKeys { it.isNotEmpty() }
+        return Bulk(grouped, complete = rows.size <= MAX_ROWS, sourcePath = src.path!!, userField = src.userKey!!)
+    }
+
+    private suspend fun locate(api: RouterApi, base: String, userPath: String, probes: List<String>): Found? {
+        cached?.let { c ->
+            val ttl = if (c.path != null) POSITIVE_TTL_MS else NEGATIVE_TTL_MS
+            if (System.currentTimeMillis() - c.atMs < ttl) return c.takeIf { it.path != null }
+        }
+        val baseSeg = base.removePrefix("/").split('/')
+        val baseKids = UmSchemaAudit.children(api, baseSeg).orEmpty()
+        val userKids = UmSchemaAudit.children(api, userPath.removePrefix("/").split('/')).orEmpty()
+        for (path in candidatePaths(base, userPath, baseKids, userKids)) for (key in USER_KEYS) for (probeUser in probes.take(MAX_PROBES)) {
+            val rows = try { api.print(path, query = mapOf(key to probeUser)) } catch (e: CancellationException) { throw e } catch (e: Exception) { break }
+            val attr = attribute(rows, probeUser)
+            // يُقبل المصدر إن أعاد صفوفاً منسوبة بحقل مستخدم وبحقل profile؛ فراغ لا يُثبت شيئاً فيُجرَّب غيره
+            if (attr.attributable && hasProfileField(rows)) return Found(path, key, System.currentTimeMillis()).also { cached = it }
+        }
+        cached = Found(null, null, System.currentTimeMillis())
+        return null
+    }
+
+    private suspend fun fetch(api: RouterApi, path: String, userKey: String, username: String): List<JsonObject>? =
+        try { api.print(path, query = mapOf(userKey to username)) } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+}

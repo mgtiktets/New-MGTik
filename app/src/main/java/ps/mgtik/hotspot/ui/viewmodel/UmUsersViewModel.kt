@@ -1,0 +1,308 @@
+package ps.mgtik.hotspot.ui.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import ps.mgtik.hotspot.core.result.AppResult
+import ps.mgtik.hotspot.data.userman.UmPackage
+import ps.mgtik.hotspot.data.userman.UmUser
+import ps.mgtik.hotspot.data.userman.UserManSource
+import ps.mgtik.hotspot.data.userman.PageToken
+import ps.mgtik.hotspot.domain.umengine.AggregateState
+import ps.mgtik.hotspot.domain.model.LogSeverity
+import ps.mgtik.hotspot.domain.repository.IAuditRepository
+import ps.mgtik.hotspot.domain.repository.IRouterStateManager
+import javax.inject.Inject
+
+enum class UmUsersFilter { ALL, ENABLED, DISABLED }
+enum class UmSubscriptionFilter { ALL, ACTIVE, WAITING, USED, EXPIRED, NO_PROFILE, NEEDS_REVIEW }
+
+data class UmUsersUiState(
+    val users: List<UmUser> = emptyList(),
+    val profiles: List<UmPackage> = emptyList(),
+    val query: String = "",
+    val filter: UmUsersFilter = UmUsersFilter.ALL,
+    val loading: Boolean = false,
+    val saving: Boolean = false,
+    val error: String? = null,
+    val notice: String? = null,
+    val nextPage: PageToken? = null,
+    val totalCount: Int = 0,
+    val profileFilter: String? = null,
+    val subscriptionFilter: UmSubscriptionFilter = UmSubscriptionFilter.ALL,
+    val assignmentStates: Map<String, AggregateState> = emptyMap(),
+    val subscriptionStatesAvailable: Boolean = false,
+    val selectedUsernames: Set<String> = emptySet()
+) {
+    val visibleUsers: List<UmUser>
+        get() = users.asSequence()
+            .filter { user -> query.isBlank() || user.name.contains(query.trim(), true) || user.comment.orEmpty().contains(query.trim(), true) || user.packageName.orEmpty().contains(query.trim(), true) }
+            .filter { user -> when (filter) { UmUsersFilter.ALL -> true; UmUsersFilter.ENABLED -> !user.disabled; UmUsersFilter.DISABLED -> user.disabled } }
+            .filter { user -> profileFilter == null || user.packageName.equals(profileFilter, ignoreCase = true) }
+            .filter { user ->
+                if (!subscriptionStatesAvailable || subscriptionFilter == UmSubscriptionFilter.ALL) true
+                else when (subscriptionFilter) {
+                    UmSubscriptionFilter.ALL -> true
+                    UmSubscriptionFilter.ACTIVE -> assignmentStates[user.name.lowercase()] == AggregateState.ACTIVE
+                    UmSubscriptionFilter.WAITING -> assignmentStates[user.name.lowercase()] == AggregateState.WAITING
+                    UmSubscriptionFilter.USED -> assignmentStates[user.name.lowercase()] == AggregateState.READY
+                    UmSubscriptionFilter.EXPIRED -> assignmentStates[user.name.lowercase()] == AggregateState.EXPIRED
+                    UmSubscriptionFilter.NO_PROFILE -> assignmentStates[user.name.lowercase()] == AggregateState.NO_PROFILE
+                    UmSubscriptionFilter.NEEDS_REVIEW -> assignmentStates[user.name.lowercase()] == AggregateState.NEEDS_REVIEW
+                }
+            }
+            .sortedBy { it.name.lowercase() }
+            .toList()
+}
+
+@HiltViewModel
+class UmUsersViewModel @Inject constructor(
+    private val userMan: UserManSource,
+    private val routerState: IRouterStateManager,
+    private val audit: IAuditRepository
+) : ViewModel() {
+    private val _state = MutableStateFlow(UmUsersUiState())
+    val state: StateFlow<UmUsersUiState> = _state.asStateFlow()
+
+    init { refresh() }
+
+    fun setQuery(value: String) {
+        _state.value = _state.value.copy(query = value)
+        if (value.isNotBlank()) loadAllPagesForFiltering()
+    }
+    fun setFilter(value: UmUsersFilter) {
+        _state.value = _state.value.copy(filter = value)
+        if (value != UmUsersFilter.ALL) loadAllPagesForFiltering()
+    }
+    fun setProfileFilter(value: String?) {
+        _state.value = _state.value.copy(profileFilter = value)
+        if (value != null) loadAllPagesForFiltering()
+    }
+    fun setSubscriptionFilter(value: UmSubscriptionFilter) {
+        _state.value = _state.value.copy(subscriptionFilter = value)
+        if (value != UmSubscriptionFilter.ALL) loadAllPagesForFiltering()
+    }
+
+    fun setUserSelected(username: String, selected: Boolean) {
+        val key = username.lowercase()
+        val next = _state.value.selectedUsernames.toMutableSet()
+        if (selected) next += key else next -= key
+        _state.value = _state.value.copy(selectedUsernames = next)
+    }
+
+    fun selectVisibleUsers() {
+        _state.value = _state.value.copy(
+            selectedUsernames = _state.value.visibleUsers.map { it.name.lowercase() }.toSet()
+        )
+    }
+
+    fun clearSelection() {
+        _state.value = _state.value.copy(selectedUsernames = emptySet())
+    }
+
+    /** تنفيذ جماعي متسلسل على الراوتر مع تحقق مستقل لكل حساب؛ الفشل الجزئي لا يخفي نجاح بقية الحسابات. */
+    fun setSelectedDisabled(disabled: Boolean) {
+        val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: run {
+            _state.value = _state.value.copy(error = "Router is not configured")
+            return
+        }
+        if (_state.value.saving) return
+        val selected = _state.value.users.filter { it.name.lowercase() in _state.value.selectedUsernames }
+        if (selected.isEmpty()) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(saving = true, error = null, notice = null)
+            val succeeded = linkedSetOf<String>()
+            val failures = mutableListOf<String>()
+            selected.forEach { user ->
+                when (val result = userMan.enforceDisabledState(config, user.name, disabled)) {
+                    is AppResult.Success -> if (result.data) {
+                        succeeded += user.name.lowercase()
+                        audit.logAction(
+                            if (disabled) "UM_USER_DISABLED" else "UM_USER_ENABLED",
+                            "User Manager account ${user.name}",
+                            LogSeverity.INFO
+                        )
+                    } else failures += "${user.name}: account no longer exists"
+                    is AppResult.Error -> failures += "${user.name}: ${result.error.message}"
+                    is AppResult.Loading -> failures += "${user.name}: operation did not complete"
+                }
+            }
+            _state.value = _state.value.copy(
+                users = _state.value.users.map { user ->
+                    if (user.name.lowercase() in succeeded) user.copy(disabled = disabled) else user
+                },
+                selectedUsernames = _state.value.selectedUsernames - succeeded,
+                saving = false,
+                notice = "Updated ${succeeded.size} of ${selected.size} accounts directly on User Manager",
+                error = failures.takeIf { it.isNotEmpty() }?.joinToString("\\n")
+            )
+        }
+    }
+
+    fun refresh() {
+        val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: run {
+            _state.value = _state.value.copy(error = "Router is not configured", loading = false)
+            return
+        }
+        if (_state.value.loading) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(loading = true, error = null)
+            val users = userMan.listUsersPage(config, force = true)
+            val profiles = userMan.listPackagesShared(config, force = true)
+            val assignments = userMan.assignmentAggregatesShared(config, force = true)
+            val userPage = (users as? AppResult.Success)?.data
+            val profileData = (profiles as? AppResult.Success)?.data
+            val assignmentData = (assignments as? AppResult.Success)?.data
+            _state.value = _state.value.copy(
+                users = userPage?.items ?: _state.value.users,
+                nextPage = userPage?.next,
+                totalCount = userPage?.total ?: _state.value.totalCount,
+                profiles = profileData ?: _state.value.profiles,
+                assignmentStates = assignmentData?.byUser ?: emptyMap(),
+                subscriptionStatesAvailable = assignmentData?.complete == true,
+                loading = false,
+                error = (users as? AppResult.Error)?.error?.message ?: (profiles as? AppResult.Error)?.error?.message
+            )
+        }
+    }
+
+    /** استكمال نافذة المستخدمين من اللقطة نفسها؛ لا يعيد تنزيل الجدول من الراوتر لكل صفحة. */
+    fun loadNextPage() {
+        val token = _state.value.nextPage ?: return
+        val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: return
+        if (_state.value.loading) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(loading = true, error = null)
+            when (val result = userMan.listUsersPage(config, token = token)) {
+                is AppResult.Success -> {
+                    val page = result.data
+                    val merged = LinkedHashMap(_state.value.users.associateBy { it.name.lowercase() })
+                    page.items.forEach { merged[it.name.lowercase()] = it }
+                    _state.value = _state.value.copy(
+                        users = merged.values.toList(),
+                        nextPage = page.next,
+                        totalCount = page.total,
+                        loading = false
+                    )
+                }
+                is AppResult.Error -> _state.value = _state.value.copy(loading = false, error = result.error.message)
+                is AppResult.Loading -> _state.value = _state.value.copy(loading = false)
+            }
+        }
+    }
+
+    /**
+     * البحث والتصفية يجب أن يشملا اللقطة كلها لا الصفحة المرئية فقط.
+     * الصفحات التالية تُقتطع من لقطة القراءة نفسها في الذاكرة؛ لا يُعاد طلب جدول المستخدمين من الراوتر.
+     */
+    private fun loadAllPagesForFiltering() {
+        if (_state.value.loading || _state.value.nextPage == null) return
+        val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(loading = true, error = null)
+            var token = _state.value.nextPage
+            while (token != null) {
+                when (val result = userMan.listUsersPage(config, token = token)) {
+                    is AppResult.Success -> {
+                        val page = result.data
+                        val merged = LinkedHashMap(_state.value.users.associateBy { it.name.lowercase() })
+                        page.items.forEach { merged[it.name.lowercase()] = it }
+                        token = page.next
+                        _state.value = _state.value.copy(
+                            users = merged.values.toList(),
+                            nextPage = token
+                        )
+                    }
+                    is AppResult.Error -> {
+                        _state.value = _state.value.copy(error = result.error.message)
+                        token = null
+                    }
+                    is AppResult.Loading -> token = null
+                }
+            }
+            _state.value = _state.value.copy(loading = false)
+        }
+    }
+
+    fun setDisabled(user: UmUser, disabled: Boolean) {
+        val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: return
+        if (_state.value.saving) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(saving = true, error = null, notice = null)
+            when (val result = userMan.enforceDisabledState(config, user.name, disabled)) {
+                is AppResult.Success -> {
+                    if (result.data) {
+                        _state.value = _state.value.copy(users = _state.value.users.map { if (it.name.equals(user.name, true)) it.copy(disabled = disabled) else it })
+                        audit.logAction(if (disabled) "UM_USER_DISABLED" else "UM_USER_ENABLED", "User Manager account ${user.name}", LogSeverity.INFO)
+                    }
+                    _state.value = _state.value.copy(saving = false, notice = if (result.data) "Updated on RouterOS" else "User no longer exists on RouterOS")
+                }
+                is AppResult.Error -> _state.value = _state.value.copy(saving = false, error = result.error.message)
+                is AppResult.Loading -> _state.value = _state.value.copy(saving = false)
+            }
+        }
+    }
+
+    fun updateDetails(user: UmUser, password: String, comment: String) {
+        val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: return
+        if (_state.value.saving) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(saving = true, error = null, notice = null)
+            when (val result = userMan.updateUserDetails(
+                config = config,
+                name = user.name,
+                password = password.takeIf { it.isNotBlank() },
+                comment = comment
+            )) {
+                is AppResult.Success -> {
+                    if (result.data) {
+                        _state.value = _state.value.copy(
+                            users = _state.value.users.map {
+                                if (it.name.equals(user.name, true)) it.copy(comment = comment) else it
+                            },
+                            saving = false,
+                            notice = "User details updated on RouterOS"
+                        )
+                        audit.logAction("UM_USER_DETAILS_UPDATED", "User Manager account ${user.name}", LogSeverity.INFO)
+                    } else {
+                        _state.value = _state.value.copy(saving = false, error = "User details could not be verified on RouterOS")
+                    }
+                }
+                is AppResult.Error -> _state.value = _state.value.copy(saving = false, error = result.error.message)
+                is AppResult.Loading -> _state.value = _state.value.copy(saving = false)
+            }
+        }
+    }
+
+    fun create(username: String, password: String, profileName: String, comment: String) {
+        val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: return
+        val name = username.trim()
+        if (name.isBlank() || password.isBlank() || profileName.isBlank()) {
+            _state.value = _state.value.copy(error = "Username, password and profile are required")
+            return
+        }
+        if (_state.value.saving) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(saving = true, error = null, notice = null)
+            when (val result = userMan.createUser(
+                config = config,
+                name = name,
+                password = password,
+                comment = comment.trim(),
+                packageName = profileName,
+                disabled = false
+            )) {
+                is AppResult.Success -> {
+                    _state.value = _state.value.copy(saving = false, notice = "Account created directly on User Manager")
+                    refresh()
+                }
+                is AppResult.Error -> _state.value = _state.value.copy(saving = false, error = result.error.message)
+                is AppResult.Loading -> _state.value = _state.value.copy(saving = false)
+            }
+        }
+    }
+}

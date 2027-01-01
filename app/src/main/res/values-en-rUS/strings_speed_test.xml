@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spt_title">Speed and providers</string>
+    <string name="spt_desc">Speed, provider identity and per-provider checks</string>
+    <string name="spt_start">Start test</string>
+    <string name="spt_again">Test again</string>
+    <string name="spt_latency">Latency</string>
+    <string name="spt_carrier">Provider that carried the test</string>
+    <string name="spt_identity">Current connection provider</string>
+    <string name="spt_identity_fetch">Get provider identity</string>
+    <string name="spt_identity_failed">Could not get provider identity</string>
+    <string name="spt_identity_note">Derived from the public address using the external ipwho.is service; approximate.</string>
+    <string name="spt_isp">Provider</string>
+    <string name="spt_ip">Public address</string>
+    <string name="spt_location">Location</string>
+    <string name="spt_providers">Per-provider check</string>
+    <string name="spt_check_all">Check all providers</string>
+    <string name="spt_check_provider">Check sites through this provider</string>
+    <string name="spt_providers_note">Sites are pinged from the router for each provider. Download speed is measured from the phone and attributed to the provider that carried it.</string>
+    <string name="spt_last_speed">Last measured speed</string>
+    <string name="spt_never">Not measured yet</string>
+    <string name="spt_site_unknown">Could not test</string>
+    <string name="spt_site_no_reply">No reply</string>
+    <string name="spt_site_result">%1$s ms · %2$d%% loss</string>
+    <string name="spt_phase_down">Measuring download</string>
+    <string name="spt_phase_up">Measuring upload</string>
+    <string name="spt_balancing">Load balancing</string>
+    <string name="spt_pcc_source">PCC classifies by source address only, so this phone leaves through one port however many connections it opens.</string>
+    <string name="spt_confirm_multi">Opens %1$d parallel connections from the phone to speed.cloudflare.com and may use up to %2$d MB.</string>
+</resources>

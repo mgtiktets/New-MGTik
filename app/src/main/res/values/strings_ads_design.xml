@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ads_f_font">الخط</string>
+    <string name="ads_font_TAHOMA">Tahoma</string>
+    <string name="ads_font_ARIAL">Arial</string>
+    <string name="ads_font_SYSTEM">النظام</string>
+    <string name="ads_font_SERIF">Serif</string>
+    <string name="ads_font_MONO">Mono</string>
+    <string name="ads_f_align">المحاذاة</string>
+    <string name="ads_align_START">بداية</string>
+    <string name="ads_align_CENTER">وسط</string>
+    <string name="ads_align_END">نهاية</string>
+    <string name="ads_c_bg">لون الخلفية (#RRGGBB)</string>
+    <string name="ads_c_bg2">لون التدرج الثاني</string>
+    <string name="ads_c_title">لون العنوان</string>
+    <string name="ads_c_text">لون النص</string>
+    <string name="ads_c_overlay">لون الطبقة الخلفية</string>
+    <string name="ads_c_border">لون الحدود</string>
+    <string name="ads_c_button">لون الزر</string>
+    <string name="ads_c_button_text">لون نص الزر</string>
+    <string name="ads_s_gradient">خلفية متدرجة</string>
+    <string name="ads_s_angle">زاوية التدرج</string>
+    <string name="ads_s_opacity">شفافية الخلفية (100 = معتمة)</string>
+    <string name="ads_s_overlay_opacity">عتمة الطبقة الخلفية</string>
+    <string name="ads_s_radius">استدارة الزوايا</string>
+    <string name="ads_s_title_size">حجم العنوان</string>
+    <string name="ads_s_text_size">حجم النص</string>
+    <string name="ads_s_max_width">أقصى عرض</string>
+    <string name="ads_s_padding">المسافة الداخلية</string>
+    <string name="ads_s_button_radius">استدارة الزر</string>
+    <string name="ads_issue_BAD_COLOR">لون غير صالح؛ استعمل الصيغة #RRGGBB.</string>
+    <string name="ads_issue_STYLE_RANGE">قيمة تصميم خارج النطاق المسموح.</string>
+    <string name="ads_issue_TOO_LARGE">حجم الإعلان كبير جداً (غالباً بسبب صورة مضمّنة)؛ استعمل صورة أصغر أو رابطاً.</string>
+    <string name="ads_warn_contrast">تباين ضعيف في %1$s (النسبة %2$s)؛ قد يصعب قراءته.</string>
+    <string name="ads_warn_hosts">الصورة/الروابط تستعمل نطاقات خارجية: %1$s. قبل تسجيل الدخول لن تعمل إلا إذا أُضيفت إلى Walled Garden في الراوتر (لا يضيفها التطبيق تلقائياً).</string>
+    <string name="ads_where_title">العنوان</string>
+    <string name="ads_where_text">النص</string>
+    <string name="ads_where_button">الزر</string>
+    <string name="ads_where_ticker">الشريط</string>
+</resources>

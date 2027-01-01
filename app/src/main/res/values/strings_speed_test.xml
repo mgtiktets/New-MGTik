@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spt_title">اختبار السرعة والمزودين</string>
+    <string name="spt_desc">السرعة وهوية المزود وفحص كل مزود</string>
+    <string name="spt_start">ابدأ الاختبار</string>
+    <string name="spt_again">إعادة الاختبار</string>
+    <string name="spt_latency">زمن الاستجابة</string>
+    <string name="spt_carrier">المزود الذي حمل الاختبار</string>
+    <string name="spt_identity">هوية المزود للاتصال الحالي</string>
+    <string name="spt_identity_fetch">جلب هوية المزود</string>
+    <string name="spt_identity_failed">تعذر جلب هوية المزود</string>
+    <string name="spt_identity_note">تُعرف من العنوان العام عبر خدمة ipwho.is الخارجية، وهي تقديرية.</string>
+    <string name="spt_isp">المزود</string>
+    <string name="spt_ip">العنوان العام</string>
+    <string name="spt_location">الموقع</string>
+    <string name="spt_providers">فحص كل مزود</string>
+    <string name="spt_check_all">فحص جميع المزودين</string>
+    <string name="spt_check_provider">فحص المواقع عبر هذا المزود</string>
+    <string name="spt_providers_note">فحص المواقع ping من الراوتر لكل مزود على حدة. سرعة التنزيل تُقاس من الهاتف، وتُنسب للمزود الذي حمل الاختبار.</string>
+    <string name="spt_last_speed">آخر سرعة مقاسة</string>
+    <string name="spt_never">لم تُقس بعد</string>
+    <string name="spt_site_unknown">تعذر الفحص</string>
+    <string name="spt_site_no_reply">لا رد</string>
+    <string name="spt_site_result">%1$s ms · فقد %2$d%%</string>
+    <string name="spt_phase_down">جارٍ قياس التنزيل</string>
+    <string name="spt_phase_up">جارٍ قياس الرفع</string>
+    <string name="spt_balancing">توزيع الأحمال</string>
+    <string name="spt_pcc_source">PCC يصنّف بعنوان المصدر فقط، فيخرج هذا الهاتف من منفذ واحد مهما تعددت الاتصالات.</string>
+    <string name="spt_confirm_multi">يشغّل %1$d اتصالاً متوازياً من الهاتف عبر speed.cloudflare.com، وقد يستهلك حتى %2$d ميغابايت.</string>
+</resources>

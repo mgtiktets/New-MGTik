@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+   Sample backup rules file; uncomment and customize as necessary.
+   See https://developer.android.com/guide/topics/data/autobackup
+   for details.
+   Note: This file is ignored for devices older than API 31
+   See https://developer.android.com/about/versions/12/backup-restore
+-->
+<full-backup-content>
+    <!--
+   <include domain="sharedpref" path="."/>
+   <exclude domain="sharedpref" path="device.xml"/>
+-->
+    <!-- الأرشيف يحوي كلمات مرور مستخدمي Hotspot: لا يُرفع للنسخ السحابي -->
+    <exclude domain="database" path="mgtik_core.db" />
+    <exclude domain="database" path="mgtik_core.db-wal" />
+    <exclude domain="database" path="mgtik_core.db-shm" />
+    <!-- الكاش المحلي يحوي batch_item (كلمات مرور كروت قيد التوليد) وطابور الأوامر: لا يُرفع للنسخ السحابي -->
+    <exclude domain="database" path="mgtik_local_cache.db" />
+    <exclude domain="database" path="mgtik_local_cache.db-wal" />
+    <exclude domain="database" path="mgtik_local_cache.db-shm" />
+    <!-- قاعدة مركز العمليات: أحداث تشخيص وسجل أوامر Terminal؛ لا تُرفع للنسخ السحابي -->
+    <exclude domain="database" path="mgtik_ops.db" />
+    <exclude domain="database" path="mgtik_ops.db-wal" />
+    <exclude domain="database" path="mgtik_ops.db-shm" />
+    <!-- لقطات تكوين الراوتر: لا تُرفع للنسخ السحابي -->
+    <exclude domain="database" path="mgtik_governance.db" />
+    <exclude domain="database" path="mgtik_governance.db-wal" />
+    <exclude domain="database" path="mgtik_governance.db-shm" />
+</full-backup-content>

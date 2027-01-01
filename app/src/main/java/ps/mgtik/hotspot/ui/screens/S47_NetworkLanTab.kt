@@ -1,0 +1,134 @@
+package ps.mgtik.hotspot.ui.screens
+
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Devices
+import ps.mgtik.hotspot.ui.components.center.EmptyState
+import ps.mgtik.hotspot.ui.components.center.InfoRow
+import ps.mgtik.hotspot.ui.components.center.SectionCard
+import ps.mgtik.hotspot.ui.components.center.Tone
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import ps.mgtik.hotspot.R
+import ps.mgtik.hotspot.domain.network.LanDirectory
+import ps.mgtik.hotspot.domain.network.LanEntry
+import ps.mgtik.hotspot.domain.network.LanFilter
+import ps.mgtik.hotspot.domain.network.LanSnapshot
+import ps.mgtik.hotspot.domain.network.LeaseOp
+import ps.mgtik.hotspot.ui.viewmodel.NetAction
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+internal fun LazyListScope.lanItems(
+    lan: LanSnapshot?, devices: List<LanEntry>,
+    query: String, onQuery: (String) -> Unit, filter: LanFilter, onFilter: (LanFilter) -> Unit,
+    enabled: Boolean, onAction: (NetAction) -> Unit, onRename: (LanEntry) -> Unit, onForget: (String) -> Unit,
+    onOpenHotspotUser: (String) -> Unit, onOpenDeviceLogs: (String) -> Unit, onReserveAddress: () -> Unit
+) {
+    if (lan != null) item {
+        NetCard(stringResource(R.string.net_pools)) {
+            lan.pools.forEach {
+                Text("${it.name}: ${it.used}/${it.size} (${it.percent}%)")
+                LinearProgressIndicator(progress = { it.percent.coerceIn(0, 100) / 100f }, modifier = Modifier.fillMaxWidth())
+            }
+            Text("DNS: ${lan.dnsServers.joinToString().ifEmpty { "—" }}")
+            Text(stringResource(R.string.net_devices_count, devices.count { it.device.online }, devices.count { !it.device.online }))
+        }
+    }
+    item {
+        OutlinedTextField(query, onQuery, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.net_lan_search)) })
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LanFilter.entries.forEach { f ->
+                FilterChip(selected = f == filter, onClick = { onFilter(f) }, label = { Text(stringResource(filterText(f))) })
+            }
+        }
+    }
+    val shown = LanDirectory.filter(devices, query, filter)
+    if (shown.isEmpty()) item { EmptyState(Icons.Default.Devices, stringResource(R.string.net_no_data)) }
+    // تجميع حسب المنفذ؛ من لا يُعرف منفذه في آخر القائمة
+    val groups = shown.groupBy { it.device.port }.toList().sortedBy { it.first ?: "\uFFFF" }
+    groups.forEach { (port, members) ->
+    item(key = "port-$port") { Text("${port ?: "—"} (${members.size})", style = MaterialTheme.typography.titleSmall) }
+    items(members, key = { it.device.mac }) { entry ->
+        val device = entry.device
+        var open by rememberSaveable(device.mac) { mutableStateOf(false) }
+        val blocked = device.lease?.blocked == true
+        SectionCard(
+            entry.title, Modifier.clickable { open = !open }, icon = Icons.Default.Devices,
+            subtitle = listOfNotNull(device.ip, device.port).joinToString(" · ").ifEmpty { device.mac },
+            status = stringResource(if (blocked) R.string.net_lan_blocked else if (device.online) R.string.net_online else R.string.net_offline),
+            tone = if (blocked) Tone.BAD else if (device.online) Tone.GOOD else Tone.OFF
+        ) {
+            if (!open) return@SectionCard
+            InfoRow("MAC", device.mac)
+            device.lease?.let { lease ->
+                Text(stringResource(if (lease.dynamic) R.string.net_lan_dynamic else R.string.net_lan_is_static))
+            }
+            entry.lastSeenMs?.takeIf { !device.online }?.let { Text(stringResource(R.string.net_lan_last_seen, date(it))) }
+            entry.firstSeenMs?.let { Text(stringResource(R.string.net_lan_first_seen, date(it)), style = MaterialTheme.typography.bodySmall) }
+            if (device.randomMac) Text(stringResource(R.string.net_random_mac), style = MaterialTheme.typography.bodySmall)
+            Row(Modifier.horizontalScroll(rememberScrollState())) {
+                device.hotspotUser?.let { user -> TextButton(onClick = { onOpenHotspotUser(user) }) { Text(stringResource(R.string.net_open_user, user)) } }
+                device.ip?.let { ip -> TextButton(onClick = { onOpenDeviceLogs(ip) }) { Text(stringResource(R.string.net_device_logs)) } }
+                if (device.hasCookie) TextButton(enabled = enabled, onClick = { onAction(NetAction.ForgetLogin(entry)) }) {
+                    Text(stringResource(R.string.net_forget_login))
+                }
+                TextButton(onClick = { onRename(entry) }) { Text(stringResource(R.string.net_lan_rename)) }
+                device.lease?.let { lease ->
+                    if (lease.dynamic) TextButton(onClick = onReserveAddress) {
+                        Text(stringResource(R.string.net_lan_static_services))
+                    }
+                    val op = if (lease.blocked) LeaseOp.UNBLOCK else LeaseOp.BLOCK
+                    TextButton(enabled = enabled, onClick = { onAction(NetAction.Lease(entry, op)) }) {
+                        Text(stringResource(if (lease.blocked) R.string.net_lan_unblock else R.string.net_lan_block))
+                    }
+                }
+                if (!entry.onRouter) TextButton(onClick = { onForget(device.mac) }) { Text(stringResource(R.string.net_lan_forget)) }
+            }
+        }
+    }
+    }
+}
+
+@Composable
+internal fun RenameDeviceDialog(entry: LanEntry, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var name by remember { mutableStateOf(entry.alias.orEmpty()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.net_lan_rename)) },
+        text = { OutlinedTextField(name, { name = it.take(40) }, singleLine = true, supportingText = { Text(stringResource(R.string.net_lan_rename_note)) }) },
+        confirmButton = { TextButton(onClick = { onSave(name) }) { Text(stringResource(R.string.net_apply)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.net_cancel)) } }
+    )
+}
+
+private fun filterText(f: LanFilter) = when (f) {
+    LanFilter.ALL -> R.string.net_lan_all
+    LanFilter.ONLINE -> R.string.net_online
+    LanFilter.OFFLINE -> R.string.net_offline
+    LanFilter.BLOCKED -> R.string.net_lan_blocked
+}
+
+private fun date(ms: Long): String = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ENGLISH).format(Date(ms))

@@ -1,0 +1,78 @@
+name: Android Debug APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main", "feat/speed-test-engine-multi-wan" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Static checks
+        run: python3 tools/verify/static_check.py || true
+
+      - name: Unit tests
+        id: tests
+        run: |
+          set -o pipefail
+          ./gradlew testDebugUnitTest --continue 2>&1 | tee "$RUNNER_TEMP/tests.log"
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report
+          path: app/build/reports/tests/
+
+      - name: Build Debug APK
+        id: apk
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug 2>&1 | tee "$RUNNER_TEMP/apk.log"
+
+      - name: Upload APK Artifact
+        if: steps.apk.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+
+      - name: Save build result
+        if: always()
+        run: |
+          {
+            echo "commit=$GITHUB_SHA tests=${{ steps.tests.outcome }} apk=${{ steps.apk.outcome }}"
+            for f in "$RUNNER_TEMP/tests.log" "$RUNNER_TEMP/apk.log"; do
+              [ -f "$f" ] || continue
+              echo "===== $(basename "$f") ====="
+              grep -E '^e: |FAILED|error:|Test.*FAIL' "$f" | head -n 150
+              grep -A12 'What went wrong' "$f" | head -n 60
+              tail -n 25 "$f"
+            done
+          } > "$RUNNER_TEMP/result.txt"
+          git checkout -q --orphan ci-logs
+          git rm -rfq --cached .
+          cp "$RUNNER_TEMP/result.txt" result.txt
+          git add -f result.txt
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build result"
+          git push -f origin ci-logs

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ctr_wan">اتصالات الإنترنت</string>
+    <string name="ctr_wan_d">حالة كل مزود ومعدله وانقطاعاته</string>
+    <string name="ctr_ifaces">أدوار الواجهات</string>
+    <string name="ctr_ifaces_d">تمييز WAN وLAN والواجهات المنطقية</string>
+    <string name="ctr_devices">الأجهزة المتصلة</string>
+    <string name="ctr_devices_d">العناوين وDHCP وPools</string>
+    <string name="ctr_history">سجل الأحداث</string>
+    <string name="ctr_history_d">التغييرات على خط زمني</string>
+    <string name="ctr_alerts">ما يحتاج انتباهك</string>
+    <string name="ctr_alerts_d">أعطال ومخاطر وإصلاحات مقترحة</string>
+    <string name="ctr_checks">الفحوص</string>
+    <string name="ctr_checks_d">DNS وسرعة التنزيل</string>
+    <string name="ctr_hotspot_d">المزودون لمستخدمي كل Hotspot</string>
+    <string name="ctr_discovery">الاكتشاف والبنية</string>
+    <string name="ctr_discovery_d">مسح الشبكة وعلاقات الأجهزة</string>
+    <string name="ctr_switching_d">المنافذ وVLAN وMAC</string>
+    <string name="ctr_settings_d">الإصلاح التلقائي والخلفية</string>
+    <string name="ctr_no_findings">لا يوجد ما يستدعي الانتباه</string>
+    <string name="ctr_open_switching">إدارة المنفذ في مركز السويتشات</string>
+    <string name="ctr_sw_health">صحة السويتش</string>
+    <string name="ctr_sw_health_d">التنبيهات وقدرات الجهاز</string>
+    <string name="ctr_sw_ports_d">الرابط والسرعة وDuplex والأخطاء</string>
+    <string name="ctr_sw_mac">جدول MAC</string>
+    <string name="ctr_sw_mac_d">أي عنوان على أي منفذ</string>
+    <string name="ctr_sw_vlan_d">العضوية Tagged وUntagged</string>
+    <string name="ctr_sw_stp_d">STP ومؤشرات الحلقات</string>
+    <string name="ctr_sw_diag_d">تحليل المشكلات وأسبابها</string>
+    <string name="ctr_sw_docs_d">توثيق المنافذ وتاريخه</string>
+    <string name="ctr_sw_neighbors_d">الجيران المعلنون وSNMP</string>
+    <string name="ctr_more">المزيد</string>
+    <string name="tasks_owner_network_monitor">مراقبة الشبكة في الخلفية</string>
+    <string name="tasks_about_network_monitor">تفحص المزودين والمنافذ ما دام إشعار الاتصال الدائم يعمل</string>
+    <string name="ui_tap_port">اضغط على منفذ لعرض تفاصيله</string>
+    <string name="ui_has_errors">فيه أخطاء</string>
+    <string name="ui_idle">غير متصل أو معطل</string>
+    <string name="ui_speed">السرعة</string>
+    <string name="ui_duplex">نمط الإرسال</string>
+    <string name="ui_chip">شريحة السويتش</string>
+    <string name="ui_download">تنزيل</string>
+    <string name="ui_upload">رفع</string>
+    <string name="ui_peak">ذروة التنزيل</string>
+    <string name="ui_gateway">البوابة</string>
+</resources>

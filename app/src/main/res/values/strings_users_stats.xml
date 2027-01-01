@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- مؤشرات الاستهلاك أعلى صفحة المستخدمين -->
+    <string name="users_stat_total">إجمالي المستخدمين</string>
+    <string name="users_stat_expired">منتهون</string>
+    <string name="users_stat_active">مستخدَمون وفعّالون</string>
+    <string name="users_stat_unused">غير مستخدَمين</string>
+    <string name="users_stat_active_today">نشطون اليوم</string>
+    <string name="users_stats_loading">جارٍ قراءة حالة المستخدمين من يوزر مانجر…</string>
+    <string name="users_stats_failed">تعذّر قراءة حالة المستخدمين من يوزر مانجر</string>
+    <string name="users_stats_unavailable">—</string>
+    <string name="users_stats_filtered_fmt">حسب التصفية الحالية: %1$d من %2$d مستخدماً</string>
+    <string name="users_stats_unclassified_fmt">غير مصنَّفين (معطَّلون أو غير موجودين على الراوتر): %1$d</string>
+    <string name="users_stats_read_at_fmt">آخر قراءة من يوزر مانجر: %1$s</string>
+    <string name="users_stats_refreshing_fmt">جارٍ التحديث… (آخر قراءة %1$s)</string>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rh_title">صحة الراوتر ومعلومات النظام</string>
+    <string name="rh_refresh">تحديث</string>
+    <string name="rh_updated_fmt">آخر تحديث: %1$s</string>
+    <string name="rh_reading">جارٍ القراءة…</string>
+    <string name="rh_auto">تحديث تلقائي كل 30 ثانية</string>
+    <string name="rh_auto_hint">متوقف افتراضياً، ويتوقف عند مغادرة الشاشة أو إغلاق التفاصيل.</string>
+    <string name="rh_error_kept">تعذّر التحديث؛ تبقى آخر قراءة ناجحة معروضة.</string>
+    <string name="rh_g_system">النظام</string>
+    <string name="rh_g_resources">الموارد</string>
+    <string name="rh_g_network">الشبكة والخدمات</string>
+    <string name="rh_g_hardware">العتاد</string>
+    <string name="rh_version">إصدار نظام مايكروتك</string>
+    <string name="rh_arch">المعمارية</string>
+    <string name="rh_board">اللوحة</string>
+    <string name="rh_uptime">مدة التشغيل</string>
+    <string name="rh_boot">آخر إعادة تشغيل (تقريبي)</string>
+    <string name="rh_cpu">المعالج</string>
+    <string name="rh_cpu_cores">عدد الأنوية</string>
+    <string name="rh_ram">الذاكرة</string>
+    <string name="rh_storage">التخزين</string>
+    <string name="rh_temp">الحرارة</string>
+    <string name="rh_volt">جهد التغذية</string>
+    <string name="rh_used_free_fmt">%1$d%% مستخدم · حر %2$s من %3$s</string>
+    <string name="rh_ifaces">الواجهات</string>
+    <string name="rh_ifaces_fmt">%1$d متصلة من %2$d · %3$d معطّلة</string>
+    <string name="rh_down_title">مفعّلة وغير متصلة</string>
+    <string name="rh_wan">حالة WAN</string>
+    <string name="rh_internet">الإنترنت</string>
+    <string name="rh_svc_bridge">Bridge</string>
+    <string name="rh_svc_dhcp">DHCP Server</string>
+    <string name="rh_svc_dns">DNS</string>
+    <string name="rh_svc_hotspot">الهوتسبوت</string>
+    <string name="rh_svc_radius">RADIUS</string>
+    <string name="rh_svc_on_fmt">مفعّل (%1$d من %2$d)</string>
+    <string name="rh_svc_off">غير مفعّل</string>
+    <string name="rh_svc_none">غير معرَّف</string>
+    <string name="rh_hw_model">موديل اللوحة</string>
+    <string name="rh_hw_serial">الرقم التسلسلي</string>
+    <string name="rh_hw_fw">البرنامج الثابت</string>
+    <string name="rh_st_unsupported">غير مدعوم من الجهاز</string>
+    <string name="rh_st_version">غير متاح في إصدار نظام مايكروتك هذا</string>
+    <string name="rh_st_failed">فشلت القراءة</string>
+    <string name="rh_st_not_tested">لم يُختبر بعد (لا آلية تحقق في التطبيق)</string>
+    <string name="rh_wan_internet">اتصال WAN والإنترنت</string>
+</resources>

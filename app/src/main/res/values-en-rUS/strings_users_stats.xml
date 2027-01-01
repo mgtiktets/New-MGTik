@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Usage indicators at the top of the Users page -->
+    <string name="users_stat_total">Total users</string>
+    <string name="users_stat_expired">Expired</string>
+    <string name="users_stat_active">In use &amp; active</string>
+    <string name="users_stat_unused">Not used yet</string>
+    <string name="users_stat_active_today">Active today</string>
+    <string name="users_stats_loading">Reading user status from User Manager…</string>
+    <string name="users_stats_failed">Couldn\'t read user status from User Manager</string>
+    <string name="users_stats_unavailable">—</string>
+    <string name="users_stats_filtered_fmt">Matching the current filter: %1$d of %2$d users</string>
+    <string name="users_stats_unclassified_fmt">Unclassified (disabled or not on the router): %1$d</string>
+    <string name="users_stats_read_at_fmt">Last read from User Manager: %1$s</string>
+    <string name="users_stats_refreshing_fmt">Refreshing… (last read %1$s)</string>
+</resources>

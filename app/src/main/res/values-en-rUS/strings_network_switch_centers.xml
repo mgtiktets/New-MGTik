@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ctr_wan">Internet links</string>
+    <string name="ctr_wan_d">State, rate and outages per provider</string>
+    <string name="ctr_ifaces">Interface roles</string>
+    <string name="ctr_ifaces_d">WAN, LAN and logical interfaces</string>
+    <string name="ctr_devices">Connected devices</string>
+    <string name="ctr_devices_d">Addresses, DHCP and pools</string>
+    <string name="ctr_history">Event history</string>
+    <string name="ctr_history_d">Changes on a timeline</string>
+    <string name="ctr_alerts">Needs attention</string>
+    <string name="ctr_alerts_d">Faults, risks and suggested fixes</string>
+    <string name="ctr_checks">Checks</string>
+    <string name="ctr_checks_d">DNS and download speed</string>
+    <string name="ctr_hotspot_d">Providers for each Hotspot</string>
+    <string name="ctr_discovery">Discovery and topology</string>
+    <string name="ctr_discovery_d">Network scan and device links</string>
+    <string name="ctr_switching_d">Ports, VLAN and MAC</string>
+    <string name="ctr_settings_d">Auto-heal and background</string>
+    <string name="ctr_no_findings">Nothing needs attention</string>
+    <string name="ctr_open_switching">Manage in Switching Center</string>
+    <string name="ctr_sw_health">Switch health</string>
+    <string name="ctr_sw_health_d">Alerts and device capabilities</string>
+    <string name="ctr_sw_ports_d">Link, speed, duplex and errors</string>
+    <string name="ctr_sw_mac">MAC table</string>
+    <string name="ctr_sw_mac_d">Which address is on which port</string>
+    <string name="ctr_sw_vlan_d">Tagged and untagged membership</string>
+    <string name="ctr_sw_stp_d">STP and loop indicators</string>
+    <string name="ctr_sw_diag_d">Problem analysis and causes</string>
+    <string name="ctr_sw_docs_d">Port notes and their history</string>
+    <string name="ctr_sw_neighbors_d">Announced neighbours and SNMP</string>
+    <string name="ctr_more">More</string>
+    <string name="tasks_owner_network_monitor">Background network monitoring</string>
+    <string name="tasks_about_network_monitor">Checks providers and ports while the persistent connection notification runs</string>
+    <string name="ui_tap_port">Tap a port to see its details</string>
+    <string name="ui_has_errors">Has errors</string>
+    <string name="ui_idle">Down or disabled</string>
+    <string name="ui_speed">Speed</string>
+    <string name="ui_duplex">Duplex</string>
+    <string name="ui_chip">Switch chip</string>
+    <string name="ui_download">Download</string>
+    <string name="ui_upload">Upload</string>
+    <string name="ui_peak">Download peak</string>
+    <string name="ui_gateway">Gateway</string>
+</resources>
