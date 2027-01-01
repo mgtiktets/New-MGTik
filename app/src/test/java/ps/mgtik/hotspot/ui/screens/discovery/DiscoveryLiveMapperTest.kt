@@ -56,10 +56,26 @@ class DiscoveryLiveMapperTest {
         val u = DiscoveryLiveMapper.device(dev(userKind = "CAMERA"), emptyList(), null, emptyList(), now); assertEquals(Kind.CAMERA, u.kind); assertEquals(Conf.CONFIRMED, u.kindConf)
     }
 
-    @Test fun `topology link requires a bridge host port`() {
-        assertNull(DiscoveryLiveMapper.device(dev(port = null), emptyList(), null, emptyList(), now).parentId)
-        assertNull(DiscoveryLiveMapper.device(dev(sources = "DHCP_LEASE"), emptyList(), null, emptyList(), now).parentId)
-        assertEquals(DiscoveryLiveMapper.ROUTER_ID, DiscoveryLiveMapper.device(dev(), emptyList(), null, emptyList(), now).parentId)
+    @Test fun `bridge host is attachment evidence not a direct topology edge`() {
+        val learned = DiscoveryLiveMapper.device(dev(), emptyList(), null, emptyList(), now)
+        assertNull(learned.parentId)
+        assertEquals("ether3", learned.attachmentPort)
+        assertEquals(Proto.BRIDGE_HOST, learned.attachmentSource)
+    }
+
+    @Test fun `neighbor discovery proves direct adjacency and preserves remote port`() {
+        val row = dev(port = null, sources = "ARP,NEIGHBOR")
+        val facts = listOf(
+            ev("SERVICES", "NEIGHBOR", "ether2", raw = "neighbor-interface"),
+            ev("SERVICES", "NEIGHBOR", "ge-0/0/1", raw = "remote-interface"),
+            ev("SERVICES", "NEIGHBOR", "lldp", raw = "discovered-by")
+        )
+        val ui = DiscoveryLiveMapper.device(row, facts, null, emptyList(), now)
+        assertEquals(DiscoveryLiveMapper.ROUTER_ID, ui.parentId)
+        assertEquals(Proto.NEIGHBOR, ui.linkSource)
+        assertEquals("ether2", ui.iface)
+        assertEquals("ge-0/0/1", ui.remoteInterface)
+        assertEquals("lldp", ui.linkDetail)
         assertEquals(Kind.ROUTER, DiscoveryLiveMapper.routerNode("192.168.88.1", "Router").kind)
     }
 
