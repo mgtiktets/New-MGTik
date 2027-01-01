@@ -367,14 +367,14 @@ fun S27_SubscriptionDetailScreen(
                             }
                             Text("${shortDate(inv.periodStart)} → ${shortDate(inv.periodEnd)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                val (txt, color) = when (inv.payStatus) {
-                                    SubscriptionPayStatus.PAID -> R.string.sub_invoice_status_paid to ext.success
-                                    SubscriptionPayStatus.PARTIAL -> R.string.sub_invoice_status_partial to ext.warning
-                                    SubscriptionPayStatus.UNPAID -> R.string.sub_invoice_status_unpaid to MaterialTheme.colorScheme.error
+                                val (txt, statusToken) = when (inv.payStatus) {
+                                    SubscriptionPayStatus.PAID -> R.string.sub_invoice_status_paid to MgtikStatus.COMPLETED
+                                    SubscriptionPayStatus.PARTIAL -> R.string.sub_invoice_status_partial to MgtikStatus.PENDING
+                                    SubscriptionPayStatus.UNPAID -> R.string.sub_invoice_status_unpaid to MgtikStatus.FAILED
                                 }
-                                Text(
-                                    stringResource(txt) + if (overdue) " · " + stringResource(R.string.sub_invoice_overdue) else "",
-                                    style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = color
+                                MgtikStatusBadge(
+                                    statusToken,
+                                    stringResource(txt) + if (overdue) " · " + stringResource(R.string.sub_invoice_overdue) else ""
                                 )
                                 if (inv.balanceMinor > 0) {
                                     TextButton(onClick = { payTarget = inv }, enabled = !busy) { Text(stringResource(R.string.sub_btn_record_payment)) }
@@ -411,16 +411,19 @@ fun S27_SubscriptionDetailScreen(
                         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(stringResource(opRes(op.op)), fontWeight = FontWeight.Bold)
-                                Text(
+                                MgtikStatusBadge(
+                                    when (op.status) {
+                                        "DONE" -> MgtikStatus.COMPLETED
+                                        "FAILED" -> MgtikStatus.FAILED
+                                        else -> MgtikStatus.PENDING
+                                    },
                                     stringResource(
                                         when (op.status) {
                                             "DONE" -> R.string.sub_opstatus_done
                                             "FAILED" -> R.string.sub_opstatus_failed
                                             else -> R.string.sub_opstatus_pending
                                         }
-                                    ),
-                                    style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
-                                    color = when (op.status) { "DONE" -> ext.success; "FAILED" -> MaterialTheme.colorScheme.error; else -> ext.warning }
+                                    )
                                 )
                             }
                             Text(
