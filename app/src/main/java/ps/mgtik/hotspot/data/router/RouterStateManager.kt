@@ -419,7 +419,9 @@ class RouterStateManager internal constructor(
         pendingConfig = null
         loggedOut = false // جلسة جديدة/منتهية: الحالة كلها تبدأ من الصفر
         resetLifecycleCore()
-        connectionManager.setOperationGate(null)
+        // لا تسمح لأي مستودع بإعادة فتح اتصال باستخدام إعداد قديم أثناء تبديل الجلسة/تحميل الإعدادات.
+        // فحوص RouterProbe تتجاوز البوابة صراحةً، وتُفتح العمليات فقط بعد onConnectedWith.
+        connectionManager.setOperationGate(ApiError.routerOffline())
         scope.launch { connectionManager.reset() }
     }
 
