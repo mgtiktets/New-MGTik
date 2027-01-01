@@ -259,7 +259,7 @@ fun S27_SubscriptionDetailScreen(
 
             // ── المعلومات
             item {
-                Card(shape = RoundedCornerShape(Dimens.RadiusMD), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                ps.mgtik.hotspot.ui.designsystem.MgtikCard {
                     Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                         InfoRow(stringResource(R.string.sub_label_source), accountSourceTitle(sub.source))
                         InfoRow(stringResource(R.string.sub_label_profile), sub.profileName)
@@ -359,8 +359,8 @@ fun S27_SubscriptionDetailScreen(
             when (tab) {
                 0 -> if (state.invoices.isEmpty()) item { EmptyLine(R.string.sub_empty_invoices) } else items(state.invoices, key = { it.id }) { inv ->
                     val overdue = SubscriptionBilling.isOverdue(inv.dueDate, inv.balanceMinor, now)
-                    Card(shape = RoundedCornerShape(Dimens.RadiusMD), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-                        Column(Modifier.padding(Dimens.SpaceMD).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
+                    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(stringResource(R.string.sub_invoice_period, inv.periodNumber), fontWeight = FontWeight.Bold)
                                 Text("${formatMoney(inv.totalMinor)} $currency", fontWeight = FontWeight.Bold)
@@ -390,8 +390,8 @@ fun S27_SubscriptionDetailScreen(
                     }
                 }
                 1 -> if (state.payments.isEmpty()) item { EmptyLine(R.string.sub_empty_payments) } else items(state.payments, key = { it.id }) { p ->
-                    Card(shape = RoundedCornerShape(Dimens.RadiusMD), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-                        Row(Modifier.padding(Dimens.SpaceMD).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text("${formatMoney(p.amountMinor)} $currency", fontWeight = FontWeight.Bold)
                                 Text(
@@ -407,8 +407,8 @@ fun S27_SubscriptionDetailScreen(
                     }
                 }
                 else -> if (state.operations.isEmpty()) item { EmptyLine(R.string.sub_empty_ops) } else items(state.operations, key = { it.id }) { op ->
-                    Card(shape = RoundedCornerShape(Dimens.RadiusMD), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-                        Column(Modifier.padding(Dimens.SpaceMD).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
+                    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(stringResource(opRes(op.op)), fontWeight = FontWeight.Bold)
                                 Text(
