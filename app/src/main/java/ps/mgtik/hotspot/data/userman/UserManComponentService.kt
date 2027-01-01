@@ -214,7 +214,7 @@ class UserManComponentService @Inject constructor(
         val origin = (cloud.loadRegistry() as? AppResult.Success)?.data?.get(UmOrigin.key(UmComponentType.LIMITATION, old))?.origin ?: UmOrigin.classify(UmComponentType.LIMITATION, old, emptyMap())
         cloud.forget(UmComponentType.LIMITATION, old)
         // الاسم المشتق mgtik-* لم يعد مشتقاً بعد إعادة تسميته يدوياً: يحتفظ بمصدره ويُسجَّل صراحةً
-        if (moved != null) cloud.record(UmComponentType.LIMITATION, new, origin, UmFingerprint.of(moved))
+        cloud.record(UmComponentType.LIMITATION, new, origin, UmFingerprint.of(moved))
         record("rename_limitation", old, log, true)
         return AppResult.Success(UmComponentOpResult(log, createdName = new))
     }
