@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+
 import androidx.compose.foundation.BorderStroke
 import ps.mgtik.hotspot.ui.theme.Dimens
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
@@ -66,9 +68,7 @@ fun S15_UsersSearchScreen(
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.user_search_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                    }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back), onClick = onBack)
                 }
             )
         }
@@ -90,9 +90,7 @@ fun S15_UsersSearchScreen(
                         leadingIcon = { Icon(Icons.Default.Search, null) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
-                                IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all))
-                                }
+                                MgtikIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { searchQuery = "" })
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
