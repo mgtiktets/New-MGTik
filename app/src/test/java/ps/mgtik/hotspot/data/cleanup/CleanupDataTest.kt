@@ -189,7 +189,7 @@ class CleanupDataTest {
         assertNull(bulk) // لا user-profile موثّق على هذا الراوتر؛ لا نخمن المسار
     }
 
-    @Test fun deleteUsers_deletesVerified_leavesSessionsUntouched_skipsLive() = runBlocking {
+    @Test fun deleteUsers_v6WithoutAssignmentInventoryProtectsAccountsAndSkipsLive() = runBlocking {
         val api = usersApi()
         val out = LinkedHashMap<String, ItemOutcome>()
         val lost = UmCleanupOps.deleteUsers(api, d, userItems(), out)
@@ -218,7 +218,7 @@ class CleanupDataTest {
         assertEquals(OutcomeKind.ALREADY_GONE, out["old"]!!.kind)
     }
 
-    @Test fun deleteUsers_routerIgnoresRemove_isUnverified_neverSuccess() = runBlocking {
+    @Test fun deleteUsers_v6WithoutAssignmentInventoryNeverSendsRemove() = runBlocking {
         val api = usersApi().also { it.removeMode = FakeV6Api.RemoveMode.IGNORE }
         val out = LinkedHashMap<String, ItemOutcome>()
         UmCleanupOps.deleteUsers(api, d, userItems().filter { it.key == "old" }, out)
@@ -226,7 +226,7 @@ class CleanupDataTest {
         assertEquals(3, api.table(USERS).size) // لا نرسل remove مع غياب دليل الاشتراك
     }
 
-    @Test fun deleteUsers_rejection_failsThatItemOnly() = runBlocking {
+    @Test fun deleteUsers_v6WithoutAssignmentInventoryDoesNotReachRouterRejection() = runBlocking {
         val api = usersApi().also { it.removeMode = FakeV6Api.RemoveMode.REJECT }
         val out = LinkedHashMap<String, ItemOutcome>()
         val lost = UmCleanupOps.deleteUsers(api, d, userItems().filter { it.key != "busy" }, out)
@@ -236,7 +236,7 @@ class CleanupDataTest {
         assertEquals(3, api.table(USERS).size) // لم يصل التنفيذ إلى أمر remove
     }
 
-    @Test fun deleteUsers_connectionDrop_keepsEarlierResults_marksRestNotAttempted() = runBlocking {
+    @Test fun deleteUsers_v6WithoutAssignmentInventoryDoesNotStartDeleteBatch() = runBlocking {
         val api = usersApi().also { it.dropAfterRemoves = 1 }
         val out = LinkedHashMap<String, ItemOutcome>()
         val lost = UmCleanupOps.deleteUsers(api, d, userItems().filter { it.key != "busy" }, out)
@@ -262,7 +262,7 @@ class CleanupDataTest {
         assertEquals(OutcomeKind.SKIPPED_PROTECTED, out["old"]!!.kind)
     }
 
-    @Test fun deleteUsers_archiveFailure_keepsUser() = runBlocking {
+    @Test fun deleteUsers_v6WithoutAssignmentInventoryDoesNotArchiveOrDelete() = runBlocking {
         val api = usersApi()
         val out = LinkedHashMap<String, ItemOutcome>()
         var archiveCalled = false
