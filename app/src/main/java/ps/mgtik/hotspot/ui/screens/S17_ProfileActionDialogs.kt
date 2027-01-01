@@ -215,7 +215,7 @@ internal fun DeleteProfileDialog(
         title = { Text(stringResource(R.string.profile_delete_title)) },
         text = {
             val name = profile.displayNameAr.ifBlank { profile.linkedProfileName }
-            if (blocked && usage != null) {
+            if (blocked) {
                 Text(stringResource(R.string.profile_delete_blocked_fmt, name, usage.users, usage.batches), color = MaterialTheme.colorScheme.error)
             } else {
                 Text(stringResource(R.string.profile_delete_message, name))
