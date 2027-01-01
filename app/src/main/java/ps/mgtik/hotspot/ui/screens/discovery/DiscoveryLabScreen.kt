@@ -54,9 +54,9 @@ fun DiscoveryLabScreen(modifier: Modifier = Modifier, vm: DiscoveryLabViewModel 
         MgtikTextField(truth, { truth = it }, "الحقيقة المعروفة (اختياري): MAC=الشركة|الموديل|النوع|الوصف — سطر لكل جهاز", singleLine = false, minLines = 3)
         MgtikButton(text = if (st.running) "جارٍ الاختبار…" else "ابدأ الاختبار الميداني", onClick = { vm.run(community, truth, external) }, enabled = !st.running, modifier = Modifier.fillMaxWidth(), loading = st.running)
         st.report?.let { r ->
-            OutlinedButton(onClick = {
+            MgtikButton(text = "مشاركة التقرير", style = MgtikButtonStyle.Secondary, onClick = {
                 ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, r), null))
-            }, modifier = Modifier.fillMaxWidth()) { Text("مشاركة التقرير") }
+            }, modifier = Modifier.fillMaxWidth())
             SelectionContainer { Text(r, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace) }
         }
     }
