@@ -17,6 +17,13 @@ object LocalEvidence {
         d.neighborInfo["platform"]?.let { out += Fact(Field.VENDOR, it, FactStatus.DIRECT, EvSource.NEIGHBOR, observedAtMillis = now, raw = "platform") }
         d.neighborInfo["version"]?.let { out += Fact(Field.FIRMWARE, it, FactStatus.DIRECT, EvSource.NEIGHBOR, observedAtMillis = now) }
         d.neighborInfo["system-caps"]?.let { out += Fact(Field.SERVICES, "caps=$it", FactStatus.DIRECT, EvSource.NEIGHBOR, observedAtMillis = now) }
+        // Topology metadata is preserved as explicit evidence, not guessed from IP subnet or vendor.
+        d.neighborInfo["interface"]?.let { out += Fact(Field.SERVICES, it, FactStatus.DIRECT, EvSource.NEIGHBOR, observedAtMillis = now, raw = "neighbor-interface") }
+        d.neighborInfo["interface-name"]?.let { out += Fact(Field.SERVICES, it, FactStatus.DIRECT, EvSource.NEIGHBOR, observedAtMillis = now, raw = "remote-interface") }
+        d.neighborInfo["discovered-by"]?.let { out += Fact(Field.SERVICES, it, FactStatus.DIRECT, EvSource.NEIGHBOR, observedAtMillis = now, raw = "discovered-by") }
+        d.neighborInfo["age"]?.let { out += Fact(Field.SERVICES, it, FactStatus.DIRECT, EvSource.NEIGHBOR, observedAtMillis = now, raw = "neighbor-age") }
+        d.neighborInfo["address6"]?.let { out += Fact(Field.SERVICES, it, FactStatus.DIRECT, EvSource.NEIGHBOR, observedAtMillis = now, raw = "neighbor-address6") }
+        d.neighborInfo["system-caps-enabled"]?.let { out += Fact(Field.SERVICES, it, FactStatus.DIRECT, EvSource.NEIGHBOR, observedAtMillis = now, raw = "system-caps-enabled") }
         // DHCP: Hostname فقط (ما يضعه العميل/المستخدم)
         d.dhcpHostname?.let { out += Fact(Field.HOSTNAME, it, FactStatus.DIRECT, EvSource.DHCP, observedAtMillis = now) }
         if (d.sources.contains(ps.mgtik.hotspot.discovery.core.SourceKind.DHCP_LEASE)) {
