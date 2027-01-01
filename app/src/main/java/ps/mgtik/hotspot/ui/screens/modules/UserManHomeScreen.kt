@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -30,13 +32,13 @@ fun UserManHomeScreen(onOpen: (String) -> Unit, viewModel: UserManHomeViewModel 
         banner = {
             CenterBanner(stringResource(state.messageRes())) {
                 Row {
-                    TextButton(onClick = viewModel::rediscover, enabled = state != UmAvailability.DISCOVERING) {
+                    MgtikButton(text = stringResource(R.string.um_rediscover), onClick = viewModel::rediscover, enabled = state != UmAvailability.DISCOVERING, style = MgtikButtonStyle.Secondary)
                         Text(stringResource(R.string.module_um_rediscover))
                     }
-                    TextButton(onClick = viewModel::refreshCounts, enabled = !loading) {
+                    MgtikButton(text = stringResource(R.string.common_refresh), onClick = viewModel::refreshCounts, enabled = !loading, style = MgtikButtonStyle.Text)
                         Text(stringResource(R.string.net_refresh))
                     }
-                    TextButton(onClick = { onOpen(Screen.UserManSetup.route) }) {
+                    MgtikButton(text = stringResource(R.string.drawer_item_um_setup), onClick = { onOpen(Screen.UserManSetup.route) }, style = MgtikButtonStyle.Secondary)
                         Text(stringResource(R.string.module_um_setup))
                     }
                 }
