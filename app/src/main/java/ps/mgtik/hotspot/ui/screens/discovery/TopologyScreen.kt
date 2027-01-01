@@ -61,18 +61,19 @@ fun TopologyScreen(state: ScreenState, devices: List<DeviceUi>, onOpenDevice: (S
         MgtikEmptyStateWithAction(Icons.Default.DeviceUnknown, stringResource(R.string.nd_topo_empty), hint = stringResource(R.string.nd_topo_empty_hint), modifier = modifier.fillMaxSize())
         return
     }
-    val level2 = devices.filter { it.parentId == router.id }
-    val l2ids = level2.map { it.id }.toSet()
-    val level3 = devices.filter { it.parentId in l2ids }
-    val placed = setOf(router.id) + l2ids + level3.map { it.id }
-    val unlinked = devices.filter { it.id !in placed }
+    // Only Neighbor Discovery proves an adjacent device. Bridge Host only shows where a MAC was learned.
+    val level2 = devices.filter { it.parentId == router.id && it.linkSource == Proto.NEIGHBOR }
+    val directIds = level2.map { it.id }.toSet()
+    val attached = devices.filter { it.id !in directIds && it.attachmentPort != null }
+    val placed = setOf(router.id) + directIds
+    val unlinked = devices.filter { it.id !in placed && it.attachmentPort == null }
     val ifaces = level2.map { it.iface }.distinct()
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Dimens.ScreenHorizontalPadding), verticalArrangement = Arrangement.spacedBy(Dimens.SectionSpacing)) {
         if (state == ScreenState.OFFLINE) MgtikOfflineBanner()
         Legend()
 
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (level2.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
             val w = maxWidth.value
             fun xs(n: Int, i: Int) = w * (i + 0.5f) / n
             fun nodeW(n: Int) = minOf(104f, w / n - 6f)
@@ -82,15 +83,12 @@ fun TopologyScreen(state: ScreenState, devices: List<DeviceUi>, onOpenDevice: (S
             pos["router"] = xs(1, 0) to 0f; width["router"] = 120f
             ifaces.forEachIndexed { i, f -> pos["if_$f"] = xs(ifaces.size, i) to LEVEL_GAP; width["if_$f"] = nodeW(ifaces.size) }
             level2.forEachIndexed { i, d -> pos[d.id] = xs(level2.size, i) to LEVEL_GAP * 2; width[d.id] = nodeW(level2.size) }
-            level3.forEachIndexed { i, d -> pos[d.id] = xs(level3.size, i) to LEVEL_GAP * 3; width[d.id] = nodeW(level3.size) }
 
             val edges = buildList {
                 ifaces.forEach { f -> add(Edge(pos["router"]!!, pos["if_$f"]!!, true)) }
-                level2.forEach { d -> add(Edge(pos["if_${d.iface}"]!!, pos[d.id]!!, d.linkSource != null)) }
-                level3.forEach { d -> add(Edge(pos[d.parentId!!]!!, pos[d.id]!!, d.linkSource != null)) }
+                level2.forEach { d -> add(Edge(pos["if_${d.iface}"]!!, pos[d.id]!!, true)) }
             }
-            val levels = if (level3.isEmpty()) 3 else 4
-            val totalH = LEVEL_GAP * (levels - 1) + NODE_H
+            val totalH = LEVEL_GAP * 2 + NODE_H
 
             val lineColor = MaterialTheme.colorScheme.outline
             val dashed = PathEffect.dashPathEffect(floatArrayOf(10f, 10f))
@@ -108,8 +106,18 @@ fun TopologyScreen(state: ScreenState, devices: List<DeviceUi>, onOpenDevice: (S
             // العقد فوق الخطوط
             PillNode("router", stringResource(R.string.nd_topo_router, router.displayName), pos["router"]!!, 120f, null)
             ifaces.forEach { f -> PillNode("if_$f", f, pos["if_$f"]!!, width["if_$f"]!!, null) }
-            (level2 + level3).forEach { d ->
+            level2.forEach { d ->
                 DeviceNode(d, pos[d.id]!!, width[d.id]!!) { onOpenDevice(d.id) }
+            }
+        }
+
+        if (attached.isNotEmpty()) {
+            SectionCard("أجهزة مرصودة خلف منافذ الجسر") {
+                Text("هذه عناوين MAC تعلّمها جدول Bridge Host على المنفذ المذكور. قد تكون الأجهزة خلف سويتش أو نقطة وصول؛ لا تعني وصلة مباشرة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                attached.groupBy { it.attachmentPort ?: "—" }.forEach { (port, rows) ->
+                    Text(port, style = MaterialTheme.typography.titleSmall)
+                    rows.forEach { d -> DeviceRow(d, { onOpenDevice(d.id) }) }
+                }
             }
         }
 
@@ -127,7 +135,7 @@ private fun Legend() {
     SectionCard(stringResource(R.string.nd_topo_legend)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             Text("━━", color = MaterialTheme.colorScheme.outline)
-            Text(stringResource(R.string.nd_topo_solid), style = MaterialTheme.typography.bodySmall)
+            Text("جارٍ مباشر مُعلن عبر Neighbor Discovery", style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -158,7 +166,7 @@ private fun DeviceNode(d: DeviceUi, p: Pair<Float, Float>, w: Float, onClick: ()
                 Icon(d.kind.icon(), null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(d.displayName, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-            Text(d.linkSource?.code ?: stringResource(R.string.nd_topo_unverified), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(listOfNotNull(d.linkDetail, d.remoteInterface?.let { "منفذ الجار: " + it }).joinToString(" · ").ifBlank { d.linkSource?.code ?: "دليل مباشر" }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
