@@ -84,42 +84,35 @@ fun S13_OwnerFormSheet(
                 .padding(Dimens.SpaceXXL),
             verticalArrangement = Arrangement.spacedBy(Dimens.SpaceLG)
         ) {
-            OutlinedTextField(
+            ps.mgtik.hotspot.ui.designsystem.MgtikTextField(
                 value = name,
                 onValueChange = {
                     name = it
                     nameError = !OwnerInputValidator.isNameValid(it)
                     onFieldEdited(OwnerField.NAME)
                 },
-                label = { Text(stringResource(R.string.owner_field_name)) },
+                label = stringResource(R.string.owner_field_name),
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(Dimens.RadiusMD),
                 enabled = !isSaving,
-                isError = nameError || nameServerError != null,
-                supportingText = {
-                    if (nameError || nameServerError != null) Text(stringResource(nameServerError ?: R.string.owner_error_name_too_short))
-                },
-                singleLine = true,
+                error = if (nameError || nameServerError != null) stringResource(nameServerError ?: R.string.owner_error_name_too_short) else null,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
             )
 
-            OutlinedTextField(
+            ps.mgtik.hotspot.ui.designsystem.MgtikTextField(
                 value = phone,
                 onValueChange = {
                     phone = it
                     phoneError = !OwnerInputValidator.isPhoneValid(it)
                     onFieldEdited(OwnerField.PHONE)
                 },
-                label = { Text(stringResource(R.string.owner_field_phone)) },
+                label = stringResource(R.string.owner_field_phone),
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(Dimens.RadiusMD),
                 enabled = !isSaving,
-                isError = phoneError || phoneServerError != null,
-                supportingText = {
-                    if (phoneServerError != null) Text(stringResource(phoneServerError))
-                    else if (phoneError) Text(stringResource(R.string.owner_error_phone_invalid))
+                error = when {
+                    phoneServerError != null -> stringResource(phoneServerError)
+                    phoneError -> stringResource(R.string.owner_error_phone_invalid)
+                    else -> null
                 },
-                singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done)
             )
 
