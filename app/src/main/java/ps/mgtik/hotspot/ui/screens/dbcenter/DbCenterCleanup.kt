@@ -7,7 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -23,6 +23,7 @@ import ps.mgtik.hotspot.ui.viewmodel.LocalDatabaseCenterViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CleanupSection(s: DbcUi, busy: Boolean, vm: LocalDatabaseCenterViewModel) {
+    var orphanTarget by remember { mutableStateOf<CleanupEngine.OrphanCheck?>(null) }
     Text(stringResource(R.string.dbc_cleanup_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     val findings = s.report?.health?.findings.orEmpty()
 
@@ -57,7 +58,7 @@ fun CleanupSection(s: DbcUi, busy: Boolean, vm: LocalDatabaseCenterViewModel) {
                 if (f != null) SectionCard {
                     Text(o.title.text(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     Text(f.reason.text(), style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = { vm.cleanOrphans(o) }, enabled = !busy) { Text(stringResource(R.string.dbc_act_delete_orphans, formatCount(f.affectedRows))) }
+                    Button(onClick = { orphanTarget = o }, enabled = !busy) { Text(stringResource(R.string.dbc_act_delete_orphans, formatCount(f.affectedRows))) }
                 }
             }
         }
@@ -71,6 +72,20 @@ fun CleanupSection(s: DbcUi, busy: Boolean, vm: LocalDatabaseCenterViewModel) {
                 Chip(classLabel(p.dataClass), classColor(p.dataClass))
             }
         }
+    }
+
+    orphanTarget?.let { target ->
+        val count = findings.firstOrNull { it.kind == FindingKind.ORPHAN && it.table == target.child }?.affectedRows ?: 0L
+        MgtikConfirmSheet(
+            title = target.title.text(),
+            confirmLabel = stringResource(R.string.dbc_act_delete_orphans, formatCount(count)),
+            onConfirm = { vm.cleanOrphans(target); orphanTarget = null },
+            onDismiss = { orphanTarget = null },
+            body = "سيتم حذف السجلات اليتيمة بعد إنشاء نسخة أمان من الجدول. لا تتابع إذا كنت لا تريد حذف هذه البيانات.",
+            summary = listOf("الجدول" to target.child, "السجلات المرشحة" to formatCount(count)),
+            destructive = true,
+            confirmEnabled = !busy && count > 0L
+        )
     }
 
     s.cleanupPreview?.let { p -> CleanupPreviewSheet(p, busy, vm) }
