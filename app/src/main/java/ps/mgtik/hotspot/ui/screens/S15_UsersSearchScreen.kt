@@ -1,6 +1,9 @@
 package ps.mgtik.hotspot.ui.screens
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
 
 import androidx.compose.foundation.BorderStroke
 import ps.mgtik.hotspot.ui.theme.Dimens
@@ -161,13 +164,7 @@ private fun ActiveSessionCard(
                 Text("IP: ${session.address} • MAC: ${session.macAddress}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(R.string.user_label_uptime, formatSessionDuration(session.uptimeSeconds)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             }
-            IconButton(
-                onClick = onKick,
-                enabled = enabled,
-                colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error)
-            ) {
-                Icon(Icons.Default.PowerSettingsNew, contentDescription = stringResource(R.string.user_action_kick))
-            }
+            MgtikIconButton(icon = Icons.Default.PowerSettingsNew, contentDescription = stringResource(R.string.user_action_kick), onClick = onKick, enabled = enabled, style = MgtikIconButtonStyle.Danger)
         }
     }
 }
