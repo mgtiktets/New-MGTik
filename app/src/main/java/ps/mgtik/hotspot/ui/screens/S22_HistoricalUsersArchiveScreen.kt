@@ -286,13 +286,11 @@ private enum class ArchiveSort { NEWEST, OLDEST, NAME }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArchivedUserCard(user: ArchivedUserSnapshot, ownerName: String? = null, onClick: () -> Unit = {}) {
-    Card(
-        onClick = onClick,
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth()
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onClick
     ) {
-        Column(modifier = Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
                     text = user.routerUsername,
