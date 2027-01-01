@@ -55,11 +55,6 @@ class CloudNotificationDataSource @Inject constructor(
                 notificationsCollection
                     .whereEqualTo(FIELD_ADMIN_UID, uid)
                     .snapshots()
-                    .retryWhen { cause, attempt ->
-                        if (cause is CancellationException) throw cause
-                        delay((1_000L * (1L shl attempt.coerceAtMost(5).toInt())).coerceAtMost(MAX_RETRY_DELAY_MS))
-                        true
-                    }
                     .map { snapshot ->
                         snapshot.documents.map { doc ->
                             NotificationDocMapper.fromMap(doc.id, doc.data ?: emptyMap())
@@ -69,6 +64,7 @@ class CloudNotificationDataSource @Inject constructor(
                         // سقف العرض: الاستعلام نفسه بلا limit() لأن limit مع ترتيب يتطلب فهرساً مركّباً (adminUid + timestamp)
                         .take(MAX_DISPLAYED)
                     }
+                    .retryWhen { cause, attempt -> retryNotificationStream(cause, attempt) }
             }
         }
 
@@ -83,6 +79,7 @@ class CloudNotificationDataSource @Inject constructor(
                     .whereEqualTo("isRead", false)
                     .snapshots()
                     .map { it.size() }
+                    .retryWhen { cause, attempt -> retryNotificationStream(cause, attempt) }
             }
         }
 
@@ -162,6 +159,12 @@ class CloudNotificationDataSource @Inject constructor(
     /** uid الأدمن الآن أو null بلا جلسة. */
     fun currentUidOrNull(): String? =
         authDataSource.getCurrentUser()?.uid?.takeIf { it.isNotBlank() }
+
+    private suspend fun retryNotificationStream(cause: Throwable, attempt: Long): Boolean {
+        if (cause is CancellationException) throw cause
+        delay((1_000L * (1L shl attempt.coerceAtMost(5).toInt())).coerceAtMost(MAX_RETRY_DELAY_MS))
+        return true
+    }
 
     private companion object {
         const val FIELD_ADMIN_UID = "adminUid"
