@@ -8,7 +8,7 @@ import ps.mgtik.hotspot.core.network.string
  * مصدر إسنادات المستخدم للباقات في RouterOS v6.
  * الراوتر الفعلي يعرض actual-profile في user، لكنه يرفض console/inspect ولا يثبت قائمة user-profile.
  * profile/profile-limitation يربط Profile بـ Limitation وليس User بـ Profile. لذلك نعيد null بدلاً من تخمين مسار؛
- * المستهلكون يعاملون ذلك كدليل غير متاح ويحافظون على الحماية من الحذف والتكرار.
+ * المستهلكون يعاملون ذلك كدليل غير متاح؛ لذلك لا يُسمح بالحذف عند غياب دليل الاشتراك، ولا تُختلق حالات انتظار أو انتهاء.
  */
 internal object UmV6AssignmentSource {
     private const val MAX_CANDIDATES = 6
