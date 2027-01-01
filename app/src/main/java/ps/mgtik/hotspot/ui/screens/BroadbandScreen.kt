@@ -403,9 +403,9 @@ private fun ConflictRow(c: SubscriptionSync.Conflict, busy: Boolean, vm: Broadba
     }
     Info(c.name, "$why\nعلى الراوتر: ${date(c.routerEnd)} · في التطبيق: ${date(c.appEnd)}")
     if (c.kind != SubscriptionSync.Kind.UNWRITABLE_COMMENT) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (c.kind != SubscriptionSync.Kind.BROKEN_TAG) OutlinedButton(enabled = !busy, onClick = {
+        if (c.kind != SubscriptionSync.Kind.BROKEN_TAG) MgtikButton(text = "اعتمد الراوتر", style = MgtikButtonStyle.Secondary, enabled = !busy, onClick = {
             confirm = "اعتماد ما على الراوتر للحساب ${c.name}؟ يُستبدل تاريخ التطبيق ${date(c.appEnd)} بـ ${date(c.routerEnd)}." to Op.Resolve(c.name, false)
-        }) { Text("اعتمد الراوتر") }
+        })
         OutlinedButton(enabled = !busy, onClick = {
             val off = if (c.appEnd != null && c.appEnd <= today()) " التاريخ منتهٍ فسيُعطَّل الحساب." else ""
             confirm = "كتابة تاريخ التطبيق ${date(c.appEnd)} للحساب ${c.name} على الراوتر؟$off" to Op.Resolve(c.name, true)
@@ -879,7 +879,7 @@ private fun Profiles(data: BroadbandData, busy: Boolean, vm: BroadbandViewModel,
                 "رفع ${up.ifBlank { null }?.let(::rate) ?: "غير محدد"}",
                 data.book.planDays[n]?.let { "$it يوماً" }, count,
                 listOf("IP Pool" to p["remote-address"].orEmpty()), edit = { editing = p }) {
-                if (n !in B.PROTECTED_PROFILES) TextButton(enabled = !busy, onClick = { delete = n }) {
+                if (n !in B.PROTECTED_PROFILES) MgtikButton(text = "حذف", style = MgtikButtonStyle.Danger, enabled = !busy, onClick = { delete = n })
                     Text("حذف", color = MaterialTheme.colorScheme.error)
                 }
             }
