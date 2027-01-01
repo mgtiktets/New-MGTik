@@ -541,11 +541,12 @@ private fun Subscribers(data: BroadbandData, state: BroadbandState, vm: Broadban
         if (task != null) item { Text("${task.title}: اختر المشترك", color = MaterialTheme.colorScheme.primary) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextField(query, { query = it }, Modifier.weight(1f), singleLine = true,
-                    placeholder = { Text("بحث بالاسم أو اليوزر أو الهاتف…") },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                    shape = RoundedCornerShape(18.dp),
-                    colors = TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
+                ps.mgtik.hotspot.ui.designsystem.MgtikSearchField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    placeholder = "بحث بالاسم أو اليوزر أو الهاتف…",
+                    modifier = Modifier.weight(1f)
+                )
                 if (task == null) IconButton(onClick = { tools = !tools; selected = emptySet() }) {
                     Icon(Icons.Outlined.Tune, "الإجراءات الجماعية والاستيراد",
                         tint = if (tools) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
@@ -554,16 +555,16 @@ private fun Subscribers(data: BroadbandData, state: BroadbandState, vm: Broadban
         }
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ListFilter.values().forEach { f -> BbFilterPill(f.label, f.tone, filter == f) { pick(f) } }
+                ListFilter.values().forEach { f -> ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = filter == f, onClick = { pick(f) }, label = f.label) }
             }
         }
         if (tools) item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
-                    TextButton(onClick = add) { Text("إضافة") }
-                    TextButton(onClick = { selected = if (chosen.size == shown.size) emptySet() else shown.map { it.name }.toSet() }) { Text("تحديد الكل") }
-                    TextButton(onClick = import, enabled = !busy) { Text("استيراد CSV") }
-                    TextButton(onClick = { if (withPasswords) exportWarning = true else vm.export(false) }, enabled = !busy) { Text("تصدير CSV") }
+                    ps.mgtik.hotspot.ui.designsystem.MgtikButton("إضافة", add, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text)
+                    ps.mgtik.hotspot.ui.designsystem.MgtikButton("تحديد الكل", { selected = if (chosen.size == shown.size) emptySet() else shown.map { it.name }.toSet() }, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text)
+                    ps.mgtik.hotspot.ui.designsystem.MgtikButton("استيراد CSV", import, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text, enabled = !busy)
+                    ps.mgtik.hotspot.ui.designsystem.MgtikButton("تصدير CSV", { if (withPasswords) exportWarning = true else vm.export(false) }, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text, enabled = !busy)
                     Checkbox(withPasswords, { withPasswords = it })
                     Text("مع كلمات المرور", Modifier.align(Alignment.CenterVertically))
                 }
