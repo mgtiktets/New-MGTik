@@ -1,5 +1,8 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.util.LocalCurrencySymbol
 import androidx.compose.foundation.BorderStroke
@@ -270,9 +273,7 @@ fun S17_ProfilesScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                    }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back), onClick = onBack)
                 },
                 // زر المزامنة ثابت في شريط العنوان (يمين/نهاية الشاشة): لا يتحرك مع التمرير ولا يختفي مع انكماش الرأس
                 actions = {
@@ -318,9 +319,7 @@ fun S17_ProfilesScreen(
                                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                                 trailingIcon = {
                                     if (searchQuery.isNotEmpty()) {
-                                        IconButton(onClick = { searchQuery = "" }) {
-                                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all))
-                                        }
+                                        MgtikIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { searchQuery = "" })
                                     }
                                 },
                                 modifier = Modifier.weight(1f),
@@ -674,9 +673,7 @@ private fun ProfileCard(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
                     StatusBadge(status = profile.status)
                     Box {
-                        IconButton(onClick = { menuOpen = true }) {
-                            Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.profile_menu_actions))
-                        }
+                        MgtikIconButton(icon = Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.profile_menu_actions), onClick = { menuOpen = true })
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             if (profile.status != ProfileStatus.ARCHIVED) {
                                 DropdownMenuItem(
