@@ -94,13 +94,13 @@ fun S49_GovernanceScreen(
             } else Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                 when (page) {
                     GovernancePage.SNAPSHOTS -> {
-                        Button(onClick = viewModel::capture, enabled = !state.busy) { Text("لقطة جديدة") }
+                        ps.mgtik.hotspot.ui.designsystem.MgtikButton("لقطة جديدة", onClick = viewModel::capture, enabled = !state.busy, loading = state.busy)
                         SnapshotList(state, onClick = null) { s ->
                             MgtikIconButton(icon = Icons.Default.Delete, contentDescription = "حذف", onClick = { deleting = s.id }, style = MgtikIconButtonStyle.Danger)
                         }
                     }
                     GovernancePage.COMPARE -> if (diff != null) DiffList(diff) else {
-                        Button(onClick = viewModel::compare, enabled = !state.busy && state.selected.size == 2) { Text("قارن المحددتين") }
+                        ps.mgtik.hotspot.ui.designsystem.MgtikButton("قارن المحددتين", onClick = viewModel::compare, enabled = !state.busy && state.selected.size == 2)
                         SnapshotList(state, onClick = viewModel::toggle) { s ->
                             Checkbox(checked = s.id in state.selected, onCheckedChange = { viewModel.toggle(s.id) })
                         }
@@ -137,12 +137,12 @@ fun S49_GovernanceScreen(
     }
 
     deleting?.let { id ->
-        AlertDialog(
+        ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(
             onDismissRequest = { deleting = null },
             title = { Text("حذف اللقطة؟") },
             text = { Text("لا يمكن التراجع عن الحذف.") },
-            confirmButton = { TextButton(onClick = { viewModel.delete(id); deleting = null }) { Text("حذف") } },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("إلغاء") } }
+            confirmButton = { ps.mgtik.hotspot.ui.designsystem.MgtikButton("حذف", onClick = { viewModel.delete(id); deleting = null }, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Danger) },
+            dismissButton = { ps.mgtik.hotspot.ui.designsystem.MgtikButton("إلغاء", onClick = { deleting = null }, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text) }
         )
     }
 }
@@ -164,7 +164,7 @@ private fun governanceStats(state: GovernanceUiState): Map<GovernancePage, Strin
 
 @Composable
 private fun PageAction(label: String, disabled: Boolean, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, enabled = !disabled) { Text(label) }
+    ps.mgtik.hotspot.ui.designsystem.MgtikButton(label, onClick = onClick, enabled = !disabled, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Secondary)
 }
 
 @Composable
