@@ -74,6 +74,19 @@ private class FakeV6Api : RouterApi {
     }
     override suspend fun action(path: String, action: String, ref: String?) = Unit
     override suspend fun command(path: String, attrs: Map<String, Any?>) = Unit
+    /**
+     * يحاكي /console/inspect كما يعلنه هذا الراوتر الوهمي؛ لا نعيد تمكين مسار ثابت في الإنتاج.
+     * بذلك تختبر حالات الحذف مسار الاكتشاف الديناميكي نفسه المستخدم على الراوتر الحقيقي.
+     */
+    override suspend fun raw(path: String, attrs: Map<String, String>, query: Map<String, String>): List<JsonObject> {
+        if (path != "/console/inspect" || attrs["request"] != "child") throw UnsupportedOperationException("unsupported raw request")
+        val children = when (attrs["path"]) {
+            "tool,user-manager" -> listOf("user", "profile", "session", "log", "user-profile")
+            "tool,user-manager,user" -> emptyList()
+            else -> emptyList()
+        }
+        return children.map { name -> JsonObject(mapOf("name" to JsonPrimitive(name))) }
+    }
     override fun close() = Unit
 }
 
