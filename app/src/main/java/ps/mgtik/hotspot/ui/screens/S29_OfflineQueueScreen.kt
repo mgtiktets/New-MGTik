@@ -128,13 +128,8 @@ private fun QueueCommandCard(cmd: OfflineCommand, onRetry: () -> Unit, onDiscard
     val time = remember(cmd.createdAt) {
         SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(cmd.createdAt))
     }
-    Card(
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(cmd.type.name, style = ltr, fontWeight = FontWeight.Bold)
                 Text(
