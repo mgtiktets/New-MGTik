@@ -39,7 +39,7 @@ object RecordParsers {
 
     /** صفوف معطّلة أو لاغية تُهمل: لا تشهد بوجود جهاز. */
     fun arp(row: Map<String, String>): RawRecord? {
-        if (row.b("disabled") == true || row.b("invalid") == true) return null
+        if (row.b("disabled") == true || row.b("invalid") == true || row.b("dynamic") == false) return null
         val complete = row.b("complete")
         return RawRecord(
             SourceKind.ARP, Mac.normalize(row.s("mac-address")), row.s("address"), row.s("interface"),
