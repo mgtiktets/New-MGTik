@@ -682,7 +682,7 @@ fun MgtikNavGraph(
                 onNavigateToSearch = { navController.navigateSingle(Screen.UsersSearch.route) },
                 onOpenNotifications = onOpenNotifications,
                 onOpenQueue = { navController.navigate(Screen.OfflineQueue.route) { launchSingleTop = true } },
-                onRefresh = { mgtikViewModel.refreshCloudData(); liveSessionsViewModel.refresh(); insightsViewModel.refresh() },
+                onRefresh = { mgtikViewModel.refreshCloudData(); liveSessionsViewModel.refresh(); insightsViewModel.refresh(); supportTicketsViewModel.retry() },
                 // المراقبة العامة: المتصلون ← بحث المتصلين (S15)، والاشتراكات/المدفوعات/الدخل ← المالية والفوترة (S7)
                 onOpenActiveUsers = { navController.navigate(Screen.ActiveUsers.route) { launchSingleTop = true } },
                 liveSessions = liveState,
