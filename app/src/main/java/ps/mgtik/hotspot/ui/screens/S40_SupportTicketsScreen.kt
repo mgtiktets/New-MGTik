@@ -152,8 +152,17 @@ fun S40_SupportTicketsScreen(
                         TextButton(onClick = { if (bulkState.selected.size == visible.size) bulk.clearSelection() else bulk.selectAll(visible.map { it.id }) }) {
                             Text(stringResource(if (bulkState.selected.size == visible.size && visible.isNotEmpty()) R.string.crm_clear_selection else R.string.crm_select_all))
                         }
-                        OutlinedButton(onClick = { bulk.openStatus(visible) }, enabled = bulkState.selected.isNotEmpty()) { Text(stringResource(R.string.crm_bulk_status)) }
-                        Button(onClick = { bulk.openPicker(visible) }, enabled = bulkState.selected.isNotEmpty()) { Text(stringResource(R.string.crm_bulk_reply)) }
+                        MgtikButton(
+                            text = stringResource(R.string.crm_bulk_status),
+                            onClick = { bulk.openStatus(visible) },
+                            enabled = bulkState.selected.isNotEmpty(),
+                            style = MgtikButtonStyle.Secondary
+                        )
+                        MgtikButton(
+                            text = stringResource(R.string.crm_bulk_reply),
+                            onClick = { bulk.openPicker(visible) },
+                            enabled = bulkState.selected.isNotEmpty()
+                        )
                     }
                 }
             }
