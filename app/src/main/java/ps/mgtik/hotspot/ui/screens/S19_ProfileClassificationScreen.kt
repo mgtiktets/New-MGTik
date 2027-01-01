@@ -1,5 +1,8 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import androidx.compose.foundation.horizontalScroll
@@ -83,19 +86,13 @@ fun S19_ProfileClassificationScreen(
             MgtikTopAppBar(
                 title = { Text(selected?.let { it.nameAr.ifBlank { it.nameEn } } ?: stringResource(R.string.profile_class_title)) },
                 navigationIcon = {
-                    IconButton(onClick = { if (selected != null) viewModel.closeClassificationDetail() else onBack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = { if (selected != null) viewModel.closeClassificationDetail() else onBack() })
                 },
                 actions = {
                     if (selected != null) {
-                        IconButton(onClick = { editing = selected }) {
-                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.class_action_edit))
-                        }
+                        MgtikIconButton(icon = Icons.Default.Edit, contentDescription = stringResource(R.string.class_action_edit), onClick = { editing = selected })
                     } else {
-                        IconButton(onClick = viewModel::openCreateClassificationDialog) {
-                            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.profile_class_action_add))
-                        }
+                        MgtikIconButton(icon = Icons.Default.Add, contentDescription = stringResource(R.string.profile_class_action_add), onClick = viewModel::openCreateClassificationDialog)
                     }
                 }
             )
