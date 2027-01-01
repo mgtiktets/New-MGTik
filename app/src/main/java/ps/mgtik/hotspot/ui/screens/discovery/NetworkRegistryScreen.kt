@@ -161,7 +161,7 @@ private fun ExpandedPart(d: RegisteredItem, endpoints: List<Endpoint>, outages: 
         Row(verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.nd_reg_monitor), Modifier.weight(1f)); Switch(monitored, { monitored = it }) }
         Row(verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.nd_reg_critical), Modifier.weight(1f)); Switch(critical, { critical = it }) }
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-            Button(onClick = { vm.save(d.key, name, null, critical, monitored, url, notes) }, enabled = !actionRunning) { Text(stringResource(R.string.nd_reg_save)) }
+            MgtikButton(text = stringResource(R.string.nd_reg_save), onClick = { vm.save(d.key, name, null, critical, monitored, url, notes) }, enabled = !actionRunning)
             MgtikButton(text = stringResource(R.string.nd_reg_unregister), onClick = { vm.unregister(d.key) }, enabled = !actionRunning, style = MgtikButtonStyle.Danger)
         }
         Text(stringResource(R.string.nd_reg_history), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
