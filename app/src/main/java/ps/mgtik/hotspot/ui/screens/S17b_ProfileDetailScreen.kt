@@ -5,6 +5,7 @@ import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import ps.mgtik.hotspot.ui.designsystem.MgtikButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
 import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
+import ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -581,9 +582,9 @@ private fun OperationalEditDialog(
                     supportingText = errorText(state, ProfileDetailRules.Field.SHARED_USERS)?.let { { Text(it) } },
                     shape = RoundedCornerShape(Dimens.RadiusMD), modifier = Modifier.fillMaxWidth()
                 )
-                FilterChip(
+                MgtikFilterChip(
                     selected = sharedUnl, onClick = { sharedUnl = !sharedUnl }, enabled = !busy,
-                    label = { Text(stringResource(R.string.profile_shared_users_unlimited)) }
+                    label = stringResource(R.string.profile_shared_users_unlimited)
                 )
                 HorizontalDivider()
                 // Limit Uptime
@@ -601,13 +602,13 @@ private fun OperationalEditDialog(
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                         UptimeUnit.entries.forEach { u ->
-                            FilterChip(
+                            MgtikFilterChip(
                                 selected = uptimeUnit == u, onClick = { uptimeUnit = u }, enabled = !busy,
-                                label = { Text(stringResource(when (u) {
+                                label = stringResource(when (u) {
                                     UptimeUnit.MINUTES -> R.string.profile_limit_unit_minutes
                                     UptimeUnit.HOURS -> R.string.profile_limit_unit_hours
                                     UptimeUnit.DAYS -> R.string.profile_limit_unit_days
-                                })) }
+                                })
                             )
                         }
                     }
@@ -629,9 +630,9 @@ private fun OperationalEditDialog(
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                         TransferUnit.entries.forEach { u ->
-                            FilterChip(
+                            MgtikFilterChip(
                                 selected = transferUnit == u, onClick = { transferUnit = u }, enabled = !busy,
-                                label = { Text(stringResource(if (u == TransferUnit.MB) R.string.profile_limit_unit_mb else R.string.profile_limit_unit_gb)) }
+                                label = stringResource(if (u == TransferUnit.MB) R.string.profile_limit_unit_mb else R.string.profile_limit_unit_gb)
                             )
                         }
                     }
@@ -649,26 +650,26 @@ private fun OperationalEditDialog(
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
                     ValidityUnit.entries.forEach { u ->
-                        FilterChip(
+                        MgtikFilterChip(
                             selected = validityUnitName == u.name, onClick = { validityUnitName = u.name }, enabled = !busy && !validityUnl,
-                            label = { Text(stringResource(when (u) {
+                            label = stringResource(when (u) {
                                 ValidityUnit.HOURS -> R.string.profile_limit_unit_hours
                                 ValidityUnit.DAYS -> R.string.profile_limit_unit_days
                                 ValidityUnit.MONTHS -> R.string.profile_validity_unit_months
-                            })) }
+                            })
                         )
                     }
-                    FilterChip(
+                    MgtikFilterChip(
                         selected = validityUnl, onClick = { validityUnl = !validityUnl }, enabled = !busy,
-                        label = { Text(stringResource(R.string.profile_validity_unlimited)) }
+                        label = stringResource(R.string.profile_validity_unlimited)
                     )
                 }
                 Text(stringResource(R.string.profile_detail_validity_start), style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
-                    FilterChip(selected = !startAssigned, onClick = { startAssigned = false }, enabled = !busy,
-                        label = { Text(stringResource(R.string.profile_start_first_auth)) })
-                    FilterChip(selected = startAssigned, onClick = { startAssigned = true }, enabled = !busy,
-                        label = { Text(stringResource(R.string.profile_start_assigned)) })
+                    MgtikFilterChip(selected = !startAssigned, onClick = { startAssigned = false }, enabled = !busy,
+                        label = stringResource(R.string.profile_start_first_auth))
+                    MgtikFilterChip(selected = startAssigned, onClick = { startAssigned = true }, enabled = !busy,
+                        label = stringResource(R.string.profile_start_assigned))
                 }
                 Text(stringResource(R.string.profile_detail_operational_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -717,9 +718,9 @@ private fun OperationalImpactDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = vm::confirmOperationalSection, enabled = !saving) { Text(stringResource(R.string.profile_detail_impact_confirm)) }
+            MgtikButton(stringResource(R.string.profile_detail_impact_confirm), vm::confirmOperationalSection, enabled = !saving, loading = saving)
         },
-        dismissButton = { TextButton(onClick = vm::cancelOperationalConfirm, enabled = !saving) { Text(stringResource(R.string.common_cancel)) } }
+        dismissButton = { MgtikButton(stringResource(R.string.common_cancel), vm::cancelOperationalConfirm, enabled = !saving, style = MgtikButtonStyle.Text) }
     )
 }
 
