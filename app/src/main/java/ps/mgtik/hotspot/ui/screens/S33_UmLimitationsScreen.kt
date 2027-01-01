@@ -351,11 +351,12 @@ private fun LimitationFormDialog(existing: UmLimitation?, onDismiss: () -> Unit,
             }
         },
         confirmButton = {
-            TextButton(
+            ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+                text = stringResource(R.string.um_btn_save),
                 enabled = name.isNotBlank() && rx.isNotBlank() && tx.isNotBlank() && issues.isEmpty(),
                 onClick = { onSave(buildSpec()) }
-            ) { Text(stringResource(R.string.um_btn_save)) }
+            )
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.um_btn_cancel)) } }
+        dismissButton = { ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.um_btn_cancel), onClick = onDismiss, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text) }
     )
 }
