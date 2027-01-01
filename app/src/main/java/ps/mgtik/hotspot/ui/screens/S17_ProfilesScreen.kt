@@ -277,10 +277,7 @@ fun S17_ProfilesScreen(
                 },
                 // زر المزامنة ثابت في شريط العنوان (يمين/نهاية الشاشة): لا يتحرك مع التمرير ولا يختفي مع انكماش الرأس
                 actions = {
-                    IconButton(onClick = viewModel::syncWithRouter, enabled = !state.isSyncingRouter) {
-                        if (state.isSyncingRouter) MgtikSpinner(Modifier.size(Dimens.IconSizeLarge), strokeWidth = Dimens.SpaceXXS)
-                        else Icon(Icons.Rounded.Sync, contentDescription = stringResource(R.string.profile_btn_sync))
-                    }
+                    if (state.isSyncingRouter) MgtikSpinner(Modifier.size(Dimens.IconSizeLarge), strokeWidth = Dimens.SpaceXXS) else MgtikIconButton(icon = Icons.Rounded.Sync, contentDescription = stringResource(R.string.profile_btn_sync), onClick = viewModel::syncWithRouter)
                 }
             )
         }
