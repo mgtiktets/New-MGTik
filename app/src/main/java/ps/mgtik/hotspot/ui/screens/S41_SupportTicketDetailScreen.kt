@@ -157,21 +157,28 @@ fun S41_SupportTicketDetailScreen(
 
     editTarget?.let { m ->
         var text by remember(m.id) { mutableStateOf(m.message) }
-        AlertDialog(
+        MgtikAlertDialog(
             onDismissRequest = { editTarget = null },
             title = { Text(stringResource(R.string.support_msg_edit)) },
             text = {
-                OutlinedTextField(
-                    value = text, onValueChange = { text = it.take(2000) }, modifier = Modifier.fillMaxWidth(), minLines = 3, maxLines = 8
+                MgtikTextField(
+                    value = text,
+                    onValueChange = { text = it.take(2000) },
+                    label = stringResource(R.string.support_msg_edit),
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = false,
+                    minLines = 3
                 )
             },
             confirmButton = {
-                TextButton(
+                MgtikButton(
+                    text = stringResource(R.string.support_msg_save),
                     enabled = text.isNotBlank() && text.trim() != m.message,
-                    onClick = { viewModel.editMessage(m, text); editTarget = null }
-                ) { Text(stringResource(R.string.support_msg_save)) }
+                    onClick = { viewModel.editMessage(m, text); editTarget = null },
+                    style = MgtikButtonStyle.Primary
+                )
             },
-            dismissButton = { TextButton(onClick = { editTarget = null }) { Text(stringResource(R.string.common_cancel)) } }
+            dismissButton = { MgtikButton(stringResource(R.string.common_cancel), onClick = { editTarget = null }, style = MgtikButtonStyle.Text) }
         )
     }
 
