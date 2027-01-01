@@ -275,14 +275,14 @@ fun S41_SupportTicketDetailScreen(
         )
     }
 
-    state.history?.let { events ->
+    if (state.historyLoading || state.history != null) {
         ModalBottomSheet(onDismissRequest = viewModel::dismissHistory) {
             Column(Modifier.padding(horizontal = Dimens.ScreenHorizontalPadding).padding(bottom = Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                 Text(stringResource(R.string.support_history), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                if (events.isEmpty()) {
-                    Text(stringResource(R.string.support_history_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                } else {
-                    events.forEach { e ->
+                when {
+                    state.historyLoading -> MgtikSpinner()
+                    state.history.isNullOrEmpty() -> Text(stringResource(R.string.support_history_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else -> state.history.orEmpty().forEach { e ->
                         val label = stringResource(when (e.action) {
                             "REPLIED" -> R.string.support_history_replied
                             "CLOSED" -> R.string.support_history_closed
