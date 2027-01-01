@@ -3,6 +3,7 @@ package ps.mgtik.hotspot.ui.designsystem
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -54,4 +55,20 @@ fun MgtikAlertDialog(
         containerColor = MaterialTheme.colorScheme.surface,
         properties = properties
     )
+}
+
+/** شريط تقدم موحّد؛ null يعني عملية جارية دون نسبة معروفة. */
+@Composable
+fun MgtikLinearProgress(
+    modifier: Modifier = Modifier,
+    progress: Float? = null
+) {
+    if (progress == null) {
+        LinearProgressIndicator(modifier = modifier)
+    } else {
+        LinearProgressIndicator(
+            progress = { progress.coerceIn(0f, 1f) },
+            modifier = modifier
+        )
+    }
 }
