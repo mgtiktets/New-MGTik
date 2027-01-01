@@ -67,20 +67,23 @@ class NotificationRepositoryImpl @Inject constructor(
 
     override suspend fun deleteNotification(notificationId: String): AppResult<Unit> {
         val uid = cloudDataSource.currentUidOrNull() ?: return noSession()
-        val localRows = dao.delete(notificationId, uid)
-        return keepLocalSuccess(cloudDataSource.deleteNotification(notificationId), localRows > 0)
+        val cloud = cloudDataSource.deleteNotification(notificationId)
+        if (cloud is AppResult.Success) dao.delete(notificationId, uid)
+        return cloud
     }
 
     override suspend fun clearAllNotifications(): AppResult<Unit> {
         val uid = cloudDataSource.currentUidOrNull() ?: return noSession()
-        val localRows = dao.clear(uid)
-        return keepLocalSuccess(cloudDataSource.clearAll(), localRows > 0)
+        val cloud = cloudDataSource.clearAll()
+        if (cloud is AppResult.Success) dao.clear(uid)
+        return cloud
     }
 
     override suspend fun clearReadNotifications(): AppResult<Unit> {
         val uid = cloudDataSource.currentUidOrNull() ?: return noSession()
-        val localRows = dao.clearRead(uid)
-        return keepLocalSuccess(cloudDataSource.clearRead(), localRows > 0)
+        val cloud = cloudDataSource.clearRead()
+        if (cloud is AppResult.Success) dao.clearRead(uid)
+        return cloud
     }
 
     override suspend fun addNotification(notification: MgtikNotification): AppResult<Unit> {
@@ -105,7 +108,15 @@ class NotificationRepositoryImpl @Inject constructor(
             syncMutex.withLock {
                 dao.adoptOrphans(uid)
                 // دفعات صغيرة: أول دورة تمنع تراكماً طويلاً بعد انقطاع، وما بقي يُستكمل في الدورة التالية
-                dao.pendingSync(uid, SYNC_BATCH).forEach { row -> pushOne(row.toDomain(), uid, row.timestamp) }
+                // السجل المحلي محدود بـ 500؛ استكمل دفعاته كلها عند الإقلاع/النشر بدل ترك ما بعد أول 50 معلقاً.
+                repeat(MAX_SYNC_ROUNDS) {
+                    val pending = dao.pendingSync(uid, SYNC_BATCH)
+                    if (pending.isEmpty()) return@repeat
+                    var synced = 0
+                    pending.forEach { row -> if (pushOne(row.toDomain(), uid, row.timestamp)) synced++ }
+                    // لا نكرر دورة فاشلة بلا تقدم؛ تبقى الصفوف معلقة للمحاولة التالية.
+                    if (synced == 0) return@repeat
+                }
                 pruneLocal(uid)
             }
         } catch (e: CancellationException) {
@@ -122,10 +133,10 @@ class NotificationRepositoryImpl @Inject constructor(
         return n.copy(repeatCount = existing.repeatCount + 1, isRead = false)
     }
 
-    private suspend fun pushOne(n: MgtikNotification, uid: String, timestamp: Long = n.timestamp) {
+    private suspend fun pushOne(n: MgtikNotification, uid: String, timestamp: Long = n.timestamp): Boolean {
         val result = cloudDataSource.addNotification(n)
         // addNotification ينتهي بنجاح أيضاً عند مهلة التأكيد (الكتابة في طابور Firestore المحلي)؛ يكفي هذا للمزامنة
-        if (result is AppResult.Success) dao.markSynced(n.id, uid, timestamp)
+        return if (result is AppResult.Success) dao.markSynced(n.id, uid, timestamp) > 0 else false
     }
 
     private suspend fun pruneLocal(uid: String) {
@@ -143,5 +154,6 @@ class NotificationRepositoryImpl @Inject constructor(
 
     private companion object {
         const val SYNC_BATCH = 50
+        const val MAX_SYNC_ROUNDS = NotificationRetention.MAX_EVENTS / SYNC_BATCH
     }
 }
