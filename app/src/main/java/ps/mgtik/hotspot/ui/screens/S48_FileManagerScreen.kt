@@ -2,6 +2,9 @@
 
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -102,10 +105,10 @@ fun S48_FileManagerScreen(onBack: () -> Unit, onOpenBackups: () -> Unit, viewMod
                     Text(stringResource(R.string.fm_subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.fm_back)) } },
+            navigationIcon = { MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.fm_back), onClick = onBack) },
             actions = {
                 if (connected) Badge(stringResource(R.string.fm_connected), MaterialTheme.colorScheme.primaryContainer)
-                IconButton(onClick = viewModel::refresh, enabled = connected && !s.loading) { Icon(Icons.Default.Refresh, stringResource(R.string.fm_refresh)) }
+                MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.fm_refresh), onClick = viewModel::refresh, enabled = connected && !s.loading)
             }
         )
     }) { padding ->
@@ -121,7 +124,7 @@ fun S48_FileManagerScreen(onBack: () -> Unit, onOpenBackups: () -> Unit, viewMod
             s.error?.let {
                 Row(Modifier.padding(horizontal = Dimens.SpaceLG), verticalAlignment = Alignment.CenterVertically) {
                     Text(it, Modifier.weight(1f), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                    IconButton(onClick = viewModel::clearError) { Icon(Icons.Default.Close, null) }
+                    MgtikIconButton(icon = Icons.Default.Close, contentDescription = null, onClick = viewModel::clearError)
                 }
             }
             when (tab) {
@@ -384,12 +387,12 @@ private fun Explorer(
         }
         Card(Modifier.fillMaxWidth().padding(horizontal = Dimens.SpaceLG, vertical = Dimens.SpaceXS)) {
             Row(Modifier.padding(Dimens.SpaceXS), verticalAlignment = Alignment.CenterVertically) {
-                if (s.dir.isNotEmpty()) IconButton(onClick = { vm.openDir(s.dir.substringBeforeLast('/', "")) }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.fm_back)) }
+                if (s.dir.isNotEmpty()) MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.fm_back), onClick = { vm.openDir(s.dir.substringBeforeLast('/', "")) })
                 else Icon(Icons.Default.Storage, null, Modifier.padding(Dimens.SpaceMD))
                 Text("/" + s.dir, Modifier.weight(1f), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                IconButton(onClick = onUpload, enabled = connected) { Icon(Icons.Default.UploadFile, stringResource(R.string.fm_upload)) }
-                IconButton(onClick = { onName(NameAction.NEW_FILE, null) }, enabled = connected) { Icon(Icons.Default.NoteAdd, stringResource(R.string.fm_new_file)) }
-                IconButton(onClick = { onName(NameAction.NEW_FOLDER, null) }, enabled = connected) { Icon(Icons.Default.CreateNewFolder, stringResource(R.string.fm_new_folder)) }
+                MgtikIconButton(icon = Icons.Default.UploadFile, contentDescription = stringResource(R.string.fm_upload), onClick = onUpload, enabled = connected)
+                MgtikIconButton(icon = Icons.Default.NoteAdd, contentDescription = stringResource(R.string.fm_new_file), onClick = { onName(NameAction.NEW_FILE, null) }, enabled = connected)
+                MgtikIconButton(icon = Icons.Default.CreateNewFolder, contentDescription = stringResource(R.string.fm_new_folder), onClick = { onName(NameAction.NEW_FOLDER, null) }, enabled = connected)
             }
         }
         val visible = s.visible
@@ -413,7 +416,7 @@ private fun Explorer(
                     },
                     trailingContent = {
                         Box {
-                            IconButton(onClick = { menuFor = f.name }) { Icon(Icons.Default.MoreVert, null) }
+                            MgtikIconButton(icon = Icons.Default.MoreVert, contentDescription = null, onClick = { menuFor = f.name })
                             DropdownMenu(menuFor == f.name, { menuFor = null }) {
                                 @Composable
                                 fun entry(label: Int, enabled: Boolean = true, action: () -> Unit) =
@@ -448,12 +451,10 @@ private fun Explorer(
                     TextButton(onClick = vm::clearSelection) { Text(stringResource(R.string.fm_clear)) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    IconButton(onClick = onDownloadMany, enabled = connected) { Icon(Icons.Default.Download, stringResource(R.string.fm_download)) }
-                    IconButton(onClick = { onName(NameAction.COPY, null) }, enabled = connected) { Icon(Icons.Default.ContentCopy, stringResource(R.string.fm_copy)) }
-                    IconButton(onClick = { onName(NameAction.MOVE, null) }, enabled = connected) { Icon(Icons.Default.DriveFileMove, stringResource(R.string.fm_move)) }
-                    IconButton(onClick = { onDelete(s.selectedFiles) }, enabled = connected) {
-                        Icon(Icons.Default.Delete, stringResource(R.string.fm_delete), tint = MaterialTheme.colorScheme.error)
-                    }
+                    MgtikIconButton(icon = Icons.Default.Download, contentDescription = stringResource(R.string.fm_download), onClick = onDownloadMany, enabled = connected)
+                    MgtikIconButton(icon = Icons.Default.ContentCopy, contentDescription = stringResource(R.string.fm_copy), onClick = { onName(NameAction.COPY, null) }, enabled = connected)
+                    MgtikIconButton(icon = Icons.Default.DriveFileMove, contentDescription = stringResource(R.string.fm_move), onClick = { onName(NameAction.MOVE, null) }, enabled = connected)
+                    MgtikIconButton(icon = Icons.Default.Delete, contentDescription = stringResource(R.string.fm_delete), onClick = { onDelete(s.selectedFiles) }, enabled = connected, style = MgtikIconButtonStyle.Danger)
                 }
             }
         }
@@ -483,7 +484,7 @@ private fun Review(s: FilesUiState, connected: Boolean, onFindDuplicates: () -> 
                                 }), style = MaterialTheme.typography.bodySmall
                             )
                         }
-                        IconButton(onClick = { onDelete(listOf(c.file)) }, enabled = connected) { Icon(Icons.Default.Delete, stringResource(R.string.fm_delete)) }
+                        MgtikIconButton(icon = Icons.Default.Delete, contentDescription = stringResource(R.string.fm_delete), onClick = { onDelete(listOf(c.file)) }, enabled = connected, style = MgtikIconButtonStyle.Danger)
                     }
                 }
             }
@@ -587,7 +588,7 @@ private fun Schedule(s: FilesUiState, vm: FileManagerViewModel) {
                 s.saved.forEach { f ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(f.name.substringAfter('_'), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        IconButton(onClick = { vm.share(f) }) { Icon(Icons.Default.Share, stringResource(R.string.fm_share)) }
+                        MgtikIconButton(icon = Icons.Default.Share, contentDescription = stringResource(R.string.fm_share), onClick = { vm.share(f) })
                     }
                 }
             }
