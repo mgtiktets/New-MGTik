@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -313,7 +314,7 @@ fun S14_OwnerDetailScreen(
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(Dimens.RadiusSM)
                             ) {
-                                Icon(Icons.Default.Chat, null, Modifier.size(18.dp))
+                                Icon(Icons.AutoMirrored.Filled.Chat, null, Modifier.size(18.dp))
                                 Spacer(Modifier.width(Dimens.SpaceXS))
                                 Text(stringResource(R.string.owner_btn_whatsapp), style = MaterialTheme.typography.labelMedium)
                             }
