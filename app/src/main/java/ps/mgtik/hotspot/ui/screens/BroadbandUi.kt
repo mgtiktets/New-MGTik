@@ -29,6 +29,7 @@ import ps.mgtik.hotspot.ui.designsystem.MgtikStatusBadge
 import ps.mgtik.hotspot.ui.designsystem.MgtikStatus
 import ps.mgtik.hotspot.ui.designsystem.MgtikCard
 import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.theme.Dimens
 
 /** عناصر عرض شاشات مركز البرودباند: إطار الشاشة، الحبات الملونة، البلاطات والصفوف. بلا أي منطق. */
 
@@ -81,9 +82,9 @@ internal fun BbScreen(onBack: () -> Unit, busy: Boolean, refresh: () -> Unit, co
         )
     }) { padding ->
         Column(
-            Modifier.padding(padding).fillMaxSize().padding(start = 12.dp, end = 12.dp, bottom = 12.dp)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp)).padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            Modifier.padding(padding).fillMaxSize()
+                .padding(horizontal = Dimens.ScreenHorizontalPadding, vertical = Dimens.SpaceSM),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM),
             content = content
         )
     }
