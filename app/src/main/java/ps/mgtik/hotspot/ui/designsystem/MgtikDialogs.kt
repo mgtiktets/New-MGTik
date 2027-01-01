@@ -1,6 +1,9 @@
 package ps.mgtik.hotspot.ui.designsystem
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LinearProgressIndicator
@@ -71,4 +74,37 @@ fun MgtikLinearProgress(
             modifier = modifier
         )
     }
+}
+
+
+/** قائمة منسدلة موحّدة؛ تبقى عناصرها ضمن مساحة Material 3 وألوان الثيم الحالي. */
+@Composable
+fun MgtikDropdownMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismissRequest,
+        modifier = modifier,
+        content = content
+    )
+}
+
+/** عنصر قائمة منسدلة موحّد بحجم وتباعد Material 3 الافتراضيين. */
+@Composable
+fun MgtikDropdownMenuItem(
+    text: @Composable () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    DropdownMenuItem(
+        text = text,
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled
+    )
 }
