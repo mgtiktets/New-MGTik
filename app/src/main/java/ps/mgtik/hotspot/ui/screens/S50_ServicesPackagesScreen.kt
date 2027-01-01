@@ -449,7 +449,7 @@ private fun EventDialog(e: OpsEvent, onDismiss: () -> Unit) {
                 e.errorMessage?.takeIf { it != e.responseBody }?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.sp_close)) } }
+        confirmButton = { ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.sp_close), onClick = onDismiss, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text) }
     )
 }
 
