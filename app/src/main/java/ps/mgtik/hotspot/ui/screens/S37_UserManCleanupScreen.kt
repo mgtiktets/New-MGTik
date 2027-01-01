@@ -1,5 +1,8 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -141,7 +144,7 @@ fun S37_UserManCleanupScreen(onBack: () -> Unit, onOpenFiles: () -> Unit = {}) {
         MgtikTopAppBar(
             title = { Text(stringResource(page?.title ?: R.string.cl_title)) },
             navigationIcon = {
-                IconButton(onClick = { goBack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) }
+                MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = { goBack() })
             }
         )
     }) { padding ->
@@ -366,7 +369,7 @@ private fun SourceCard(page: CleanupPage, count: Int?, scan: CleanupScanState, o
                         ?: stringResource(if (scan.loading) R.string.clw_suggest_scanning else R.string.hub_not_read),
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)
                 )
-                IconButton(onClick = onRefresh, enabled = !scan.loading) { Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.clw_suggest_refresh)) }
+                MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.clw_suggest_refresh), onClick = onRefresh, enabled = !scan.loading)
             }
             if (scan.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             scan.errorRes?.let {
@@ -473,7 +476,7 @@ private fun TargetCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { vm.applyTemplate(t, false) }, modifier = Modifier.weight(1f)) { Text(t.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         TextButton(onClick = { vm.applyTemplate(t, true) }) { Text(stringResource(R.string.clw_template_preview)) }
-                        IconButton(onClick = { onDelete(t) }) { Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.umc_template_delete)) }
+                        MgtikIconButton(icon = Icons.Default.Delete, contentDescription = stringResource(R.string.umc_template_delete), onClick = { onDelete(t) }, style = MgtikIconButtonStyle.Danger)
                     }
                 }
             }
