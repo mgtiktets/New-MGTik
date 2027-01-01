@@ -245,7 +245,7 @@ private fun LazyListScope.overviewTab(state: ServicesPackagesUiState, inv: Inven
                 Line(R.string.sp_status, u.status)
                 if (u.updateAvailable == false) Muted(stringResource(R.string.sp_no_newer))
             } ?: Muted(stringResource(R.string.sp_updates_not_checked))
-            OutlinedButton(onClick = vm::checkUpdates, enabled = !state.busy) { Text(stringResource(R.string.sp_check_updates)) }
+            ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.sp_check_updates), onClick = vm::checkUpdates, enabled = !state.busy, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Secondary)
         }
     }
     item { Text(stringResource(R.string.sp_recommendations), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold) }
@@ -256,7 +256,7 @@ private fun LazyListScope.overviewTab(state: ServicesPackagesUiState, inv: Inven
                 Text(stringResource(findingTitle(f.code), f.subject), color = levelColor(f.level), fontWeight = FontWeight.Bold)
                 Text(stringResource(findingHint(f.code)), style = MaterialTheme.typography.bodySmall)
                 f.suggested?.let { change ->
-                    TextButton(onClick = { vm.request(change) }, enabled = !state.busy) { Text(stringResource(R.string.sp_review_disable)) }
+                    ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.sp_review_disable), onClick = { vm.request(change) }, enabled = !state.busy, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text)
                 }
             }
         }
@@ -272,9 +272,10 @@ private fun LazyListScope.packagesTab(inv: Inventory, query: String, onQuery: (S
         return
     }
     item {
-        OutlinedTextField(
-            value = query, onValueChange = onQuery, singleLine = true, modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.sp_search_packages)) }
+        ps.mgtik.hotspot.ui.designsystem.MgtikSearchField(
+            query = query,
+            onQueryChange = onQuery,
+            placeholder = stringResource(R.string.sp_search_packages)
         )
     }
     item { Muted(stringResource(R.string.sp_packages_read_only)) }
@@ -329,11 +330,14 @@ private fun LazyListScope.servicesTab(inv: Inventory, busy: Boolean, vm: Service
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                     // خدمة التطبيق المفعّلة لا تعرض زر تعطيل
                     if (s.name != inv.link.serviceName || s.disabled) {
-                        OutlinedButton(onClick = { vm.request(ServiceChange(s.name, disabled = !s.disabled)) }, enabled = !busy) {
-                            Text(stringResource(if (s.disabled) R.string.sp_enable else R.string.sp_disable))
-                        }
+                        ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+                            stringResource(if (s.disabled) R.string.sp_enable else R.string.sp_disable),
+                            onClick = { vm.request(ServiceChange(s.name, disabled = !s.disabled)) },
+                            enabled = !busy,
+                            style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Secondary
+                        )
                     }
-                    if (s.name != inv.link.serviceName) TextButton(onClick = { onEdit(s) }, enabled = !busy) { Text(stringResource(R.string.sp_edit)) }
+                    if (s.name != inv.link.serviceName) ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.sp_edit), onClick = { onEdit(s) }, enabled = !busy, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text)
                 }
             }
         }
@@ -344,22 +348,23 @@ private fun LazyListScope.servicesTab(inv: Inventory, busy: Boolean, vm: Service
 private fun EditServiceDialog(s: RouterService, onDismiss: () -> Unit, onSubmit: (ServiceChange) -> Unit) {
     var port by remember(s) { mutableStateOf(s.port?.toString().orEmpty()) }
     var from by remember(s) { mutableStateOf(s.allowedFrom.joinToString(",")) }
-    AlertDialog(
+    ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(s.name) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                OutlinedTextField(port, { port = it.filter(Char::isDigit).take(5) }, label = { Text(stringResource(R.string.sp_port)) }, singleLine = true)
-                OutlinedTextField(from, { from = it }, label = { Text(stringResource(R.string.sp_allowed_from)) }, supportingText = { Text(stringResource(R.string.sp_allowed_hint)) })
+                ps.mgtik.hotspot.ui.designsystem.MgtikTextField(port, { port = it.filter(Char::isDigit).take(5) }, stringResource(R.string.sp_port))
+                ps.mgtik.hotspot.ui.designsystem.MgtikTextField(from, { from = it }, stringResource(R.string.sp_allowed_from), hint = stringResource(R.string.sp_allowed_hint))
             }
         },
         confirmButton = {
-            TextButton(
+            ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+                text = stringResource(R.string.sp_review),
                 enabled = port.toIntOrNull() != null,
                 onClick = { onSubmit(ServiceChange(s.name, port = port.toInt(), allowedFrom = InventoryParser.splitList(from))) }
-            ) { Text(stringResource(R.string.sp_review)) }
+            )
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.sp_cancel)) } }
+        dismissButton = { ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.sp_cancel), onClick = onDismiss, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text) }
     )
 }
 
@@ -367,11 +372,11 @@ private fun EditServiceDialog(s: RouterService, onDismiss: () -> Unit, onSubmit:
 private fun ChangeSheet(plan: ChangePlan, vm: ServicesPackagesViewModel) {
     if (!plan.allowed) {
         val reasons = plan.blocks.map { stringResource(blockText(it)) }.joinToString("\n")
-        AlertDialog(
+        ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(
             onDismissRequest = vm::dismissPending,
             title = { Text(stringResource(R.string.sp_blocked_title, plan.change.serviceName)) },
             text = { Text(reasons) },
-            confirmButton = { TextButton(onClick = vm::dismissPending) { Text(stringResource(R.string.sp_close)) } }
+            confirmButton = { ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.sp_close), onClick = vm::dismissPending, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text) }
         )
         return
     }
@@ -403,10 +408,10 @@ private fun ResultDialog(result: ChangeResult, onDismiss: () -> Unit) {
         is ChangeResult.Blocked -> result.plan.blocks.map { stringResource(blockText(it)) }.joinToString("\n")
         is ChangeResult.NeedsReconfirm -> return
     }
-    AlertDialog(
+    ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(
         onDismissRequest = onDismiss,
         text = { Text(text) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.sp_close)) } }
+        confirmButton = { ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.sp_close), onClick = onDismiss, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text) }
     )
 }
 
@@ -433,7 +438,7 @@ private fun LazyListScope.activityTab(events: List<OpsEvent>, onOpen: (OpsEvent)
 
 @Composable
 private fun EventDialog(e: OpsEvent, onDismiss: () -> Unit) {
-    AlertDialog(
+    ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(e.operation.removePrefix("svcpkg:")) },
         text = {
