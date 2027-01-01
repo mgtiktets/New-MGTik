@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -165,12 +167,12 @@ fun S30_ActiveUsersScreen(
                             color = if (state.isFullyLive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
                     }
                 },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
+                navigationIcon = { MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = onBack) },
                 actions = {
                     if (state.isRefreshing) {
                         MgtikSpinner(Modifier.padding(Dimens.SpaceMD).size(Dimens.IconSizeLarge), strokeWidth = Dimens.SpaceXXS)
                     } else {
-                        IconButton(onClick = onRefresh) { Icon(Icons.Default.Refresh, stringResource(R.string.active_users_refresh)) }
+                        MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.active_users_refresh), onClick = onRefresh)
                     }
                 }
             )
@@ -223,9 +225,7 @@ fun S30_ActiveUsersScreen(
                                     leadingIcon = { Icon(Icons.Default.Search, null) },
                                     trailingIcon = {
                                         if (query.isNotEmpty()) {
-                                            IconButton(onClick = { query = "" }) {
-                                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all))
-                                            }
+                                            MgtikIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { query = "" })
                                         }
                                     }
                                 )
