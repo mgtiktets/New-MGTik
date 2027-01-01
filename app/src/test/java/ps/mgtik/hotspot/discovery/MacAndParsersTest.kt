@@ -32,6 +32,7 @@ class MacAndParsersTest {
     @Test fun `arp parser ignores disabled and invalid and keeps incomplete without mac`() {
         assertNull(RecordParsers.arp(mapOf("address" to "192.168.88.5", "mac-address" to "08:10:76:A1:44:9C", "disabled" to "true")))
         assertNull(RecordParsers.arp(mapOf("address" to "192.168.88.5", "invalid" to "true")))
+        assertNull(RecordParsers.arp(mapOf("address" to "192.168.88.6", "mac-address" to "08:10:76:A1:44:9D", "dynamic" to "false")))
         val inc = RecordParsers.arp(mapOf("address" to "192.168.88.9", "interface" to "bridge", "complete" to "false"))!!
         assertNull(inc.mac); assertEquals(false, inc.active)
         val ok = RecordParsers.arp(mapOf("address" to "192.168.88.5", "mac-address" to "08:10:76:a1:44:9c", "interface" to "bridge", "complete" to "true", "dynamic" to "true"))!!
