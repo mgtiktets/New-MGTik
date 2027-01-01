@@ -736,16 +736,13 @@ private fun FormField(
     singleLine: Boolean = true,
     onChange: (String) -> Unit
 ) {
-    OutlinedTextField(
+    ps.mgtik.hotspot.ui.designsystem.MgtikTextField(
         value = value,
         onValueChange = onChange,
-        label = { Text(stringResource(labelRes)) },
-        isError = errorRes != null,
-        supportingText = { errorRes?.let { Text(stringResource(it)) } },
+        label = stringResource(labelRes),
+        error = errorRes?.let { stringResource(it) },
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-        singleLine = singleLine,
-        shape = RoundedCornerShape(Dimens.RadiusMD),
-        modifier = Modifier.fillMaxWidth()
+        singleLine = singleLine
     )
 }
 
@@ -770,14 +767,13 @@ private fun ChangePasswordDialog(
                 if (done) {
                     Text(stringResource(R.string.password_changed))
                 } else {
-                    OutlinedTextField(current, { current = it }, label = { Text(stringResource(R.string.password_current)) },
-                        singleLine = true, visualTransformation = hide, enabled = !state.isPasswordActionLoading, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(newPass, { newPass = it }, label = { Text(stringResource(R.string.password_new)) },
-                        singleLine = true, visualTransformation = hide, enabled = !state.isPasswordActionLoading, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(confirm, { confirm = it }, label = { Text(stringResource(R.string.password_confirm)) },
-                        singleLine = true, visualTransformation = hide, enabled = !state.isPasswordActionLoading, isError = mismatch,
-                        supportingText = { if (mismatch) Text(stringResource(R.string.password_mismatch)) },
-                        modifier = Modifier.fillMaxWidth())
+                    ps.mgtik.hotspot.ui.designsystem.MgtikTextField(current, { current = it }, stringResource(R.string.password_current),
+                        singleLine = true, visualTransformation = hide, enabled = !state.isPasswordActionLoading)
+                    ps.mgtik.hotspot.ui.designsystem.MgtikTextField(newPass, { newPass = it }, stringResource(R.string.password_new),
+                        singleLine = true, visualTransformation = hide, enabled = !state.isPasswordActionLoading)
+                    ps.mgtik.hotspot.ui.designsystem.MgtikTextField(confirm, { confirm = it }, stringResource(R.string.password_confirm),
+                        singleLine = true, visualTransformation = hide, enabled = !state.isPasswordActionLoading,
+                        error = if (mismatch) stringResource(R.string.password_mismatch) else null)
                     state.passwordErrorResId?.let {
                         Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
                     }
@@ -785,13 +781,16 @@ private fun ChangePasswordDialog(
             }
         },
         confirmButton = {
-            if (done) TextButton(onClick = onClose) { Text(stringResource(R.string.common_close)) }
-            else TextButton(onClick = { onSubmit(current, newPass) }, enabled = valid && !state.isPasswordActionLoading) {
-                Text(stringResource(R.string.action_save))
-            }
+            if (done) ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.common_close), onClick = onClose)
+            else ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+                text = stringResource(R.string.action_save),
+                onClick = { onSubmit(current, newPass) },
+                enabled = valid && !state.isPasswordActionLoading,
+                loading = state.isPasswordActionLoading
+            )
         },
         dismissButton = {
-            if (!done) TextButton(onClick = onClose, enabled = !state.isPasswordActionLoading) { Text(stringResource(R.string.common_cancel)) }
+            if (!done) ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.common_cancel), onClick = onClose, enabled = !state.isPasswordActionLoading, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text)
         }
     )
 }
