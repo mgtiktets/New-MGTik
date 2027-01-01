@@ -177,6 +177,12 @@ class ConnectionMonitorService : Service() {
     override fun onDestroy() {
         running = false
         routerState.setBackgroundMonitoring(false)
+        // عند توقف الخدمة في الخلفية لا تترك حلقة مراقبة يتيمة؛ إن كان التطبيق ظاهراً
+        // تتولى MgtikApplication استمرارها ضمن دورة حياة الواجهة.
+        if (!androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.currentState
+                .isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
+            deviceMonitor.stop()
+        }
         scope.cancel()
         super.onDestroy()
     }
