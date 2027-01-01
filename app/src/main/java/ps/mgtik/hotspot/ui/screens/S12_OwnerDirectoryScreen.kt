@@ -235,16 +235,11 @@ fun S12_OwnerDirectoryScreen(
                     else -> {
                     items(state.filteredOwners, key = { it.ownerId }, contentType = { "owner" }) { owner ->
                         val due = state.dueByOwner[owner.ownerId] ?: 0L
-                        Card(
-                            onClick = { onSelectOwner(owner) },
-                            shape = RoundedCornerShape(Dimens.RadiusLG),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ps.mgtik.hotspot.ui.designsystem.MgtikCard(
+                            onClick = { onSelectOwner(owner) }
                         ) {
                             Row(
-                                modifier = Modifier
-                                    .padding(Dimens.SpaceLG)
-                                    .fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMD),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
