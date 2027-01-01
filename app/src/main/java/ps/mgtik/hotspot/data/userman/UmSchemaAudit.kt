@@ -8,7 +8,7 @@ import ps.mgtik.hotspot.core.network.RouterApi
 /**
  * تدقيق مصادر بيانات User Manager على الراوتر الحقيقي (قراءة فقط، لا كتابة إطلاقاً) لاستخراج «الواقع» بدل الافتراض:
  *  1. `/console/inspect` يسرد الأوامر والقوائم الفرعية الموجودة فعلاً تحت tool/user-manager (وتحت user وsession وlog) على هذا الإصدار.
- *  2. لكل مسار مرشّح لارتباط المستخدم بالباقات (ثابت + ما اكتُشف باسم يحوي profile) نحاول print بمرشّح المستخدم ونسجّل الحقول والقيم.
+ *  2. لكل مسار ارتباط مستخدم/باقة يعلنه الراوتر فعلياً نحاول print؛ لا نخلط profile-limitation (ربط باقة بقيد) مع إسناد باقة لمستخدم.
  *  3. صف المستخدم نفسه وجلساته وسجلاته: أسماء الحقول الحقيقية وقيم الحالة/النوع المميّزة.
  * الناتج نص واحد يُنسخ ويُرسل؛ كلمات المرور تُحجب. لا يُحمّل التقرير أكثر من [MAX_ROWS] صفوف لكل مصدر.
  */
@@ -35,7 +35,7 @@ internal object UmSchemaAudit {
         // وسائط print للمستخدم (توضح المرشحات المدعومة)
         children(api, umPath + "user" + "print")?.let { line("[inspect user/print args] " + it.joinToString(", ")) }
 
-        // 2) مسارات مرشّحة لارتباط المستخدم بالباقات
+        // 2) مسارات ارتباط المستخدم بالباقات التي أعلنها الراوتر (إن وجدت)
         val base = userPath.substringBeforeLast('/')                              // /tool/user-manager
         val dynamic = (discovered[(umPath + "user").joinToString(",")].orEmpty().filter { it.contains("profile", true) }.map { "${userPath}/$it" } +
             discovered[umPath.joinToString(",")].orEmpty().filter { it.contains("profile", true) && it != "profile" && it != "profile-limitation" }.map { "$base/$it" })
