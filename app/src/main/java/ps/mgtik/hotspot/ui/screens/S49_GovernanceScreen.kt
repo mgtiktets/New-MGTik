@@ -169,8 +169,10 @@ private fun SnapshotList(state: GovernanceUiState, onClick: ((String) -> Unit)?,
     if (state.snapshots.isEmpty() && !state.busy) Text("لا توجد لقطات بعد. التقط أول لقطة.")
     LazyColumn(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items(state.snapshots, key = { it.id }) { s ->
-            Card(Modifier.fillMaxWidth().clickable(enabled = onClick != null) { onClick?.invoke(s.id) }) {
-                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            ps.mgtik.hotspot.ui.designsystem.MgtikCard(
+                onClick = if (onClick != null) ({ onClick.invoke(s.id) }) else null
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(DateFormat.getDateTimeInstance().format(Date(s.takenAtMs)))
                         Text(
@@ -211,8 +213,8 @@ private fun ChangeCard(change: ItemChange) {
         ChangeType.UNKNOWN -> "غير مؤكد"
     }
     val ltr = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+        Column {
             Text(label, style = MaterialTheme.typography.titleSmall)
             Text("${change.section.path}  ${change.key}", style = ltr)
             change.fields.forEach { Text("${it.field}: ${shown(it.before)} → ${shown(it.after)}", style = ltr) }
@@ -285,8 +287,8 @@ private fun HealthList(lines: List<HealthLine>) {
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items(lines) { line ->
             val level = when (line.level) { Level.CRIT -> "حرج"; Level.WARN -> "تحذير"; Level.OK -> "سليم"; Level.NEUTRAL -> "" }
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp)) {
+            ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+                Column {
                     Text(line.title, style = MaterialTheme.typography.titleSmall)
                     Text(line.value)
                     if (level.isNotEmpty()) Text(level, style = MaterialTheme.typography.labelMedium)
@@ -309,8 +311,8 @@ private fun FindingList(report: Inspection) {
             val severity = when (f.severity) { Severity.HIGH -> "عالية"; Severity.MEDIUM -> "متوسطة"; Severity.LOW -> "منخفضة" }
             val certainty = if (f.certainty == Certainty.CONFIRMED) "مؤكدة" else "للمراجعة"
             val ltr = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp)) {
+            ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+                Column {
                     Text("$severity · $certainty", style = MaterialTheme.typography.labelMedium)
                     Text(f.title, style = MaterialTheme.typography.titleSmall)
                     Text("${f.section.path}  ${f.key}", style = ltr)
