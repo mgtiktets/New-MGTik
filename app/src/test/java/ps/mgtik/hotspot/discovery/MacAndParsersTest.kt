@@ -50,13 +50,13 @@ class MacAndParsersTest {
 
     @Test fun `bridge host skips router own entries`() {
         assertNull(RecordParsers.bridgeHost(mapOf("mac-address" to "48:8F:5A:3C:11:20", "local" to "true", "on-interface" to "ether2")))
-        val h = RecordParsers.bridgeHost(mapOf("mac-address" to "08:10:76:A1:44:9C", "on-interface" to "ether3", "bridge" to "bridge", "local" to "false"))!!
+        val h = RecordParsers.bridgeHost(mapOf("mac-address" to "08:10:76:A1:44:9C", "on-interface" to "ether3", "bridge" to "bridge", "local" to "false", "dynamic" to "true", "age" to "00:00:10"))!!
         assertEquals("ether3", h.iface); assertEquals("bridge", h.bridge); assertNull(h.ip)
     }
 
     @Test fun `neighbor parser keeps announced identity and platform`() {
-        val n = RecordParsers.neighbor(mapOf("mac-address" to "C4:AD:34:0B:7E:51", "address" to "192.168.88.11", "identity" to "cap-lobby", "platform" to "MikroTik", "board" to "cAP lite", "interface" to "bridge"))!!
-        assertEquals("cap-lobby", n.hostname); assertEquals("cAP lite", n.extra["board"])
+        val n = RecordParsers.neighbor(mapOf("mac-address" to "C4:AD:34:0B:7E:51", "address" to "192.168.88.11", "identity" to "cap-lobby", "platform" to "MikroTik", "board" to "cAP lite", "interface" to "ether2", "interface-name" to "ether5", "discovered-by" to "lldp,mndp"))!!
+        assertEquals("cap-lobby", n.hostname); assertEquals("cAP lite", n.extra["board"]); assertEquals("ether2", n.extra["interface"]); assertEquals("lldp,mndp", n.extra["discovered-by"]); assertEquals("ether5", n.extra["interface-name"])
         assertNull(RecordParsers.neighbor(mapOf("identity" to "x")))
     }
 
