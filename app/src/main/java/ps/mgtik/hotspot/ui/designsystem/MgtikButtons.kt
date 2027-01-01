@@ -18,6 +18,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import ps.mgtik.hotspot.ui.theme.Dimens
 
 enum class MgtikButtonStyle { Primary, Secondary, Tonal, Text, Danger }
@@ -82,7 +84,7 @@ fun MgtikIconButton(
     }
     IconButton(
         onClick = onClick,
-        modifier = modifier.size(Dimens.MinTouchTarget),
+        modifier = modifier.size(Dimens.MinTouchTarget).semantics { selected = style == MgtikIconButtonStyle.Selected },
         enabled = enabled
     ) {
         Icon(
