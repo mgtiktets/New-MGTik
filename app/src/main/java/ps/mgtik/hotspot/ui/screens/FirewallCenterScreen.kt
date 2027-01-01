@@ -157,7 +157,7 @@ fun FirewallCenterScreen(onBack: () -> Unit, vm: FirewallViewModel = hiltViewMod
             else -> emptyList()
         }
         val input = remember(old) { mutableStateMapOf<String, String>().apply { keys.forEach { put(it, old[it].orEmpty()) } } }
-        ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(onDismissRequest = { editing = null },
+        ps.mgtik.hotspot.ui.designsystem.Mgtikps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(onDismissRequest = { editing = null },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(if (old[".id"] == null) "قاعدة جديدة: تُحذف بعد 5 دقائق ما لم تثبّتها."
@@ -180,7 +180,7 @@ fun FirewallCenterScreen(onBack: () -> Unit, vm: FirewallViewModel = hiltViewMod
             dismissButton = { TextButton({ editing = null }) { Text("إلغاء") } })
     }
     deleting?.let { r ->
-        AlertDialog(onDismissRequest = { deleting = null },
+        ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(onDismissRequest = { deleting = null },
             text = { Text("حذف: ${FirewallAnalyzer.explain(r)}؟ لا يمكن التراجع، وقد يقطع اتصالك.") },
             confirmButton = { TextButton({ deleting = null; r[".id"]?.let { vm.edit(table, it, null) } }) { Text("حذف") } },
             dismissButton = { TextButton({ deleting = null }) { Text("إلغاء") } })
@@ -188,7 +188,7 @@ fun FirewallCenterScreen(onBack: () -> Unit, vm: FirewallViewModel = hiltViewMod
 
     confirm?.let { r ->
         val off = r["disabled"] != "true"
-        AlertDialog(onDismissRequest = { confirm = null },
+        ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(onDismissRequest = { confirm = null },
             text = { Text("${if (off) "تعطيل" else "تفعيل"}: ${FirewallAnalyzer.explain(r)}؟ لا يوجد تراجع تلقائي، وقد يقطع اتصالك.") },
             confirmButton = { TextButton({ confirm = null; r[".id"]?.let { vm.toggle(table, it, off) } }) { Text("تنفيذ") } },
             dismissButton = { TextButton({ confirm = null }) { Text("إلغاء") } })
@@ -260,7 +260,7 @@ fun FirewallCenterScreen(onBack: () -> Unit, vm: FirewallViewModel = hiltViewMod
                 Text("${c["protocol"]} ${c["src-address"]} ← ${c["dst-address"]} ${c["tcp-state"].orEmpty()} ${c["timeout"].orEmpty()}")
             }
         } else if (tab > 0) items(d[parts[tab - 1].second].orEmpty()) { r ->
-            Card(Modifier.fillMaxWidth()) {
+            ps.mgtik.hotspot.ui.designsystem.MgtikCard(modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp)) {
                     if (r["chain"] != null) Text(FirewallAnalyzer.explain(r), style = MaterialTheme.typography.titleSmall)
                     if (r["comment"].orEmpty().startsWith("mgtik-fw")) Text("أنشأها MGTik", color = MaterialTheme.colorScheme.primary)
