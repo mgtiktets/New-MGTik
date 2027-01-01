@@ -15,6 +15,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
+import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
+import ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -86,14 +90,8 @@ fun DeviceProfileScreen(
 
         // إجراءات: رئيسيان + المزيد
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM), modifier = Modifier.fillMaxWidth()) {
-            Button(onClick = onRetryIdentify, enabled = !offline, modifier = Modifier.weight(1f)) {
-                Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
-                Text(stringResource(R.string.nd_act_retry), Modifier.padding(start = Dimens.SpaceSM))
-            }
-            OutlinedButton(onClick = onOpenAdmin, enabled = device.manageable && device.ip != null && !offline, modifier = Modifier.weight(1f)) {
-                Icon(Icons.Default.OpenInBrowser, null, Modifier.size(18.dp))
-                Text(stringResource(R.string.nd_act_open_admin), Modifier.padding(start = Dimens.SpaceSM))
-            }
+            MgtikButton(text = stringResource(R.string.nd_act_retry), icon = Icons.Default.Refresh, onClick = onRetryIdentify, enabled = !offline, modifier = Modifier.weight(1f))
+            MgtikButton(text = stringResource(R.string.nd_act_open_admin), icon = Icons.Default.OpenInBrowser, onClick = onOpenAdmin, enabled = device.manageable && device.ip != null && !offline, modifier = Modifier.weight(1f), style = MgtikButtonStyle.Secondary)
             Column {
                 IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.nd_more)) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -111,7 +109,7 @@ fun DeviceProfileScreen(
         // تحرير مضمّن
         AnimatedVisibility(edit != ProfileEdit.NONE) {
             SectionCard(stringResource(R.string.nd_edit_title), trailing = {
-                TextButton(onClick = {
+                MgtikButton(text = if (localSaving) "جارٍ الحفظ…" else stringResource(R.string.nd_done), style = MgtikButtonStyle.Text, onClick = {
                     localSaving = true
                     localSaveMessage = null
                     onSaveLocal(localName, localKind, note) { success, message ->
@@ -120,14 +118,14 @@ fun DeviceProfileScreen(
                         localSaveFailed = !success
                         if (success) edit = ProfileEdit.NONE
                     }
-                }, enabled = !localSaving) { Text(if (localSaving) "جارٍ الحفظ…" else stringResource(R.string.nd_done)) }
+                }, enabled = !localSaving)
             }) {
                 when (edit) {
-                    ProfileEdit.NAME -> OutlinedTextField(localName, { localName = it }, singleLine = true, label = { Text(stringResource(R.string.nd_edit_name_label)) }, supportingText = { Text(stringResource(R.string.nd_edit_local_only)) }, modifier = Modifier.fillMaxWidth())
+                    ProfileEdit.NAME -> MgtikTextField(localName, { localName = it }, stringResource(R.string.nd_edit_name_label), hint = stringResource(R.string.nd_edit_local_only))
                     ProfileEdit.TYPE -> Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                        Kind.entries.forEach { k -> FilterChip(selected = localKind == k, onClick = { localKind = k }, label = { Text(stringResource(k.label)) }) }
+                        Kind.entries.forEach { k -> MgtikFilterChip(selected = localKind == k, onClick = { localKind = k }, label = stringResource(k.label)) }
                     }
-                    ProfileEdit.NOTE -> OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.nd_act_note)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                    ProfileEdit.NOTE -> MgtikTextField(note, { note = it }, stringResource(R.string.nd_act_note), singleLine = false, minLines = 2)
                     ProfileEdit.NONE -> Unit
                 }
                 localSaveMessage?.let {
@@ -143,7 +141,7 @@ fun DeviceProfileScreen(
                 Text(listOfNotNull(stringResource(s.kind.label), s.vendor, s.model).joinToString(" · "), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(R.string.nd_suggest_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                    Button(onClick = {
+                    MgtikButton(text = if (suggestionSaving) "جارٍ الحفظ…" else stringResource(R.string.nd_confirm), onClick = {
                         suggestionSaving = true
                         suggestionMessage = null
                         onConfirmSuggestion(s, localName, note) { success, message ->
@@ -154,10 +152,8 @@ fun DeviceProfileScreen(
                                 localKind = s.kind
                             }
                         }
-                    }, enabled = !suggestionSaving) {
-                        Text(if (suggestionSaving) "جارٍ الحفظ…" else stringResource(R.string.nd_confirm))
-                    }
-                    OutlinedButton(onClick = { suggestionDecision = false }, enabled = !suggestionSaving) { Text(stringResource(R.string.nd_reject)) }
+                    }, enabled = !suggestionSaving)
+                    MgtikButton(text = stringResource(R.string.nd_reject), onClick = { suggestionDecision = false }, enabled = !suggestionSaving, style = MgtikButtonStyle.Text)
                     suggestionMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = if (suggestionDecision == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error) }
                 }
             }
