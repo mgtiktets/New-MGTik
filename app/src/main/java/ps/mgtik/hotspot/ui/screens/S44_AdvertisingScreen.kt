@@ -216,8 +216,8 @@ private fun AdList(state: AdvertisingViewModel.UiState, vm: AdvertisingViewModel
         }
         if (state.unknownIds.isNotEmpty()) {
             item {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
-                    Column(Modifier.padding(Dimens.SpaceMD), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+                ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                         Text(stringResource(R.string.ads_unknown_banner, state.unknownIds.size), style = MaterialTheme.typography.bodyMedium)
                         state.unknownIds.forEach { id ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -251,8 +251,8 @@ private fun AdCard(ad: StoredAd, detection: AdDetection?, busy: Boolean, vm: Adv
     val installed = r.installedAt != null
     val title = r.name.ifBlank { stringResource(kindRes(r.spec.kind)) }
     val copyName = stringResource(R.string.ads_copy_name, title)
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(Dimens.SpaceMD), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
