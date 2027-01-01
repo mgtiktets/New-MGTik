@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -192,12 +194,12 @@ fun S31_UserWorkspaceScreen(
                         )
                     }
                 },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
+                navigationIcon = { MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = onBack) },
                 actions = {
                     if (ws.accountLoading || live.isRefreshing) {
                         MgtikSpinner(Modifier.padding(Dimens.SpaceMD).size(Dimens.IconSizeLarge), strokeWidth = Dimens.SpaceXXS)
                     } else {
-                        IconButton(onClick = onRefresh) { Icon(Icons.Default.Refresh, stringResource(R.string.ws_act_refresh)) }
+                        MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.ws_act_refresh), onClick = onRefresh)
                     }
                 }
             )
