@@ -558,29 +558,28 @@ private fun OperationalEditDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
                 // السرعة
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                    OutlinedTextField(
-                        value = download, onValueChange = { download = it }, singleLine = true, enabled = !busy,
-                        label = { Text(stringResource(R.string.profile_detail_download)) }, placeholder = { Text("5M") },
-                        isError = state.detailErrors.containsKey(ProfileDetailRules.Field.SPEED),
-                        shape = RoundedCornerShape(Dimens.RadiusMD), modifier = Modifier.weight(1f)
+                    MgtikTextField(
+                        value = download, onValueChange = { download = it },
+                        label = stringResource(R.string.profile_detail_download), hint = "5M",
+                        error = errorText(state, ProfileDetailRules.Field.SPEED),
+                        enabled = !busy, modifier = Modifier.weight(1f)
                     )
-                    OutlinedTextField(
-                        value = upload, onValueChange = { upload = it }, singleLine = true, enabled = !busy,
-                        label = { Text(stringResource(R.string.profile_detail_upload)) }, placeholder = { Text("2M") },
-                        isError = state.detailErrors.containsKey(ProfileDetailRules.Field.SPEED),
-                        shape = RoundedCornerShape(Dimens.RadiusMD), modifier = Modifier.weight(1f)
+                    MgtikTextField(
+                        value = upload, onValueChange = { upload = it },
+                        label = stringResource(R.string.profile_detail_upload), hint = "2M",
+                        error = errorText(state, ProfileDetailRules.Field.SPEED),
+                        enabled = !busy, modifier = Modifier.weight(1f)
                     )
                 }
                 errorText(state, ProfileDetailRules.Field.SPEED)?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 HorizontalDivider()
                 // عدد الجلسات
-                OutlinedTextField(
-                    value = shared, onValueChange = { shared = it.filter(Char::isDigit) }, singleLine = true, enabled = !busy && !sharedUnl,
-                    label = { Text(stringResource(R.string.profile_detail_shared_users)) },
+                MgtikTextField(
+                    value = shared, onValueChange = { shared = it.filter(Char::isDigit) },
+                    label = stringResource(R.string.profile_detail_shared_users),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    isError = state.detailErrors.containsKey(ProfileDetailRules.Field.SHARED_USERS),
-                    supportingText = errorText(state, ProfileDetailRules.Field.SHARED_USERS)?.let { { Text(it) } },
-                    shape = RoundedCornerShape(Dimens.RadiusMD), modifier = Modifier.fillMaxWidth()
+                    error = errorText(state, ProfileDetailRules.Field.SHARED_USERS),
+                    enabled = !busy && !sharedUnl
                 )
                 MgtikFilterChip(
                     selected = sharedUnl, onClick = { sharedUnl = !sharedUnl }, enabled = !busy,
@@ -591,14 +590,12 @@ private fun OperationalEditDialog(
                 if (uptime == null) {
                     Text(stringResource(R.string.profile_detail_value_kept_fmt, formatLimitDuration(profile.limitUptimeSeconds)), style = MaterialTheme.typography.bodySmall)
                 } else {
-                    OutlinedTextField(
-                        value = uptime.orEmpty(), onValueChange = { uptime = it.filter(Char::isDigit) }, singleLine = true, enabled = !busy,
-                        label = { Text(stringResource(R.string.ud_limit_uptime)) },
-                        placeholder = { Text(stringResource(R.string.limit_unlimited)) },
+                    MgtikTextField(
+                        value = uptime.orEmpty(), onValueChange = { uptime = it.filter(Char::isDigit) },
+                        label = stringResource(R.string.ud_limit_uptime),
+                        hint = stringResource(R.string.limit_unlimited),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        isError = state.detailErrors.containsKey(ProfileDetailRules.Field.UPTIME),
-                        supportingText = errorText(state, ProfileDetailRules.Field.UPTIME)?.let { { Text(it) } },
-                        shape = RoundedCornerShape(Dimens.RadiusMD), modifier = Modifier.fillMaxWidth()
+                        error = errorText(state, ProfileDetailRules.Field.UPTIME), enabled = !busy
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                         UptimeUnit.entries.forEach { u ->
@@ -618,15 +615,12 @@ private fun OperationalEditDialog(
                 if (transfer == null) {
                     Text(stringResource(R.string.profile_detail_value_kept_fmt, formatLimitBytes(profile.limitTransferBytes)), style = MaterialTheme.typography.bodySmall)
                 } else {
-                    OutlinedTextField(
-                        value = transfer.orEmpty(), onValueChange = { transfer = it.filter { ch -> ch.isDigit() || ch == '.' } }, singleLine = true,
-                        enabled = !busy,
-                        label = { Text(stringResource(R.string.ud_limit_transfer)) },
-                        placeholder = { Text(stringResource(R.string.limit_unlimited)) },
+                    MgtikTextField(
+                        value = transfer.orEmpty(), onValueChange = { transfer = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                        label = stringResource(R.string.ud_limit_transfer),
+                        hint = stringResource(R.string.limit_unlimited),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        isError = state.detailErrors.containsKey(ProfileDetailRules.Field.TRANSFER),
-                        supportingText = errorText(state, ProfileDetailRules.Field.TRANSFER)?.let { { Text(it) } },
-                        shape = RoundedCornerShape(Dimens.RadiusMD), modifier = Modifier.fillMaxWidth()
+                        error = errorText(state, ProfileDetailRules.Field.TRANSFER), enabled = !busy
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                         TransferUnit.entries.forEach { u ->
@@ -639,14 +633,12 @@ private fun OperationalEditDialog(
                 }
                 HorizontalDivider()
                 // الصلاحية وسياسة بدايتها
-                OutlinedTextField(
-                    value = validityText, onValueChange = { if (it.all(Char::isDigit)) validityText = it.take(5) }, singleLine = true,
+                MgtikTextField(
+                    value = validityText, onValueChange = { if (it.all(Char::isDigit)) validityText = it.take(5) },
                     enabled = !busy && !validityUnl,
-                    label = { Text(stringResource(R.string.profile_validity_label)) },
+                    label = stringResource(R.string.profile_validity_label),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    isError = state.detailErrors.containsKey(ProfileDetailRules.Field.VALIDITY),
-                    supportingText = errorText(state, ProfileDetailRules.Field.VALIDITY)?.let { { Text(it) } },
-                    shape = RoundedCornerShape(Dimens.RadiusMD), modifier = Modifier.fillMaxWidth()
+                    error = errorText(state, ProfileDetailRules.Field.VALIDITY)
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
                     ValidityUnit.entries.forEach { u ->
