@@ -406,10 +406,10 @@ private fun ConflictRow(c: SubscriptionSync.Conflict, busy: Boolean, vm: Broadba
         if (c.kind != SubscriptionSync.Kind.BROKEN_TAG) MgtikButton(text = "اعتمد الراوتر", style = MgtikButtonStyle.Secondary, enabled = !busy, onClick = {
             confirm = "اعتماد ما على الراوتر للحساب ${c.name}؟ يُستبدل تاريخ التطبيق ${date(c.appEnd)} بـ ${date(c.routerEnd)}." to Op.Resolve(c.name, false)
         })
-        OutlinedButton(enabled = !busy, onClick = {
+        MgtikButton(text = "اعتمد التطبيق", style = MgtikButtonStyle.Secondary, enabled = !busy, onClick = {
             val off = if (c.appEnd != null && c.appEnd <= today()) " التاريخ منتهٍ فسيُعطَّل الحساب." else ""
             confirm = "كتابة تاريخ التطبيق ${date(c.appEnd)} للحساب ${c.name} على الراوتر؟$off" to Op.Resolve(c.name, true)
-        }) { Text("اعتمد التطبيق") }
+        })
     }
     confirm?.let { (text, op) -> Confirm(text, { vm.run(op) }) { confirm = null } }
 }
@@ -774,11 +774,10 @@ private fun Detail(data: BroadbandData, name: String, state: BroadbandState, vm:
                     BbField("النهاية YYYY-MM-DD", end) { end = it }
                     val s = runCatching { LocalDate.parse(start).toEpochDay() }.getOrNull()
                     val e = runCatching { LocalDate.parse(end).toEpochDay() }.getOrNull()
-                    OutlinedButton(enabled = !state.busy && s != null && e != null && e > s,
-                        onClick = {
-                            val past = if (e!! <= today()) "\nالتاريخ منتهٍ: سيُعطَّل الحساب ويُفصل الآن." else ""
-                            confirm = "ضبط المدة حتى $end؟$past" to Op.Dates(name, s!!, e)
-                        }) { Text("حفظ التاريخين") }
+                    MgtikButton(text = "حفظ التاريخين", style = MgtikButtonStyle.Secondary, enabled = !state.busy && s != null && e != null && e > s, onClick = {
+                        val past = if (e!! <= today()) "\nالتاريخ منتهٍ: سيُعطَّل الحساب ويُفصل الآن." else ""
+                        confirm = "ضبط المدة حتى $end؟$past" to Op.Dates(name, s!!, e)
+                    })
                 }
                 if (manual) item {
                     Pick(if (local) "تغيير الباقة (ترقية/تخفيض)" else "تفعيل باقة UM",
