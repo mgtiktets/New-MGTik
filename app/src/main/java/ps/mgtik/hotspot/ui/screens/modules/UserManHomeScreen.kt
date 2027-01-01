@@ -32,15 +32,9 @@ fun UserManHomeScreen(onOpen: (String) -> Unit, viewModel: UserManHomeViewModel 
         banner = {
             CenterBanner(stringResource(state.messageRes())) {
                 Row {
-                    MgtikButton(text = stringResource(R.string.um_rediscover), onClick = viewModel::rediscover, enabled = state != UmAvailability.DISCOVERING, style = MgtikButtonStyle.Secondary)
-                        Text(stringResource(R.string.module_um_rediscover))
-                    }
-                    MgtikButton(text = stringResource(R.string.common_refresh), onClick = viewModel::refreshCounts, enabled = !loading, style = MgtikButtonStyle.Text)
-                        Text(stringResource(R.string.net_refresh))
-                    }
-                    MgtikButton(text = stringResource(R.string.drawer_item_um_setup), onClick = { onOpen(Screen.UserManSetup.route) }, style = MgtikButtonStyle.Secondary)
-                        Text(stringResource(R.string.module_um_setup))
-                    }
+                    MgtikButton(text = stringResource(R.string.module_um_rediscover), onClick = viewModel::rediscover, enabled = state != UmAvailability.DISCOVERING, style = MgtikButtonStyle.Secondary)
+                    MgtikButton(text = stringResource(R.string.net_refresh), onClick = viewModel::refreshCounts, enabled = !loading, style = MgtikButtonStyle.Text)
+                    MgtikButton(text = stringResource(R.string.module_um_setup), onClick = { onOpen(Screen.UserManSetup.route) }, style = MgtikButtonStyle.Secondary)
                 }
             }
         },
