@@ -25,6 +25,8 @@ import ps.mgtik.hotspot.domain.firewall.FirewallAnalyzer
 import ps.mgtik.hotspot.domain.firewall.FirewallTemplates
 import ps.mgtik.hotspot.core.result.AppResult
 import ps.mgtik.hotspot.domain.repository.IRouterStateManager
+import MgtikAlertDialog
+import MgtikTextField
 import javax.inject.Inject
 
 @HiltViewModel
@@ -157,7 +159,7 @@ fun FirewallCenterScreen(onBack: () -> Unit, vm: FirewallViewModel = hiltViewMod
             else -> emptyList()
         }
         val input = remember(old) { mutableStateMapOf<String, String>().apply { keys.forEach { put(it, old[it].orEmpty()) } } }
-        ps.mgtik.hotspot.ui.designsystem.Mgtikps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(onDismissRequest = { editing = null },
+        MgtikAlertDialog(onDismissRequest = { editing = null },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(if (old[".id"] == null) "قاعدة جديدة: تُحذف بعد 5 دقائق ما لم تثبّتها."
