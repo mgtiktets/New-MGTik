@@ -880,8 +880,6 @@ private fun Profiles(data: BroadbandData, busy: Boolean, vm: BroadbandViewModel,
                 data.book.planDays[n]?.let { "$it يوماً" }, count,
                 listOf("IP Pool" to p["remote-address"].orEmpty()), edit = { editing = p }) {
                 if (n !in B.PROTECTED_PROFILES) MgtikButton(text = "حذف", style = MgtikButtonStyle.Danger, enabled = !busy, onClick = { delete = n })
-                    Text("حذف", color = MaterialTheme.colorScheme.error)
-                }
             }
         }
         item {
