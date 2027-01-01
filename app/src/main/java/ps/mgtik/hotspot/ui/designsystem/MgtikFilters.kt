@@ -150,7 +150,6 @@ fun MgtikFilterSheet(
                 Text(
                     stringResource(R.string.ds_filter_title),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
                 MgtikButton(
