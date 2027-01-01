@@ -109,7 +109,8 @@ class UsersViewModel @Inject constructor(
     private val createNormalUserUseCase: CreateNormalUserUseCase,
     private val createManagedSubscriberUseCase: CreateManagedSubscriberUseCase,
     private val userMan: ps.mgtik.hotspot.data.userman.UserManSource,
-    private val getRouterConfig: ps.mgtik.hotspot.domain.usecase.GetRouterConfigUseCase
+    private val getRouterConfig: ps.mgtik.hotspot.domain.usecase.GetRouterConfigUseCase,
+    private val routerState: ps.mgtik.hotspot.domain.repository.IRouterStateManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(UsersUiState())
@@ -132,6 +133,14 @@ class UsersViewModel @Inject constructor(
         observePendingOperations()
         observeMissingUsers()
         observeUsageTriggers()
+        // بعد عودة الاتصال أو استئناف التطبيق، أعد قراءة مؤشرات User Manager التي ربما فشلت أثناء الانقطاع.
+        routerState.events
+            .onEach { event ->
+                if (event is ps.mgtik.hotspot.domain.model.RouterStateEvent.Reconnected ||
+                    event is ps.mgtik.hotspot.domain.model.RouterStateEvent.ConnectionResumed
+                ) refreshUsage(force = true)
+            }
+            .launchIn(viewModelScope)
     }
 
     /** تحديث المؤشرات عند تغيّر بيانات المستخدمين (مُدارون أو Null)؛ debounce يجمع دفعات اللقطات المتتالية في قراءة واحدة. */
