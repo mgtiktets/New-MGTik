@@ -97,9 +97,7 @@ class DeviceMonitorService @Inject constructor(
             if (monitored.isEmpty()) return if (settings.current.discoveryEveryMin > 0) intervalMs.coerceAtLeast(IDLE_INTERVAL_MS) else IDLE_INTERVAL_MS
 
             val col = (source.collect(config, setOf(SourceKind.ARP, SourceKind.BRIDGE_HOST, SourceKind.NEIGHBOR), force = false, priority = ReadPriority.BACKGROUND) as? AppResult.Success)?.data
-            // عيّنة صالحة فقط إن نجح مصدرا الحضور الأساسيان (ARP + Bridge Host)؛ وإلا فالغياب غير موثوق
-            val valid = col != null && col.outcomes[SourceKind.ARP]?.ok == true && col.outcomes[SourceKind.BRIDGE_HOST]?.ok == true
-            if (!valid) { gapPending = true; return intervalMs }
+            if (col == null) { gapPending = true; return intervalMs }
             val afterGap = gapPending; gapPending = false
 
             val presentMacs = HashMap<String, String?>() // MAC → IP
@@ -112,6 +110,15 @@ class DeviceMonitorService @Inject constructor(
             val states = registry.presenceOf(routerId).associateBy { it.deviceKey }
             val out = ArrayList<NetPresenceEntity>()
             for (r in monitored) {
+                val device = devices.device(r.deviceKey)
+                val seenSources = device?.sources?.split(",")?.toSet().orEmpty()
+                val coreSources = setOf(SourceKind.ARP, SourceKind.BRIDGE_HOST).filter { it.name in seenSources }
+                val requiredSources = if (coreSources.isNotEmpty()) coreSources else listOf(SourceKind.NEIGHBOR).filter { it.name in seenSources }
+                // A failed source is never treated as evidence that the device disappeared.
+                if (requiredSources.isEmpty() || requiredSources.any { col.outcomes[it]?.ok != true }) {
+                    gapPending = true
+                    continue
+                }
                 val mac = r.deviceKey.substringAfter('|')
                 val prev = states[r.deviceKey]?.toRecord(r.deviceKey)
                 val ports = r.mgmtPorts.split(",").mapNotNull { it.toIntOrNull() }
