@@ -41,7 +41,11 @@ class CloudTemplateDataSource @Inject constructor(
         
         if (!versionDoc.exists()) throw Exception("إصدار القالب $version غير موجود سحابياً")
         
-        val rawAssets = versionDoc.get("assets") as? List<Map<String, Any>> ?: emptyList()
+        val rawAssets = (versionDoc.get("assets") as? List<*>)?.mapNotNull { raw ->
+            val map = raw as? Map<*, *> ?: return@mapNotNull null
+            if (map.keys.any { it !is String }) return@mapNotNull null
+            map.entries.associate { (key, value) -> key as String to value }
+        }.orEmpty()
         val assetsList = rawAssets.map {
             AssetRef(
                 assetId = it["assetId"] as? String ?: "",
@@ -51,7 +55,11 @@ class CloudTemplateDataSource @Inject constructor(
             )
         }
 
-        val rawFonts = versionDoc.get("fonts") as? List<Map<String, Any>> ?: emptyList()
+        val rawFonts = (versionDoc.get("fonts") as? List<*>)?.mapNotNull { raw ->
+            val map = raw as? Map<*, *> ?: return@mapNotNull null
+            if (map.keys.any { it !is String }) return@mapNotNull null
+            map.entries.associate { (key, value) -> key as String to value }
+        }.orEmpty()
         val fontsList = rawFonts.map {
             FontDecl(
                 family = it["family"] as? String ?: "Cairo",
