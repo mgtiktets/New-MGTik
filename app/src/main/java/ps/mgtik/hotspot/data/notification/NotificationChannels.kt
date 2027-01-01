@@ -1,13 +1,17 @@
 package ps.mgtik.hotspot.data.notification
 
+import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Context
+import android.os.Build
 import androidx.core.app.NotificationCompat
 import ps.mgtik.hotspot.R
 import ps.mgtik.hotspot.domain.model.NotificationLevel
 
 /**
- * NotificationChannels - قنوات Android حسب مستوى الإشعار (§4.5). القناة القديمة mgtik_alerts تبقى للتوافق (إشعارات الدعم/بلا مستوى).
- * قناة الاتصال mgtik_connection مستقلة ولا تُنشأ هنا. [of] دالة نقية قابلة للاختبار.
+ * قنوات إشعارات التطبيق المركزية حسب المستوى.
+ * تبقى المعرفات القديمة كما هي حتى لا نفقد إعدادات القنوات التي اختارها المستخدم في Android.
+ * قناة خدمة الاتصال الدائمة مستقلة لأنها إشعار Foreground Service مستمر.
  */
 object NotificationChannels {
     const val ID_LEGACY = "mgtik_alerts"
@@ -30,5 +34,21 @@ object NotificationChannels {
         NotificationLevel.ERROR -> errors
         NotificationLevel.WARNING -> warnings
         NotificationLevel.INFO, NotificationLevel.SUCCESS -> info
+    }
+
+    /**
+     * تهيئة جميع قنوات إشعارات التطبيق عند بدء العملية، لا عند وصول أول إشعار فقط.
+     * لا نعيد إنشاء القناة الموجودة ولا نغيّر أهميتها؛ قرار المستخدم في إعدادات Android هو المرجع.
+     */
+    fun ensureAll(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        listOf(legacy, critical, errors, warnings, info).forEach { spec ->
+            if (manager.getNotificationChannel(spec.id) == null) {
+                manager.createNotificationChannel(
+                    NotificationChannel(spec.id, context.getString(spec.nameRes), spec.importance)
+                )
+            }
+        }
     }
 }
