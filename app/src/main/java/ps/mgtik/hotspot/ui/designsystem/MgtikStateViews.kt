@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.CircularProgressIndicator
@@ -139,6 +140,37 @@ fun MgtikOfflineBanner(modifier: Modifier = Modifier) {
                 Text(stringResource(R.string.ds_offline_title), style = MaterialTheme.typography.labelLarge)
                 Text(stringResource(R.string.ds_offline_body), style = MaterialTheme.typography.labelSmall)
             }
+        }
+    }
+}
+
+
+/** حالة نجاح موحّدة للعمليات المكتملة، مع رسالة وإجراء اختياري. */
+@Composable
+fun MgtikSuccessState(
+    title: String,
+    modifier: Modifier = Modifier,
+    message: String? = null,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null
+) {
+    Column(
+        modifier = modifier.padding(Dimens.Space3XL),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)
+    ) {
+        Icon(
+            Icons.Default.CheckCircle,
+            contentDescription = null,
+            modifier = Modifier.size(48.dp),
+            tint = ps.mgtik.hotspot.ui.theme.MgtikTheme.extendedColors.success
+        )
+        Text(title, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+        if (message != null) {
+            Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        }
+        if (actionLabel != null && onAction != null) {
+            MgtikButton(actionLabel, onAction, style = MgtikButtonStyle.Primary)
         }
     }
 }
