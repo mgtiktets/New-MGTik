@@ -105,7 +105,7 @@ class DeviceMonitorService @Inject constructor(
             val presentMacs = HashMap<String, String?>() // MAC → IP
             for (rec in col!!.records) {
                 val mac = rec.mac ?: continue
-                if (rec.source == SourceKind.ARP && rec.active == false) continue // ARP غير مكتمل ≠ حضور
+                if (rec.source == SourceKind.ARP && (rec.active == false || rec.extra["dynamic"] == "false")) continue // incomplete or static ARP is not live presence
                 if (rec.source == SourceKind.BRIDGE_HOST && rec.extra["dynamic"] == "false") continue // static FDB entry is not live presence
                 if (presentMacs[mac] == null) presentMacs[mac] = rec.ip else if (rec.ip != null && rec.source == SourceKind.ARP) presentMacs[mac] = rec.ip
             }
