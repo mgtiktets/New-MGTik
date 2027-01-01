@@ -45,6 +45,7 @@ import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
 import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
 import ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip
 import ps.mgtik.hotspot.ui.designsystem.MgtikSearchField
+import ps.mgtik.hotspot.ui.components.indicators.MgtikProgressIndicator
 import java.time.LocalDate
 
 private enum class Section { SUBSCRIBERS, SESSIONS, RENEWALS, PROFILES, STATS, ARCHIVE, LOG;
@@ -193,7 +194,7 @@ fun BroadbandScreen(
     val name = detail
 
     BbScreen(back, state.busy, refresh) {
-        if (state.busy) ps.mgtik.hotspot.ui.designsystem.MgtikProgressIndicator.Linear(Modifier.fillMaxWidth())
+        if (state.busy) MgtikProgressIndicator.Linear(Modifier.fillMaxWidth())
         state.message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
         if (section == null && !adding && name == null) {
             Home(data, state, viewModel, add = { adding = true }, go = { selected = it.name }, list = ::openList)
