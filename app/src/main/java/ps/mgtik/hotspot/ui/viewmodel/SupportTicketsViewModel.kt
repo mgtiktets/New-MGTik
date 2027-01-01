@@ -102,10 +102,16 @@ class SupportTicketsViewModel @Inject constructor(
         countsJob?.cancel()
         countsJob = viewModelScope.launch {
             delay(600)
-            when (val result = repository.counts()) {
-                is AppResult.Success -> _uiState.update { it.copy(counts = result.data, countsLoaded = true, countsFailed = false) }
-                is AppResult.Error -> _uiState.update { it.copy(countsFailed = true) }
-                AppResult.Loading -> Unit
+            try {
+                when (val result = repository.counts()) {
+                    is AppResult.Success -> _uiState.update { it.copy(counts = result.data, countsLoaded = true, countsFailed = false) }
+                    is AppResult.Error -> _uiState.update { it.copy(countsFailed = true) }
+                    AppResult.Loading -> Unit
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _uiState.update { it.copy(countsFailed = true) }
             }
         }
     }
