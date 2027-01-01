@@ -338,7 +338,7 @@ fun RoutingCenterScreen(onBack: () -> Unit, vm: RoutingViewModel = hiltViewModel
                             enabled = !vm.busy && (
                                 step == 1 ||
                                     (step == 2 && plan.isSuccess) ||
-                                    (step == 3 && plan.isSuccess && schedulerKnown && pending == null && snapshot != null)
+                                    (step == 3 && plan.isSuccess && schedulerKnown && pending == null)
                                 )
                         ) {
                             Text(if (step < 3) "التالي" else "تطبيق مع حماية التراجع")
