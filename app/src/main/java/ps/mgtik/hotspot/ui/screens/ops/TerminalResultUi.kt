@@ -284,7 +284,7 @@ internal fun BatchReviewSheet(
 internal fun BatchProgressBar(done: Int, total: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(stringResource(R.string.ops_term_batch_progress_fmt, done, total), style = MaterialTheme.typography.labelMedium)
-        LinearProgressIndicator(progress = if (total == 0) 0f else done.toFloat() / total, modifier = Modifier.fillMaxWidth())
+        LinearProgressIndicator(progress = { if (total == 0) 0f else done.toFloat() / total }, modifier = Modifier.fillMaxWidth())
     }
 }
 
