@@ -34,11 +34,12 @@ import ps.mgtik.hotspot.ui.viewmodel.UserCreateViewModel
 
 @Composable
 private fun Input(label: String, value: String, error: String? = null, number: Boolean = false, onChange: (String) -> Unit) {
-    OutlinedTextField(
-        value = value, onValueChange = onChange, label = { Text(label) }, singleLine = true, isError = error != null,
-        supportingText = error?.let { { Text(it) } },
-        keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
-        modifier = Modifier.fillMaxWidth()
+    MgtikTextField(
+        value = value,
+        onValueChange = onChange,
+        label = label,
+        error = error,
+        keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default
     )
 }
 
@@ -46,7 +47,7 @@ private fun Input(label: String, value: String, error: String? = null, number: B
 @Composable
 private fun <T> Choices(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-        options.forEach { (k, t) -> FilterChip(selected = k == selected, onClick = { onSelect(k) }, label = { Text(t) }) }
+        options.forEach { (k, t) -> MgtikFilterChip(selected = k == selected, onClick = { onSelect(k) }, label = t) }
     }
 }
 
@@ -161,7 +162,7 @@ internal fun UserCreateSheet(
                         else -> Text(stringResource(R.string.ucf_confirm))
                     }
                 }
-                TextButton(onClick = { review = false }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.common_back)) }
+                MgtikButton(stringResource(R.string.common_back), { review = false }, enabled = !busy, modifier = Modifier.fillMaxWidth(), style = MgtikButtonStyle.Text)
                 return@Column
             }
 
@@ -242,7 +243,7 @@ internal fun UserCreateSheet(
             Input(stringResource(R.string.ucf_limit_total), o.limitBytesTotal, err(Field.LIMIT_BYTES) ?: planErr(HotspotGenerationPlanner.Field.LIMIT_BYTES)) { o = o.copy(limitBytesTotal = it) }
             Input(stringResource(R.string.hotspot_field_comment), o.comment, planErr(HotspotGenerationPlanner.Field.COMMENT)) { o = o.copy(comment = it) }
 
-            TextButton(onClick = { advanced = !advanced }) { Text(stringResource(R.string.ucf_advanced)) }
+            MgtikButton(stringResource(R.string.ucf_advanced), { advanced = !advanced }, style = MgtikButtonStyle.Text)
             // خطأ في حقل متقدم يفتح القسم كي لا يبقى الزر معطلاً بلا سبب ظاهر
             if (advanced || listOf(Field.LIMIT_IN, Field.LIMIT_OUT, Field.MAC, Field.IP).any { it in errors }) {
                 Input(stringResource(R.string.hotspot_field_server), o.server) { o = o.copy(server = it) }
@@ -263,20 +264,22 @@ internal fun UserCreateSheet(
                 }
                 activeFavorite?.let { id ->
                     OutlinedButton(onClick = { vm.setDefault(id) }) { Text(stringResource(R.string.ucf_set_default)) }
-                    TextButton(onClick = { activeFavorite = null; favoriteName = "" }) { Text(stringResource(R.string.ucf_new_favorite)) }
+                    MgtikButton(stringResource(R.string.ucf_new_favorite), { activeFavorite = null; favoriteName = "" }, style = MgtikButtonStyle.Text)
                     TextButton(onClick = { vm.delete(id); activeFavorite = null; favoriteName = "" }) {
                         Text(stringResource(R.string.ucf_delete_favorite), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
 
-            Button(
-                enabled = valid && !busy, modifier = Modifier.fillMaxWidth(),
+            MgtikButton(
+                text = stringResource(R.string.ucf_review),
                 onClick = {
                     if (!group && o.passwordMode == PasswordMode.RANDOM && password.isBlank()) password = UserCreateRules.generatePassword(o).orEmpty()
                     review = true
-                }
-            ) { Text(stringResource(R.string.ucf_review)) }
+                },
+                enabled = valid && !busy,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
