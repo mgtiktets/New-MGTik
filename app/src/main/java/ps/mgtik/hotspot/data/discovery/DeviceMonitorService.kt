@@ -136,8 +136,10 @@ class DeviceMonitorService @Inject constructor(
     private suspend fun maybeScheduledDiscovery(routerId: String, now: Long) {
         val every = settings.current.discoveryEveryMin
         if (every <= 0) return
-        val last = devices.runsOf(routerId, 1).firstOrNull { it.status != "FAILED" }?.startedAt ?: 0L
-        if (now - last < every * 60_000L) return
+        // حدّ التكرار يُطبَّق على آخر محاولة، لا آخر نجاح فقط؛ وإلا فإن الفشل
+        // المتكرر يعيد تشغيل الاكتشاف كل نبضة مراقبة (قد تكون كل 30–60 ثانية).
+        val lastAttempt = devices.runsOf(routerId, 1).firstOrNull()?.startedAt ?: 0L
+        if (now - lastAttempt < every * 60_000L) return
         try { discovery.run(DiscoveryOptions()) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { /* يُعاد عند الموعد التالي */ }
     }
 
