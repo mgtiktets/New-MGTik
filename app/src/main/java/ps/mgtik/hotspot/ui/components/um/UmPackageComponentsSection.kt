@@ -2,10 +2,11 @@ package ps.mgtik.hotspot.ui.components.um
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import ps.mgtik.hotspot.ui.designsystem.MgtikCard
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
 import ps.mgtik.hotspot.ui.designsystem.MgtikButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
@@ -36,8 +37,8 @@ fun UmPackageComponentsSection(
     val state by viewModel.uiState.collectAsState()
     LaunchedEffect(routerProfileName) { viewModel.refresh() }
     val overview = state.overview
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    MgtikCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.um_detail_section), style = MaterialTheme.typography.titleMedium)
             when {
                 overview == null && state.loading -> MgtikSpinner(Modifier.padding(8.dp))
@@ -51,9 +52,11 @@ fun UmPackageComponentsSection(
                     if (p == null) {
                         Text(stringResource(R.string.um_detail_missing), color = MaterialTheme.colorScheme.error)
                     } else {
-                        TextButton(onClick = { onOpenUmProfile(p.name) }, contentPadding = PaddingValues(0.dp)) {
-                            Text("${p.name}  ›  ${stringResource(R.string.um_detail_linked)}")
-                        }
+                        MgtikButton(
+                            text = "${p.name}  ›  ${stringResource(R.string.um_detail_linked)}",
+                            onClick = { onOpenUmProfile(p.name) },
+                            style = MgtikButtonStyle.Text
+                        )
                         val usage = overview.profileUsage(p.name)
                         Text(stringResource(R.string.um_detail_shared_packages, usage.packages.size), style = MaterialTheme.typography.bodySmall)
                         Text(stringResource(R.string.um_detail_users, usage.users.size), style = MaterialTheme.typography.bodySmall)
