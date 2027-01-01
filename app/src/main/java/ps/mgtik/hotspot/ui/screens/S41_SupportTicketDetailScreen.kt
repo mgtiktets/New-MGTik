@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import android.content.Intent
 import android.net.Uri
@@ -307,9 +309,7 @@ fun S41_SupportTicketDetailScreen(
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.support_ticket_title_fmt, ticket?.shortId.orEmpty())) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = onBack)
                 },
                 actions = {
                     if (ticket != null) {
@@ -317,12 +317,8 @@ fun S41_SupportTicketDetailScreen(
                             clipboard.setText(AnnotatedString(ticket.id))
                             scope.launch { snackbar.showSnackbar(copiedMsg) }
                         }) { Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.support_copy_id)) }
-                        IconButton(onClick = viewModel::loadHistory) {
-                            Icon(Icons.Default.History, contentDescription = stringResource(R.string.support_history))
-                        }
-                        IconButton(onClick = { showDeleteTicket = true }, enabled = !state.isSending) {
-                            Icon(Icons.Default.DeleteForever, contentDescription = stringResource(R.string.support_delete_ticket), tint = MaterialTheme.colorScheme.error)
-                        }
+                        MgtikIconButton(icon = Icons.Default.History, contentDescription = stringResource(R.string.support_history), onClick = viewModel::loadHistory)
+                        MgtikIconButton(icon = Icons.Default.DeleteForever, contentDescription = stringResource(R.string.support_delete_ticket), onClick = { showDeleteTicket = true }, enabled = !state.isSending, style = MgtikIconButtonStyle.Danger)
                     }
                 }
             )
