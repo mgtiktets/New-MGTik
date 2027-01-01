@@ -176,7 +176,7 @@ class NetworkDiscoveryService @Inject constructor(
                 addNeighborFact("system-caps-enabled", "system-caps-enabled")
             }
         }
-        dao.replaceNeighborTopologyEvidence(routerId, topologyEvidence)
+        if (snap.collection.outcomes[SourceKind.NEIGHBOR]?.ok == true) dao.replaceNeighborTopologyEvidence(routerId, topologyEvidence)
         if (det.events.isNotEmpty()) dao.insertEvents(det.events.map { NetEventEntity(routerId = routerId, deviceKey = it.key, type = it.type.name, field = it.field, fromValue = it.from, toValue = it.to, at = it.at) })
 
         // سجلات Smart Logs والتنبيهات للتغيّرات الفعلية فقط. «الجولة الأولى» (لا أجهزة محفوظة قبلها) لا تنبّه بجهاز جديد
