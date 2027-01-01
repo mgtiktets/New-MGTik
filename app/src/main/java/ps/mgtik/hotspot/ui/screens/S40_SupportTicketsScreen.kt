@@ -204,19 +204,11 @@ fun S40_SupportTicketsScreen(
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                        OutlinedTextField(
-                            value = state.query,
-                            onValueChange = viewModel::setQuery,
-                            placeholder = { Text(stringResource(R.string.support_search_hint), maxLines = 1) },
-                            leadingIcon = { Icon(Icons.Default.Search, null) },
-                            trailingIcon = {
-                                if (state.query.isNotEmpty()) {
-                                    MgtikIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { viewModel.setQuery("") })
-                                }
-                            },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(Dimens.RadiusMD),
-                            singleLine = true
+                        ps.mgtik.hotspot.ui.designsystem.MgtikSearchField(
+                            query = state.query,
+                            onQueryChange = viewModel::setQuery,
+                            placeholder = stringResource(R.string.support_search_hint),
+                            modifier = Modifier.weight(1f)
                         )
                         FilledTonalIconButton(
                             onClick = { showFilterSheet = true },
