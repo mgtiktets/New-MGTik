@@ -56,7 +56,14 @@ internal object UmV6AssignmentSource {
      */
     suspend fun read(api: RouterApi, base: String, userPath: String, username: String): List<JsonObject>? {
         val src = locate(api, base, userPath, listOf(username)) ?: return null
-        val rows = fetch(api, src.path!!, src.userKey!!, username) ?: run { invalidate(); return null }
+        // لا نفترض أن cache قديم أو غير مكتمل يحتوي دائماً المفتاحين؛ فشل المصدر هنا يعني غير قابل للتحقق لا انهياراً.
+        val path = src.path?.takeIf { it.isNotBlank() }
+        val userKey = src.userKey?.takeIf { it in USER_KEYS }
+        if (path == null || userKey == null) {
+            invalidate()
+            return null
+        }
+        val rows = fetch(api, path, userKey, username) ?: run { invalidate(); return null }
         return attribute(rows, username).rows
     }
 
@@ -69,12 +76,18 @@ internal object UmV6AssignmentSource {
     )
 
     suspend fun readAll(api: RouterApi, base: String, userPath: String, probeUsers: List<String>): Bulk? {
-        val src = (cached?.takeIf { it.path != null && System.currentTimeMillis() - it.atMs < POSITIVE_TTL_MS }
-            ?: locate(api, base, userPath, probeUsers))?.takeIf { it.path != null } ?: return null
-        val rows = try { api.print(src.path!!) } catch (e: CancellationException) { throw e } catch (e: Exception) { invalidate(); return null }
+        val src = (cached?.takeIf { it.path?.isNotBlank() == true && it.userKey in USER_KEYS && System.currentTimeMillis() - it.atMs < POSITIVE_TTL_MS }
+            ?: locate(api, base, userPath, probeUsers)) ?: return null
+        val path = src.path?.takeIf { it.isNotBlank() }
+        val userKey = src.userKey?.takeIf { it in USER_KEYS }
+        if (path == null || userKey == null) {
+            invalidate()
+            return null
+        }
+        val rows = try { api.print(path) } catch (e: CancellationException) { throw e } catch (e: Exception) { invalidate(); return null }
         val capped = rows.take(MAX_ROWS)
         val grouped = capped.groupBy { r -> USER_KEYS.firstNotNullOfOrNull { k -> r.string(k) }?.lowercase() ?: "" }.filterKeys { it.isNotEmpty() }
-        return Bulk(grouped, complete = rows.size <= MAX_ROWS, sourcePath = src.path!!, userField = src.userKey!!)
+        return Bulk(grouped, complete = rows.size <= MAX_ROWS, sourcePath = path, userField = userKey)
     }
 
     /**
