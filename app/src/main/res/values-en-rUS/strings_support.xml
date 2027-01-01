@@ -83,7 +83,8 @@
     <string name="support_history_reopened">Ticket reopened</string>
     <string name="support_history_transition_fmt">%1$s → %2$s</string>
 
-    <string name="support_notif_title">New support ticket</string>
+    <string name="support_notif_title">New support message</string>
+    <string name="support_notif_message_fmt">A new message arrived on ticket #%1$s</string>
     <string name="support_notif_summary_fmt">You have %1$d support tickets awaiting a reply</string>
     <string name="support_msg_copied">Message copied</string>
     <string name="support_msg_copy">Copy</string>
