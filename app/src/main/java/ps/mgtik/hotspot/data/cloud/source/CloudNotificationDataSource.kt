@@ -2,12 +2,15 @@ package ps.mgtik.hotspot.data.cloud.source
 
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.snapshots
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 import ps.mgtik.hotspot.core.result.AppResult
@@ -52,6 +55,11 @@ class CloudNotificationDataSource @Inject constructor(
                 notificationsCollection
                     .whereEqualTo(FIELD_ADMIN_UID, uid)
                     .snapshots()
+                    .retryWhen { cause, attempt ->
+                        if (cause is CancellationException) throw cause
+                        delay((1_000L * (1L shl attempt.coerceAtMost(5).toInt())).coerceAtMost(MAX_RETRY_DELAY_MS))
+                        true
+                    }
                     .map { snapshot ->
                         snapshot.documents.map { doc ->
                             NotificationDocMapper.fromMap(doc.id, doc.data ?: emptyMap())
@@ -104,11 +112,11 @@ class CloudNotificationDataSource @Inject constructor(
             .whereEqualTo(FIELD_ADMIN_UID, uid)
             .whereEqualTo("isRead", false)
             .get().await()
-        val batch = firestore.batch()
-        for (doc in unreadDocs.documents) {
-            batch.update(doc.reference, "isRead", true)
+        unreadDocs.documents.chunked(MAX_BATCH_WRITES).forEach { chunk ->
+            val batch = firestore.batch()
+            chunk.forEach { doc -> batch.update(doc.reference, "isRead", true) }
+            batch.commit().await()
         }
-        batch.commit().await()
     }
 
     /** «مسح المقروء فقط»: يحذف مستندات المستخدم المقروءة غير الحرجة (الحرجة تبقى). */
@@ -118,11 +126,12 @@ class CloudNotificationDataSource @Inject constructor(
             .whereEqualTo(FIELD_ADMIN_UID, uid)
             .whereEqualTo("isRead", true)
             .get().await()
-        val batch = firestore.batch()
-        for (doc in docs.documents) {
-            if (doc.getString("level") != "CRITICAL") batch.delete(doc.reference)
-        }
-        batch.commit().await()
+        docs.documents.filter { it.getString("level") != "CRITICAL" }
+            .chunked(MAX_BATCH_WRITES).forEach { chunk ->
+                val batch = firestore.batch()
+                chunk.forEach { doc -> batch.delete(doc.reference) }
+                batch.commit().await()
+            }
     }
 
     suspend fun clearAll(): AppResult<Unit> = safeApiCall {
@@ -130,11 +139,11 @@ class CloudNotificationDataSource @Inject constructor(
         val docs = notificationsCollection
             .whereEqualTo(FIELD_ADMIN_UID, uid)
             .get().await()
-        val batch = firestore.batch()
-        for (doc in docs.documents) {
-            batch.delete(doc.reference)
+        docs.documents.chunked(MAX_BATCH_WRITES).forEach { chunk ->
+            val batch = firestore.batch()
+            chunk.forEach { doc -> batch.delete(doc.reference) }
+            batch.commit().await()
         }
-        batch.commit().await()
     }
 
     suspend fun addNotification(item: MgtikNotification): AppResult<Unit> = safeApiCall {
@@ -157,6 +166,8 @@ class CloudNotificationDataSource @Inject constructor(
     private companion object {
         const val FIELD_ADMIN_UID = "adminUid"
         const val MAX_DISPLAYED = 100
+        const val MAX_BATCH_WRITES = 450
+        const val MAX_RETRY_DELAY_MS = 30_000L
         const val WRITE_ACK_TIMEOUT_MS = 5_000L
     }
 }
