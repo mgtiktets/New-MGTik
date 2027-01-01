@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import androidx.compose.foundation.BorderStroke
@@ -262,12 +264,7 @@ fun S2_RouterSetupScreen(
                 },
                 navigationIcon = {
                     if (canNavigateBack) {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.action_back)
-                            )
-                        }
+                        MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back), onClick = onBack)
                     }
                 }
             )
@@ -531,14 +528,11 @@ fun S2_RouterSetupScreen(
                         leadingIcon = { Icon(Icons.Rounded.Lock, null) },
                         visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
-                            IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
-                                Icon(
-                                    imageVector = if (isPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                    contentDescription = stringResource(
-                                        if (isPasswordVisible) R.string.login_hide_password else R.string.login_show_password
-                                    )
-                                )
-                            }
+                            MgtikIconButton(
+                                icon = if (isPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                contentDescription = stringResource(if (isPasswordVisible) R.string.login_hide_password else R.string.login_show_password),
+                                onClick = { isPasswordVisible = !isPasswordVisible }
+                            )
                         },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(
