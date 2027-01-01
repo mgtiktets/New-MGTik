@@ -28,7 +28,7 @@ import javax.inject.Singleton
  *  - الكتابة: Room أولاً (لا يضيع الحدث دون شبكة/جلسة) ثم محاولة رفع؛ الفشل يترك الصف synced=false فيُعاد عند الحدث التالي/الإقلاع.
  *  - العرض: دمج Room + Firestore بالمعرّف ([NotificationMerge]). فشل تدفق Firestore (صلاحيات/شبكة) لا يخفي السجل المحلي.
  *  - dedupKey: الحدث المكرَّر يحدّث الصف نفسه (الوقت + repeatCount + غير مقروء) ولا ينشئ آخر.
- *  - لا مسح تبعي: الحذف/المسح محلي + سحابي؛ ما يُحذف سحابياً دون اتصال يعتمد على طابور كتابة Firestore نفسه.
+ *  - الحذف/المسح: السحابة أولاً ثم Room؛ فشل السحابة يبقي السجل المحلي حتى لا يعود المحذوف من التدفق السحابي.
  */
 @Singleton
 class NotificationRepositoryImpl @Inject constructor(
@@ -107,8 +107,7 @@ class NotificationRepositoryImpl @Inject constructor(
         try {
             syncMutex.withLock {
                 dao.adoptOrphans(uid)
-                // دفعات صغيرة: أول دورة تمنع تراكماً طويلاً بعد انقطاع، وما بقي يُستكمل في الدورة التالية
-                // السجل المحلي محدود بـ 500؛ استكمل دفعاته كلها عند الإقلاع/النشر بدل ترك ما بعد أول 50 معلقاً.
+                // دفعات صغيرة متتابعة؛ السجل المحلي محدود بـ 500، لذلك تكفي عشر دفعات كحد أقصى.
                 for (round in 0 until MAX_SYNC_ROUNDS) {
                     val pending = dao.pendingSync(uid, SYNC_BATCH)
                     if (pending.isEmpty()) break
