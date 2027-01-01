@@ -10,6 +10,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 import ps.mgtik.hotspot.core.result.ApiError
 import ps.mgtik.hotspot.core.result.AppResult
 import ps.mgtik.hotspot.domain.model.*
@@ -86,6 +87,7 @@ class SupportTicketDetailViewModel @Inject constructor(
     // مسودة ملخص المستخدم: نفس النص = نفس معرّف الرسالة، فإعادة الإرسال بعد فشل لا تكرر الرسالة
     private var summaryDraftId: String? = null
     private var summaryDraftText: String? = null
+    private var historyJob: Job? = null
 
     init {
         notifier.activeTicketId = ticketId
@@ -324,9 +326,9 @@ class SupportTicketDetailViewModel @Inject constructor(
 
     /** تحميل سجل واحد في كل مرة مع حالة تحميل واضحة، وإتاحة إعادة المحاولة بعد الفشل. */
     fun loadHistory() {
-        if (_uiState.value.historyLoading) return
+        if (historyJob?.isActive == true) return
         _uiState.update { it.copy(historyLoading = true, actionErrorResId = null) }
-        viewModelScope.launch {
+        historyJob = viewModelScope.launch {
             try {
                 when (val r = repository.history(ticketId)) {
                     is AppResult.Success -> _uiState.update { it.copy(history = r.data) }
@@ -339,7 +341,11 @@ class SupportTicketDetailViewModel @Inject constructor(
         }
     }
 
-    fun dismissHistory() = _uiState.update { it.copy(history = null) }
+    fun dismissHistory() {
+        historyJob?.cancel()
+        historyJob = null
+        _uiState.update { it.copy(history = null, historyLoading = false) }
+    }
     fun clearActionError() = _uiState.update { it.copy(actionErrorResId = null) }
 
     companion object {
