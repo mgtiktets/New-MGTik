@@ -76,7 +76,7 @@ object RecordParsers {
         return RawRecord(
             SourceKind.NEIGHBOR, mac, ip, row.s("interface"), hostname = row.s("identity"),
             extra = buildMap {
-                listOf("platform", "board", "version", "software-id", "system-description", "system-caps", "interface-name").forEach { k -> row.s(k)?.let { put(k, it) } }
+                listOf("platform", "board", "version", "software-id", "system-description", "system-caps", "system-caps-enabled", "interface-name", "discovered-by", "age", "address6").forEach { k -> row.s(k)?.let { put(k, it) } }; row.s("interface")?.let { put("interface", it) }
             }
         )
     }
