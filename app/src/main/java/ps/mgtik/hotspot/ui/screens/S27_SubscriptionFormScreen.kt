@@ -165,16 +165,16 @@ internal fun SubscriptionFormContent(
             modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Dimens.ScreenHorizontalPadding),
             verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)
         ) {
-            OutlinedTextField(customerName, { customerName = it }, label = { Text(stringResource(R.string.sub_form_customer_name)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(Dimens.RadiusMD))
-            OutlinedTextField(
-                phone, { phone = it }, label = { Text(stringResource(R.string.sub_form_phone)) }, modifier = Modifier.fillMaxWidth(), singleLine = true,
-                shape = RoundedCornerShape(Dimens.RadiusMD), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
+            ps.mgtik.hotspot.ui.designsystem.MgtikTextField(customerName, { customerName = it }, stringResource(R.string.sub_form_customer_name))
+            ps.mgtik.hotspot.ui.designsystem.MgtikTextField(
+                phone, { phone = it }, stringResource(R.string.sub_form_phone),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
             )
             if (chooseSource) {
                 Text(stringResource(R.string.sub_label_source), fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                     AccountSource.values().forEach { s ->
-                        FilterChip(selected = source == s, onClick = { source = s; routerProfile = "" }, label = { Text(accountSourceTitle(s)) })
+                        ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = source == s, onClick = { source = s; routerProfile = "" }, label = accountSourceTitle(s))
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -189,48 +189,46 @@ internal fun SubscriptionFormContent(
                     if (choices == null) Text(stringResource(R.string.subs_router_unread), color = MaterialTheme.colorScheme.error)
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                         choices.orEmpty().forEach { name ->
-                            FilterChip(selected = routerProfile == name, onClick = { routerProfile = if (routerProfile == name) "" else name }, label = { Text(name) })
+                            ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = routerProfile == name, onClick = { routerProfile = if (routerProfile == name) "" else name }, label = name)
                         }
                     }
                 }
             }
-            OutlinedTextField(
-                username, { username = it.filter { c -> !c.isWhitespace() } }, label = { Text(stringResource(R.string.sub_form_username)) },
-                modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(Dimens.RadiusMD),
-                isError = username.isNotBlank() && validationCode == SubscriptionRules.ERR_USERNAME_INVALID,
-                supportingText = { if (username.isNotBlank() && validationCode == SubscriptionRules.ERR_USERNAME_INVALID) Text(stringResource(R.string.sub_err_username_invalid)) }
+            ps.mgtik.hotspot.ui.designsystem.MgtikTextField(
+                username, { username = it.filter { c -> !c.isWhitespace() } }, stringResource(R.string.sub_form_username),
+                error = if (username.isNotBlank() && validationCode == SubscriptionRules.ERR_USERNAME_INVALID) stringResource(R.string.sub_err_username_invalid) else null
             )
-            if (!linkExisting) OutlinedTextField(
-                password, { password = it.filter { c -> !c.isWhitespace() } }, label = { Text(stringResource(R.string.sub_form_password)) },
-                modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(Dimens.RadiusMD),
+            if (!linkExisting) ps.mgtik.hotspot.ui.designsystem.MgtikTextField(
+                password, { password = it.filter { c -> !c.isWhitespace() } }, stringResource(R.string.sub_form_password),
                 trailingIcon = { TextButton(onClick = { password = generatePassword() }) { Text(stringResource(R.string.sub_form_generate_password)) } }
             )
 
-            Text(stringResource(R.string.sub_form_profile), fontWeight = FontWeight.Bold)
-            if (profiles.isEmpty()) {
-                Text(stringResource(R.string.sub_form_no_profiles), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            }
-            profiles.forEach { p ->
-                ps.mgtik.hotspot.ui.designsystem.MgtikCard(
-                    onClick = { profileId = p.id }
-                ) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = p.id == profileId, onClick = { profileId = p.id })
-                        Text(p.displayNameAr.ifBlank { p.displayNameEn }.ifBlank { p.linkedProfileName }, modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium)
-                        Text("${formatMoney(retailPrices[p.id] ?: 0L)} $currency", fontWeight = FontWeight.Bold)
+            ps.mgtik.hotspot.ui.designsystem.MgtikFormSection(title = stringResource(R.string.sub_form_profile)) {
+                if (profiles.isEmpty()) {
+                    Text(stringResource(R.string.sub_form_no_profiles), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+                profiles.forEach { p ->
+                    ps.mgtik.hotspot.ui.designsystem.MgtikCard(
+                        onClick = { profileId = p.id }
+                    ) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = p.id == profileId, onClick = { profileId = p.id })
+                            Text(p.displayNameAr.ifBlank { p.displayNameEn }.ifBlank { p.linkedProfileName }, modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium)
+                            Text("${formatMoney(retailPrices[p.id] ?: 0L)} $currency", fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    countStr, { countStr = it.filter { c -> c.isDigit() }.take(4) }, label = { Text(stringResource(R.string.sub_form_period_count)) },
-                    modifier = Modifier.weight(1f), singleLine = true, shape = RoundedCornerShape(Dimens.RadiusMD),
+                ps.mgtik.hotspot.ui.designsystem.MgtikTextField(
+                    countStr, { countStr = it.filter { c -> c.isDigit() }.take(4) }, stringResource(R.string.sub_form_period_count),
+                    modifier = Modifier.weight(1f),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    isError = validationCode == SubscriptionRules.ERR_PERIOD_INVALID
+                    error = if (validationCode == SubscriptionRules.ERR_PERIOD_INVALID) stringResource(R.string.sub_err_period_invalid) else null
                 )
-                FilterChip(selected = unitMonths, onClick = { unitMonths = true }, label = { Text(stringResource(R.string.sub_form_period_unit_months)) })
-                FilterChip(selected = !unitMonths, onClick = { unitMonths = false }, label = { Text(stringResource(R.string.sub_form_period_unit_days)) })
+                ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = unitMonths, onClick = { unitMonths = true }, label = stringResource(R.string.sub_form_period_unit_months))
+                ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip(selected = !unitMonths, onClick = { unitMonths = false }, label = stringResource(R.string.sub_form_period_unit_days))
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -239,26 +237,24 @@ internal fun SubscriptionFormContent(
                 Text(stringResource(R.string.sub_form_schedule_toggle))
             }
             if (scheduled) {
-                OutlinedTextField(
-                    startDateStr, { startDateStr = it.take(10) }, label = { Text(stringResource(R.string.sub_form_start_date_hint)) },
-                    modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(Dimens.RadiusMD),
-                    isError = startInvalid, supportingText = { if (startInvalid) Text(stringResource(R.string.sub_err_start_invalid)) }
+                ps.mgtik.hotspot.ui.designsystem.MgtikTextField(
+                    startDateStr, { startDateStr = it.take(10) }, stringResource(R.string.sub_form_start_date_hint),
+                    error = if (startInvalid) stringResource(R.string.sub_err_start_invalid) else null
                 )
             }
 
-            OutlinedTextField(
+            ps.mgtik.hotspot.ui.designsystem.MgtikTextField(
                 discountStr, { new -> if (new.all { it.isDigit() || it == '.' } && new.count { it == '.' } <= 1) discountStr = new },
-                label = { Text(stringResource(R.string.sub_form_discount)) }, modifier = Modifier.fillMaxWidth(), singleLine = true,
-                shape = RoundedCornerShape(Dimens.RadiusMD), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                isError = discountStr.isNotBlank() && validationCode == SubscriptionRules.ERR_DISCOUNT_INVALID || discountMinor == null,
-                supportingText = { if (validationCode == SubscriptionRules.ERR_DISCOUNT_INVALID || (discountStr.isNotBlank() && discountMinor == null)) Text(stringResource(R.string.sub_err_discount_invalid)) }
+                stringResource(R.string.sub_form_discount),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                error = if (validationCode == SubscriptionRules.ERR_DISCOUNT_INVALID || (discountStr.isNotBlank() && discountMinor == null)) stringResource(R.string.sub_err_discount_invalid) else null
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Switch(checked = autoRenew, onCheckedChange = { autoRenew = it })
                 Spacer(Modifier.width(Dimens.SpaceSM))
                 Text(stringResource(R.string.sub_form_auto_renew))
             }
-            OutlinedTextField(notes, { notes = it }, label = { Text(stringResource(R.string.sub_form_notes)) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(Dimens.RadiusMD), minLines = 2)
+            ps.mgtik.hotspot.ui.designsystem.MgtikTextField(notes, { notes = it }, stringResource(R.string.sub_form_notes), singleLine = false, minLines = 2)
 
             if (profile != null && discountMinor != null) {
                 val net = SubscriptionBilling.netMinor(profilePrice, discountMinor)
@@ -269,15 +265,13 @@ internal fun SubscriptionFormContent(
             }
             errorResId?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
 
-            Button(
+            ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+                text = stringResource(R.string.sub_form_save),
                 onClick = { draft?.let { onSubmit(it, subscriptionId) } },
                 enabled = canSubmit,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape = RoundedCornerShape(Dimens.RadiusMD)
-            ) {
-                if (isCreating) MgtikSpinner(Modifier.size(Dimens.IconSizeMedium), strokeWidth = Dimens.SpaceXXS)
-                else Text(stringResource(R.string.sub_form_save), fontWeight = FontWeight.Bold)
-            }
+                loading = isCreating,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
