@@ -38,6 +38,7 @@ import ps.mgtik.hotspot.domain.support.VariantKind
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
 import ps.mgtik.hotspot.ui.designsystem.MgtikButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
+import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
 import ps.mgtik.hotspot.ui.theme.Dimens
 import ps.mgtik.hotspot.ui.viewmodel.SupportToolsViewModel
 
@@ -176,7 +177,7 @@ private fun TemplateEditor(initial: ReplyTemplate?, categories: List<ReplyCatego
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.padding(horizontal = Dimens.ScreenHorizontalPadding).padding(bottom = Dimens.SpaceLG).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             Text(stringResource(if (initial == null) R.string.crm_new_template else R.string.crm_edit_template), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            OutlinedTextField(value = title, onValueChange = { title = it.take(120) }, singleLine = true, label = { Text(stringResource(R.string.crm_template_title)) }, modifier = Modifier.fillMaxWidth())
+            MgtikTextField(value = title, onValueChange = { title = it.take(120) }, singleLine = true, label = stringResource(R.string.crm_template_title), modifier = Modifier.fillMaxWidth())
             Box {
                 OutlinedButton(onClick = { catMenu = true }) { Text(categories.firstOrNull { it.id == categoryId }?.name ?: stringResource(R.string.crm_category_general)) }
                 DropdownMenu(expanded = catMenu, onDismissRequest = { catMenu = false }) {
@@ -198,7 +199,7 @@ private fun TemplateEditor(initial: ReplyTemplate?, categories: List<ReplyCatego
                     FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(VariantKind.label(k) + if (bodies[k].isNullOrBlank()) "" else " ●") })
                 }
             }
-            OutlinedTextField(value = body, onValueChange = { bodies[kind] = it.take(4000) }, label = { Text(stringResource(R.string.crm_template_body)) }, modifier = Modifier.fillMaxWidth(), minLines = 5)
+            MgtikTextField(value = body, onValueChange = { bodies[kind] = it.take(4000) }, label = stringResource(R.string.crm_template_body), modifier = Modifier.fillMaxWidth(), singleLine = false, minLines = 5)
             Text(stringResource(R.string.crm_insert_variable), style = MaterialTheme.typography.labelLarge)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                 TemplateEngine.CATALOG.forEach { (key, label) ->
@@ -255,8 +256,8 @@ private fun CategoriesDialog(categories: List<ReplyCategory>, vm: SupportToolsVi
                 categories.forEachIndexed { i, c ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (renaming?.id == c.id) {
-                            OutlinedTextField(value = renameText, onValueChange = { renameText = it.take(120) }, singleLine = true, modifier = Modifier.weight(1f))
-                            TextButton(onClick = { vm.renameCategory(c.id, renameText); renaming = null }, enabled = renameText.isNotBlank()) { Text(stringResource(R.string.crm_save)) }
+                            MgtikTextField(value = renameText, onValueChange = { renameText = it.take(120) }, label = stringResource(R.string.crm_category_general), singleLine = true, modifier = Modifier.weight(1f))
+                            MgtikButton(text = stringResource(R.string.crm_save), onClick = { vm.renameCategory(c.id, renameText); renaming = null }, enabled = renameText.isNotBlank(), style = MgtikButtonStyle.Text)
                         } else {
                             Text(c.name, Modifier.weight(1f))
                             IconButton(onClick = { vm.moveCategory(c.id, up = true) }, enabled = i > 0) { Icon(Icons.Default.ArrowUpward, contentDescription = null) }
@@ -268,12 +269,12 @@ private fun CategoriesDialog(categories: List<ReplyCategory>, vm: SupportToolsVi
                 }
                 Text(stringResource(R.string.crm_category_delete_note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(value = newName, onValueChange = { newName = it.take(120) }, singleLine = true, label = { Text(stringResource(R.string.crm_category_new)) }, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { vm.addCategory(newName); newName = "" }, enabled = newName.isNotBlank()) { Text(stringResource(R.string.crm_add)) }
+                    MgtikTextField(value = newName, onValueChange = { newName = it.take(120) }, singleLine = true, label = stringResource(R.string.crm_category_new), modifier = Modifier.weight(1f))
+                    MgtikButton(text = stringResource(R.string.crm_add), onClick = { vm.addCategory(newName); newName = "" }, enabled = newName.isNotBlank(), style = MgtikButtonStyle.Text)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.crm_close)) } }
+        confirmButton = { MgtikButton(text = stringResource(R.string.crm_close), onClick = onDismiss, style = MgtikButtonStyle.Text) }
     )
 }
 
@@ -298,7 +299,7 @@ private fun TopicsDialog(topics: List<TopicDef>, vm: SupportToolsViewModel, onDi
                     }
                 }
                 Text(stringResource(R.string.crm_topic_delete_note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton(onClick = { creating = true }) { Text(stringResource(R.string.crm_topic_new)) }
+                MgtikButton(text = stringResource(R.string.crm_topic_new), onClick = { creating = true }, style = MgtikButtonStyle.Text)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.crm_close)) } }
@@ -316,12 +317,12 @@ private fun TopicEditDialog(initial: TopicDef?, onDismiss: () -> Unit, onSave: (
         title = { Text(stringResource(if (initial == null) R.string.crm_topic_new else R.string.crm_topic_edit)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                OutlinedTextField(value = label, onValueChange = { label = it.take(60) }, singleLine = true, label = { Text(stringResource(R.string.crm_topic_name)) }, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = keywords, onValueChange = { keywords = it.take(2000) }, label = { Text(stringResource(R.string.crm_topic_keywords)) }, minLines = 3, modifier = Modifier.fillMaxWidth())
+                MgtikTextField(value = label, onValueChange = { label = it.take(60) }, singleLine = true, label = stringResource(R.string.crm_topic_name), modifier = Modifier.fillMaxWidth())
+                MgtikTextField(value = keywords, onValueChange = { keywords = it.take(2000) }, label = stringResource(R.string.crm_topic_keywords), singleLine = false, minLines = 3, modifier = Modifier.fillMaxWidth())
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(label, keywords); onDismiss() }, enabled = label.isNotBlank()) { Text(stringResource(R.string.crm_save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.crm_cancel)) } }
+        confirmButton = { MgtikButton(text = stringResource(R.string.crm_save), onClick = { onSave(label, keywords); onDismiss() }, enabled = label.isNotBlank()) },
+        dismissButton = { MgtikButton(text = stringResource(R.string.crm_cancel), onClick = onDismiss, style = MgtikButtonStyle.Text) }
     )
 }
 
@@ -404,8 +405,8 @@ private fun SettingsTab(ui: ps.mgtik.hotspot.ui.viewmodel.ToolsUiState, vm: Supp
             onDismissRequest = { pendingRestore = null },
             title = { Text(stringResource(R.string.crm_backup_restore)) },
             text = { Text(stringResource(R.string.crm_restore_confirm_body)) },
-            confirmButton = { TextButton(onClick = { vm.restoreBackupFrom(uri); pendingRestore = null }) { Text(stringResource(R.string.crm_backup_restore)) } },
-            dismissButton = { TextButton(onClick = { pendingRestore = null }) { Text(stringResource(R.string.crm_cancel)) } }
+            confirmButton = { MgtikButton(text = stringResource(R.string.crm_backup_restore), onClick = { vm.restoreBackupFrom(uri); pendingRestore = null }) },
+            dismissButton = { MgtikButton(text = stringResource(R.string.crm_cancel), onClick = { pendingRestore = null }, style = MgtikButtonStyle.Text) }
         )
     }
 }
