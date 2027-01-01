@@ -201,8 +201,8 @@ fun S27_SubscriptionDetailScreen(
 
             // ── الترويسة
             item {
-                Card(shape = RoundedCornerShape(Dimens.RadiusLG), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
-                    Column(Modifier.padding(Dimens.SpaceLG).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
+                ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
                             OwnerAvatar(sub.customerName.ifBlank { sub.customerUsername }, 52.dp)
                             Column(Modifier.weight(1f)) {
