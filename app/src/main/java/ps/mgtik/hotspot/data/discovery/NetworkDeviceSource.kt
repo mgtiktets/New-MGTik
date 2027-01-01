@@ -76,7 +76,7 @@ class NetworkDeviceSource @Inject constructor(
             "server", "status", "disabled", "dynamic", "last-seen", "comment"
         )
         SourceKind.BRIDGE_HOST -> listOf("mac-address", "on-interface", "bridge", "vid", "local", "external")
-        SourceKind.NEIGHBOR -> listOf("address", "address4", "mac-address", "interface", "identity", "platform", "board", "version", "software-id", "system-caps")
+        SourceKind.NEIGHBOR -> listOf("address", "address4", "address6", "mac-address", "interface", "interface-name", "identity", "platform", "board", "version", "software-id", "system-caps", "system-caps-enabled", "discovered-by", "age")
     }
 
     private fun JsonObject.toRow(): Map<String, String> {
