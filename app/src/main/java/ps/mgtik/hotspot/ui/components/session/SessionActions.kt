@@ -14,12 +14,11 @@ import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
+import ps.mgtik.hotspot.ui.components.indicators.MgtikProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -68,16 +67,14 @@ fun SessionActionButtons(host: SessionActionsHost, modifier: Modifier = Modifier
         )
         SessionAction.values().forEach { action ->
             val enabled = action != SessionAction.ROUTER_LOGOUT || host.routerStatus.canLogout()
-            OutlinedButton(
+            MgtikButton(
+                text = stringResource(action.labelRes()),
                 onClick = { host.request(action) },
                 enabled = enabled,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-            ) {
-                Icon(action.icon(), contentDescription = null, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.size(8.dp))
-                Text(stringResource(action.labelRes()), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            }
+                modifier = Modifier.fillMaxWidth(),
+                style = MgtikButtonStyle.Danger,
+                icon = action.icon()
+            )
             if (!enabled) {
                 Text(
                     stringResource(R.string.session_router_logout_unavailable),
@@ -98,7 +95,7 @@ fun SessionActionDialogs(state: SessionActionsUiState, onConfirm: () -> Unit, on
             title = { Text(stringResource(action.labelRes()), fontWeight = FontWeight.Bold) },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                    MgtikProgressIndicator.Circular(Modifier.size(24.dp), size = 24.dp, strokeWidth = 2.dp)
                     Spacer(Modifier.size(12.dp))
                     Text(stringResource(R.string.session_running))
                 }
@@ -150,15 +147,16 @@ fun SessionActionDialogs(state: SessionActionsUiState, onConfirm: () -> Unit, on
         },
         confirmButton = {
             if (!blocked) {
-                Button(
+                MgtikButton(
+                    text = stringResource(R.string.session_continue),
                     onClick = onConfirm,
                     enabled = !state.impactLoading,
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) { Text(stringResource(R.string.session_continue)) }
+                    style = MgtikButtonStyle.Danger
+                )
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(if (blocked) R.string.common_close else R.string.common_cancel)) }
+            MgtikButton(stringResource(if (blocked) R.string.common_close else R.string.common_cancel), onDismiss, style = MgtikButtonStyle.Text)
         }
     )
 }
