@@ -379,13 +379,13 @@ private fun ExpiryCard(data: BroadbandData, busy: Boolean, vm: BroadbandViewMode
         style = MaterialTheme.typography.bodySmall)
     job.clockProblem?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (!job.active) Button(enabled = !busy && job.state != ExpiryJob.State.UNKNOWN && job.clockProblem == null, onClick = {
+        if (!job.active) MgtikButton(text = if (job.state == ExpiryJob.State.NOT_INSTALLED) "تفعيل الانتهاء التلقائي" else "إصلاح المهمة", enabled = !busy && job.state != ExpiryJob.State.UNKNOWN && job.clockProblem == null, onClick = {
             confirm = ("يضيف التطبيق إلى الراوتر سكربتاً ومجدولاً باسم ${ExpiryJob.NAME}، ويكتب تاريخ الانتهاء في تعليق كل حساب PPP محلي له مدة ($dated حساب) دون حذف تعليقك. " +
                 "بعدها يعطّل الراوتر المنتهي ويفصله بنفسه" + (if (overdue > 0) "، ومنها $overdue حساب منتهٍ الآن." else ".")) to Op.EnableExpiry()
-        }) { Text(if (job.state == ExpiryJob.State.NOT_INSTALLED) "تفعيل الانتهاء التلقائي" else "إصلاح المهمة") }
+        })
         if (job.state != ExpiryJob.State.NOT_INSTALLED && job.state != ExpiryJob.State.UNKNOWN) MgtikButton(text = "إيقاف", style = MgtikButtonStyle.Text, enabled = !busy, onClick = {
             confirm = "إيقاف الانتهاء التلقائي؟ لن يعطّل الراوتر الحسابات المنتهية. تبقى التواريخ محفوظة." to Op.DisableExpiry()
-        }) { Text("إيقاف") }
+        })
     }
     confirm?.let { (text, op) -> Confirm(text, { vm.run(op) }) { confirm = null } }
 }
