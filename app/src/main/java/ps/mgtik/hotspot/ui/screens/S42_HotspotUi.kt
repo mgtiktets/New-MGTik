@@ -47,7 +47,11 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import ps.mgtik.hotspot.ui.designsystem.MgtikSearchField
+import ps.mgtik.hotspot.ui.designsystem.MgtikBadgedIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
+import ps.mgtik.hotspot.ui.components.indicators.MgtikProgressIndicator
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -135,23 +139,18 @@ internal fun HotspotSearchRow(
 ) {
     val filterDesc = if (activeFilters > 0) stringResource(R.string.ds_filter_open_count_fmt, activeFilters) else stringResource(R.string.ds_filter_open)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-        OutlinedTextField(
-            value = query, onValueChange = onQuery, singleLine = true,
-            placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            trailingIcon = {
-                if (query.isNotEmpty()) IconButton(onClick = { onQuery("") }) {
-                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_close))
-                }
-            },
-            shape = RoundedCornerShape(Dimens.RadiusMD),
+        MgtikSearchField(
+            query = query,
+            onQueryChange = onQuery,
+            placeholder = hint,
             modifier = Modifier.weight(1f)
         )
-        if (onOpenFilters != null) FilledTonalIconButton(onClick = onOpenFilters, modifier = Modifier.semantics { contentDescription = filterDesc }) {
-            BadgedBox(badge = { if (activeFilters > 0) Badge { Text(activeFilters.toString()) } }) {
-                Icon(Icons.Default.Tune, contentDescription = null)
-            }
-        }
+        if (onOpenFilters != null) MgtikBadgedIconButton(
+            icon = Icons.Default.Tune,
+            contentDescription = filterDesc,
+            onClick = onOpenFilters,
+            badgeCount = activeFilters
+        )
         extraAction?.invoke()
     }
 }
@@ -163,7 +162,7 @@ private fun HotspotInlineError(text: String, onRetry: () -> Unit) {
         Row(Modifier.padding(start = Dimens.SpaceMD, top = Dimens.SpaceXS, bottom = Dimens.SpaceXS), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             Icon(Icons.Default.ErrorOutline, contentDescription = null, modifier = Modifier.size(Dimens.IconSizeMedium))
             Text(text, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
-            TextButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
+            MgtikButton(stringResource(R.string.action_retry), onRetry, style = MgtikButtonStyle.Text)
         }
     }
 }
@@ -378,7 +377,7 @@ internal fun HotspotDetailSheet(
                 .padding(horizontal = Dimens.ScreenHorizontalPadding).padding(bottom = Dimens.SpaceLG),
             verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)
         ) {
-            if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (busy) MgtikProgressIndicator.Linear(Modifier.fillMaxWidth(), height = 4.dp)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
                 Box(Modifier.size(48.dp).background(avatarColor.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
                     Text(
