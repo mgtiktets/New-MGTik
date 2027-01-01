@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -78,7 +79,7 @@ fun S23_TemplatePickerScreen(
 
             if (state.templates.isEmpty()) {
                 MgtikEmptyStateWithAction(
-                    icon = Icons.Default.ViewQuilt,
+                    icon = Icons.AutoMirrored.Filled.ViewQuilt,
                     title = stringResource(R.string.template_empty),
                     actionLabel = if (state.isLoading) null else stringResource(R.string.template_sync_now),
                     onAction = { viewModel.syncTemplates() },
