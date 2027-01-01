@@ -25,8 +25,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,6 +47,7 @@ import ps.mgtik.hotspot.domain.usecase.FieldProblem
 import ps.mgtik.hotspot.ui.designsystem.MgtikButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
+import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
 import ps.mgtik.hotspot.ui.theme.Dimens
 import ps.mgtik.hotspot.ui.viewmodel.FormSaveState
 
@@ -96,19 +95,20 @@ fun SmartTextField(
     error: String? = null, hint: String? = null, enabled: Boolean = true,
     singleLine: Boolean = true, numeric: Boolean = false, showWas: Boolean = true
 ) {
-    val primary = MaterialTheme.colorScheme.primary
     val support = error ?: if (changed) wasText(was, showWas) else hint
-    OutlinedTextField(
-        value = value, onValueChange = onChange, label = { Text(label) }, enabled = enabled, singleLine = singleLine,
-        isError = error != null,
+    MgtikTextField(
+        value = value,
+        onValueChange = onChange,
+        label = label,
+        enabled = enabled,
+        singleLine = singleLine,
+        error = error,
+        hint = support,
         keyboardOptions = if (numeric) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
+        changed = changed && error == null,
         trailingIcon = if (changed && onRevert != null) {
             { IconButton(onClick = onRevert, enabled = enabled) { Icon(Icons.Default.Restore, stringResource(R.string.hform_revert_field)) } }
-        } else null,
-        supportingText = support?.let { { Text(it) } },
-        colors = if (changed && error == null) OutlinedTextFieldDefaults.colors(unfocusedBorderColor = primary, unfocusedLabelColor = primary)
-        else OutlinedTextFieldDefaults.colors(),
-        modifier = Modifier.fillMaxWidth()
+        } else null
     )
 }
 
