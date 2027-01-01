@@ -138,11 +138,18 @@ internal object UmCleanupOps {
                         out[item.key] = ItemOutcome(OutcomeKind.ALREADY_GONE)
                         false
                     }
-                    runCatching { archive(current) }.isFailure -> {
-                        out[item.key] = ItemOutcome(OutcomeKind.FAILED, "archive failed; not deleted")
-                        false
+                    else -> {
+                        try {
+                            archive(current)
+                            true
+                        } catch (e: CancellationException) {
+                            // إلغاء العملية يجب أن يوقف الحذف قبل إرسال أي أمر للراوتر.
+                            throw e
+                        } catch (e: Exception) {
+                            out[item.key] = ItemOutcome(OutcomeKind.FAILED, "archive failed; not deleted: ${e.message.orEmpty().take(120)}")
+                            false
+                        }
                     }
-                    else -> true
                 }
             }
             if (ready.isEmpty()) {
