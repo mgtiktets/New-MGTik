@@ -163,7 +163,7 @@ class SupportTicketDetailViewModel @Inject constructor(
             when (r) {
                 is AppResult.Success -> { _uiState.update { it.copy(isSending = false) }; onOk() }
                 is AppResult.Error -> _uiState.update { it.copy(isSending = false, actionErrorResId = ErrorTranslator.resIdOf(r.error)) }
-                AppResult.Loading -> Unit
+                AppResult.Loading -> _uiState.update { it.copy(isSending = false) }
             }
         }
     }
@@ -333,8 +333,12 @@ class SupportTicketDetailViewModel @Inject constructor(
                 when (val r = repository.history(ticketId)) {
                     is AppResult.Success -> _uiState.update { it.copy(history = r.data) }
                     is AppResult.Error -> _uiState.update { it.copy(history = null, actionErrorResId = ErrorTranslator.resIdOf(r.error)) }
-                    AppResult.Loading -> Unit
+                    AppResult.Loading -> _uiState.update { it.copy(history = null) }
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { it.copy(history = null, actionErrorResId = ErrorTranslator.resIdOf(ApiError.mapThrowable(e))) }
             } finally {
                 _uiState.update { it.copy(historyLoading = false) }
             }
