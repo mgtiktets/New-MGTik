@@ -118,4 +118,9 @@
     <string name="support_summary_heading_um">User details summary (User Manager)</string>
     <string name="support_summary_heading_hotspot">User details summary (Hotspot)</string>
     <string name="support_summary_no_hotspot_user">This user was not found in the router\'s Hotspot</string>
+    <string name="support_overview_subtitle">Live workload and tickets that need attention</string>
+    <string name="support_overview_all">View all</string>
+    <string name="support_overview_waiting_admin">Needs support</string>
+    <string name="support_overview_open_queue">Open ticket queue</string>
+    <string name="support_overview_empty">No open tickets need attention right now.</string>
 </resources>
