@@ -147,14 +147,9 @@ private fun ActiveSessionCard(
     enabled: Boolean,
     onKick: () -> Unit
 ) {
-    Card(
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
-    ) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
         Row(
-            modifier = Modifier.padding(Dimens.SpaceLG).fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
