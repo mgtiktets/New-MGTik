@@ -15,6 +15,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
+import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
+import ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip
+import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -139,31 +144,23 @@ private fun HomeContent(
                 }
             }
             if (mode == DiscoveryMode.RANGE) {
-                OutlinedTextField(
-                    value = range, onValueChange = { range = it }, singleLine = true, isError = !rangeOk,
-                    label = { Text(stringResource(R.string.nd_range_label)) },
-                    supportingText = { if (!rangeOk) Text(stringResource(R.string.nd_range_invalid)) else Text(stringResource(R.string.nd_range_help)) },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                MgtikTextField(range, { range = it }, stringResource(R.string.nd_range_label), error = if (!rangeOk) stringResource(R.string.nd_range_invalid) else null, hint = if (rangeOk) stringResource(R.string.nd_range_help) else null)
             }
             if (mode == DiscoveryMode.INTERFACE) {
                 if (interfaces.isEmpty()) {
                     Text(stringResource(R.string.nd_mode_iface_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                        interfaces.forEach { i -> FilterChip(selected = iface == i, onClick = { iface = i }, label = { Text(i) }) }
+                        interfaces.forEach { i -> MgtikFilterChip(selected = iface == i, onClick = { iface = i }, label = i) }
                     }
                 }
             }
             if (run.running) {
-                OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.nd_cancel)) }
+                MgtikButton(text = stringResource(R.string.nd_cancel), onClick = onCancel, modifier = Modifier.fillMaxWidth(), style = MgtikButtonStyle.Secondary)
             } else if (activeScan.status == ActiveScanStatus.RUNNING) {
                 Text(stringResource(R.string.nd_active_scan_running), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-                Button(onClick = { onStart(mode, range.trim(), iface) }, enabled = !offline && rangeOk && ifaceOk, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Default.Search, null, Modifier.size(18.dp))
-                    Text(stringResource(R.string.nd_start), Modifier.padding(start = Dimens.SpaceSM))
-                }
+                MgtikButton(text = stringResource(R.string.nd_start), icon = Icons.Default.Search, onClick = { onStart(mode, range.trim(), iface) }, enabled = !offline && rangeOk && ifaceOk, modifier = Modifier.fillMaxWidth())
                 if (offline) Text(stringResource(R.string.nd_start_disabled_offline), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -201,30 +198,19 @@ private fun ActiveScanPanel(
     val valid = ps.mgtik.hotspot.data.discovery.ActiveNetworkScanPolicy.isAllowedCidr(cidr.trim())
     SectionCard(stringResource(R.string.nd_active_scan_title)) {
         Text(stringResource(R.string.nd_active_scan_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedTextField(
-            value = cidr,
-            onValueChange = { if (it != cidr) acknowledged = false; cidr = it },
-            singleLine = true,
-            isError = cidr.isNotBlank() && !valid,
-            label = { Text(stringResource(R.string.nd_active_scan_range)) },
-            supportingText = { Text(stringResource(if (valid) R.string.nd_active_scan_scope_help else R.string.nd_active_scan_scope_invalid)) },
-            modifier = Modifier.fillMaxWidth()
-        )
+        MgtikTextField(cidr, { if (it != cidr) acknowledged = false; cidr = it }, stringResource(R.string.nd_active_scan_range), error = if (cidr.isNotBlank() && !valid) stringResource(R.string.nd_active_scan_scope_invalid) else null, hint = if (valid) stringResource(R.string.nd_active_scan_scope_help) else null)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = acknowledged, onCheckedChange = { acknowledged = it }, enabled = scan.status != ActiveScanStatus.RUNNING)
             Text(stringResource(R.string.nd_active_scan_ack), style = MaterialTheme.typography.bodySmall)
         }
         if (scan.status == ActiveScanStatus.RUNNING) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                MgtikSpinner(Modifier.size(18.dp))
                 Text(stringResource(R.string.nd_active_scan_running), style = MaterialTheme.typography.bodySmall)
             }
             OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.nd_cancel)) }
         } else {
-            Button(onClick = { onStart(cidr.trim()) }, enabled = !offline && !busy && valid && acknowledged, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Default.Search, null, Modifier.size(18.dp))
-                Text(stringResource(R.string.nd_active_scan_start), Modifier.padding(start = Dimens.SpaceSM))
-            }
+            MgtikButton(text = stringResource(R.string.nd_active_scan_start), icon = Icons.Default.Search, onClick = { onStart(cidr.trim()) }, enabled = !offline && !busy && valid && acknowledged, modifier = Modifier.fillMaxWidth())
         }
         when (scan.status) {
             ActiveScanStatus.COMPLETED -> if (scan.cidr == cidr.trim()) {
