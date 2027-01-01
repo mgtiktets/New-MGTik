@@ -969,7 +969,7 @@ object NetworkPlans {
             PPP_SECRET to "remote-address")
     )
 
-    private val HOSTNAME = Regex("""(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]""")
+    private val HOSTNAME = Regex("""(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]""")
     private val ZONE = Regex("""[A-Za-z_]+(/[A-Za-z0-9_+\-]+){1,2}""")
 
     private val IPV6 = Regex("""(?=.*:.*:)[0-9A-Fa-f:.]+(%\w+)?""")
