@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.WifiOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -95,7 +94,7 @@ fun MgtikEmptyStateWithAction(
             Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         if (actionLabel != null && onAction != null) {
-            Button(onClick = onAction) { Text(actionLabel) }
+            MgtikButton(actionLabel, onAction, style = MgtikButtonStyle.Primary)
         }
     }
 }
@@ -117,7 +116,7 @@ fun MgtikErrorState(
         if (message != null) {
             Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
-        if (onRetry != null) Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
+        if (onRetry != null) MgtikButton(stringResource(R.string.action_retry), onRetry, style = MgtikButtonStyle.Primary)
     }
 }
 
