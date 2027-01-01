@@ -154,8 +154,9 @@ class RouterConnectionManager @Inject constructor(
                 ApiError(code = ApiError.CODE_ROUTER_REJECTED, message = e.routerMessage, retryable = false)
             )
         } catch (e: RouterApiException) {
-            // خطأ مصنَّف من الراوتر (مثل 401): نُسقط الاتصال المخزَّن كي لا يُعاد استخدامه بمصادقة خاطئة
-            dropApi(api)
+            // لا نُسقط النقل عند رفض صلاحية (403) أو خطأ خادم (5xx): هذه لا تعني أن الجلسة/المقبس مات.
+            // نُسقطه فقط عند خطأ اتصال/مصادقة مصنَّف، كي لا تقطع استجابة عابرة طلبات REST المتوازية.
+            if (ApiError.isRouterConnectivityCode(e.error.code)) dropApi(api)
             AppResult.Error(e.error)
         } catch (e: Exception) {
             dropApi(api)
