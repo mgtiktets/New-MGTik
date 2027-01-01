@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.util.LocalCurrencySymbol
 import androidx.annotation.StringRes
@@ -70,7 +72,7 @@ fun S27_SubscriptionFormScreen(
         topBar = {
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.sub_form_title)) },
-                navigationIcon = { IconButton(onClick = requestBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } }
+                navigationIcon = { MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = requestBack) }
             )
         }
     ) { padding ->
