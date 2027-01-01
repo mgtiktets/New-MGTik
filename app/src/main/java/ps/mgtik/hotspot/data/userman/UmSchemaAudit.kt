@@ -39,7 +39,9 @@ internal object UmSchemaAudit {
         val base = userPath.substringBeforeLast('/')                              // /tool/user-manager
         val dynamic = (discovered[(umPath + "user").joinToString(",")].orEmpty().filter { it.contains("profile", true) }.map { "${userPath}/$it" } +
             discovered[umPath.joinToString(",")].orEmpty().filter { it.contains("profile", true) && it != "profile" && it != "profile-limitation" }.map { "$base/$it" })
-        val candidates = (dynamic + listOf("${userPath}/profile", "$base/user-profile", "${userPath}/user-profile", "$base/user/profiles")).distinct()
+        // لا نجرّب مسارات ثابتة أو متوقعة؛ بعض إصدارات User Manager لا تملك user-profile.
+        // نعرض فقط المسارات التي أعلن عنها الراوتر عبر inspect فعلياً.
+        val candidates = dynamic.distinct()
         line()
         line("== candidate assignment sources ==")
         for (path in candidates) section(api, path, mapOf("username" to username), listOf("user", "customer", "name"), out)
