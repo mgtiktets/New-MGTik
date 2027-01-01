@@ -948,7 +948,8 @@ private fun SupportOverviewSection(
     val pending = counts.waitingAdmin
     val recent = state.loaded
         .filter { it.status != ps.mgtik.hotspot.domain.model.TicketStatus.CLOSED && it.status != ps.mgtik.hotspot.domain.model.TicketStatus.RESOLVED }
-        .sortedByDescending { it.lastMessageAt }
+        .sortedWith(compareByDescending<ps.mgtik.hotspot.domain.model.SupportTicket> { it.unreadByAdmin > 0 }
+            .thenByDescending { it.lastMessageAt })
         .take(3)
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -975,9 +976,9 @@ private fun SupportOverviewSection(
                 TextButton(onClick = onOpenAll) { Text(stringResource(R.string.support_overview_all)) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                SupportOverviewMetric(Modifier.weight(1f), stringResource(R.string.support_status_new), counts.new, MaterialTheme.colorScheme.primary)
-                SupportOverviewMetric(Modifier.weight(1f), stringResource(R.string.support_overview_waiting_admin), pending, MaterialTheme.colorScheme.error)
-                SupportOverviewMetric(Modifier.weight(1f), stringResource(R.string.support_status_waiting_customer), counts.waitingCustomer, MaterialTheme.colorScheme.tertiary)
+                SupportOverviewMetric(Modifier.weight(1f), stringResource(R.string.support_status_new), if (state.countsLoaded) counts.new.toString() else "—", MaterialTheme.colorScheme.primary)
+                SupportOverviewMetric(Modifier.weight(1f), stringResource(R.string.support_overview_waiting_admin), if (state.countsLoaded) pending.toString() else "—", MaterialTheme.colorScheme.error)
+                SupportOverviewMetric(Modifier.weight(1f), stringResource(R.string.support_status_waiting_customer), if (state.countsLoaded) counts.waitingCustomer.toString() else "—", MaterialTheme.colorScheme.tertiary)
             }
             when {
                 state.isLoading && state.loaded.isEmpty() -> LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -1039,12 +1040,12 @@ private fun SupportOverviewSection(
 }
 
 @Composable
-private fun SupportOverviewMetric(modifier: Modifier, label: String, value: Int, tint: Color) {
+private fun SupportOverviewMetric(modifier: Modifier, label: String, value: String, tint: Color) {
     Column(
         modifier.background(tint.copy(alpha = 0.09f), RoundedCornerShape(Dimens.RadiusMD)).padding(Dimens.SpaceSM),
         verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXXS)
     ) {
-        Text(value.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tint)
+        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tint)
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
     }
 }
