@@ -36,6 +36,8 @@ import ps.mgtik.hotspot.domain.support.TopicDef
 import ps.mgtik.hotspot.domain.support.TemplateEngine
 import ps.mgtik.hotspot.domain.support.VariantKind
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
 import ps.mgtik.hotspot.ui.theme.Dimens
 import ps.mgtik.hotspot.ui.viewmodel.SupportToolsViewModel
 
@@ -95,12 +97,12 @@ private fun TemplatesTab(ui: ps.mgtik.hotspot.ui.viewmodel.ToolsUiState, vm: Sup
 
     Column(Modifier.fillMaxSize().padding(Dimens.ScreenHorizontalPadding), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-            Button(onClick = { creating = true }, enabled = lib != null) { Text(stringResource(R.string.crm_new_template)) }
-            OutlinedButton(onClick = { showCategories = true }, enabled = lib != null) { Text(stringResource(R.string.crm_categories)) }
-            OutlinedButton(onClick = { showTopics = true }, enabled = lib != null) { Text(stringResource(R.string.crm_topics_manage)) }
-            OutlinedButton(onClick = { exportLauncher.launch("mgtik-reply-templates.json") }) { Text(stringResource(R.string.crm_export)) }
-            OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }) { Text(stringResource(R.string.crm_import)) }
-            OutlinedButton(onClick = vm::restoreDefaultTemplates) { Text(stringResource(R.string.crm_tpl_restore_defaults)) }
+            MgtikButton(text = stringResource(R.string.crm_new_template), onClick = { creating = true }, enabled = lib != null)
+            MgtikButton(text = stringResource(R.string.crm_categories), onClick = { showCategories = true }, enabled = lib != null, style = MgtikButtonStyle.Secondary)
+            MgtikButton(text = stringResource(R.string.crm_topics_manage), onClick = { showTopics = true }, enabled = lib != null, style = MgtikButtonStyle.Secondary)
+            MgtikButton(text = stringResource(R.string.crm_export), onClick = { exportLauncher.launch("mgtik-reply-templates.json") }, style = MgtikButtonStyle.Secondary)
+            MgtikButton(text = stringResource(R.string.crm_import), onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }, style = MgtikButtonStyle.Secondary)
+            MgtikButton(text = stringResource(R.string.crm_tpl_restore_defaults), onClick = vm::restoreDefaultTemplates, style = MgtikButtonStyle.Secondary)
         }
         if (lib == null) { CircularProgressIndicator(); return@Column }
         if (lib.templates.isEmpty()) Text(stringResource(R.string.crm_templates_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -124,8 +126,8 @@ private fun TemplatesTab(ui: ps.mgtik.hotspot.ui.viewmodel.ToolsUiState, vm: Sup
             onDismissRequest = { deleting = null },
             title = { Text(stringResource(R.string.crm_delete_template_fmt, t.title)) },
             text = { Text(stringResource(R.string.crm_delete_template_body)) },
-            confirmButton = { TextButton(onClick = { vm.deleteTemplate(t.id); deleting = null }) { Text(stringResource(R.string.crm_delete), color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.crm_cancel)) } }
+            confirmButton = { MgtikButton(text = stringResource(R.string.crm_delete), onClick = { vm.deleteTemplate(t.id); deleting = null }, style = MgtikButtonStyle.Danger) },
+            dismissButton = { MgtikButton(text = stringResource(R.string.crm_cancel), onClick = { deleting = null }, style = MgtikButtonStyle.Text) }
         )
     }
     if (showCategories && lib != null) CategoriesDialog(lib.categories, vm) { showCategories = false }
@@ -135,8 +137,8 @@ private fun TemplatesTab(ui: ps.mgtik.hotspot.ui.viewmodel.ToolsUiState, vm: Sup
             onDismissRequest = { pendingImport = null },
             title = { Text(stringResource(R.string.crm_import)) },
             text = { Text(stringResource(R.string.crm_import_mode_body)) },
-            confirmButton = { TextButton(onClick = { vm.importTemplatesFrom(uri, ImportMode.KEEP_EXISTING); pendingImport = null }) { Text(stringResource(R.string.crm_import_keep)) } },
-            dismissButton = { TextButton(onClick = { vm.importTemplatesFrom(uri, ImportMode.OVERWRITE); pendingImport = null }) { Text(stringResource(R.string.crm_import_overwrite)) } }
+            confirmButton = { MgtikButton(text = stringResource(R.string.crm_import_keep), onClick = { vm.importTemplatesFrom(uri, ImportMode.KEEP_EXISTING); pendingImport = null }, style = MgtikButtonStyle.Primary) },
+            dismissButton = { MgtikButton(text = stringResource(R.string.crm_import_overwrite), onClick = { vm.importTemplatesFrom(uri, ImportMode.OVERWRITE); pendingImport = null }, style = MgtikButtonStyle.Secondary) }
         )
     }
 }
@@ -226,14 +228,16 @@ private fun TemplateEditor(initial: ReplyTemplate?, categories: List<ReplyCatego
                     )
                 }
             }
-            Button(
+            MgtikButton(
+                text = stringResource(R.string.crm_save),
                 onClick = {
                     val variants = bodies.filterValues { it.isNotBlank() }
                     vm.saveTemplate(ReplyTemplate(initial?.id ?: vm.newTemplateId(), categoryId, title, topics, favorite, variants, 0L))
                     onDismiss()
                 },
-                enabled = title.isNotBlank() && bodies.values.any { it.isNotBlank() } && problems == 0, modifier = Modifier.fillMaxWidth()
-            ) { Text(stringResource(R.string.crm_save)) }
+                enabled = title.isNotBlank() && bodies.values.any { it.isNotBlank() } && problems == 0,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
@@ -385,14 +389,14 @@ private fun SettingsTab(ui: ps.mgtik.hotspot.ui.viewmodel.ToolsUiState, vm: Supp
         Text(stringResource(R.string.crm_backfill_title), style = MaterialTheme.typography.titleSmall)
         Text(stringResource(R.string.crm_backfill_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(if (ui.backfillDone) R.string.crm_backfill_status_done else R.string.crm_backfill_status_pending), fontWeight = FontWeight.SemiBold)
-        OutlinedButton(onClick = vm::runBackfill, enabled = !ui.busy) { Text(stringResource(R.string.crm_backfill_run)) }
+        MgtikButton(text = stringResource(R.string.crm_backfill_run), onClick = vm::runBackfill, enabled = !ui.busy, style = MgtikButtonStyle.Secondary)
 
         HorizontalDivider(Modifier.padding(vertical = Dimens.SpaceSM))
         Text(stringResource(R.string.crm_backup_title), style = MaterialTheme.typography.titleSmall)
         Text(stringResource(R.string.crm_backup_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-            Button(onClick = { backupLauncher.launch("mgtik-support-backup.json") }, enabled = !ui.busy) { Text(stringResource(R.string.crm_backup_export)) }
-            OutlinedButton(onClick = { restoreLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }, enabled = !ui.busy) { Text(stringResource(R.string.crm_backup_restore)) }
+            MgtikButton(text = stringResource(R.string.crm_backup_export), onClick = { backupLauncher.launch("mgtik-support-backup.json") }, enabled = !ui.busy)
+            MgtikButton(text = stringResource(R.string.crm_backup_restore), onClick = { restoreLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }, enabled = !ui.busy, style = MgtikButtonStyle.Secondary)
         }
     }
     pendingRestore?.let { uri ->
