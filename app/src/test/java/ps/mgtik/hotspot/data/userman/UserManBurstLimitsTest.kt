@@ -85,12 +85,16 @@ class UserManBurstLimitsTest {
     }
 
     @Test
-    fun `v6 uses the same limitation attribute names`() = runBlocking {
+    fun `v6 writes and reads the legacy RouterOS threshold spelling`() = runBlocking {
         val api = CompRouter()
         v6.createLimitation(api, UmLimitationSpec("l", rxKbps = 1_000, txKbps = 1_000, downloadBytes = 5L, burstTx = UmBurstDir(2_000, 500, 20)))
         val row = api.table(L6).single()
-        assertEquals("2000k", row["rate-limit-burst-tx"]); assertEquals("500k", row["rate-limit-burst-threshold-tx"]); assertEquals("20s", row["rate-limit-burst-time-tx"])
+        // RouterOS v6 uses the historical API attribute typo "treshold"; v7 uses "threshold".
+        assertEquals("2000k", row["rate-limit-burst-tx"]); assertEquals("500k", row["rate-limit-burst-treshold-tx"]); assertEquals("20s", row["rate-limit-burst-time-tx"])
+        assertFalse(row.containsKey("rate-limit-burst-threshold-tx"))
         assertEquals("5", row["download-limit"])
+        val read = v6.listLimitations(api).single()
+        assertEquals(UmBurstDir(2_000, 500, 20), read.burstTx)
     }
 
     @Test
