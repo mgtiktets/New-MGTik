@@ -72,6 +72,11 @@ fun TopologyScreen(state: ScreenState, devices: List<DeviceUi>, onOpenDevice: (S
         if (state == ScreenState.OFFLINE) MgtikOfflineBanner()
         Text("خطوط Neighbor Discovery تثبت أن الجهاز أعلن عن نفسه ضمن نطاق الطبقة الثانية الذي استقبله الراوتر على الواجهة؛ لا تثبت وحدها وجود كابل مباشر. أجهزة Bridge Host تُعرض منفصلة كمواقع تعلّم MAC.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Legend()
+        if (level2.isEmpty()) {
+            SectionCard("لا توجد جيران مكتشفون على Layer 2") {
+                Text("لم تُسجّل آخر قراءة أي إعلان Neighbor على واجهات الراوتر. هذا لا يعني عدم وجود أجهزة؛ قد تكون بروتوكولات MNDP أو CDP أو LLDP غير مفعّلة أو محجوبة على الواجهات المقابلة. لن نرسم روابط تخمينية.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
 
         if (level2.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
             val w = maxWidth.value
