@@ -2,7 +2,6 @@ package ps.mgtik.hotspot.ui.screens
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -62,6 +61,7 @@ import ps.mgtik.hotspot.ui.designsystem.MgtikCollapsibleSection
 import ps.mgtik.hotspot.ui.designsystem.MgtikTimeline
 import ps.mgtik.hotspot.ui.designsystem.TimelineEntry
 import ps.mgtik.hotspot.ui.designsystem.MgtikConfirmSheet
+import ps.mgtik.hotspot.ui.designsystem.MgtikCard
 
 private fun formatDateTime(ms: Long): String = formatDateTime12(ms)
 private const val NA = "—"
@@ -616,13 +616,11 @@ internal fun HistoryHeader(ws: UserWorkspaceUiState, onLoad: () -> Unit) {
 internal fun HistoryRow(s: TrackedSession) {
     var expanded by remember(s.sessionKey) { mutableStateOf(false) }
     val est = stringResource(R.string.ws_h_estimated)
-    Card(
-        shape = RoundedCornerShape(Dimens.RadiusMD),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded }
+    MgtikCard(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = { expanded = !expanded }
     ) {
-        Column(Modifier.padding(Dimens.SpaceMD), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
             Pair2(
                 stringResource(R.string.ws_h_start), formatDateTime(s.startedAtMs) + if (s.startEstimated) " $est" else "",
                 stringResource(R.string.ws_h_end), (s.endedAtMs?.let(::formatDateTime) ?: NA) + if (s.endEstimated) " $est" else ""
