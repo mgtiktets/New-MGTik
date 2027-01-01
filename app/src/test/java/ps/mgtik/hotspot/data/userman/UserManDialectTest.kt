@@ -52,7 +52,17 @@ private class FakeRouterApi : RouterApi {
 
     override suspend fun command(path: String, attrs: Map<String, Any?>) {
         commands += path to attrs
-        onCommand?.invoke(path, attrs)
+        val customEffect = onCommand
+        if (customEffect != null) {
+            customEffect.invoke(path, attrs)
+        } else if (path.endsWith("/create-and-activate-profile")) {
+            // السلوك الافتراضي للراوتر الوهمي: ON_ASSIGN يجعل actual-profile ظاهرة فوراً؛ FIRST_AUTH لا يبدأ قبل دخول المستخدم.
+            val id = attrs["numbers"]?.toString()
+            val packageName = attrs["profile"]?.toString()
+            val user = tables["/tool/user-manager/user"]?.firstOrNull { it[".id"] == id }
+            val startsAt = tables["/tool/user-manager/profile"]?.firstOrNull { it["name"] == packageName }?.get("starts-at")
+            if (user != null && startsAt.equals("now", ignoreCase = true)) user["actual-profile"] = packageName.orEmpty()
+        }
     }
 
     override fun close() = Unit
