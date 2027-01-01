@@ -2,6 +2,8 @@
 
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -48,8 +50,8 @@ fun S46_LocalDatabaseCenterScreen(onBack: () -> Unit, viewModel: LocalDatabaseCe
         topBar = {
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.dbc_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.dbc_back)) } },
-                actions = { IconButton(onClick = { viewModel.refresh() }, enabled = !busy && !s.loading) { Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.dbc_refresh)) } }
+                navigationIcon = { MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.dbc_back), onClick = onBack) },
+                actions = { MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.dbc_refresh), onClick = { viewModel.refresh() }, enabled = !busy && !s.loading) }
             )
         },
         snackbarHost = { SnackbarHost(snack) }
