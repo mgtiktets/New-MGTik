@@ -1,5 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import ps.mgtik.hotspot.ui.util.LocalCurrencySymbol
@@ -222,18 +224,12 @@ fun S14_OwnerDetailScreen(
             MgtikTopAppBar(
                 title = { Text(account.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = onBack)
                 },
                 actions = {
-                    IconButton(onClick = { showStatement = true }) {
-                        Icon(Icons.Default.Share, contentDescription = stringResource(R.string.owner_btn_share_statement))
-                    }
+                    MgtikIconButton(icon = Icons.Default.Share, contentDescription = stringResource(R.string.owner_btn_share_statement), onClick = { showStatement = true })
                     Box {
-                        IconButton(onClick = { showMenu = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.owner_more_actions))
-                        }
+                        MgtikIconButton(icon = Icons.Default.MoreVert, contentDescription = stringResource(R.string.owner_more_actions), onClick = { showMenu = true })
                         DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                             if (!isArchived) {
                                 DropdownMenuItem(
