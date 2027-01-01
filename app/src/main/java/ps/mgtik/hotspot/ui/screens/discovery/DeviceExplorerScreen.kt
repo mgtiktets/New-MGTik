@@ -69,10 +69,9 @@ fun DeviceExplorerScreen(
     Column(modifier.fillMaxSize()) {
         if (state == ScreenState.OFFLINE) MgtikOfflineBanner(Modifier.padding(horizontal = Dimens.ScreenHorizontalPadding, vertical = Dimens.SpaceSM))
         MgtikSearchField(
-            value = query, onValueChange = { query = it }, singleLine = true,
-            placeholder = { Text(stringResource(R.string.nd_search_hint)) },
-            leadingIcon = { Icon(Icons.Default.Search, null) },
-            trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Default.Clear, stringResource(R.string.nd_clear)) } },
+            query = query,
+            onQueryChange = { query = it },
+            placeholder = stringResource(R.string.nd_search_hint),
             modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.ScreenHorizontalPadding, vertical = Dimens.SpaceSM)
         )
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Dimens.ScreenHorizontalPadding), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
