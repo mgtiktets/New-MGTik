@@ -39,6 +39,8 @@ import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
 import ps.mgtik.hotspot.ui.designsystem.MgtikButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
 import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
 import ps.mgtik.hotspot.ui.theme.Dimens
 import ps.mgtik.hotspot.ui.viewmodel.SupportToolsViewModel
 
@@ -61,7 +63,7 @@ fun S42_SupportToolsScreen(viewModel: SupportToolsViewModel, onBack: () -> Unit,
             MgtikTopAppBar(
                 title = { Text(stringResource(when (tab) { 0 -> R.string.drawer_item_templates; 1 -> R.string.drawer_item_customer_logs; else -> R.string.crm_tools })) },
                 actions = { androidx.compose.material3.TextButton(onClick = onOpenFiles) { Text(stringResource(R.string.fm_cleanup_entry)) } },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back)) } }
+                navigationIcon = { MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = onBack) }
             )
         }
     ) { padding ->
@@ -155,9 +157,9 @@ private fun TemplateRow(t: ReplyTemplate, uses: Int, onEdit: () -> Unit, onDup: 
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconButton(onClick = onFav) { Icon(if (t.favorite) Icons.Default.Star else Icons.Outlined.StarBorder, contentDescription = stringResource(R.string.crm_filter_fav), tint = MaterialTheme.colorScheme.tertiary) }
-            IconButton(onClick = onDup) { Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.crm_duplicate)) }
-            IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.crm_delete)) }
+            MgtikIconButton(icon = if (t.favorite) Icons.Default.Star else Icons.Outlined.StarBorder, contentDescription = stringResource(R.string.crm_filter_fav), onClick = onFav, style = if (t.favorite) MgtikIconButtonStyle.Selected else MgtikIconButtonStyle.Neutral)
+            MgtikIconButton(icon = Icons.Default.ContentCopy, contentDescription = stringResource(R.string.crm_duplicate), onClick = onDup)
+            MgtikIconButton(icon = Icons.Default.Delete, contentDescription = stringResource(R.string.crm_delete), onClick = onDelete, style = MgtikIconButtonStyle.Danger)
         }
     }
 }
@@ -260,10 +262,10 @@ private fun CategoriesDialog(categories: List<ReplyCategory>, vm: SupportToolsVi
                             MgtikButton(text = stringResource(R.string.crm_save), onClick = { vm.renameCategory(c.id, renameText); renaming = null }, enabled = renameText.isNotBlank(), style = MgtikButtonStyle.Text)
                         } else {
                             Text(c.name, Modifier.weight(1f))
-                            IconButton(onClick = { vm.moveCategory(c.id, up = true) }, enabled = i > 0) { Icon(Icons.Default.ArrowUpward, contentDescription = null) }
-                            IconButton(onClick = { vm.moveCategory(c.id, up = false) }, enabled = i < categories.lastIndex) { Icon(Icons.Default.ArrowDownward, contentDescription = null) }
-                            IconButton(onClick = { renaming = c; renameText = c.name }) { Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.crm_edit)) }
-                            if (c.id != ps.mgtik.hotspot.data.support.TemplateRepository.GENERAL_ID) IconButton(onClick = { vm.deleteCategory(c.id) }) { Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.crm_delete)) }
+                            MgtikIconButton(icon = Icons.Default.ArrowUpward, contentDescription = null, onClick = { vm.moveCategory(c.id, up = true) }, enabled = i > 0)
+                            MgtikIconButton(icon = Icons.Default.ArrowDownward, contentDescription = null, onClick = { vm.moveCategory(c.id, up = false) }, enabled = i < categories.lastIndex)
+                            MgtikIconButton(icon = Icons.Default.Edit, contentDescription = stringResource(R.string.crm_edit), onClick = { renaming = c; renameText = c.name })
+                            if (c.id != ps.mgtik.hotspot.data.support.TemplateRepository.GENERAL_ID) MgtikIconButton(icon = Icons.Default.Delete, contentDescription = stringResource(R.string.crm_delete), onClick = { vm.deleteCategory(c.id) }, style = MgtikIconButtonStyle.Danger)
                         }
                     }
                 }
@@ -292,10 +294,10 @@ private fun TopicsDialog(topics: List<TopicDef>, vm: SupportToolsViewModel, onDi
                 topics.forEachIndexed { i, t ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(t.label, Modifier.weight(1f).clickable { editing = t }, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        IconButton(onClick = { vm.moveTopic(t.code, up = true) }, enabled = i > 0) { Icon(Icons.Default.ArrowUpward, contentDescription = null) }
-                        IconButton(onClick = { vm.moveTopic(t.code, up = false) }, enabled = i < topics.lastIndex) { Icon(Icons.Default.ArrowDownward, contentDescription = null) }
-                        IconButton(onClick = { editing = t }) { Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.crm_edit)) }
-                        IconButton(onClick = { vm.deleteTopic(t.code) }) { Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.crm_delete)) }
+                        MgtikIconButton(icon = Icons.Default.ArrowUpward, contentDescription = null, onClick = { vm.moveTopic(t.code, up = true) }, enabled = i > 0)
+                        MgtikIconButton(icon = Icons.Default.ArrowDownward, contentDescription = null, onClick = { vm.moveTopic(t.code, up = false) }, enabled = i < topics.lastIndex)
+                        MgtikIconButton(icon = Icons.Default.Edit, contentDescription = stringResource(R.string.crm_edit), onClick = { editing = t })
+                        MgtikIconButton(icon = Icons.Default.Delete, contentDescription = stringResource(R.string.crm_delete), onClick = { vm.deleteTopic(t.code) }, style = MgtikIconButtonStyle.Danger)
                     }
                 }
                 Text(stringResource(R.string.crm_topic_delete_note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
