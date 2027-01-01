@@ -15,18 +15,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Receipt
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,6 +36,9 @@ import ps.mgtik.hotspot.R
 import ps.mgtik.hotspot.domain.model.VoucherBatch
 import ps.mgtik.hotspot.domain.model.VoucherBatchStatus
 import ps.mgtik.hotspot.ui.theme.Dimens
+import ps.mgtik.hotspot.ui.designsystem.MgtikCard
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
 import ps.mgtik.hotspot.ui.theme.LocalMgtikExtendedColors
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.IconButton
@@ -95,11 +93,7 @@ fun S6_GenerationResultScreen(
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center
         )
 
-        Card(
-            shape = RoundedCornerShape(Dimens.RadiusLG),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)),
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        MgtikCard {
             Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
                 ResultRow(stringResource(R.string.gen_res_batch_no), batch.batchNumber)
                 ResultRow(stringResource(R.string.gen_res_profile), batch.profileName)
@@ -111,11 +105,7 @@ fun S6_GenerationResultScreen(
 
         // أسباب فشل الحسابات التي رفضها الراوتر (مجمّعة بالسبب مع العدد)
         if (partial && failureReasons.isNotEmpty()) {
-            Card(
-                shape = RoundedCornerShape(Dimens.RadiusLG),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            MgtikCard {
                 Column(Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                     Text(stringResource(R.string.gen_res_failure_reasons), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                     failureReasons.forEach { r ->
@@ -126,18 +116,21 @@ fun S6_GenerationResultScreen(
         }
 
         if (batch.status == VoucherBatchStatus.COMPLETED && batch.successfulQuantity > 0) {
-            Button(onClick = onExport, modifier = Modifier.fillMaxWidth().height(Dimens.ButtonHeightLarge), shape = RoundedCornerShape(Dimens.RadiusMD)) {
-                Icon(Icons.Default.Print, null, modifier = Modifier.size(Dimens.IconSizeMedium))
-                Spacer(Modifier.width(Dimens.SpaceSM))
-                Text(stringResource(R.string.gen_res_btn_export), fontWeight = FontWeight.Bold)
-            }
+            MgtikButton(
+                text = stringResource(R.string.gen_res_btn_export),
+                onClick = onExport,
+                modifier = Modifier.fillMaxWidth(),
+                icon = Icons.Default.Print
+            )
         }
-        OutlinedButton(onClick = onOpenOrderDetail, modifier = Modifier.fillMaxWidth().height(Dimens.ButtonHeightLarge), shape = RoundedCornerShape(Dimens.RadiusMD)) {
-            Icon(Icons.Default.Receipt, null, modifier = Modifier.size(Dimens.IconSizeMedium))
-            Spacer(Modifier.width(Dimens.SpaceSM))
-            Text(stringResource(R.string.gen_res_btn_order))
-        }
-        TextButton(onClick = onDone) { Text(stringResource(R.string.gen_res_btn_done)) }
+        MgtikButton(
+            text = stringResource(R.string.gen_res_btn_order),
+            onClick = onOpenOrderDetail,
+            modifier = Modifier.fillMaxWidth(),
+            style = MgtikButtonStyle.Secondary,
+            icon = Icons.Default.Receipt
+        )
+        MgtikButton(stringResource(R.string.gen_res_btn_done), onDone, style = MgtikButtonStyle.Text)
     }
     }
 }
