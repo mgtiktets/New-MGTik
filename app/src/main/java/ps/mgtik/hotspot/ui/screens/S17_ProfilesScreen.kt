@@ -2,6 +2,8 @@ package ps.mgtik.hotspot.ui.screens
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+import ps.mgtik.hotspot.ui.designsystem.MgtikStatusBadge
+import ps.mgtik.hotspot.ui.designsystem.MgtikStatus
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.util.LocalCurrencySymbol
@@ -707,13 +709,13 @@ private fun ProfileCard(
 
 @Composable
 internal fun StatusBadge(status: ProfileStatus) {
-    val color = when (status) {
-        ProfileStatus.ACTIVE -> LocalMgtikExtendedColors.current.success
-        ProfileStatus.MISSING -> MaterialTheme.colorScheme.error
-        ProfileStatus.ARCHIVED -> MaterialTheme.colorScheme.outline
-        ProfileStatus.DISABLED -> MaterialTheme.colorScheme.tertiary
+    val token = when (status) {
+        ProfileStatus.ACTIVE -> MgtikStatus.ACTIVE
+        ProfileStatus.MISSING -> MgtikStatus.FAILED
+        ProfileStatus.ARCHIVED -> MgtikStatus.UNKNOWN
+        ProfileStatus.DISABLED -> MgtikStatus.DISABLED
     }
-    val text = stringResource(
+    val label = stringResource(
         when (status) {
             ProfileStatus.ACTIVE -> R.string.profile_status_synced
             ProfileStatus.MISSING -> R.string.profile_status_missing
@@ -721,21 +723,7 @@ internal fun StatusBadge(status: ProfileStatus) {
             ProfileStatus.DISABLED -> R.string.profile_status_disabled
         }
     )
-
-    Surface(
-        shape = RoundedCornerShape(Dimens.RadiusPill),
-        color = color.copy(alpha = 0.1f),
-        border = BorderStroke(1.dp, color.copy(alpha = 0.2f))
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = Dimens.SpaceSM, vertical = Dimens.SpaceXXS),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)
-        ) {
-            Box(modifier = Modifier.size(6.dp).background(color, RoundedCornerShape(Dimens.RadiusFull)))
-            Text(text = text, style = MaterialTheme.typography.labelSmall, color = color, fontWeight = FontWeight.Bold)
-        }
-    }
+    MgtikStatusBadge(status = token, label = label)
 }
 
 @Composable
