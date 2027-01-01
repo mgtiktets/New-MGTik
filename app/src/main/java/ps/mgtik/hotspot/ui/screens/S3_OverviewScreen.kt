@@ -373,14 +373,8 @@ fun S3_OverviewScreen(
 
             // ساعة الراوتر ظاهرة دائماً (لا داخل التفاصيل المطوية)، ومعها زر الضبط عند اختلافها عن ساعة الهاتف
             item(key = "clock") {
-                Card(
-                    shape = RoundedCornerShape(Dimens.RadiusLG),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                ) {
-                    Box(Modifier.padding(Dimens.SpaceLG)) {
-                        RouterClockSection(state.routerOverview.link, insights.clock, insights.clockSync == ClockSyncState.Running, onSyncRouterClock, onOpenNtp)
-                    }
+                ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+                    RouterClockSection(state.routerOverview.link, insights.clock, insights.clockSync == ClockSyncState.Running, onSyncRouterClock, onOpenNtp)
                 }
             }
 
@@ -546,12 +540,8 @@ private fun RouterStatusCard(overview: RouterOverview) {
         RouterLinkState.NOT_CONFIGURED -> MaterialTheme.colorScheme.outline
     }
     val mbUnit = stringResource(R.string.profile_limit_unit_mb)
-    Card(
-        shape = RoundedCornerShape(Dimens.RadiusLG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Column(modifier = Modifier.padding(Dimens.SpaceLG)) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+        Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(color = statusColor, shape = CircleShape, modifier = Modifier.size(10.dp)) {}
                 Spacer(modifier = Modifier.width(Dimens.SpaceMD))
@@ -767,11 +757,8 @@ private fun RouterStatColumn(modifier: Modifier, label: String, value: String) {
 
 @Composable
 private fun SubscriptionCard(sub: Subscription) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.RadiusLG)
-    ) {
-        Row(modifier = Modifier.padding(Dimens.SpaceLG), verticalAlignment = Alignment.CenterVertically) {
+    ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = sub.customerUsername.ifBlank { sub.customerName },
