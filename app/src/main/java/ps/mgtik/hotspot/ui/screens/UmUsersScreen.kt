@@ -51,6 +51,9 @@ import ps.mgtik.hotspot.ui.designsystem.MgtikSearchField
 import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
 import ps.mgtik.hotspot.ui.designsystem.MgtikDropdownMenu
 import ps.mgtik.hotspot.ui.designsystem.MgtikDropdownMenuItem
+import ps.mgtik.hotspot.ui.designsystem.MgtikStatusBadge
+import ps.mgtik.hotspot.ui.designsystem.MgtikStatus
+import ps.mgtik.hotspot.ui.designsystem.MgtikStatTile
 
 @Composable
 fun UmUsersScreen(
@@ -95,13 +98,32 @@ fun UmUsersScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(stringResource(R.string.um_users_local_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val enabledCount = state.visibleUsers.count { !it.disabled }
+            val disabledCount = state.visibleUsers.count { it.disabled }
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(
+                    Triple(stringResource(R.string.um_users_all), state.visibleUsers.size, MaterialTheme.colorScheme.primary),
+                    Triple(stringResource(R.string.um_users_enabled), enabledCount, ps.mgtik.hotspot.ui.theme.MgtikTheme.extendedColors.success),
+                    Triple(stringResource(R.string.um_users_disabled), disabledCount, MaterialTheme.colorScheme.error)
+                ).forEach { (label, count, tint) ->
+                    MgtikStatTile(selected = false, onClick = null, modifier = Modifier.weight(1f)) {
+                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(count.toString(), style = MaterialTheme.typography.titleLarge, color = tint, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
             MgtikSearchField(
                 query = state.query,
                 onQueryChange = viewModel::setQuery,
                 placeholder = stringResource(R.string.common_search)
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MgtikMgtikFilterChip(selected = state.filter == UmUsersFilter.ALL, onClick = { viewModel.setFilter(UmUsersFilter.ALL) }, label = stringResource(R.string.um_users_all))
+                MgtikFilterChip(selected = state.filter == UmUsersFilter.ALL, onClick = { viewModel.setFilter(UmUsersFilter.ALL) }, label = stringResource(R.string.um_users_all))
                 MgtikFilterChip(selected = state.filter == UmUsersFilter.ENABLED, onClick = { viewModel.setFilter(UmUsersFilter.ENABLED) }, label = stringResource(R.string.um_users_enabled))
                 MgtikFilterChip(selected = state.filter == UmUsersFilter.DISABLED, onClick = { viewModel.setFilter(UmUsersFilter.DISABLED) }, label = stringResource(R.string.um_users_disabled))
             }
@@ -184,10 +206,9 @@ fun UmUsersScreen(
                                 Text(user.name, style = MaterialTheme.typography.titleMedium)
                                 Text(user.packageName ?: stringResource(R.string.um_users_no_profile), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 user.comment?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.labelSmall) }
-                                Text(
-                                    stringResource(if (user.disabled) R.string.um_users_disabled else R.string.um_users_enabled),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (user.disabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                                MgtikStatusBadge(
+                                    status = if (user.disabled) MgtikStatus.DISABLED else MgtikStatus.ACTIVE,
+                                    label = stringResource(if (user.disabled) R.string.um_users_disabled else R.string.um_users_enabled)
                                 )
                             }
                             MgtikIconButton(Icons.Default.Edit, stringResource(R.string.owner_btn_edit), onClick = {
