@@ -127,19 +127,27 @@ object DiscoveryLiveMapper {
             HistoryEvent(when (e.type) { "FIRST_SEEN" -> HistoryKind.FIRST_SEEN; "IP_CHANGED" -> HistoryKind.IP_CHANGED; "IDENTITY_CHANGED" -> HistoryKind.IDENTITY_CHANGED; "DISAPPEARED" -> HistoryKind.DISAPPEARED; else -> HistoryKind.IDENTITY_CHANGED }, e.fromValue, e.toValue, ageMin(now, e.at))
         }
         val sources = d.sources.split(",").toSet()
-        val linked = d.port != null && "BRIDGE_HOST" in sources
+        val neighborInterface = ev.firstOrNull { it.source == "NEIGHBOR" && it.field == "SERVICES" && it.raw == "neighbor-interface" }?.value
+        val remoteInterface = ev.firstOrNull { it.source == "NEIGHBOR" && it.field == "SERVICES" && it.raw == "remote-interface" }?.value
+        val discoveredBy = ev.firstOrNull { it.source == "NEIGHBOR" && it.field == "SERVICES" && it.raw == "discovered-by" }?.value
+        val directNeighbor = "NEIGHBOR" in sources && !neighborInterface.isNullOrBlank()
+        val learnedBehindPort = "BRIDGE_HOST" in sources && !d.port.isNullOrBlank()
         return DeviceUi(
             id = d.deviceKey, name = d.userName, note = d.userNote, ip = d.primaryIp, mac = d.mac,
             macKind = if (macClass == MacClass.UNICAST_LOCAL) MacKind.LOCAL_RANDOM else MacKind.GLOBAL,
-            hostname = d.dhcpHostname ?: d.neighborIdentity, iface = d.port ?: d.l3Interface ?: "—",
+            hostname = d.dhcpHostname ?: d.neighborIdentity, iface = neighborInterface ?: d.port ?: d.l3Interface ?: "—",
             vendorRegistered = registeredVendor, vendorActual = d.vendor, model = d.model, kind = kindUi,
             vendorConf = conf(d.vendorLevel), modelConf = conf(d.modelLevel), kindConf = if (userKind != null) Conf.CONFIRMED else conf(d.kindLevel),
             conn = conn, ident = identState(d, probes), firstSeenMin = ageMin(now, d.firstSeen), lastSeenMin = ageMin(now, d.lastSeen),
             isNew = now - d.firstSeen < 24L * 3_600_000 && d.firstSeen > 0,
             reasons = reasons.distinct(), missing = missing, next = next, evidence = evidence, attempts = attempts, history = history,
             suggestion = null,
-            parentId = if (linked) ROUTER_ID else null, linkSource = if (linked) Proto.BRIDGE_HOST else null,
-            manageable = ev.any { it.value?.startsWith("tcp-open=") == true }
+            parentId = if (directNeighbor) ROUTER_ID else null, linkSource = if (directNeighbor) Proto.NEIGHBOR else null,
+            manageable = ev.any { it.value?.startsWith("tcp-open=") == true },
+            remoteInterface = remoteInterface,
+            attachmentPort = d.port.takeIf { learnedBehindPort },
+            attachmentSource = if (learnedBehindPort) Proto.BRIDGE_HOST else null,
+            linkDetail = discoveredBy
         )
     }
 
