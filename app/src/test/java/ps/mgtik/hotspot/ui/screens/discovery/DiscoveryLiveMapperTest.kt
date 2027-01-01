@@ -76,6 +76,7 @@ class DiscoveryLiveMapperTest {
         assertEquals("ether2", ui.iface)
         assertEquals("ge-0/0/1", ui.remoteInterface)
         assertEquals("lldp", ui.linkDetail)
+        assertEquals(1, ui.linkAgeMin)
         assertEquals(Kind.ROUTER, DiscoveryLiveMapper.routerNode("192.168.88.1", "Router").kind)
     }
 
