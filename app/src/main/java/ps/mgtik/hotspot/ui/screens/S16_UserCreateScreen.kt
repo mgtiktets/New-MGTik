@@ -190,12 +190,11 @@ private fun NormalUserForm(
             Text(stringResource(R.string.user_create_no_normal_profiles), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
         profiles.forEach { p ->
-            Card(
-                onClick = { profileId = p.id },
-                shape = RoundedCornerShape(Dimens.RadiusMD),
-                border = BorderStroke(if (p.id == profileId) 2.dp else 1.dp, if (p.id == profileId) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)
+            ps.mgtik.hotspot.ui.designsystem.MgtikCard(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { profileId = p.id }
             ) {
-                Row(Modifier.padding(Dimens.SpaceMD).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = p.id == profileId, onClick = { profileId = p.id })
                     Text(p.displayNameAr.ifBlank { p.displayNameEn }.ifBlank { p.linkedProfileName }, modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium)
                     Text("${formatMoney(retailPrices[p.id] ?: 0L)} $currency", fontWeight = FontWeight.Bold)
