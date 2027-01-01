@@ -1,5 +1,8 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.lazy.grid.items
@@ -148,9 +151,7 @@ fun S36_SmartLogsScreen(
         MgtikTopAppBar(
             title = { Text(stringResource(page?.title ?: R.string.sl_title)) },
             navigationIcon = {
-                IconButton(onClick = { if (page != null) pageName = null else onBack() }) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                }
+                MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), onClick = { if (page != null) pageName = null else onBack() })
             }
         )
     }) { padding ->
