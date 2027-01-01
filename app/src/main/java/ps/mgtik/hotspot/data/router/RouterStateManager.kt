@@ -706,7 +706,10 @@ class RouterStateManager internal constructor(
                 )
             } else it
         }
-        if (updated) log(RouterConnectionState.CONNECTED, null, null, "resume-ok")
+        if (updated) {
+            log(RouterConnectionState.CONNECTED, null, null, "resume-ok")
+            _events.tryEmit(RouterStateEvent.ConnectionResumed)
+        }
         return updated
     }
 
