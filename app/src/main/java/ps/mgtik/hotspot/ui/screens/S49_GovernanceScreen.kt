@@ -1,5 +1,8 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -79,7 +82,7 @@ fun S49_GovernanceScreen(
         MgtikTopAppBar(
             title = { Text(page?.title ?: "حوكمة الراوتر") },
             navigationIcon = {
-                IconButton(onClick = { back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع") }
+                MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع", onClick = { back() })
             }
         )
     }) { padding ->
@@ -93,7 +96,7 @@ fun S49_GovernanceScreen(
                     GovernancePage.SNAPSHOTS -> {
                         Button(onClick = viewModel::capture, enabled = !state.busy) { Text("لقطة جديدة") }
                         SnapshotList(state, onClick = null) { s ->
-                            IconButton(onClick = { deleting = s.id }) { Icon(Icons.Default.Delete, contentDescription = "حذف") }
+                            MgtikIconButton(icon = Icons.Default.Delete, contentDescription = "حذف", onClick = { deleting = s.id }, style = MgtikIconButtonStyle.Danger)
                         }
                     }
                     GovernancePage.COMPARE -> if (diff != null) DiffList(diff) else {
