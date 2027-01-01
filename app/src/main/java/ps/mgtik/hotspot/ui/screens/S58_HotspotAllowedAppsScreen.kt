@@ -19,14 +19,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
+import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -79,7 +79,7 @@ fun S58_HotspotAllowedAppsScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            if (state.loading || state.busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+            if (state.loading || state.busy) item { MgtikLinearProgress(Modifier.fillMaxWidth()) }
             item {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -233,7 +233,7 @@ fun S58_HotspotAllowedAppsScreen(
         )
     }
     if (confirmApply) {
-        AlertDialog(
+        MgtikAlertDialog(
             onDismissRequest = { confirmApply = false },
             title = { Text("تأكيد تطبيق السياسة") },
             text = { Text("سيتم إضافة قواعد السماح ثم قاعدة منع لبقية الإنترنت لهذا البروفايل فقط، قبل قواعد FastTrack وAccept. لن تُلمس العناصر التي لا تحمل تعليق MGTIK الخاص بالميزة. هل توافق؟") },
@@ -244,7 +244,7 @@ fun S58_HotspotAllowedAppsScreen(
         )
     }
     if (confirmRollback) {
-        AlertDialog(
+        MgtikAlertDialog(
             onDismissRequest = { confirmRollback = false },
             title = { Text("تأكيد التراجع") },
             text = { Text("ستُزال قواعد وعناصر هذه الميزة فقط، وتُعاد قيمة address-list الأصلية للبروفايل. لن تُحذف أي قاعدة أخرى.") },
@@ -294,12 +294,12 @@ private fun AllowedAppEditor(
     val candidate = initial.copy(name = name.trim(), domains = normalized)
     val valid = HotspotAllowedApps.isValid(candidate) && invalid.isEmpty()
 
-    AlertDialog(
+    MgtikAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (initial.name.isBlank()) "إضافة تطبيق" else "تعديل ${initial.name}") },
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("اسم التطبيق") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                ps.mgtik.hotspot.ui.designsystem.MgtikTextField(value = name, onValueChange = { name = it }, label = "اسم التطبيق")
                 OutlinedTextField(
                     domainsText, { domainsText = it },
                     label = { Text("الدومينات — دومين واحد في كل سطر") },
