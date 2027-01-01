@@ -86,19 +86,10 @@ fun S15_UsersSearchScreen(
                     verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)
                 ) {
                     if (!isOnline) MgtikOfflineBanner()
-                    OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        placeholder = { Text(stringResource(R.string.user_search_placeholder)) },
-                        leadingIcon = { Icon(Icons.Default.Search, null) },
-                        trailingIcon = {
-                            if (searchQuery.isNotEmpty()) {
-                                MgtikIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all), onClick = { searchQuery = "" })
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(Dimens.RadiusMD),
-                        singleLine = true
+                    ps.mgtik.hotspot.ui.designsystem.MgtikSearchField(
+                        query = searchQuery,
+                        onQueryChange = { searchQuery = it },
+                        placeholder = stringResource(R.string.user_search_placeholder)
                     )
                     Text(
                         text = stringResource(R.string.user_results_count, filteredSessions.size),
