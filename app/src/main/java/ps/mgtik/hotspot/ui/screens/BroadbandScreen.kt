@@ -765,13 +765,11 @@ private fun Detail(data: BroadbandData, name: String, state: BroadbandState, vm:
                     Info("مدة الحساب", if (m.end == null) "بلا تاريخ انتهاء" else "من ${date(m.start)} إلى ${date(m.end)} (يُقطع ببداية يوم الانتهاء)")
                 }
                 if (manual && !local) item {
-                    Button(enabled = !state.busy && a.profile.isNotBlank(),
-                        onClick = { confirm = "تجديد باقة ${a.profile}؟" to Op.Renew(name, 0) }) { Text("تجديد الاشتراك") }
+                    MgtikButton(text = "تجديد الاشتراك", enabled = !state.busy && a.profile.isNotBlank(), onClick = { confirm = "تجديد باقة ${a.profile}؟" to Op.Renew(name, 0) })
                 }
                 if (manual && local) item {
                     BbField("مدة التجديد (يوم)", days) { days = it }
-                    Button(enabled = !state.busy && B.validDays(days.toLongOrNull()),
-                        onClick = { confirm = "تجديد $days يوماً؟" to Op.Renew(name, days.toLong()) }) { Text("تجديد الاشتراك") }
+                    MgtikButton(text = "تجديد الاشتراك", enabled = !state.busy && B.validDays(days.toLongOrNull()), onClick = { confirm = "تجديد $days يوماً؟" to Op.Renew(name, days.toLong()) })
                     BbField("البداية YYYY-MM-DD", start) { start = it }
                     BbField("النهاية YYYY-MM-DD", end) { end = it }
                     val s = runCatching { LocalDate.parse(start).toEpochDay() }.getOrNull()
@@ -880,8 +878,7 @@ private fun Profiles(data: BroadbandData, busy: Boolean, vm: BroadbandViewModel,
             Text("IP Pools: " + data.pools.joinToString { "${it["name"]} (${it["ranges"]})" }, style = MaterialTheme.typography.bodySmall)
             BbField("اسم Pool جديد", pool) { pool = it }
             BbField("العناوين مثل 10.10.0.10-10.10.0.200", ranges) { ranges = it }
-            OutlinedButton(enabled = !busy && pool.isNotBlank() && ranges.isNotBlank(),
-                onClick = { vm.run(Op.AddPool(pool.trim(), ranges)) }) { Text("إضافة Pool") }
+            MgtikButton(text = "إضافة Pool", style = MgtikButtonStyle.Secondary, enabled = !busy && pool.isNotBlank() && ranges.isNotBlank(), onClick = { vm.run(Op.AddPool(pool.trim(), ranges)) })
         }
     }
     editing?.let { p -> ProfileDialog(p, data, busy, { op -> vm.run(op) { editing = null } }) { editing = null } }
@@ -944,9 +941,7 @@ private fun ProfileDialog(p: RouterRow, data: BroadbandData, busy: Boolean, save
         },
         confirmButton = {
             val invalid = B.profileError(name.trim(), up.trim(), down.trim(), if (days.isBlank()) 0 else days.toIntOrNull())
-            Button(enabled = !busy && invalid == null, onClick = {
-                save(Op.SaveProfile(name.trim(), id, up.trim(), down.trim(), local, remote, onlyOne, dns, days.toIntOrNull() ?: 0))
-            }) { Text("حفظ") }
+            MgtikButton(text = "حفظ", enabled = !busy && invalid == null, onClick = { save(Op.SaveProfile(name.trim(), id, up.trim(), down.trim(), local, remote, onlyOne, dns, days.toIntOrNull() ?: 0)) })
         },
         dismissButton = { MgtikButton(text = "إلغاء", onClick = cancel, style = MgtikButtonStyle.Text) }
     )
