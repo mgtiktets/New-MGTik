@@ -105,6 +105,15 @@ internal fun SubscriptionBadges(sub: Subscription, now: Instant = Instant.now())
     }
 }
 
+@Composable
+internal fun accountSourceTitle(source: AccountSource): String = stringResource(
+    when (source) {
+        AccountSource.USER_MANAGER -> R.string.crm_source_um
+        AccountSource.PPP -> R.string.net_wan_type_pppoe
+        AccountSource.HOTSPOT -> R.string.crm_source_hotspot
+    }
+)
+
 private fun shortDate(iso: String): String = if (iso.length >= 10) iso.take(10) else iso
 
 private fun shortDateTime(iso: String): String = if (iso.length >= 16) iso.take(16).replace('T', ' ') else iso
