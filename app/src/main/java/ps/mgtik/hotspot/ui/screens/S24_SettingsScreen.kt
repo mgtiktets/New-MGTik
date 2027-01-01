@@ -295,20 +295,14 @@ private fun CompanySection(viewModel: SettingsViewModel, state: SettingsUiState)
         FormField(R.string.settings_field_logo_url, draft.logoUrl, errors[CompanyInfoValidator.FIELD_LOGO], KeyboardType.Uri) { draft = draft.copy(logoUrl = it); viewModel.clearCompanyError(CompanyInfoValidator.FIELD_LOGO) }
         FormField(R.string.settings_field_footer, draft.footerNotes, null, imeAction = ImeAction.Default, singleLine = false) { draft = draft.copy(footerNotes = it) }
         FormField(R.string.settings_field_currency, draft.currencySymbol, errors[CompanyInfoValidator.FIELD_CURRENCY], imeAction = ImeAction.Done) { draft = draft.copy(currencySymbol = it); viewModel.clearCompanyError(CompanyInfoValidator.FIELD_CURRENCY) }
-        Button(
+        ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+            text = stringResource(R.string.settings_btn_save),
             onClick = { viewModel.saveCompanyInfo(draft) },
-            shape = RoundedCornerShape(Dimens.RadiusMD),
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-            enabled = !state.isSaving
-        ) {
-            if (state.isSaving) {
-                MgtikSpinner(modifier = Modifier.size(Dimens.IconSizeLarge), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = Dimens.SpaceXXS)
-            } else {
-                Icon(Icons.Default.Save, contentDescription = null)
-                Spacer(Modifier.width(Dimens.SpaceSM))
-                Text(stringResource(R.string.settings_btn_save), fontWeight = FontWeight.Bold)
-            }
-        }
+            icon = Icons.Default.Save,
+            enabled = !state.isSaving,
+            loading = state.isSaving,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 
@@ -372,16 +366,8 @@ private fun ConnectionSection(viewModel: SettingsViewModel, state: SettingsUiSta
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        OutlinedButton(onClick = onOpenRouterSetup, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Default.Router, contentDescription = null)
-            Spacer(Modifier.width(Dimens.SpaceSM))
-            Text(stringResource(R.string.settings_router_open_setup))
-        }
-        OutlinedButton(onClick = onOpenUserManSetup, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Default.Dns, contentDescription = null)
-            Spacer(Modifier.width(Dimens.SpaceSM))
-            Text(stringResource(R.string.um_title))
-        }
+        ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.settings_router_open_setup), onClick = onOpenRouterSetup, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Secondary, icon = Icons.Default.Router, modifier = Modifier.fillMaxWidth())
+        ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.um_title), onClick = onOpenUserManSetup, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Secondary, icon = Icons.Default.Dns, modifier = Modifier.fillMaxWidth())
     }
     ConnectionTests(viewModel, state)
     Text(stringResource(R.string.settings_connection_separate_note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -391,21 +377,19 @@ private fun ConnectionSection(viewModel: SettingsViewModel, state: SettingsUiSta
 @Composable
 private fun ConnectionTests(viewModel: SettingsViewModel, state: SettingsUiState) {
     SettingsCard {
-        OutlinedButton(onClick = viewModel::testCloud, enabled = !state.isTestingCloud, modifier = Modifier.fillMaxWidth()) {
-            if (state.isTestingCloud) MgtikSpinner(modifier = Modifier.size(Dimens.IconSizeMedium), strokeWidth = Dimens.SpaceXXS)
-            else Icon(Icons.Default.Cloud, contentDescription = null)
-            Spacer(Modifier.width(Dimens.SpaceSM))
-            Text(stringResource(R.string.settings_cloud_test))
-        }
+        ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+            stringResource(R.string.settings_cloud_test), onClick = viewModel::testCloud,
+            enabled = !state.isTestingCloud, loading = state.isTestingCloud, icon = Icons.Default.Cloud,
+            style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Secondary, modifier = Modifier.fillMaxWidth()
+        )
         state.cloudPingMs?.let { Text(stringResource(R.string.settings_cloud_test_ok_fmt, it.toInt()), color = LocalMgtikExtendedColors.current.success, style = MaterialTheme.typography.bodySmall) }
         state.cloudPingError?.let { Text(stringResource(R.string.settings_cloud_test_failed_fmt, it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
 
-        OutlinedButton(onClick = viewModel::testRouter, enabled = !state.isTestingRouter, modifier = Modifier.fillMaxWidth()) {
-            if (state.isTestingRouter) MgtikSpinner(modifier = Modifier.size(Dimens.IconSizeMedium), strokeWidth = Dimens.SpaceXXS)
-            else Icon(Icons.Default.Router, contentDescription = null)
-            Spacer(Modifier.width(Dimens.SpaceSM))
-            Text(stringResource(R.string.settings_router_test))
-        }
+        ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+            stringResource(R.string.settings_router_test), onClick = viewModel::testRouter,
+            enabled = !state.isTestingRouter, loading = state.isTestingRouter, icon = Icons.Default.Router,
+            style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Secondary, modifier = Modifier.fillMaxWidth()
+        )
         when (state.routerTestOk) {
             true -> Text(stringResource(R.string.settings_router_test_ok_fmt, state.routerTestDetail.orEmpty()), color = LocalMgtikExtendedColors.current.success, style = MaterialTheme.typography.bodySmall)
             false -> Text(stringResource(R.string.settings_router_test_failed_fmt, state.routerTestDetail.orEmpty()), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -451,14 +435,8 @@ private fun PrintingSection(viewModel: SettingsViewModel) {
             onMinus = { draft = draft.copy(rowGapPt = (draft.rowGapPt - 2).coerceAtLeast(0.0)) },
             onPlus = { draft = draft.copy(rowGapPt = (draft.rowGapPt + 2).coerceAtMost(MAX_GAP_PT)) })
         Text(stringResource(R.string.settings_print_note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Button(onClick = { viewModel.saveOutputSettings(draft) }, enabled = draft != saved, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Default.Save, contentDescription = null)
-            Spacer(Modifier.width(Dimens.SpaceSM))
-            Text(stringResource(R.string.settings_btn_save), fontWeight = FontWeight.Bold)
-        }
-        TextButton(onClick = { viewModel.saveOutputSettings(AppPreferences.DEFAULT_OUTPUT) }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.settings_print_reset))
-        }
+        ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.settings_btn_save), onClick = { viewModel.saveOutputSettings(draft) }, enabled = draft != saved, icon = Icons.Default.Save, modifier = Modifier.fillMaxWidth())
+        ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.settings_print_reset), onClick = { viewModel.saveOutputSettings(AppPreferences.DEFAULT_OUTPUT) }, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Text, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -545,21 +523,20 @@ private fun NotificationsSection(viewModel: SettingsViewModel) {
         // الخيار مفعّل لكن النظام يحجب الإشعار (إذن/إشعارات/قناة): هذا هو سبب «لا يظهر الإشعار» فنقولها صراحة ونفتح الإعداد المناسب
         if (!canShow && (connection || billing || generation)) {
             Text(stringResource(R.string.settings_notif_blocked_warn), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
-            OutlinedButton(
+            ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+                stringResource(R.string.notif_blocked_open),
                 onClick = {
                     if (!NotificationAccess.permissionGranted(context)) dialog = NotifDialog.PERMISSION
                     else NotificationAccess.openNotificationSettings(context)
                 },
+                style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Secondary,
                 modifier = Modifier.fillMaxWidth()
-            ) { Text(stringResource(R.string.notif_blocked_open)) }
+            )
         }
         // Doze يقطع الشبكة عن التطبيق بعد إطفاء الشاشة؛ الاستثناء من توفير البطارية يُبقي تحديث العدد كل 10ث
         if (connection && !batteryExempt) {
             Text(stringResource(R.string.settings_battery_desc), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedButton(
-                onClick = { NotificationAccess.openBatteryExemption(context) },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(stringResource(R.string.settings_battery_action)) }
+            ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.settings_battery_action), onClick = { NotificationAccess.openBatteryExemption(context) }, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Secondary, modifier = Modifier.fillMaxWidth())
         }
     }
     Text(stringResource(R.string.settings_notif_note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -584,11 +561,7 @@ private fun DataSection(
         if (state.isDiagnosticsLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         Text(stringResource(R.string.settings_data_pending_fmt, d.pendingCommands), style = MaterialTheme.typography.bodyMedium)
         Text(stringResource(R.string.settings_data_temp_fmt, android.text.format.Formatter.formatShortFileSize(context, d.tempFilesBytes)), style = MaterialTheme.typography.bodyMedium)
-        OutlinedButton(onClick = viewModel::refreshDiagnostics, enabled = !state.isDiagnosticsLoading, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Default.Refresh, contentDescription = null)
-            Spacer(Modifier.width(Dimens.SpaceSM))
-            Text(stringResource(R.string.settings_diag_refresh))
-        }
+        ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.settings_diag_refresh), onClick = viewModel::refreshDiagnostics, enabled = !state.isDiagnosticsLoading, loading = state.isDiagnosticsLoading, icon = Icons.Default.Refresh, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Secondary, modifier = Modifier.fillMaxWidth())
     }
     // صيانة User Manager: الحالة والفحص والنسخ الاحتياطي وتحسين القاعدة وتنظيف البقايا
     ps.mgtik.hotspot.ui.components.userman.UserManMaintenanceCard(userManViewModel, onOpenUserManSetup)
@@ -602,7 +575,8 @@ private fun DataSection(
                 Text("${fmt.format(Date(it.timestamp))}  ${it.action}: ${it.detail}", style = MaterialTheme.typography.labelSmall, maxLines = 3)
             }
         }
-        OutlinedButton(
+        ps.mgtik.hotspot.ui.designsystem.MgtikButton(
+            stringResource(R.string.settings_diag_share),
             onClick = {
                 val send = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
@@ -610,24 +584,14 @@ private fun DataSection(
                 }
                 context.startActivity(Intent.createChooser(send, null))
             },
+            icon = Icons.Default.Share,
+            style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Secondary,
             modifier = Modifier.fillMaxWidth()
-        ) {
-            Icon(Icons.Default.Share, contentDescription = null)
-            Spacer(Modifier.width(Dimens.SpaceSM))
-            Text(stringResource(R.string.settings_diag_share))
-        }
+        )
     }
     SettingsCard {
-        OutlinedButton(onClick = { confirmTemp = true }, enabled = !state.isCleaning, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Default.DeleteSweep, contentDescription = null)
-            Spacer(Modifier.width(Dimens.SpaceSM))
-            Text(stringResource(R.string.settings_data_clean_temp))
-        }
-        OutlinedButton(onClick = { confirmLogs = true }, enabled = !state.isCleaning, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Default.DeleteSweep, contentDescription = null)
-            Spacer(Modifier.width(Dimens.SpaceSM))
-            Text(stringResource(R.string.settings_data_clean_logs))
-        }
+        ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.settings_data_clean_temp), onClick = { confirmTemp = true }, enabled = !state.isCleaning, icon = Icons.Default.DeleteSweep, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Secondary, modifier = Modifier.fillMaxWidth())
+        ps.mgtik.hotspot.ui.designsystem.MgtikButton(stringResource(R.string.settings_data_clean_logs), onClick = { confirmLogs = true }, enabled = !state.isCleaning, icon = Icons.Default.DeleteSweep, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Secondary, modifier = Modifier.fillMaxWidth())
         Text(stringResource(R.string.settings_data_clean_note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (confirmTemp) ConfirmDialog(R.string.settings_data_clean_temp, R.string.settings_data_clean_note, onDismiss = { confirmTemp = false }) { confirmTemp = false; viewModel.clearTempFiles() }
