@@ -379,9 +379,11 @@ fun S41_SupportTicketDetailScreen(
                                 stringResource(R.string.support_closed_notice, stringResource(ticketStatusRes(ticket.status))),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Button(onClick = { viewModel.changeStatus(TicketStatus.REVIEWING) }, modifier = Modifier.fillMaxWidth()) {
-                                Text(stringResource(R.string.support_reopen))
-                            }
+                            MgtikButton(
+                                text = stringResource(R.string.support_reopen),
+                                onClick = { viewModel.changeStatus(TicketStatus.REVIEWING) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
                     }
                 }
@@ -505,7 +507,11 @@ private fun TicketInfoCard(
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                 if (!reopenCase && pickable.isNotEmpty()) {
                     Box {
-                        OutlinedButton(onClick = { menu = true }) { Text(stringResource(R.string.support_change_status)) }
+                        MgtikButton(
+                            text = stringResource(R.string.support_change_status),
+                            onClick = { menu = true },
+                            style = MgtikButtonStyle.Secondary
+                        )
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             pickable.forEach { s ->
                                 DropdownMenuItem(
@@ -517,10 +523,17 @@ private fun TicketInfoCard(
                     }
                 }
                 if (ticket.status != TicketStatus.CLOSED && TicketStatus.CLOSED in statusOptions) {
-                    OutlinedButton(onClick = onClose) { Text(stringResource(R.string.support_close)) }
+                    MgtikButton(
+                        text = stringResource(R.string.support_close),
+                        onClick = onClose,
+                        style = MgtikButtonStyle.Danger
+                    )
                 }
                 if (reopenCase) {
-                    Button(onClick = { onChangeStatus(TicketStatus.REVIEWING) }) { Text(stringResource(R.string.support_reopen)) }
+                    MgtikButton(
+                        text = stringResource(R.string.support_reopen),
+                        onClick = { onChangeStatus(TicketStatus.REVIEWING) }
+                    )
                 }
             }
         }
