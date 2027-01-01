@@ -1,6 +1,7 @@
 package ps.mgtik.hotspot.ui.screens
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
@@ -246,14 +247,13 @@ fun S1_LoginScreen(
                         label = { Text(stringResource(R.string.login_password_label)) },
                         leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
                         trailingIcon = {
-                            IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
-                                Icon(
-                                    imageVector = if (isPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                    contentDescription = stringResource(
-                                        if (isPasswordVisible) R.string.login_hide_password else R.string.login_show_password
-                                    )
-                                )
-                            }
+                            MgtikIconButton(
+                                icon = if (isPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                contentDescription = stringResource(
+                                    if (isPasswordVisible) R.string.login_hide_password else R.string.login_show_password
+                                ),
+                                onClick = { isPasswordVisible = !isPasswordVisible }
+                            )
                         },
                         visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         isError = passwordError != null,
