@@ -6,7 +6,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -70,12 +69,34 @@ fun MgtikSearchField(
         placeholder = { Text(placeholder) },
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
         trailingIcon = if (query.isNotEmpty()) ({
-            IconButton(onClick = { onQueryChange("") }) {
-                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ds_clear_search))
-            }
+            MgtikIconButton(
+                icon = Icons.Default.Close,
+                contentDescription = stringResource(R.string.ds_clear_search),
+                onClick = { onQueryChange("") }
+            )
         }) else null,
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         shape = MaterialTheme.shapes.medium
+    )
+}
+
+
+/** شريحة فلترة موحّدة مع دلالة اختيار واضحة ومساحة لمس متناسقة. */
+@Composable
+fun MgtikFilterChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    androidx.compose.material3.FilterChip(
+        selected = selected,
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        label = { Text(label) },
+        shape = MaterialTheme.shapes.small
     )
 }
