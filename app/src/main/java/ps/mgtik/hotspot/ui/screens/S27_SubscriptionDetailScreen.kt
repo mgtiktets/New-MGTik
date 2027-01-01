@@ -1,6 +1,8 @@
 package ps.mgtik.hotspot.ui.screens
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikStatusBadge
+import ps.mgtik.hotspot.ui.designsystem.MgtikStatus
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikSpinner
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
@@ -80,29 +82,27 @@ private fun Pill(text: String, container: androidx.compose.ui.graphics.Color, co
 /** الحالة الإدارية + حالة التنفيذ على الراوتر + تنبيهات (قرب الانتهاء/تعارض)، كلٌّ بشارة مستقلة. */
 @Composable
 internal fun SubscriptionBadges(sub: Subscription, now: Instant = Instant.now()) {
-    val colors = MaterialTheme.colorScheme
-    val ext = LocalMgtikExtendedColors.current
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceXS), verticalAlignment = Alignment.CenterVertically) {
-        val statusColors = when (sub.status) {
-            SubscriptionStatus.ACTIVE -> ext.success.copy(alpha = 0.18f) to ext.success
-            SubscriptionStatus.SCHEDULED -> colors.secondaryContainer to colors.onSecondaryContainer
-            SubscriptionStatus.SUSPENDED -> colors.tertiaryContainer to colors.onTertiaryContainer
-            SubscriptionStatus.EXPIRED, SubscriptionStatus.CANCELLED -> colors.errorContainer to colors.onErrorContainer
-            SubscriptionStatus.DRAFT -> colors.surfaceVariant to colors.onSurfaceVariant
+        val status = when (sub.status) {
+            SubscriptionStatus.ACTIVE -> MgtikStatus.ACTIVE
+            SubscriptionStatus.SCHEDULED -> MgtikStatus.PENDING
+            SubscriptionStatus.SUSPENDED -> MgtikStatus.SUSPENDED
+            SubscriptionStatus.EXPIRED -> MgtikStatus.EXPIRED
+            SubscriptionStatus.CANCELLED -> MgtikStatus.DISABLED
+            SubscriptionStatus.DRAFT -> MgtikStatus.UNKNOWN
         }
-        Pill(stringResource(subscriptionStatusRes(sub.status)), statusColors.first, statusColors.second)
+        MgtikStatusBadge(status, stringResource(subscriptionStatusRes(sub.status)))
         if (sub.execution != SubscriptionExecution.SYNCED) {
             val failed = sub.execution == SubscriptionExecution.FAILED
-            Pill(
-                stringResource(if (failed) R.string.sub_exec_failed else R.string.sub_exec_pending),
-                if (failed) colors.errorContainer else ext.warning.copy(alpha = 0.2f),
-                if (failed) colors.onErrorContainer else ext.warning
+            MgtikStatusBadge(
+                if (failed) MgtikStatus.FAILED else MgtikStatus.PENDING,
+                stringResource(if (failed) R.string.sub_exec_failed else R.string.sub_exec_pending)
             )
         }
         if (SubscriptionRules.hasConflict(sub)) {
-            Pill(stringResource(R.string.sub_badge_conflict), colors.error, colors.onError)
+            MgtikStatusBadge(MgtikStatus.FAILED, stringResource(R.string.sub_badge_conflict))
         } else if (SubscriptionRules.isExpiringSoon(sub, now)) {
-            Pill(stringResource(R.string.sub_badge_expiring_soon), ext.warning.copy(alpha = 0.2f), ext.warning)
+            MgtikStatusBadge(MgtikStatus.EXPIRING, stringResource(R.string.sub_badge_expiring_soon))
         }
     }
 }
