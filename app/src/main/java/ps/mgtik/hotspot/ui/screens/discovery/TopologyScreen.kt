@@ -85,7 +85,7 @@ fun TopologyScreen(state: ScreenState, devices: List<DeviceUi>, onOpenDevice: (S
 
             val edges = buildList {
                 ifaces.forEach { f -> add(Edge(pos["router"]!!, pos["if_$f"]!!, true)) }
-                level2.forEach { d -> add(Edge(pos["if_${d.iface}"]!!, pos[d.id]!!, true)) }
+                level2.forEach { d -> add(Edge(pos["if_${d.iface}"]!!, pos[d.id]!!, d.linkAgeMin == 0)) }
             }
             val totalH = LEVEL_GAP * 2 + NODE_H
 
