@@ -132,7 +132,7 @@ fun RoutingCenterScreen(onBack: () -> Unit, vm: RoutingViewModel = hiltViewModel
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (vm.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (vm.busy) ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress(Modifier.fillMaxWidth())
             if (vm.message.isNotBlank()) {
                 Text(vm.message, color = if (vm.message.startsWith("فشل") || vm.message.startsWith("تعذرت")) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
             }
@@ -220,7 +220,7 @@ fun RoutingCenterScreen(onBack: () -> Unit, vm: RoutingViewModel = hiltViewModel
                         Text("لا توجد مسارات افتراضية مقروءة، أو لم تكتمل قراءة الراوتر.")
                     } else {
                         defaults.forEach { route ->
-                            Card(Modifier.fillMaxWidth()) {
+                            ps.mgtik.hotspot.ui.designsystem.MgtikCard(modifier = Modifier.fillMaxWidth()) {
                                 Column(Modifier.padding(12.dp)) {
                                     Text(route["gateway"] ?: "بوابة غير معروفة", fontWeight = FontWeight.SemiBold)
                                     Text(
@@ -243,7 +243,7 @@ fun RoutingCenterScreen(onBack: () -> Unit, vm: RoutingViewModel = hiltViewModel
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("معالج إنشاء تكوين", style = MaterialTheme.typography.titleLarge)
                     Text("الخطوة $step من 3", style = MaterialTheme.typography.titleMedium)
-                    LinearProgressIndicator(progress = { step / 3f }, Modifier.fillMaxWidth())
+                    ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress(progress = step / 3f, modifier = Modifier.fillMaxWidth())
 
                     if (step == 1) {
                         Text("ماذا تريد أن تنفّذ؟", style = MaterialTheme.typography.titleMedium)
