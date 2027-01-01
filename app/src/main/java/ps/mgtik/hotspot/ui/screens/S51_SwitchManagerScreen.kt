@@ -1,5 +1,8 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
+
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.OutlinedButton
@@ -165,10 +168,10 @@ fun S51_SwitchManagerScreen(
     Scaffold(topBar = {
         MgtikTopAppBar(
             title = { Text(stringResource(swSectionTitle(tab))) },
-            navigationIcon = { IconButton(onClick = { tab = -1 }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.umdb_back)) } },
+            navigationIcon = { MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.umdb_back), onClick = { tab = -1 }) },
             actions = {
                 if (state.loading) CircularProgressIndicator()
-                else IconButton(onClick = viewModel::refresh) { Icon(Icons.Default.Refresh, stringResource(R.string.net_refresh)) }
+                else MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.net_refresh), onClick = viewModel::refresh)
             }
         )
     }) { padding ->
