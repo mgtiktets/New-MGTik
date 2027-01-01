@@ -178,21 +178,65 @@ class ProfileRepositoryImpl @Inject constructor(
     }
 
     /**
-     * منع الكتابة فوق تعديل يدوي: إن تغيّر الـ Limitation على الراوتر خارج التطبيق وقيمه في الحقول المراد كتابتها تخالف قيم التطبيق الحالية
-     * فلا نكتب، ونسجّل التعارض ليعرضه التطبيق ويقرّر المستخدم. تعذّر القراءة لا يمنع الحفظ (لا حكم بلا دليل).
+     * يمنع الكتابة إذا كانت قيم Limitation تختلف عن التطبيق وكان المكوّن غير متتبَّع أو تغيّر خارج التطبيق.
+     * المقارنة كاملة عمداً: لا نسمح بتعديل حقل واحد ثم اعتماد بصمة تُخفي تغييراً يدوياً في حقل آخر.
+     * تعذّر القراءة لا يمنع الحفظ (لا حكم بلا دليل).
      */
     private suspend fun externalLimitationConflict(config: RouterConfig, profile: Profile, routerFields: Set<String>): ApiError? {
+        if (routerFields.isEmpty()) return null
         val st = (readRouterLimitState(config) as? AppResult.Success)?.data ?: return null
         val primary = st.primaryOf(profile.linkedProfileName) ?: return null
         val recorded = st.fingerprintOf(primary.name)
-        val hit = UmLimitationConflicts.detect(profile, primary, recorded, only = routerFields) ?: return null
-        if (hit.source != ps.mgtik.hotspot.domain.model.LimitationConflictSource.ROUTER_CHANGED) return null
-        UmLimitationConflicts.detect(profile, primary, recorded)?.let { full ->
-            _limitationConflicts.update { list -> list.filter { it.profileId != full.profileId } + full }
+        val hit = UmLimitationConflicts.detect(profile, primary, recorded) ?: return null
+        _limitationConflicts.update { list -> list.filter { it.profileId != hit.profileId } + hit }
+        val reason = when (hit.source) {
+            ps.mgtik.hotspot.domain.model.LimitationConflictSource.ROUTER_CHANGED ->
+                "was changed on the router outside the app"
+            ps.mgtik.hotspot.domain.model.LimitationConflictSource.NOT_TRACKED ->
+                "has no recorded app baseline; user confirmation is required"
         }
         return ApiError(
             UmLimitationConflicts.ERR_CONFLICT,
-            "Limitation '${primary.name}' was changed on the router outside the app: " + hit.diffs.joinToString { "${it.field} app=${it.app} router=${it.router}" }
+            "Limitation '${primary.name}' $reason: " + hit.diffs.joinToString { "${it.field} app=${it.app} router=${it.router}" }
+        )
+    }
+
+    /**
+     * لا نسمح بتعديل Limitation مشترك من باقة واحدة إذا كانت باقة أخرى مرتبطة به تتوقع قيماً مختلفة
+     * في الحقول الجاري تعديلها؛ يجب فصل الارتباط/إنشاء نسخة مستقلة أولاً.
+     */
+    private suspend fun sharedLimitationConflict(
+        config: RouterConfig,
+        profile: Profile,
+        updated: Profile,
+        routerFields: Set<String>
+    ): ApiError? {
+        if (routerFields.isEmpty()) return null
+        val st = (readRouterLimitState(config) as? AppResult.Success)?.data ?: return null
+        val primary = st.primaryOf(profile.linkedProfileName) ?: return null
+        val linkedNames = st.packages
+            .filter { primary.name in it.limitationNames }
+            .map { it.name }
+            .toSet()
+        if (linkedNames.size <= 1) return null
+        val others = cloudDataSource.getProfiles(true, null).first().filter {
+            it.id != profile.id &&
+                it.status != ProfileStatus.MISSING &&
+                it.status != ProfileStatus.ARCHIVED &&
+                it.linkedProfileName in linkedNames
+        }
+        fun value(p: Profile, field: String): Any? = when (field) {
+            UmLimitationConflicts.F_RX -> p.rateLimitRxKbps
+            UmLimitationConflicts.F_TX -> p.rateLimitTxKbps
+            UmLimitationConflicts.F_UPTIME -> p.limitUptimeSeconds ?: 0L
+            UmLimitationConflicts.F_TRANSFER -> p.ownTransferBytes ?: 0L
+            else -> null
+        }
+        val differing = others.any { other -> routerFields.any { field -> value(other, field) != value(updated, field) } }
+        if (!differing) return null
+        return ApiError(
+            UmLimitationConflicts.ERR_CONFLICT,
+            "Limitation '${primary.name}' is shared by multiple profiles with different values. Create an independent limitation copy before editing this profile."
         )
     }
 
@@ -549,7 +593,9 @@ class ProfileRepositoryImpl @Inject constructor(
             val config = routerConfigOrNull() ?: return noRouterConfig()
             val specU = updated.copy(linkedProfileName = profile.linkedProfileName).toPackageSpec(fieldsToUpdate.keys)
             val limitFields = fieldsToUpdate.keys.mapNotNull { UmLimitationConflicts.FIELD_OF_CLOUD_KEY[it] }.toSet()
-            // تعديل يدوي على Limitation من User Manager: لا نكتب فوقه بصمت (يُعرض التعارض ويقرّر المستخدم)
+            // Limitation مشتركة: لا نغيّرها من باقة واحدة إذا كانت باقة أخرى تتوقع قيماً مختلفة.
+            if (limitFields.isNotEmpty()) sharedLimitationConflict(config, profile, updated, limitFields)?.let { return AppResult.Error(it) }
+            // تعديل يدوي أو مكوّن قديم بلا بصمة: لا نكتب فوقه ولا نعتمد بصمة جديدة قبل قرار المستخدم.
             if (limitFields.isNotEmpty()) externalLimitationConflict(config, profile, limitFields)?.let { return AppResult.Error(it) }
             val routerRes = userMan.upsertPackage(config, specU)
             if (routerRes is AppResult.Error) return routerRes
