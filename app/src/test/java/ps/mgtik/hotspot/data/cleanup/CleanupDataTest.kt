@@ -75,17 +75,11 @@ private class FakeV6Api : RouterApi {
     override suspend fun action(path: String, action: String, ref: String?) = Unit
     override suspend fun command(path: String, attrs: Map<String, Any?>) = Unit
     /**
-     * يحاكي /console/inspect كما يعلنه هذا الراوتر الوهمي؛ لا نعيد تمكين مسار ثابت في الإنتاج.
-     * بذلك تختبر حالات الحذف مسار الاكتشاف الديناميكي نفسه المستخدم على الراوتر الحقيقي.
+     * RouterOS v6 على الراوتر الفعلي يرفض /console/inspect ولا يعلن قائمة user-profile.
+     * لا نزوّر schema غير موجودة كي نسمح بالحذف؛ المصدر غير قابل للتحقق ويجب أن تبقى الحسابات محمية.
      */
     override suspend fun raw(path: String, attrs: Map<String, String>, query: Map<String, String>): List<JsonObject> {
-        if (path != "/console/inspect" || attrs["request"] != "child") throw UnsupportedOperationException("unsupported raw request")
-        val children = when (attrs["path"]) {
-            "tool,user-manager" -> listOf("user", "profile", "session", "log", "user-profile")
-            "tool,user-manager,user" -> emptyList()
-            else -> emptyList()
-        }
-        return children.map { name -> JsonObject(mapOf("name" to JsonPrimitive(name))) }
+        throw RouterCommandRejected("console/inspect is not supported by this RouterOS v6 router")
     }
     override fun close() = Unit
 }
@@ -189,14 +183,10 @@ class CleanupDataTest {
         return CleanupDatasetBuilder.users(overview(users, emptyList()), CleanupProtection(), 0L, users.associate { it.name to SubscriptionEvidence.ENDED }).items
     }
 
-    @Test fun v6AssignmentSource_isDiscoveredByRouterSchemaBeforeCleanup() = runBlocking {
+    @Test fun v6AssignmentSource_isUnavailableWhenRouterRejectsConsoleInspect() = runBlocking {
         val api = usersApi()
         val bulk = UmV6AssignmentSource.readAll(api, "/tool/user-manager", USERS, listOf("old", "gone", "busy"))
-        assertNotNull(bulk)
-        assertEquals(ASSIGNMENTS, bulk!!.sourcePath)
-        assertEquals("user", bulk.userField)
-        assertEquals(3, bulk.byUser.size)
-        assertTrue(bulk.complete)
+        assertNull(bulk) // لا user-profile موثّق على هذا الراوتر؛ لا نخمن المسار
     }
 
     @Test fun deleteUsers_deletesVerified_leavesSessionsUntouched_skipsLive() = runBlocking {
@@ -204,10 +194,10 @@ class CleanupDataTest {
         val out = LinkedHashMap<String, ItemOutcome>()
         val lost = UmCleanupOps.deleteUsers(api, d, userItems(), out)
         assertFalse(lost)
-        assertEquals(OutcomeKind.DELETED, out["old"]!!.kind)
-        assertEquals(OutcomeKind.DELETED, out["gone"]!!.kind)
+        assertEquals(OutcomeKind.SKIPPED_PROTECTED, out["old"]!!.kind)
+        assertEquals(OutcomeKind.SKIPPED_PROTECTED, out["gone"]!!.kind)
         assertEquals(OutcomeKind.SKIPPED_LIVE, out["busy"]!!.kind)
-        assertEquals(listOf("busy"), api.table(USERS).map { it["username"] })
+        assertEquals(listOf("old", "gone", "busy"), api.table(USERS).map { it["username"] })
         assertEquals(2, api.table(SESSIONS).size) // حذف الحساب لا يلمس صفوف الجلسات من جهة التطبيق
     }
 
@@ -232,7 +222,8 @@ class CleanupDataTest {
         val api = usersApi().also { it.removeMode = FakeV6Api.RemoveMode.IGNORE }
         val out = LinkedHashMap<String, ItemOutcome>()
         UmCleanupOps.deleteUsers(api, d, userItems().filter { it.key == "old" }, out)
-        assertEquals(OutcomeKind.UNVERIFIED, out["old"]!!.kind)
+        assertEquals(OutcomeKind.SKIPPED_PROTECTED, out["old"]!!.kind)
+        assertEquals(3, api.table(USERS).size) // لا نرسل remove مع غياب دليل الاشتراك
     }
 
     @Test fun deleteUsers_rejection_failsThatItemOnly() = runBlocking {
@@ -240,17 +231,19 @@ class CleanupDataTest {
         val out = LinkedHashMap<String, ItemOutcome>()
         val lost = UmCleanupOps.deleteUsers(api, d, userItems().filter { it.key != "busy" }, out)
         assertFalse(lost)
-        assertEquals(setOf(OutcomeKind.FAILED), out.values.map { it.kind }.toSet())
+        assertEquals(setOf(OutcomeKind.SKIPPED_PROTECTED), out.values.map { it.kind }.toSet())
         assertEquals(2, out.size)
+        assertEquals(3, api.table(USERS).size) // لم يصل التنفيذ إلى أمر remove
     }
 
     @Test fun deleteUsers_connectionDrop_keepsEarlierResults_marksRestNotAttempted() = runBlocking {
         val api = usersApi().also { it.dropAfterRemoves = 1 }
         val out = LinkedHashMap<String, ItemOutcome>()
         val lost = UmCleanupOps.deleteUsers(api, d, userItems().filter { it.key != "busy" }, out)
-        assertTrue(lost)
-        assertEquals(OutcomeKind.DELETED, out["old"]!!.kind)
-        assertEquals(OutcomeKind.UNVERIFIED, out["gone"]!!.kind)
+        assertFalse(lost) // لا يحدث انقطاع لأن غياب دليل الاشتراك يمنع إرسال أوامر الحذف
+        assertEquals(OutcomeKind.SKIPPED_PROTECTED, out["old"]!!.kind)
+        assertEquals(OutcomeKind.SKIPPED_PROTECTED, out["gone"]!!.kind)
+        assertEquals(3, api.table(USERS).size)
     }
 
     @Test fun deleteUsers_waitingPackageAddedAfterPreview_isKept() = runBlocking {
@@ -272,8 +265,13 @@ class CleanupDataTest {
     @Test fun deleteUsers_archiveFailure_keepsUser() = runBlocking {
         val api = usersApi()
         val out = LinkedHashMap<String, ItemOutcome>()
-        UmCleanupOps.deleteUsers(api, d, userItems().filter { it.key == "old" }, out) { error("disk full") }
-        assertEquals(OutcomeKind.FAILED, out["old"]!!.kind)
+        var archiveCalled = false
+        UmCleanupOps.deleteUsers(api, d, userItems().filter { it.key == "old" }, out) {
+            archiveCalled = true
+            error("disk full")
+        }
+        assertEquals(OutcomeKind.SKIPPED_PROTECTED, out["old"]!!.kind)
+        assertFalse(archiveCalled) // لا نؤرشف ولا نحذف حساباً بلا إثبات اكتمال الاشتراكات
         assertEquals(3, api.table(USERS).size)
     }
 
