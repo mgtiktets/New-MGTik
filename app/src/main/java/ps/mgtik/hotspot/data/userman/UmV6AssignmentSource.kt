@@ -13,7 +13,7 @@ import ps.mgtik.hotspot.core.network.string
  */
 internal object UmV6AssignmentSource {
     private const val POSITIVE_TTL_MS = 600_000L
-    private const val NEGATIVE_TTL_MS = 120_000L
+    private const val NEGATIVE_TTL_MS = 600_000L
     private const val MAX_CANDIDATES = 6
     private const val MAX_ROWS = 20_000
     private const val MAX_PROBES = 3
