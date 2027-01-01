@@ -165,11 +165,8 @@ fun S11_InvoiceDetailScreen(
             verticalArrangement = Arrangement.spacedBy(Dimens.SectionSpacing)
         ) {
             item {
-                Card(
-                    shape = RoundedCornerShape(Dimens.RadiusLG),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-                ) {
-                    Column(modifier = Modifier.padding(Dimens.SpaceLG), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+                ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = invoice.invoiceNumber.ifBlank { invoice.businessId }.ifBlank { stringResource(R.string.inv_no_number) },
