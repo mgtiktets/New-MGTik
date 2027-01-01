@@ -33,6 +33,8 @@ import ps.mgtik.hotspot.domain.model.*
 import ps.mgtik.hotspot.domain.subscription.SubscriptionLink
 import ps.mgtik.hotspot.domain.subscription.SubscriptionLinkResolver
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
+import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
+import ps.mgtik.hotspot.ui.designsystem.MgtikSearchField
 import ps.mgtik.hotspot.ui.dialogs.RenewPackageDialog
 import ps.mgtik.hotspot.ui.components.stats.UsageStat
 import ps.mgtik.hotspot.ui.components.stats.UsersUsageStrip
@@ -399,11 +401,11 @@ fun S16_UsersManagementScreen(
             if (isAbsent(target.recordUuid)) {
                 Text(stringResource(R.string.user_archive_body_missing), color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodySmall)
             }
-            OutlinedTextField(
+            MgtikTextField(
                 value = reason,
                 onValueChange = { reason = it },
-                label = { Text(stringResource(R.string.user_archive_reason)) },
-                modifier = Modifier.fillMaxWidth()
+                label = stringResource(R.string.user_archive_reason),
+                singleLine = false
             )
         }
     }
@@ -603,21 +605,11 @@ fun S16_UsersManagementScreen(
                     ) {
                         if (!isOnline) MgtikOfflineBanner()
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                            OutlinedTextField(
-                                value = searchQuery,
-                                onValueChange = { searchQuery = it },
-                                placeholder = { Text(stringResource(R.string.user_search_managed_placeholder)) },
-                                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                                trailingIcon = {
-                                    if (searchQuery.isNotEmpty()) {
-                                        IconButton(onClick = { searchQuery = "" }) {
-                                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ds_filter_clear_all))
-                                        }
-                                    }
-                                },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(Dimens.RadiusMD),
-                                singleLine = true
+                            MgtikSearchField(
+                                query = searchQuery,
+                                onQueryChange = { searchQuery = it },
+                                placeholder = stringResource(R.string.user_search_managed_placeholder),
+                                modifier = Modifier.weight(1f)
                             )
                             FilledTonalIconButton(
                                 onClick = { showFilterSheet = true },
@@ -1019,13 +1011,10 @@ private fun AdoptOwnerSheet(
             if (owners.isEmpty()) {
                 Text(stringResource(R.string.user_adopt_no_owners), color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text(stringResource(R.string.ds_filter_search_options)) },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                MgtikSearchField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    placeholder = stringResource(R.string.ds_filter_search_options)
                 )
                 LazyColumn(
                     modifier = Modifier.heightIn(max = 360.dp),
