@@ -9,7 +9,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,7 +40,7 @@ fun MgtikButton(
     val active = enabled && !loading
     val content: @Composable () -> Unit = {
         if (loading) {
-            CircularProgressIndicator(Modifier.size(Dimens.IconSizeSmall), color = LocalContentColor.current, strokeWidth = Dimens.SpaceXXS)
+            MgtikSpinner(Modifier.size(Dimens.IconSizeSmall), color = LocalContentColor.current, strokeWidth = Dimens.SpaceXXS)
             Spacer(Modifier.width(Dimens.SpaceSM))
         } else if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(Dimens.IconSizeMedium))
@@ -99,7 +98,7 @@ fun MgtikIconButton(
     }
 }
 
-/** زر إجراء مع شارة عددية موحّدة؛ تُخفى الشارة عندما لا يوجد عدد موجب. */
+/** زر إجراء أيقوني مع شارة موحّدة وألوان دلالية متوافقة مع الوضعين الفاتح والداكن. */
 @Composable
 fun MgtikBadgedIconButton(
     icon: ImageVector,
@@ -107,9 +106,20 @@ fun MgtikBadgedIconButton(
     onClick: () -> Unit,
     badgeCount: Int = 0,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    style: MgtikIconButtonStyle = MgtikIconButtonStyle.Neutral
 ) {
-    FilledTonalIconButton(onClick = onClick, modifier = modifier.size(Dimens.MinTouchTarget), enabled = enabled) {
+    val tint = when (style) {
+        MgtikIconButtonStyle.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
+        MgtikIconButtonStyle.Selected -> MaterialTheme.colorScheme.primary
+        MgtikIconButtonStyle.Danger -> MaterialTheme.colorScheme.error
+    }
+    IconButton(
+        onClick = onClick,
+        modifier = modifier.size(Dimens.MinTouchTarget)
+            .semantics { selected = style == MgtikIconButtonStyle.Selected },
+        enabled = enabled
+    ) {
         BadgedBox(
             badge = {
                 if (badgeCount > 0) {
@@ -117,7 +127,12 @@ fun MgtikBadgedIconButton(
                 }
             }
         ) {
-            Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(Dimens.IconSizeMedium))
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                modifier = Modifier.size(Dimens.IconSizeMedium),
+                tint = if (enabled) tint else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+            )
         }
     }
 }
