@@ -75,7 +75,7 @@ class NetworkDeviceSource @Inject constructor(
             "address", "mac-address", "active-address", "active-mac-address", "client-id", "active-client-id", "host-name",
             "server", "status", "disabled", "dynamic", "last-seen", "comment"
         )
-        SourceKind.BRIDGE_HOST -> listOf("mac-address", "on-interface", "bridge", "vid", "local", "external")
+        SourceKind.BRIDGE_HOST -> listOf("mac-address", "on-interface", "bridge", "vid", "local", "external", "dynamic", "age")
         SourceKind.NEIGHBOR -> listOf("address", "address4", "address6", "mac-address", "interface", "interface-name", "identity", "platform", "board", "version", "software-id", "system-caps", "system-caps-enabled", "discovered-by", "age")
     }
 
