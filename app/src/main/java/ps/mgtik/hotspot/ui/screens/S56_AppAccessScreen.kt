@@ -16,12 +16,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
+import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -67,7 +67,7 @@ fun S56_AppAccessScreen(onBack: () -> Unit, viewModel: AppAccessViewModel = hilt
         )
     }) { padding ->
         LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (state.busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+            if (state.busy) item { MgtikLinearProgress(Modifier.fillMaxWidth()) }
             state.error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
             item {
                 CenterPanel {
@@ -121,7 +121,7 @@ fun S56_AppAccessScreen(onBack: () -> Unit, viewModel: AppAccessViewModel = hilt
             onDelete = { viewModel.delete(app); editing = null }) { viewModel.save(it); editing = null }
     }
     confirm?.let { action ->
-        AlertDialog(
+        MgtikAlertDialog(
             onDismissRequest = { confirm = null },
             title = { Text(stringResource(action)) },
             text = { Text(stringResource(R.string.wall_confirm)) },
@@ -148,7 +148,7 @@ private fun EditDialog(app: AllowedApp, isCustom: Boolean, onDismiss: () -> Unit
     val portLines = ports.lines().map { it.trim() }.filter { it.isNotEmpty() }
     val result = app.copy(name = name.trim(), domains = domains.distinct(), cidrs = cidrs.distinct(), ports = portLines.mapNotNull { AppAccess.port(it) }.distinct())
     val valid = bad.isEmpty() && portLines.all { AppAccess.port(it) != null } && AppAccess.isValid(result)
-    AlertDialog(
+    MgtikAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (app.name.isEmpty()) R.string.wall_add else R.string.teth_edit)) },
         text = {
