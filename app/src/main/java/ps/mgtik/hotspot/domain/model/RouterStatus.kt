@@ -105,4 +105,7 @@ sealed interface RouterStateEvent {
 
     /** عاد الاتصال بعد انقطاع (وليس أول اتصال). */
     data object Reconnected : RouterStateEvent
+
+    /** استؤنف التطبيق وأُعيد التحقق من اتصال الراوتر وقراءة معلوماته من جديد. */
+    data object ConnectionResumed : RouterStateEvent
 }
