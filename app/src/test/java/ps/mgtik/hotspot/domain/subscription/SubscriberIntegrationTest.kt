@@ -5,6 +5,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import ps.mgtik.hotspot.domain.model.AccountSource
 import ps.mgtik.hotspot.domain.model.LocalUserRecord
 import ps.mgtik.hotspot.domain.model.Subscription
 import ps.mgtik.hotspot.domain.model.SubscriptionExecution
@@ -32,6 +33,26 @@ class SubscriberIntegrationTest {
         id = id, customerUsername = name, status = status, createdAt = created,
         startDate = "2026-02-01T00:00:00.000Z", expiresAt = expires, version = 1, periodNumber = 1
     )
+
+    @Test fun `unified directory groups subscriptions from all service sources by trusted phone`() {
+        val records = listOf(
+            sub(id = "um").copy(customerName = "Ali", customerPhone = "+970599000001", source = AccountSource.USER_MANAGER),
+            sub(id = "ppp", name = "ali-ppp").copy(customerName = "Ali", customerPhone = "+970599000001", source = AccountSource.PPP),
+            sub(id = "hs", name = "ali-hs").copy(customerName = "Ali", customerPhone = "+970599000001", source = AccountSource.HOTSPOT)
+        )
+        val grouped = SubscriberDirectory.group(records, now) { it.trim().takeIf(String::isNotBlank) }
+        assertEquals(1, grouped.size)
+        assertEquals(setOf(AccountSource.USER_MANAGER, AccountSource.PPP, AccountSource.HOTSPOT), grouped.single().subscriptions.map { it.source }.toSet())
+    }
+
+    @Test fun `unified directory never merges subscribers without a trusted phone`() {
+        val records = listOf(
+            sub(id = "a", name = "same").copy(customerName = "Same", customerPhone = "", source = AccountSource.PPP),
+            sub(id = "b", name = "same").copy(customerName = "Same", customerPhone = "", source = AccountSource.HOTSPOT)
+        )
+        val grouped = SubscriberDirectory.group(records, now) { it.trim().takeIf(String::isNotBlank) }
+        assertEquals(2, grouped.size)
+    }
 
     // ───── الانتقال من بطاقة المستخدم إلى تفاصيل الاشتراك ─────
 
