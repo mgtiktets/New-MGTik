@@ -179,11 +179,11 @@ fun DeviceProfileScreen(
         // الهوية: لكل حقل ثقته الخاصة
         SectionCard(stringResource(R.string.nd_identity_title)) {
             KeyValue(stringResource(R.string.nd_field_vendor), device.vendorActual ?: device.vendorRegistered) { ConfidenceMeter(device.vendorConf, showLabel = false) }
-            Text("ثقة الشركة: ${(device.vendorConfidenceScore * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.nd_conf_vendor_score, (device.vendorConfidenceScore * 100).toInt()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             KeyValue(stringResource(R.string.nd_field_model), device.model) { ConfidenceMeter(device.modelConf, showLabel = false) }
-            Text("ثقة الموديل: ${(device.modelConfidenceScore * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.nd_conf_model_score, (device.modelConfidenceScore * 100).toInt()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             KeyValue(stringResource(R.string.nd_field_kind), stringResource(localKind.label)) { ConfidenceMeter(device.kindConf, showLabel = false) }
-            Text("ثقة التصنيف: ${(device.kindConfidenceScore * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.nd_conf_kind_score, (device.kindConfidenceScore * 100).toInt()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             KeyValue(stringResource(R.string.nd_field_hostname), device.hostname)
             KeyValue("IP", device.ip, mono = true)
             KeyValue("MAC", device.mac, mono = true) { MgtikStatusChip(stringResource(device.macKind.label), if (device.macKind == MacKind.LOCAL_RANDOM) StatusTone.WARNING else StatusTone.NEUTRAL) }
