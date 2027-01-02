@@ -26,6 +26,7 @@ import ps.mgtik.hotspot.data.discovery.NetworkDeviceSource
 import ps.mgtik.hotspot.data.discovery.NetworkDiscoveryService
 import ps.mgtik.hotspot.discovery.core.SourceHealth
 import ps.mgtik.hotspot.discovery.core.SourceKind
+import ps.mgtik.hotspot.discovery.core.ProtocolHealth
 import ps.mgtik.hotspot.data.discovery.OuiRepository
 import ps.mgtik.hotspot.data.local.dao.NetDeviceDao
 import ps.mgtik.hotspot.data.local.dao.NetRegistryDao
@@ -60,7 +61,8 @@ data class LiveDiscoveryUi(
     val ouiUpdating: Boolean = false,
     val ouiUpdateMessage: String? = null,
     val excluded: Set<String> = emptySet(),
-    val sourceHealth: Map<SourceKind, SourceHealth> = emptyMap()
+    val sourceHealth: Map<SourceKind, SourceHealth> = emptyMap(),
+    val protocolHealth: Map<String, ProtocolHealth> = emptyMap()
 )
 
 /**
@@ -100,12 +102,13 @@ class DiscoveryLiveViewModel @Inject constructor(
         val core = combine(devicesDao.observeDevicesOf(id), devicesDao.observeEvidenceOf(id), registryDao.observePresenceOf(id), devicesDao.observeRecentEvents(id, 500)) { d, e, p, ev ->
             Core(d, e.groupBy { it.deviceKey }, p.associateBy { it.deviceKey }, ev.groupBy { it.deviceKey })
         }
-        val base = combine(core, devicesDao.observeLastRun(id), router.status, runUi, discovery.state, source.sourceHealth) { c, last, st, run, live, health ->
-            Triple(Triple(Triple(c, last, st), run, live), health, Unit)
+        val healthFlows = combine(source.sourceHealth, discovery.protocolHealth) { sources, protocols -> sources to protocols }
+        val base = combine(core, devicesDao.observeLastRun(id), router.status, runUi, discovery.state, healthFlows) { c, last, st, run, live, health ->
+            Triple(Triple(c, last, st), Triple(run, live, health))
         }
         combine(base, ouiUpdateState) { baseState, ouiUpdate ->
-            val (baseTriple, health, _) = baseState
-            val (coreState, run, live) = baseTriple
+            val (coreState, runState) = baseState
+            val (run, live, health) = runState
             val (c, last, st) = coreState
             val now = System.currentTimeMillis()
             val adoptionSuggestions = try {
@@ -142,7 +145,7 @@ class DiscoveryLiveViewModel @Inject constructor(
                 vendors = DiscoveryLiveMapper.vendorRecords(c.devices, c.evidence, src, updated.orEmpty()),
                 interfaces = c.devices.mapNotNull { it.port ?: it.l3Interface }.distinct().sorted(), run = liveRun,
                 ouiSource = src, ouiUpdatedAt = updated, ouiUpdating = ouiUpdate.first, ouiUpdateMessage = ouiUpdate.second,
-                excluded = settings.current.excludedMacs, sourceHealth = health
+                excluded = settings.current.excludedMacs, sourceHealth = health.first, protocolHealth = health.second
             )
         }
     }.flowOn(Dispatchers.Default).catch { emit(LiveDiscoveryUi(state = ScreenState.ERROR)) }
