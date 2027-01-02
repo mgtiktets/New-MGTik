@@ -120,13 +120,17 @@ class UserManViewModel @Inject constructor(
             return
         }
         _uiState.update { it.copy(isChecking = true, statusErrorRes = null) }
-        val res = userMan.status(router, refreshVersion = redetect)
-        _uiState.update {
-            when (res) {
-                is AppResult.Success -> it.copy(isChecking = false, status = res.data, statusCheckedAtMillis = System.currentTimeMillis(), statusErrorRes = null)
-                is AppResult.Error -> it.copy(isChecking = false, statusErrorRes = RouterErrorTexts.umOperationRes(res.error.code, isRead = true))
-                is AppResult.Loading -> it.copy(isChecking = false)
+        try {
+            val res = userMan.status(router, refreshVersion = redetect)
+            _uiState.update {
+                when (res) {
+                    is AppResult.Success -> it.copy(status = res.data, statusCheckedAtMillis = System.currentTimeMillis(), statusErrorRes = null)
+                    is AppResult.Error -> it.copy(statusErrorRes = RouterErrorTexts.umOperationRes(res.error.code, isRead = true))
+                    is AppResult.Loading -> it
+                }
             }
+        } finally {
+            _uiState.update { it.copy(isChecking = false) }
         }
     }
 
@@ -139,8 +143,12 @@ class UserManViewModel @Inject constructor(
                 return@launch
             }
             _uiState.update { it.copy(isCheckingReads = true) }
-            val checks = userMan.readChecks(router)
-            _uiState.update { it.copy(isCheckingReads = false, readChecks = checks, readStats = userMan.reads.stats()) }
+            try {
+                val checks = userMan.readChecks(router)
+                _uiState.update { it.copy(readChecks = checks, readStats = userMan.reads.stats()) }
+            } finally {
+                _uiState.update { it.copy(isCheckingReads = false) }
+            }
         }
     }
 
@@ -155,10 +163,14 @@ class UserManViewModel @Inject constructor(
         viewModelScope.launch {
             val router = routerConfigOrNull() ?: return@launch
             _uiState.update { it.copy(isProbing = true, probeErrorRes = null, auditText = null) }
-            when (val r = userMan.schemaAudit(router, name)) {
-                is AppResult.Success -> _uiState.update { it.copy(isProbing = false, auditText = r.data) }
-                is AppResult.Error -> _uiState.update { it.copy(isProbing = false, probeErrorRes = ps.mgtik.hotspot.ui.util.ErrorTranslator.resIdOf(r.error)) }
-                is AppResult.Loading -> _uiState.update { it.copy(isProbing = false) }
+            try {
+                when (val r = userMan.schemaAudit(router, name)) {
+                    is AppResult.Success -> _uiState.update { it.copy(auditText = r.data) }
+                    is AppResult.Error -> _uiState.update { it.copy(probeErrorRes = ps.mgtik.hotspot.ui.util.ErrorTranslator.resIdOf(r.error)) }
+                    is AppResult.Loading -> Unit
+                }
+            } finally {
+                _uiState.update { it.copy(isProbing = false) }
             }
         }
     }
@@ -169,10 +181,14 @@ class UserManViewModel @Inject constructor(
         viewModelScope.launch {
             val router = routerConfigOrNull() ?: return@launch
             _uiState.update { it.copy(isProbing = true, probeErrorRes = null, loggingAuditText = null) }
-            when (val r = userMan.loggingAudit(router)) {
-                is AppResult.Success -> _uiState.update { it.copy(isProbing = false, loggingAuditText = r.data) }
-                is AppResult.Error -> _uiState.update { it.copy(isProbing = false, probeErrorRes = ps.mgtik.hotspot.ui.util.ErrorTranslator.resIdOf(r.error)) }
-                is AppResult.Loading -> _uiState.update { it.copy(isProbing = false) }
+            try {
+                when (val r = userMan.loggingAudit(router)) {
+                    is AppResult.Success -> _uiState.update { it.copy(loggingAuditText = r.data) }
+                    is AppResult.Error -> _uiState.update { it.copy(probeErrorRes = ps.mgtik.hotspot.ui.util.ErrorTranslator.resIdOf(r.error)) }
+                    is AppResult.Loading -> Unit
+                }
+            } finally {
+                _uiState.update { it.copy(isProbing = false) }
             }
         }
     }
@@ -186,10 +202,14 @@ class UserManViewModel @Inject constructor(
                 return@launch
             }
             _uiState.update { it.copy(isProbing = true, probeErrorRes = null) }
-            when (val r = userMan.probeCapabilities(router, name)) {
-                is AppResult.Success -> _uiState.update { it.copy(isProbing = false, probeReport = r.data) }
-                is AppResult.Error -> _uiState.update { it.copy(isProbing = false, probeErrorRes = ps.mgtik.hotspot.ui.util.ErrorTranslator.resIdOf(r.error)) }
-                is AppResult.Loading -> _uiState.update { it.copy(isProbing = false) }
+            try {
+                when (val r = userMan.probeCapabilities(router, name)) {
+                    is AppResult.Success -> _uiState.update { it.copy(probeReport = r.data) }
+                    is AppResult.Error -> _uiState.update { it.copy(probeErrorRes = ps.mgtik.hotspot.ui.util.ErrorTranslator.resIdOf(r.error)) }
+                    is AppResult.Loading -> Unit
+                }
+            } finally {
+                _uiState.update { it.copy(isProbing = false) }
             }
         }
     }
@@ -290,6 +310,8 @@ class UserManViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 fail(ApiError.mapThrowable(e))
+            } finally {
+                _uiState.update { it.copy(isMaintaining = false) }
             }
         }
     }
