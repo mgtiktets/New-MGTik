@@ -146,8 +146,20 @@ class UmUsersViewModel @Inject constructor(
                                 if (disabled) "UM_USER_DISABLED" else "UM_USER_ENABLED",
                                 "User Manager account ${user.name}"
                             )?.let { failures += message(R.string.um_error_bulk_audit, user.name, it) }
-                        } else failures += message(R.string.um_error_bulk_user_missing, user.name)
-                        is AppResult.Error -> failures += "${user.name}: ${result.error.message}"
+                        } else {
+                            failures += message(R.string.um_error_bulk_user_missing, user.name)
+                            recordAudit(
+                                if (disabled) "UM_USER_DISABLE_NOT_FOUND" else "UM_USER_ENABLE_NOT_FOUND",
+                                "User Manager account ${user.name}"
+                            )?.let { failures += message(R.string.um_error_bulk_audit, user.name, it) }
+                        }
+                        is AppResult.Error -> {
+                            failures += "${user.name}: ${result.error.message}"
+                            recordAudit(
+                                if (disabled) "UM_USER_DISABLE_FAILED" else "UM_USER_ENABLE_FAILED",
+                                "User Manager account ${user.name}: ${result.error.message}"
+                            )?.let { failures += message(R.string.um_error_bulk_audit, user.name, it) }
+                        }
                         is AppResult.Loading -> failures += message(R.string.um_error_bulk_incomplete, user.name)
                     }
                 }
@@ -319,7 +331,13 @@ class UmUsersViewModel @Inject constructor(
                         }
                         _state.value = _state.value.copy(notice = if (result.data) message(R.string.um_notice_router_updated) else message(R.string.um_notice_router_user_missing))
                     }
-                    is AppResult.Error -> _state.value = _state.value.copy(error = result.error.message)
+                    is AppResult.Error -> {
+                        _state.value = _state.value.copy(error = result.error.message)
+                        recordAudit(
+                            if (disabled) "UM_USER_DISABLE_FAILED" else "UM_USER_ENABLE_FAILED",
+                            "User Manager account ${user.name}: ${result.error.message}"
+                        )
+                    }
                     is AppResult.Loading -> Unit
                 }
             } catch (e: CancellationException) {
@@ -365,7 +383,10 @@ class UmUsersViewModel @Inject constructor(
                             _state.value = _state.value.copy(error = message(R.string.um_error_user_details_unverified))
                         }
                     }
-                    is AppResult.Error -> _state.value = _state.value.copy(error = result.error.message)
+                    is AppResult.Error -> {
+                        _state.value = _state.value.copy(error = result.error.message)
+                        recordAudit("UM_USER_DETAILS_UPDATE_FAILED", "User Manager account ${user.name}: ${result.error.message}")
+                    }
                     is AppResult.Loading -> Unit
                 }
             } catch (e: CancellationException) {
@@ -410,10 +431,17 @@ class UmUsersViewModel @Inject constructor(
                     disabled = false
                 )) {
                     is AppResult.Success -> {
-                        _state.value = _state.value.copy(notice = message(R.string.um_notice_account_created))
+                        val auditFailure = recordAudit("UM_USER_CREATED", "User Manager account $name")
+                        _state.value = _state.value.copy(
+                            notice = if (auditFailure == null) message(R.string.um_notice_account_created)
+                                else message(R.string.um_notice_account_created_audit_failed, auditFailure)
+                        )
                         refresh()
                     }
-                    is AppResult.Error -> _state.value = _state.value.copy(error = result.error.message)
+                    is AppResult.Error -> {
+                        _state.value = _state.value.copy(error = result.error.message)
+                        recordAudit("UM_USER_CREATE_FAILED", "User Manager account $name: ${result.error.message}")
+                    }
                     is AppResult.Loading -> Unit
                 }
             } catch (e: CancellationException) {
