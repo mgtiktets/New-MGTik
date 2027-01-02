@@ -7,16 +7,20 @@ import ps.mgtik.hotspot.core.network.RouterApi
 import ps.mgtik.hotspot.core.network.RouterConnectionManager
 import ps.mgtik.hotspot.core.network.RouterCommandRejected
 import ps.mgtik.hotspot.core.network.RouterApiException
+import ps.mgtik.hotspot.core.network.printSingle
 import ps.mgtik.hotspot.core.result.ApiError
 import ps.mgtik.hotspot.domain.model.RouterConfig
+import ps.mgtik.hotspot.domain.routing.RoutingCommandDialect
+import ps.mgtik.hotspot.domain.routing.RouterOsMajorVersion
 import ps.mgtik.hotspot.domain.routing.RoutingTemplates
 import javax.inject.Inject
 
 private const val SCHEDULER = "/system/scheduler"
-private val OWNED = listOf("/ip/route/rule", "/ip/route")
+private val OWNED_V6 = listOf("/ip/route/rule", "/ip/route")
+private val OWNED_V7 = listOf("/routing/rule", "/ip/route", "/routing/table")
 private val READ_PATHS = listOf(
     "/ip/address", "/ip/arp", "/ip/pool",
-    "/ip/route", "/ip/route/rule", "/ip/route/vrf",
+    "/ip/route", "/ip/route/rule", "/routing/rule", "/routing/table", "/ip/route/vrf",
     "/interface", "/interface/vlan", "/interface/bridge",
     "/routing/ospf/neighbor", "/routing/bgp/peer", SCHEDULER
 )
@@ -30,6 +34,16 @@ data class RoutingSnapshot(
 class RoutingSource @Inject constructor(private val manager: RouterConnectionManager) {
     private suspend fun RouterApi.rows(path: String) = print(path).map { o ->
         o.entries.mapNotNull { (k, v) -> (v as? JsonPrimitive)?.content?.let { k to it } }.toMap()
+    }
+
+    private suspend fun RouterApi.routingVersion(): RouterOsMajorVersion {
+        val raw = (printSingle("/system/resource")["version"] as? JsonPrimitive)
+            ?.content?.trim().orEmpty()
+        return when {
+            Regex("^6\\.").containsMatchIn(raw) -> RouterOsMajorVersion.V6
+            Regex("^7\\.").containsMatchIn(raw) -> RouterOsMajorVersion.V7
+            else -> error("إصدار RouterOS غير معروف أو غير مدعوم: $raw")
+        }
     }
 
     suspend fun read(config: RouterConfig) = manager.execute(config) { api ->
@@ -57,8 +71,12 @@ class RoutingSource @Inject constructor(private val manager: RouterConnectionMan
     suspend fun apply(config: RouterConfig, tag: String, items: List<RoutingTemplates.Item>) = manager.execute(config) { api ->
         require(Regex("mgtik-rt[A-Za-z0-9_-]{1,40}").matches(tag)) { "معرّف عملية التوجيه غير صالح" }
         require(items.isNotEmpty()) { "لا توجد تغييرات لتطبيقها" }
-        require(items.all { item ->
-            item.path in OWNED && item.attrs["comment"]?.startsWith("$tag:") == true
+
+        val version = api.routingVersion()
+        val plan = RoutingCommandDialect.adapt(items, version, tag)
+        val owned = if (version == RouterOsMajorVersion.V6) OWNED_V6 else OWNED_V7
+        require(plan.all { item ->
+            item.path in owned && item.attrs["comment"]?.startsWith("$tag:") == true
         }) { "تحتوي الخطة على مسار أو معرّف غير مصرح به" }
 
         check(api.rows(SCHEDULER).none { it["name"] == tag }) { "معرّف العملية مستخدم مسبقاً" }
@@ -66,7 +84,16 @@ class RoutingSource @Inject constructor(private val manager: RouterConnectionMan
             "يوجد تطبيق بانتظار التثبيت"
         }
 
-        val defaults = items.filter { it.path == "/ip/route" && it.attrs["dst-address"] == "0.0.0.0/0" }
+        val tableName = if (version == RouterOsMajorVersion.V7) {
+            plan.firstOrNull { it.path == "/routing/table" }?.attrs?.get("name")
+        } else null
+        if (tableName != null) {
+            check(api.rows("/routing/table").none { it["name"] == tableName }) {
+                "جدول التوجيه $tableName موجود مسبقاً؛ لن يتم استخدامه أو حذفه"
+            }
+        }
+
+        val defaults = plan.filter { it.path == "/ip/route" && it.attrs["dst-address"] == "0.0.0.0/0" }
         if (defaults.isNotEmpty()) {
             check(api.rows("/ip/firewall/mangle").none {
                 it["disabled"] != "true" &&
@@ -75,23 +102,23 @@ class RoutingSource @Inject constructor(private val manager: RouterConnectionMan
         }
 
         val routes = api.rows("/ip/route").filter { it["disabled"] != "true" }
-        items.filter { it.path == "/ip/route" }.forEach { item ->
+        plan.filter { it.path == "/ip/route" }.forEach { item ->
             val attrs = item.attrs
+            val tableKey = if (version == RouterOsMajorVersion.V7) "routing-table" else "routing-mark"
             check(routes.none {
                 it["dst-address"] == attrs["dst-address"] &&
-                    it["routing-mark"].orEmpty() == attrs["routing-mark"].orEmpty() &&
+                    it[tableKey].orEmpty() == attrs[tableKey].orEmpty() &&
                     (it["distance"] ?: "1") == (attrs["distance"] ?: "1")
             }) { "يوجد مسار لنفس الهدف ${attrs["dst-address"]} وبالمسافة نفسها" }
         }
 
-        val find = """[find comment~"^$tag:"]"""
+        val script = RoutingCommandDialect.rollbackScript(version, tag, tableName)
         // Install the rollback guard first. If this fails, no route has been changed.
         api.command("$SCHEDULER/add", mapOf(
             "name" to tag,
             "interval" to "00:05:00",
-            "on-event" to """/ip route rule remove $find; /ip route remove $find; /system scheduler remove [find name="$tag"]"""
+            "on-event" to script
         ))
-        // Fail closed: never add routes until the router confirms that the rollback task is armed.
         val guard = api.rows(SCHEDULER).firstOrNull { it["name"] == tag }
         if (!rollbackGuardArmed(guard)) {
             guard?.get(".id")?.let { api.command("$SCHEDULER/remove", mapOf(".id" to it)) }
@@ -99,11 +126,11 @@ class RoutingSource @Inject constructor(private val manager: RouterConnectionMan
         }
 
         try {
-            items.forEach { api.command("${it.path}/add", it.attrs) }
-            val added = OWNED.flatMap { api.rows(it) }.count { it["comment"].orEmpty().startsWith("$tag:") }
-            check(added == items.size) { "لم يطابق عدد المسارات المضافة الخطة؛ سيبدأ التراجع" }
+            plan.forEach { api.command("${it.path}/add", it.attrs) }
+            val added = owned.flatMap { api.rows(it) }.count { it["comment"].orEmpty().startsWith("$tag:") }
+            check(added == plan.size) { "لم يطابق عدد المسارات المضافة الخطة؛ سيبدأ التراجع" }
         } catch (e: Exception) {
-            withContext(NonCancellable) { api.drop(tag) }
+            withContext(NonCancellable) { api.drop(tag, version, tableName) }
             throw e
         }
     }
@@ -119,7 +146,9 @@ class RoutingSource @Inject constructor(private val manager: RouterConnectionMan
 
     suspend fun rollback(config: RouterConfig, tag: String) = manager.execute(config) { api ->
         require(Regex("mgtik-rt[A-Za-z0-9_-]{1,40}").matches(tag)) { "معرّف العملية غير صالح" }
-        api.drop(tag)
+        val version = api.routingVersion()
+        val tableName = if (version == RouterOsMajorVersion.V7) "$tag-table" else null
+        api.drop(tag, version, tableName)
     }
 
     private fun rollbackGuardArmed(row: Map<String, String>?): Boolean =
@@ -129,13 +158,28 @@ class RoutingSource @Inject constructor(private val manager: RouterConnectionMan
             row["disabled"] != "true" &&
             row["disabled"] != "yes"
 
-    private suspend fun RouterApi.drop(tag: String) {
-        OWNED.forEach { path ->
+    private suspend fun RouterApi.drop(
+        tag: String,
+        version: RouterOsMajorVersion,
+        tableName: String?
+    ) {
+        val rulePath = if (version == RouterOsMajorVersion.V6) "/ip/route/rule" else "/routing/rule"
+        listOf(rulePath, "/ip/route").forEach { path ->
             rows(path).filter { it["comment"].orEmpty().startsWith("$tag:") }
                 .forEach { row ->
                     val id = row[".id"] ?: return@forEach
                     command("$path/remove", mapOf(".id" to id))
                 }
+        }
+        if (version == RouterOsMajorVersion.V7 && tableName != null) {
+            val stillUsedByRoutes = rows("/ip/route").any { it["routing-table"] == tableName }
+            val stillUsedByRules = rows("/routing/rule").any { it["table"] == tableName }
+            if (!stillUsedByRoutes && !stillUsedByRules) {
+                rows("/routing/table").filter { it["name"] == tableName && it["comment"].orEmpty().startsWith("$tag:") }
+                    .forEach { row ->
+                        row[".id"]?.let { command("/routing/table/remove", mapOf(".id" to it)) }
+                    }
+            }
         }
         rows(SCHEDULER).filter { it["name"] == tag }.forEach { row ->
             val id = row[".id"] ?: return@forEach
