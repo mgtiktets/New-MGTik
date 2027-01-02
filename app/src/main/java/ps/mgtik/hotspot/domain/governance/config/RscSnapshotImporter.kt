@@ -54,12 +54,16 @@ class RscSnapshotImporter @Inject constructor(fingerprinter: SecretFingerprinter
         val tokens = mutableListOf<String>()
         val token = StringBuilder()
         var quoted = false
+        var bracketDepth = 0
         var escaped = false
         source.forEach { c ->
             when {
                 escaped -> { token.append(c); escaped = false }
                 c == '\\' -> escaped = true
                 c == '"' -> quoted = !quoted
+                !quoted && c == '[' -> bracketDepth++
+                !quoted && c == ']' -> if (bracketDepth > 0) bracketDepth--
+                bracketDepth > 0 -> Unit
                 c.isWhitespace() && !quoted -> if (token.isNotEmpty()) { tokens += token.toString(); token.setLength(0) }
                 else -> token.append(c)
             }
