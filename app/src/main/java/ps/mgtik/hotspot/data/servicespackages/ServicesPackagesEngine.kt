@@ -89,13 +89,34 @@ class ServicesPackagesEngine(
                 ?: throw RouterCommandRejected("Package row disappeared: $packageName")
             val targetRef = (targetRow[".id"] as? JsonPrimitive)?.content ?: packageName
             when (action) {
-                PackageAction.ENABLE -> if (!target.disabled && !target.availableOnly) throw RouterCommandRejected("Package is already enabled")
-                PackageAction.DISABLE -> if (target.disabled) throw RouterCommandRejected("Package is already disabled")
+                PackageAction.ENABLE -> {
+                    if (target.availableOnly) throw RouterCommandRejected("Package is available but not installed; upload its matching NPK from deployment")
+                    if (!target.disabled) throw RouterCommandRejected("Package is already enabled")
+                }
+                PackageAction.DISABLE -> {
+                    if (target.availableOnly) throw RouterCommandRejected("Package is not installed")
+                    if (target.disabled) throw RouterCommandRejected("Package is already disabled")
+                }
                 PackageAction.UNINSTALL -> if (target.availableOnly) throw RouterCommandRejected("Package is not installed")
                 PackageAction.UNSCHEDULE -> if (target.scheduled.isNullOrBlank()) throw RouterCommandRejected("No scheduled package action")
             }
+            if (action != PackageAction.UNSCHEDULE && !target.scheduled.isNullOrBlank()) {
+                throw RouterCommandRejected("Package already has a pending action: ${target.scheduled}")
+            }
             api.action("/system/package", action.routerCommand, targetRef)
-            InventoryParser.packages(api.print("/system/package").map { it.toRow() })
+            val after = InventoryParser.packages(api.print("/system/package").map { it.toRow() })
+            val changed = after.firstOrNull { it.name == packageName }
+                ?: throw RouterCommandRejected("Package disappeared after scheduling action")
+            val expected = when (action) {
+                PackageAction.ENABLE -> "enable"
+                PackageAction.DISABLE -> "disable"
+                PackageAction.UNINSTALL -> "uninstall"
+                PackageAction.UNSCHEDULE -> null
+            }
+            if (expected != null && changed.scheduled?.contains(expected, ignoreCase = true) != true) {
+                throw RouterCommandRejected("RouterOS did not confirm the scheduled ${action.routerCommand} action")
+            }
+            after
         }
 
     /**
