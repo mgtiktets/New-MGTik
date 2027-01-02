@@ -1,7 +1,7 @@
 package ps.mgtik.hotspot.discovery.id
 
 import org.snmp4j.PDU
-import org.snmp4j.Snmp
+import org.snmp4j.Snmp as SnmpSession
 import org.snmp4j.ScopedPDU
 import org.snmp4j.TransportMapping
 import org.snmp4j.mp.MPv3
@@ -34,7 +34,7 @@ class SnmpV3Probe : IdentificationProbe {
         }
 
         var transport: TransportMapping<UdpAddress>? = null
-        var session: Snmp? = null
+        var session: SnmpSession? = null
         try {
             val protocols = SecurityProtocols.getInstance()
             protocols.addAuthenticationProtocol(AuthHMAC192SHA256())
@@ -44,7 +44,7 @@ class SnmpV3Probe : IdentificationProbe {
 
             val udpTransport = DefaultUdpTransportMapping()
             transport = udpTransport
-            val snmpSession = Snmp(udpTransport)
+            val snmpSession = SnmpSession(udpTransport)
             session = snmpSession
             udpTransport.listen()
             val securityName = OctetString(credentials.username)
