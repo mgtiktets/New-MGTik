@@ -61,14 +61,14 @@ data class DiscoveryOptions(
     val forceIdentify: Boolean = false,
     /** SNMP community **أدخلها المستخدم** (لا تخمين). null = لا SNMP. */
     val snmpCommunity: String? = null,
-    /** SNMPv3 authPriv credentials, supplied for this run only; never persisted. */
-    val snmpV3Credentials: ps.mgtik.hotspot.discovery.id.SnmpV3Credentials? = null,
     /** بحث خارجي بـ OUI فقط؛ يتطلب موافقة صريحة (معطّل افتراضياً). */
     val externalLookup: Boolean = false,
     /** null = من الإعدادات. */
     val protocolTimeoutMs: Int? = null,
     /** أي الأجهزة يُعاد تعريفها (كل الشبكة/نطاق IP/واجهة/المجهولة فقط/تحديث المعروفة). */
-    val scope: ps.mgtik.hotspot.discovery.run.DiscoveryScope = ps.mgtik.hotspot.discovery.run.DiscoveryScope()
+    val scope: ps.mgtik.hotspot.discovery.run.DiscoveryScope = ps.mgtik.hotspot.discovery.run.DiscoveryScope(),
+    /** SNMPv3 authPriv credentials, supplied for this run only; never persisted. */
+    val snmpV3Credentials: ps.mgtik.hotspot.discovery.id.SnmpV3Credentials? = null
 )
 
 sealed interface DiscoveryRunState {
