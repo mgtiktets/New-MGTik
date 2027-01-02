@@ -78,6 +78,7 @@ class ServicesPackagesViewModel @Inject constructor(
     }
 
     fun rebootAndInstall() = deploy { deployments.rebootAndInstall(it) }
+    fun uploadLocalPackage(file: java.io.File, allowEnableFtp: Boolean) = deploy { deployments.uploadLocalPackage(it, file, allowEnableFtp) }
     fun deleteRouterFile(name: String) = deploy { deployments.deleteFile(it, name) }
     fun cancelDeployment() = deployments.cancel()
 
