@@ -157,17 +157,20 @@ class ServicesPackagesRulesTest {
             "ppp", RouterFeatureDependencies.ChangeAction.ENABLE, disabled, "6.49.23"
         )
         assertEquals(RouterFeatureDependencies.State.DISABLED, enable.impacts.single().readiness.state)
-        assertEquals(RouterFeatureDependencies.State.READY, enable.impacts.single().projectedState)
+        assertEquals(RouterFeatureDependencies.State.PENDING_REBOOT, enable.impacts.single().projectedState)
+        assertEquals(RouterFeatureDependencies.State.READY, enable.impacts.single().postRebootState)
 
         val enabled = listOf(RouterPackage("user-manager", "6.49.23", false, false, null, null))
         val disable = RouterFeatureDependencies.assessChange(
             "user-manager", RouterFeatureDependencies.ChangeAction.DISABLE, enabled, "6.49.23"
         )
-        assertEquals(RouterFeatureDependencies.State.DISABLED, disable.impacts.single().projectedState)
+        assertEquals(RouterFeatureDependencies.State.PENDING_REBOOT, disable.impacts.single().projectedState)
+        assertEquals(RouterFeatureDependencies.State.DISABLED, disable.impacts.single().postRebootState)
         val uninstall = RouterFeatureDependencies.assessChange(
             "user-manager", RouterFeatureDependencies.ChangeAction.UNINSTALL, enabled, "6.49.23"
         )
-        assertEquals(RouterFeatureDependencies.State.MISSING, uninstall.impacts.single().projectedState)
+        assertEquals(RouterFeatureDependencies.State.PENDING_REBOOT, uninstall.impacts.single().projectedState)
+        assertEquals(RouterFeatureDependencies.State.MISSING, uninstall.impacts.single().postRebootState)
 
         val pending = listOf(RouterPackage("user-manager", "6.49.23", false, false, "scheduled for disable", null))
         val unschedule = RouterFeatureDependencies.assessChange(
@@ -175,6 +178,7 @@ class ServicesPackagesRulesTest {
         )
         assertEquals(RouterFeatureDependencies.State.PENDING_REBOOT, unschedule.impacts.single().readiness.state)
         assertEquals(RouterFeatureDependencies.State.READY, unschedule.impacts.single().projectedState)
+        assertEquals(RouterFeatureDependencies.State.READY, unschedule.impacts.single().postRebootState)
     }
 
     @Test
@@ -193,7 +197,8 @@ class ServicesPackagesRulesTest {
             "user-manager", RouterFeatureDependencies.ChangeAction.UNINSTALL, packages, "6.49.23"
         )
         assertEquals(RouterFeatureDependencies.Feature.USER_MANAGER, assessment.impacts.single().feature)
-        assertEquals(RouterFeatureDependencies.State.MISSING, assessment.impacts.single().projectedState)
+        assertEquals(RouterFeatureDependencies.State.PENDING_REBOOT, assessment.impacts.single().projectedState)
+        assertEquals(RouterFeatureDependencies.State.MISSING, assessment.impacts.single().postRebootState)
     }
 
 
