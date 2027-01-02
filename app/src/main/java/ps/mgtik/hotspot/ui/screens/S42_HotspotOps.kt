@@ -127,10 +127,11 @@ internal fun buildOpPlan(ctx: Context, op: UserOp, chosen: List<HotspotUser>, se
             chosen.forEach { u ->
                 val old = LiveSessionRules.parseUptimeSeconds(u.limitUptime)?.takeIf { it > 0 }
                 if (old == null) excluded += u to ctx.getString(R.string.hui_ex_no_uptime_limit)
-                else if (extra < 0L || old > Long.MAX_VALUE - extra) {
+                else if (HotspotUserStats.extendedUptimeSeconds(old, extra) == null) {
                     excluded += u to ctx.getString(R.string.hui_ex_extend_overflow)
                 } else {
-                    eligible += u; attrs[u.id] = mapOf("limit-uptime" to "${old + extra}s")
+                    val extended = HotspotUserStats.extendedUptimeSeconds(old, extra)!!
+                    eligible += u; attrs[u.id] = mapOf("limit-uptime" to "${extended}s")
                     preview += "${u.name}: ${u.limitUptime} → +${ps.mgtik.hotspot.ui.util.formatLimitDuration(ctx, extra)}"
                 }
             }
