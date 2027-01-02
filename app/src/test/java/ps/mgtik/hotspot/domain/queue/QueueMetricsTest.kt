@@ -20,6 +20,16 @@ class QueueMetricsTest {
         assertEquals(QueueMetrics.Load.SATURATED, QueueMetrics.load(0.9f))
     }
 
+    @Test fun totalIgnoresDisabledAndInvalidRouterOsRows() {
+        val rows = listOf(
+            mapOf("name" to "active", "rate" to "100/200"),
+            mapOf("name" to "disabled", "disabled" to "yes", "rate" to "300/400"),
+            mapOf("name" to "invalid", "invalid" to "TRUE", "rate" to "500/600")
+        )
+        assertEquals(QueueMetrics.Pair2(100, 200), QueueMetrics.total(rows))
+        assertEquals(listOf("active"), QueueMetrics.top(rows, 10).map { it["name"] })
+    }
+
     @Test fun totalSkipsChildrenAndDisabled() {
         val rows = listOf(
             mapOf("name" to "a", "rate" to "10/20"),
