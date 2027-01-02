@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qc_group_setup">الإعداد</string>
+    <string name="qc_group_watch">المراقبة والتقارير</string>
+    <string name="qc_simple">طوابير Simple</string>
+    <string name="qc_simple_desc">السرعات الحية والتعديل</string>
+    <string name="qc_tree">Queue Tree</string>
+    <string name="qc_tree_desc">التوزيع الهرمي</string>
+    <string name="qc_policies">سياسات السرعة</string>
+    <string name="qc_policies_desc">سياسة موحدة وسقف مشترك</string>
+    <string name="qc_subscribers">المتصلون</string>
+    <string name="qc_subscribers_desc">من يحدد سرعة كل مشترك</string>
+    <string name="qc_wizard">إعداد جديد</string>
+    <string name="qc_wizard_desc">معالج بمعاينة قبل التنفيذ</string>
+    <string name="qc_types">أنواع الطوابير</string>
+    <string name="qc_types_desc">PCQ وغيرها</string>
+    <string name="qc_hotspot">بروفايلات الهوتسبوت</string>
+    <string name="qc_hotspot_desc">ربط بطابور المجموعة</string>
+    <string name="qc_ppp">بروفايلات البرودباند</string>
+    <string name="qc_ppp_desc">ربط بطابور المجموعة</string>
+    <string name="qc_quality">جودة الاتصال</string>
+    <string name="qc_quality_desc">الاستجابة والفقد والتقارير</string>
+    <string name="qc_compare">قبل وبعد</string>
+    <string name="qc_compare_desc">قياس أثر التغيير</string>
+    <string name="qc_packages">باقات يوزر مانجر</string>
+    <string name="qc_packages_desc">للقراءة فقط</string>
+</resources>

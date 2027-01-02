@@ -1,25 +1,44 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package ps.mgtik.hotspot.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.res.stringResource
-import ps.mgtik.hotspot.R
+import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import ps.mgtik.hotspot.R
 import ps.mgtik.hotspot.core.result.AppResult
 import ps.mgtik.hotspot.data.network.QueueSource
+import ps.mgtik.hotspot.domain.queue.QueueMetrics
 import ps.mgtik.hotspot.domain.repository.IRouterStateManager
+import ps.mgtik.hotspot.ui.components.chips.MgtikStatusChip
+import ps.mgtik.hotspot.ui.components.chips.StatusTone
+import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
+import ps.mgtik.hotspot.ui.designsystem.MgtikCard
+import ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress
+import ps.mgtik.hotspot.ui.designsystem.MgtikMetricCard
+import ps.mgtik.hotspot.ui.designsystem.MgtikPanel
+import ps.mgtik.hotspot.ui.designsystem.MgtikSectionHeader
+import ps.mgtik.hotspot.ui.screens.modules.CenterCard
+import ps.mgtik.hotspot.ui.screens.modules.CenterGroup
+import ps.mgtik.hotspot.ui.screens.modules.CenterHomeScreen
+import ps.mgtik.hotspot.ui.screens.modules.CenterTone
+import ps.mgtik.hotspot.ui.theme.Dimens
 import javax.inject.Inject
 
 @HiltViewModel
@@ -27,6 +46,7 @@ class QueueCenterViewModel @Inject constructor(private val source: QueueSource, 
     var data by mutableStateOf<QueueSource.Snapshot?>(null); private set
     var message by mutableStateOf(""); private set
     var busy by mutableStateOf(false); private set
+    var readAt by mutableStateOf<Long?>(null); private set
 
     init { refresh(null) }
 
@@ -37,7 +57,7 @@ class QueueCenterViewModel @Inject constructor(private val source: QueueSource, 
             val done = action?.invoke()
             message = if (done is AppResult.Error) "فشل التنفيذ: ${done.error.message}" else ""
             when (val r = source.read(router.status.value.config)) {
-                is AppResult.Success -> data = r.data
+                is AppResult.Success -> { data = r.data; readAt = System.currentTimeMillis() }
                 is AppResult.Error -> { data = null; message += "\nتعذرت القراءة: ${r.error.message}" }
                 else -> Unit
             }
@@ -107,182 +127,141 @@ class QueueCenterViewModel @Inject constructor(private val source: QueueSource, 
     fun apply(g: QueueSource.Group) = refresh { source.applyGroup(router.status.value.config, g) }
 }
 
+/** طلب تأكيد: نص المعاينة ثم الإجراء. */
+internal typealias Ask = (String, () -> Unit) -> Unit
+
+/** لوحة تشغيل تفتح منها شاشات متخصصة، بدلاً من التبويبات. */
 @Composable
 fun QueueCenterScreen(onBack: () -> Unit, vm: QueueCenterViewModel = hiltViewModel()) {
+    var page by rememberSaveable { mutableStateOf("") }
+    var live by rememberSaveable { mutableStateOf(false) }
     var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
-    var search by remember { mutableStateOf("") }
-    var tab by remember { mutableStateOf(0) }
-    val picked = remember { mutableStateMapOf<String, Boolean>() }
-    LaunchedEffect(tab) { picked.clear() }
-    var live by remember { mutableStateOf(false) }
-    val single = remember { mutableStateListOf("", "", "", "") }
+    val ask: Ask = { text, act -> confirm = text to act }
     LaunchedEffect(live) { while (live) { delay(30_000); vm.refresh(null) } }
-    var editing by remember { mutableStateOf<Map<String, String>?>(null) }
-    var adding by remember { mutableStateOf(false) }
-    val path = listOf("/queue/simple", "/queue/tree", "/queue/type", "", "/ip/hotspot/user/profile", "/ppp/profile").getOrElse(tab - 1) { "" }
-    val labels = listOf("اسم المجموعة", "الشبكة (مثل 10.5.50.0/24)", "إجمالي الرفع (20M)", "إجمالي التنزيل (100M)", "رفع المشترك (2M)", "تنزيل المشترك (10M)")
-    val form = remember { mutableStateListOf("", "", "", "", "", "") }
+    BackHandler(page.isNotEmpty()) { page = "" }
 
-    LazyColumn(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item {
-            Row { TextButton(onBack) { Text("رجوع") }; TextButton({ vm.refresh(null) }, enabled = !vm.busy) { Text("تحديث") } }
-            Text(stringResource(R.string.drawer_item_speed_queues), style = MaterialTheme.typography.headlineSmall)
-            if (vm.busy) ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress(Modifier.fillMaxWidth())
-            ScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp) {
-                listOf("نظرة عامة", "Simple", "Tree", "Types", "القوالب", "الهوتسبوت", "البرودباند", "المعالج", "الباقات", "الجودة", "المتصلون", "القالب الموحد").forEachIndexed { i, title ->
-                    Tab(selected = tab == i, onClick = { tab = i }, text = { Text(title) })
-                }
-            }
-            vm.undo?.let { TextButton({ confirm = "التراجع عن آخر تغيير؟" to { vm.undoLast() } }, enabled = !vm.busy) { Text("تراجع") } }
-            if (vm.message.isNotBlank()) Text(vm.message, color = MaterialTheme.colorScheme.error)
-        }
-        vm.data?.let { d ->
-            if (tab == 0) item {
-                val r = d.report
-                Row { Switch(live, { live = it }); Text("  تحديث تلقائي كل 30 ثانية") }
-                Text("المعالج ${d.resource["cpu-load"] ?: "؟"}%، الذاكرة الحرة ${d.resource["free-memory"]?.toLongOrNull()?.div(1048576) ?: "؟"} MB")
-                Text("ثابتة ${r.static}، ديناميكية ${r.dynamic}، معطلة ${r.disabled}، شجرية ${r.tree}")
-                r.findings.forEach { Text("${it.code.text()} ${it.subject} ${it.other}", color = MaterialTheme.colorScheme.error) }
-            }
-            if (tab == 4) item {
-                Text("سرعة مستقلة لمشترك", style = MaterialTheme.typography.titleMedium)
-                listOf("اسم الطابور", "عنوان IP", "الرفع (2M)", "التنزيل (10M)").forEachIndexed { i, label ->
-                    OutlinedTextField(single[i], { single[i] = it.trim() }, label = { Text(label) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                }
-                Button(enabled = !vm.busy && single.none { it.isBlank() }, onClick = {
-                    val values = mapOf("name" to single[0], "target" to single[1], "max-limit" to "${single[2]}/${single[3]}")
-                    confirm = "إضافة طابور ${single[0]} للهدف ${single[1]} بحد ${single[2]}/${single[3]}. تأكد أن المشترك لا يملك Rate Limit من الراديوس أو طابوراً ديناميكياً." to
-                        { vm.save("/queue/simple", null, values) }
-                }) { Text("معاينة") }
-                Text("مجموعة PCQ بسقف إجمالي", style = MaterialTheme.typography.titleMedium)
-                labels.forEachIndexed { i, label ->
-                    OutlinedTextField(form[i], { form[i] = it.trim() }, label = { Text(label) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                }
-                val rate = Regex("[1-9][0-9]*[kM]")
-                val ok = form[0].isNotBlank() && Regex("([0-9]{1,3}[.]){3}[0-9]{1,3}/([1-9]|[12][0-9]|3[0-2])").matches(form[1]) && form.drop(2).all { rate.matches(it) }
-                Button(enabled = ok && !vm.busy, onClick = {
-                    val g = QueueSource.Group(form[0], form[1], form[2], form[3], form[4], form[5])
-                    confirm = ("سيضاف نوعا PCQ وطابور ${g.name} للهدف ${g.target}، بإجمالي ${g.totalUp}/${g.totalDown} " +
-                        "ولكل عنوان ${g.userUp}/${g.userDown}. طوابير الهوتسبوت وPPPoE الديناميكية قد تسبقه فلا يشملها السقف.") to { vm.apply(g) }
-                }) { Text("معاينة") }
-            }
-            if (tab == 7) item {
-                QueuePlanSection(vm.busy) { items -> vm.plan(items) }
-            }
-            if (tab == 9) item { QualityMonitorSection() }
-            if (tab == 8) item {
-                Text("باقات يوزر مانجر (للقراءة فقط)", style = MaterialTheme.typography.titleMedium)
-                if (d.limitations.isEmpty()) Text("لا توجد قيود، أو المسار غير مدعوم على هذا الراوتر.")
-                d.limitations.forEach { l ->
-                    val used = d.packages.filter { it["limitation"] == l["name"] }.mapNotNull { it["profile"] }.distinct().joinToString()
-                    Text("${l["name"]}: تنزيل ${l["rate-limit-tx"] ?: "-"}، رفع ${l["rate-limit-rx"] ?: "-"}\nالباقات: ${used.ifBlank { "-" }}")
-                    val group = l["group-name"].orEmpty()
-                    if (group.isBlank()) Text("المجموعة غير محددة، فلا يمكن تحديد بروفايل السرعة من هنا.")
-                    else listOf("الهوتسبوت" to d.hotspot, "البرودباند" to d.ppp).forEach { (service, profiles) ->
-                        val p = profiles.firstOrNull { it["name"] == group }
-                        Text(if (p == null) "$service: لا يوجد بروفايل باسم $group"
-                            else "$service: بروفايل $group، سياسة السرعة: ${p["parent-queue"]?.takeIf { it != "none" } ?: "غير مربوط"}")
-                    }
-                }
-            }
-            if (tab == 11) item {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    UnifiedSpeedSection(d, vm.busy) { path, g, ids -> vm.unified(path, g, ids) }
-                    SharedCapSection(d.queues, vm.busy) { name, limit, ids -> vm.share(name, limit, ids) }
-                }
-            }
-            if (tab == 10) {
-                item {
-                    Text("هوتسبوت ${d.subscribers.count { !it.pppoe }}، برودباند ${d.subscribers.count { it.pppoe }}، " +
-                        "حد مكرر ${d.subscribers.count { it.policy.name == "DOUBLE" }}")
-                    ps.mgtik.hotspot.ui.designsystem.MgtikSearchField(query = search, onQueryChange = { search = it }, placeholder = "بحث")
-                }
-                items(d.subscribers.filter { it.user.contains(search, true) || it.address.contains(search) }) { s ->
-                    Text("${s.user} (${s.address})\n${if (s.pppoe) "برودباند" else "الهوتسبوت"}، " +
-                        "${if (s.radius) "يوزر مانجر / RADIUS" else "حساب محلي"}: ${s.policy.title}")
-                }
-            }
-            if (tab == 0) item {
-                TextButton({ vm.capture() }) { Text("التقاط قياس «قبل»") }
-                vm.before?.let { b ->
-                    Text("المعالج: ${b.resource["cpu-load"]}% ← ${d.resource["cpu-load"]}%")
-                    d.queues.forEach { q ->
-                        val old = b.queues.firstOrNull { it[".id"] == q[".id"] }
-                        Text("${q["name"]}: السرعة ${old?.get("rate") ?: "جديد"} ← ${q["rate"]}، الإسقاط ${old?.get("dropped") ?: "-"} ← ${q["dropped"]}")
-                    }
-                }
-            }
-            if (tab == 1 || tab == 2) item {
-                val rows = (if (tab == 1) d.queues else d.tree).filter { picked[it[".id"]] == true && it["dynamic"] != "true" }
-                Row {
-                    listOf(false to "تفعيل", true to "تعطيل").forEach { (off, title) ->
-                        TextButton(enabled = !vm.busy && rows.isNotEmpty(), onClick = {
-                            confirm = "$title ${rows.size} طوابير: ${rows.joinToString { it["name"].orEmpty() }}؟" to { vm.bulk(path, rows, off); picked.clear() }
-                        }) { Text("$title المحدد (${rows.size})") }
-                    }
-                }
-            }
-            if (tab in listOf(1, 2, 3, 5, 6)) {
-                item {
-                    if (tab <= 3) Button({ adding = true }, enabled = !vm.busy) { Text("إضافة") }
-                    else Text("اربط البروفايل بطابور المجموعة عبر parent-queue ليبقى Rate Limit الفردي كما هو. " +
-                        "قيمة الراديوس من يوزر مانجر قد تتقدم على البروفايل، فتحقق بعد إعادة اتصال المشترك.")
-                    OutlinedTextField(search, { search = it }, label = { Text("بحث") }, modifier = Modifier.fillMaxWidth())
-                }
-                val rows = when (tab) { 1 -> d.queues; 2 -> d.tree; 3 -> d.types; 5 -> d.hotspot; else -> d.ppp }
-                items(rows.filter { search.isBlank() || it.values.any { v -> v.contains(search, true) } }) { q ->
-                    val off = q["disabled"] == "true"
-                    val id = q[".id"]
-                    ps.mgtik.hotspot.ui.designsystem.MgtikCard(modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(12.dp)) {
-                            Text(q["name"].orEmpty(), style = MaterialTheme.typography.titleSmall)
-                            if (tab <= 2 && q["dynamic"] != "true" && id != null) Checkbox(picked[id] == true, { picked[id] = it })
-                            (fields(path) - "name" + listOf("rate", "dropped")).forEach { k ->
-                                q[k]?.takeIf { it.isNotBlank() }?.let { Text("$k: $it") }
-                            }
-                            if (q["dynamic"] != "true" && (tab > 3 || q["default"] != "true") && id != null) Row {
-                                TextButton({ editing = q }, enabled = !vm.busy) { Text("تعديل") }
-                                if (tab < 3) TextButton(enabled = !vm.busy, onClick = {
-                                    confirm = "${if (off) "تفعيل" else "تعطيل"} ${q["name"]}؟" to { vm.toggle(id, path, !off) }
-                                }) { Text(if (off) "تفعيل" else "تعطيل") }
-                                if (tab <= 3) TextButton(enabled = !vm.busy, onClick = {
-                                    confirm = "حذف ${q["name"]}؟ التراجع يعيد إنشاءه وقد يتغير ترتيبه." to { vm.delete(path, q) }
-                                }) { Text("حذف") }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    if (adding || editing != null) {
-        val old = editing
-        val input = remember(old, path) { mutableStateMapOf<String, String>().apply { fields(path).forEach { put(it, old?.get(it).orEmpty()) } } }
-        val changed = input.filter { (k, v) -> v != old?.get(k).orEmpty() }
-        ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(
-            onDismissRequest = { adding = false; editing = null },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    fields(path).filter { tab <= 3 || it == "parent-queue" }.forEach { k -> ps.mgtik.hotspot.ui.designsystem.MgtikTextField(input[k].orEmpty(), { input[k] = it }, label = k) }
-                }
-            },
-            confirmButton = {
-                TextButton(enabled = changed.isNotEmpty() && !input["name"].isNullOrBlank(), onClick = {
-                    confirm = "تطبيق على $path:\n" + changed.entries.joinToString("\n") { "${it.key}: ${old?.get(it.key).orEmpty()} ← ${it.value}" } to
-                        { vm.save(path, old, changed) }
-                    adding = false; editing = null
-                }) { Text("معاينة") }
-            },
-            dismissButton = { TextButton({ adding = false; editing = null }) { Text("إلغاء") } })
-    }
+    val status: @Composable () -> Unit = { QueueStatusBar(vm, ask) }
+    if (page.isEmpty()) QueueHub(vm, live, { live = it }, status, onOpen = { page = it }, onBack = onBack)
+    else QueuePage(page, vm, status, ask) { page = "" }
+
     confirm?.let { (text, act) ->
-        ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(onDismissRequest = { confirm = null }, text = { Text(text) },
+        MgtikAlertDialog(onDismissRequest = { confirm = null }, text = { Text(text) },
             confirmButton = { TextButton({ confirm = null; act() }) { Text("تنفيذ") } },
             dismissButton = { TextButton({ confirm = null }) { Text("إلغاء") } })
     }
 }
 
-private fun ps.mgtik.hotspot.domain.queue.QueueDiagnostics.Code.text() = when (name) {
+/** حالة القراءة والأخطاء والتراجع، ظاهرة في كل شاشة. */
+@Composable
+private fun QueueStatusBar(vm: QueueCenterViewModel, ask: Ask) {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+        if (vm.busy) MgtikLinearProgress(Modifier.fillMaxWidth())
+        if (vm.message.isNotBlank()) Text(vm.message.trim(), color = MaterialTheme.colorScheme.error)
+        if (vm.undo != null) MgtikPanel(containerColor = MaterialTheme.colorScheme.secondaryContainer) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("آخر تغيير قابل للتراجع", Modifier.weight(1f))
+                TextButton({ ask("التراجع عن آخر تغيير؟") { vm.undoLast() } }, enabled = !vm.busy) { Text("تراجع") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QueueHub(
+    vm: QueueCenterViewModel, live: Boolean, setLive: (Boolean) -> Unit,
+    status: @Composable () -> Unit, onOpen: (String) -> Unit, onBack: () -> Unit
+) {
+    val d = vm.data
+    fun card(title: Int, text: Int, icon: androidx.compose.ui.graphics.vector.ImageVector, route: String,
+             metric: Int? = null, tone: CenterTone = CenterTone.NORMAL) =
+        CenterCard(title, text, icon, route, metric?.toString(), tone = tone)
+    val banner: (@Composable () -> Unit)? = if (d != null) { { Overview(d, onOpen) } } else null
+    CenterHomeScreen(
+        title = R.string.drawer_item_speed_queues,
+        onBack = onBack,
+        onOpen = onOpen,
+        header = { Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) { status(); LivePanel(vm, live, setLive) } },
+        banner = banner,
+        main = listOf(
+            card(R.string.qc_simple, R.string.qc_simple_desc, Icons.Default.Speed, "simple", d?.queues?.size),
+            card(R.string.qc_tree, R.string.qc_tree_desc, Icons.Default.AccountTree, "tree", d?.tree?.size),
+            card(R.string.qc_policies, R.string.qc_policies_desc, Icons.Default.Tune, "policies"),
+            card(R.string.qc_subscribers, R.string.qc_subscribers_desc, Icons.Default.People, "subscribers", d?.subscribers?.size)
+        ),
+        more = listOf(
+            CenterGroup(R.string.qc_group_setup, listOf(
+                card(R.string.qc_wizard, R.string.qc_wizard_desc, Icons.Default.AutoFixHigh, "wizard"),
+                card(R.string.qc_types, R.string.qc_types_desc, Icons.Default.Category, "types", d?.types?.size),
+                card(R.string.qc_hotspot, R.string.qc_hotspot_desc, Icons.Default.Wifi, "hotspot", d?.hotspot?.size),
+                card(R.string.qc_ppp, R.string.qc_ppp_desc, Icons.Default.Router, "ppp", d?.ppp?.size)
+            )),
+            CenterGroup(R.string.qc_group_watch, listOf(
+                card(R.string.qc_quality, R.string.qc_quality_desc, Icons.Default.MonitorHeart, "quality"),
+                card(R.string.qc_compare, R.string.qc_compare_desc, Icons.Default.Compare, "compare"),
+                card(R.string.qc_packages, R.string.qc_packages_desc, Icons.Default.Inventory2, "packages", d?.limitations?.size)
+            ))
+        )
+    )
+}
+
+@Composable
+private fun LivePanel(vm: QueueCenterViewModel, live: Boolean, setLive: (Boolean) -> Unit) {
+    val d = vm.data
+    val total = d?.let { QueueMetrics.total(it.queues) }
+    MgtikPanel {
+        MgtikSectionHeader(
+            title = "حركة الطوابير الآن",
+            subtitle = vm.readAt?.let { "آخر قراءة ${SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(it))}" } ?: "لم تتم القراءة بعد",
+            trailing = { IconButton({ vm.refresh(null) }, enabled = !vm.busy) { Icon(Icons.Default.Refresh, "تحديث") } }
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+            MgtikMetricCard("تنزيل", total?.let { QueueMetrics.format(it.down) }, Modifier.weight(1f))
+            MgtikMetricCard("رفع", total?.let { QueueMetrics.format(it.up) }, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+            MgtikMetricCard("المعالج", d?.resource?.get("cpu-load")?.let { "$it%" }, Modifier.weight(1f))
+            MgtikMetricCard("الذاكرة الحرة", d?.resource?.get("free-memory")?.toLongOrNull()?.let { "${it / 1048576} MB" }, Modifier.weight(1f))
+        }
+        Text("المجموع من طوابير Simple العليا، وليس قياساً لمنفذ WAN.", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+            Switch(live, setLive)
+            Text("تحديث تلقائي كل 30 ثانية")
+        }
+    }
+}
+
+/** ما يحتاج الانتباه ثم الأكثر استهلاكاً. */
+@Composable
+private fun Overview(d: QueueSource.Snapshot, onOpen: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
+        MgtikPanel {
+            val findings = d.report.findings
+            MgtikSectionHeader(
+                title = "يحتاج انتباهك",
+                subtitle = "ثابتة ${d.report.static}، ديناميكية ${d.report.dynamic}، معطلة ${d.report.disabled}",
+                trailing = {
+                    MgtikStatusChip(if (findings.isEmpty()) "سليم" else "${findings.size} ملاحظة",
+                        if (findings.isEmpty()) StatusTone.SUCCESS else StatusTone.WARNING)
+                }
+            )
+            if (findings.isEmpty()) Text("لم يرصد الفحص أي تعارض في الطوابير.", style = MaterialTheme.typography.bodySmall)
+            findings.forEach { f ->
+                Text("• ${f.code.text()} ${f.subject} ${f.other}".trim(), color = MaterialTheme.colorScheme.error)
+            }
+        }
+        val top = QueueMetrics.top(d.queues, 5)
+        if (top.isNotEmpty()) MgtikPanel {
+            MgtikSectionHeader(title = "الأعلى استهلاكاً", trailing = { TextButton({ onOpen("simple") }) { Text("الكل") } })
+            top.forEach { q -> MgtikCard(Modifier.fillMaxWidth(), onClick = { onOpen("simple") }) {
+                Text(q["name"].orEmpty(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                QueueRate(q)
+            } }
+        }
+    }
+}
+
+internal fun ps.mgtik.hotspot.domain.queue.QueueDiagnostics.Code.text() = when (name) {
     "INVALID" -> "طابور غير صالح:"
     "DUPLICATE_TARGET" -> "هدف مكرر:"
     "SHADOWED" -> "طابور محجوب بطابور أعم:"
@@ -292,7 +271,7 @@ private fun ps.mgtik.hotspot.domain.queue.QueueDiagnostics.Code.text() = when (n
     else -> "Simple وTree معاً، راجع التعارض"
 }
 
-private fun fields(path: String) = when (path) {
+internal fun fields(path: String) = when (path) {
     "/queue/simple" -> listOf("name", "target", "max-limit", "limit-at", "parent", "queue", "priority", "packet-marks")
     "/queue/tree" -> listOf("name", "parent", "packet-mark", "max-limit", "limit-at", "queue", "priority")
     "/ip/hotspot/user/profile", "/ppp/profile" -> listOf("name", "rate-limit", "parent-queue")
