@@ -150,4 +150,36 @@ class ServicesPackagesRulesTest {
         assertTrue(p.single().availableOnly)
         assertNull(p.single().version)
     }
+    @Test
+    fun packageImpactShowsDependentsAndProjectsDestructiveActions() {
+        val packages = listOf(RouterPackage("user-manager", "7.15.2", false, false, null, null))
+        val impact = RouterFeatureDependencies.assessChange(
+            "USER-MANAGER", RouterFeatureDependencies.ChangeAction.UNINSTALL, packages, "7.15.2"
+        )
+        assertEquals(listOf(RouterFeatureDependencies.Feature.USER_MANAGER), impact.impacts.map { it.feature })
+        assertEquals(listOf("مركز User Manager", "مركز البرودباند"), impact.affectedCenters)
+        assertEquals(RouterFeatureDependencies.State.READY, impact.impacts.single().readiness.state)
+        assertEquals(RouterFeatureDependencies.State.MISSING, impact.impacts.single().projectedState)
+        assertTrue(impact.destructive)
+    }
+
+    @Test
+    fun unknownDependencyReadinessIsPreservedForFailClosedExecution() {
+        val impact = RouterFeatureDependencies.assessChange(
+            "user-manager", RouterFeatureDependencies.ChangeAction.DISABLE, null, null
+        )
+        assertEquals(RouterFeatureDependencies.State.UNKNOWN, impact.impacts.single().readiness.state)
+        assertEquals(1, impact.uncertain.size)
+    }
+
+    @Test
+    fun packageImpactIsStableForNonDestructiveActions() {
+        val packages = listOf(RouterPackage("ppp", "7.15.2", false, false, null, null))
+        val impact = RouterFeatureDependencies.assessChange(
+            "ppp", RouterFeatureDependencies.ChangeAction.ENABLE, packages, "7.15.2"
+        )
+        assertEquals(RouterFeatureDependencies.State.READY, impact.impacts.single().projectedState)
+        assertFalse(impact.destructive)
+    }
+
 }
