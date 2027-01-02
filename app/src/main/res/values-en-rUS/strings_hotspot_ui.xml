@@ -46,6 +46,7 @@
     <string name="hui_ex_already_disabled">Already disabled</string>
     <string name="hui_ex_already_enabled">Already enabled</string>
     <string name="hui_ex_no_uptime_limit">No uptime limit (unlimited)</string>
+    <string name="hui_ex_extend_overflow">The extended uptime exceeds the supported numeric limit; this item was skipped</string>
     <string name="hui_ex_offline">Not connected</string>
     <string name="hui_ex_same_profile">Already on this profile</string>
     <string name="hui_ex_same_value">Same value already</string>
