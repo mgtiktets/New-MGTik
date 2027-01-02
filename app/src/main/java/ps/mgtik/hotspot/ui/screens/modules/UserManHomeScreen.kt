@@ -42,9 +42,9 @@ fun UserManHomeScreen(onOpen: (String) -> Unit, viewModel: UserManHomeViewModel 
     val radiusSnapshots by viewModel.radiusSnapshots.collectAsState()
     val radiusError by viewModel.radiusError.collectAsState()
     val radiusSummary = radiusSnapshots?.let { rows ->
-        if (rows.isEmpty()) "RADIUS: لا توجد خوادم مهيأة" else rows.joinToString("\\n") { row ->
+        if (rows.isEmpty()) "RADIUS: لا توجد خوادم مهيأة" else rows.joinToString("\n") { row ->
             val stats = row.stats
-            "RADIUS ${row.address ?: row.id}: ${stats.requests?.let { "طلبات $it" } ?: "لا توجد عدادات"}, قبول ${stats.accepts ?: "—"}, رفض ${stats.rejects ?: "—"}, مهلات ${stats.timeouts ?: "—"}, ردود غير صالحة ${stats.badReplies ?: "—"}"
+            "RADIUS ${row.address ?: row.id}: ${stats.requests?.let { "طلبات $it" } ?: "لا توجد عدادات"}, قبول ${stats.accepts ?: "—"}, رفض ${stats.rejects ?: "—"}, مهلات ${stats.timeouts ?: "—"}, ردود غير صالحة ${stats.badReplies ?: "—"}, تحديات ${row.challenges ?: "—"}, ردود المحاسبة ${row.accountingResponses ?: "—"}, ردود أخرى ${row.otherReplies ?: "—"}"
         }
     } ?: radiusError?.let { "تعذرت قراءة عدادات RADIUS: $it" }
     CenterHomeScreen(
@@ -52,7 +52,7 @@ fun UserManHomeScreen(onOpen: (String) -> Unit, viewModel: UserManHomeViewModel 
         onOpen = onOpen,
         banner = {
             CenterBanner(
-                stringResource(state.messageRes()) + packageReadiness?.let { "\nاعتماد حزمة user-manager: ${it.detail}" }.orEmpty()
+                stringResource(state.messageRes()) + packageReadiness?.let { "\nاعتماد حزمة user-manager: ${it.detail}" }.orEmpty() + radiusSummary?.let { "\n$it" }.orEmpty()
             ) {
                 Row {
                     MgtikButton(text = stringResource(R.string.module_um_rediscover), onClick = viewModel::rediscover, modifier = Modifier.weight(1f), enabled = state != UmAvailability.DISCOVERING, style = MgtikButtonStyle.Secondary)
