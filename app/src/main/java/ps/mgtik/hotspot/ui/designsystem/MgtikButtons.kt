@@ -8,6 +8,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -135,4 +136,23 @@ fun MgtikBadgedIconButton(
             )
         }
     }
+}
+
+
+/** زر إجراء رئيسي عائم موحّد للشاشات التي تحتاج إجراء إنشاء بارزاً. */
+@Composable
+fun MgtikExtendedActionButton(
+    text: String,
+    onClick: () -> Unit,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    ExtendedFloatingActionButton(
+        onClick = onClick,
+        modifier = modifier,
+        icon = { Icon(imageVector = icon, contentDescription = null) },
+        text = { Text(text) },
+        expanded = true
+    )
 }
