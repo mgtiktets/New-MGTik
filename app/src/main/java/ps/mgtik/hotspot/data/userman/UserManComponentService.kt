@@ -85,8 +85,8 @@ class UserManComponentService @Inject constructor(
     private fun <T> AppResult<T>.err(): ApiError? = (this as? AppResult.Error)?.error
     private fun unexpected() = ApiError.unexpectedClientError(IllegalStateException("Loading"))
 
-    private suspend fun writeAudit(action: String, detail: String): String? = try {
-        when (val result = audit.logAction(action, detail.take(900), LogSeverity.INFO)) {
+    private suspend fun writeAudit(action: String, detail: String, severity: LogSeverity = LogSeverity.INFO): String? = try {
+        when (val result = audit.logAction(action, detail.take(900), severity)) {
             is AppResult.Success -> null
             is AppResult.Error -> result.error.message
             is AppResult.Loading -> "Audit logging did not complete"
@@ -101,7 +101,8 @@ class UserManComponentService @Inject constructor(
         cloud.appendLog(op, target, ok, log.summary())
         val auditFailure = writeAudit(
             "UM_COMPONENT_${op.uppercase()}",
-            "$target ${log.summary()}"
+            "$target ${log.summary()}",
+            if (ok) LogSeverity.INFO else LogSeverity.WARNING
         )
         // لا نحوّل نجاح كتابة الراوتر والتحقق إلى فشل زائف بسبب تعذّر سجل التدقيق؛
         // نسجل فشل التدقيق في سجل عمليات المكوّن نفسه كمسار احتياطي.
