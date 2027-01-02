@@ -69,6 +69,7 @@ The current implementation is distributed across these layers:
 16. **Renewal audit outcome:** direct User Manager renewal no longer treats an uninspected audit call as success. It checks the returned `AppResult`; if the router renewal succeeds but the final audit write fails, the local operation state is marked `SUCCESS_AUDIT_FAILED` while the router result remains successful.
 17. **Account-list localization and filter consistency:** the visible/total account count now uses Arabic and English resources. If the assignment snapshot is unavailable after refresh, the subscription-state filter is reset to `ALL` so the UI does not silently retain a filter that cannot currently be evaluated.
 18. **Ambiguous single-account creation:** if the RouterOS create request times out or the connection drops after sending, `UserManSource.createUser` now performs a read-back and confirms matching account attributes before reporting success. If verification is unavailable or does not match, the original error is retained; the app does not blindly resend the create command.
+19. **Ambiguous single-account deletion:** `deleteAndVerify` now reads the account again after a timeout or connection loss. It reports deletion as successful only when the follow-up read confirms the account is absent; otherwise it preserves the original error for safe operator review.
 
 ## Remaining risks and work
 
