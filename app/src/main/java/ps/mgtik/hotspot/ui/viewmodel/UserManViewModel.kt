@@ -231,24 +231,28 @@ class UserManViewModel @Inject constructor(
             return false
         }
         _uiState.update { it.copy(isSaving = true, fieldErrors = emptyMap(), successMessageResId = null, errorMessageResId = null, errorDetail = null) }
-        val res = try {
-            settingsRepository.updateUserManConfig(cfg)
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            AppResult.Error(ApiError.mapThrowable(e))
-        }
-        return when (res) {
-            is AppResult.Success -> {
-                userMan.applyConfig(cfg)
-                _uiState.update { it.copy(isSaving = false, saved = cfg, configLoaded = true, errorMessageResId = null, successMessageResId = R.string.um_saved) }
-                true
+        return try {
+            val res = try {
+                settingsRepository.updateUserManConfig(cfg)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppResult.Error(ApiError.mapThrowable(e))
             }
-            is AppResult.Error -> {
-                _uiState.update { it.copy(isSaving = false, errorMessageResId = ps.mgtik.hotspot.ui.util.ErrorTranslator.resIdOf(res.error)) }
-                false
+            when (res) {
+                is AppResult.Success -> {
+                    userMan.applyConfig(cfg)
+                    _uiState.update { it.copy(saved = cfg, configLoaded = true, errorMessageResId = null, successMessageResId = R.string.um_saved) }
+                    true
+                }
+                is AppResult.Error -> {
+                    _uiState.update { it.copy(errorMessageResId = ps.mgtik.hotspot.ui.util.ErrorTranslator.resIdOf(res.error)) }
+                    false
+                }
+                is AppResult.Loading -> false
             }
-            is AppResult.Loading -> { _uiState.update { it.copy(isSaving = false) }; false }
+        } finally {
+            _uiState.update { it.copy(isSaving = false) }
         }
     }
 
