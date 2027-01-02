@@ -27,6 +27,7 @@ import ps.mgtik.hotspot.domain.governance.maintenance.HealthLine
 import ps.mgtik.hotspot.domain.governance.maintenance.HealthReport
 import ps.mgtik.hotspot.data.governance.SnapshotEntity
 import ps.mgtik.hotspot.data.governance.SnapshotRepository
+import ps.mgtik.hotspot.domain.governance.config.RscSnapshotImporter
 import ps.mgtik.hotspot.domain.governance.config.CaptureReason
 import ps.mgtik.hotspot.domain.governance.config.ChangeHistory
 import ps.mgtik.hotspot.domain.governance.config.HistoryEntry
@@ -41,6 +42,7 @@ data class GovernanceUiState(
     val snapshots: List<SnapshotEntity> = emptyList(),
     val selected: List<String> = emptyList(),
     val diff: SnapshotDiff? = null,
+    val comparisonNotice: String? = null,
     val inspection: Inspection? = null,
     val history: List<AttributedEntry>? = null,
     val report: MaintenanceReport? = null,
@@ -57,7 +59,8 @@ class GovernanceViewModel @Inject constructor(
     private val routerState: IRouterStateManager,
     private val healthSource: RouterHealthSource,
     private val reports: ReportDao,
-    private val evidence: WriteEvidenceDao
+    private val evidence: WriteEvidenceDao,
+    private val rscImporter: RscSnapshotImporter
 ) : ViewModel() {
     private val state = MutableStateFlow(GovernanceUiState())
     val ui = state.asStateFlow()
@@ -83,6 +86,49 @@ class GovernanceViewModel @Inject constructor(
         if (pair.size == 2) {
             val diff = withContext(Dispatchers.Default) { ConfigDiffEngine.diff(pair[0], pair[1]) }
             state.update { it.copy(diff = diff) }
+        }
+    }
+
+    /**
+     * يستورد RSC كنص بيانات فقط، يلتقط الحالة الحية، ثم يقارن دون تنفيذ أوامر الملف.
+     * هوية الراوتر في الملف النصي غير قابلة للإثبات؛ يفترض المستخدم أنه يخص الراوتر المتصل.
+     */
+    fun compareRsc(fileName: String, content: String) = exclusive {
+        val config = routerState.status.value.config
+        if (config.host.isBlank()) {
+            state.update { it.copy(message = "اضبط الراوتر واتصل به أولاً لمقارنة الملف بالحالة الحالية") }
+            return@exclusive
+        }
+        val capturedId = when (val captured = repository.captureAndSave(config, CaptureReason.MANUAL, "الحالة الحالية للمقارنة")) {
+            is AppResult.Success -> captured.data
+            is AppResult.Error -> {
+                state.update { it.copy(message = "تعذّر التقاط الحالة الحالية للراوتر: ${captured.error.message}") }
+                return@exclusive
+            }
+            AppResult.Loading -> {
+                state.update { it.copy(message = "الراوتر مشغول؛ أعد المحاولة") }
+                return@exclusive
+            }
+        }
+        val live = repository.load(capturedId) ?: run {
+            state.update { it.copy(message = "تعذّر تحميل لقطة الراوتر الحالية") }
+            return@exclusive
+        }
+        try {
+            val imported = withContext(Dispatchers.Default) {
+                rscImporter.parse(content, live.routerId, live.rosVersion)
+            }
+            val importedId = repository.saveImported(imported, "ملف مستورد: $fileName")
+            val fileSnapshot = repository.load(importedId) ?: error("تعذّر حفظ النسخة المستوردة")
+            val diff = withContext(Dispatchers.Default) { ConfigDiffEngine.diff(fileSnapshot, live) }
+            state.update {
+                it.copy(
+                    diff = diff,
+                    comparisonNotice = "تم تحليل ملف RSC محلياً ومقارنته بلقطة مباشرة. لا يحتوي RSC عادةً على رقم تسلسلي موثوق؛ تأكد أن الملف صادر من هذا الراوتر. الأقسام غير الموجودة في الملف ستظهر كغير قابلة للمقارنة."
+                )
+            }
+        } catch (e: Exception) {
+            state.update { it.copy(message = e.message ?: "تعذّر تحليل ملف RSC") }
         }
     }
 
@@ -137,7 +183,7 @@ class GovernanceViewModel @Inject constructor(
     }
 
     fun closeDetails() = state.update {
-        it.copy(diff = null, inspection = null, history = null, health = null, report = null, comparison = null)
+        it.copy(diff = null, comparisonNotice = null, inspection = null, history = null, health = null, report = null, comparison = null)
     }
 
     fun delete(id: String) = exclusive {
