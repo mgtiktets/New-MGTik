@@ -181,6 +181,26 @@ class UserManDialectTest {
     }
 
     @Test
+    fun `shared limitation update is rejected without changing router values`() = runBlocking {
+        val api = FakeRouterApi()
+        api.tables["/user-manager/limitation"] = mutableListOf(
+            mutableMapOf(".id" to "*l1", "name" to "shared-limit", "rate-limit-rx" to "1M")
+        )
+        api.tables["/user-manager/profile-limitation"] = mutableListOf(
+            mutableMapOf(".id" to "*r1", "profile" to "profile-a", "limitation" to "shared-limit"),
+            mutableMapOf(".id" to "*r2", "profile" to "profile-b", "limitation" to "shared-limit")
+        )
+
+        val error = runCatching {
+            UserManV7Dialect().updateLimitation(api, UmLimitationSpec(name = "shared-limit", rxKbps = 2048))
+        }.exceptionOrNull()
+
+        assertTrue(error is RouterCommandRejected)
+        assertEquals("1M", api.tables["/user-manager/limitation"]!!.single()["rate-limit-rx"])
+        assertTrue(api.commands.isEmpty())
+    }
+
+    @Test
     fun `v7 user lifecycle create disable renew delete`() = runBlocking {
         val api = FakeRouterApi(); val d = UserManV7Dialect()
         d.upsertPackage(api, spec)
