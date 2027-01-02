@@ -17,6 +17,8 @@ import ps.mgtik.hotspot.domain.network.NetworkPlans
 import ps.mgtik.hotspot.domain.network.NetworkServices
 import ps.mgtik.hotspot.domain.network.RadiusCounters
 import ps.mgtik.hotspot.domain.network.Row
+import ps.mgtik.hotspot.domain.servicespackages.InventoryParser
+import ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -25,7 +27,8 @@ data class NetServicesData(
     val tables: Map<String, List<Row>>,
     val managementIps: Set<String>,
     val version: String = "",
-    val routerId: String = ""
+    val routerId: String = "",
+    val packageReadiness: List<RouterFeatureDependencies.Readiness> = emptyList()
 )
 
 /** قراءة وتنفيذ مركز خدمات الشبكة فوق الاتصال المركزي. */
@@ -68,9 +71,10 @@ class NetworkServicesSource @Inject constructor(
             missing += NetworkPlans.PPP_SECRET
         }
         val version = tables["/system/resource"]?.firstOrNull()?.get("version").orEmpty()
+        val packages = tables["/system/package"]?.let(InventoryParser::packages)
         val routerId = tables["/system/routerboard"]?.firstOrNull()?.get("serial-number").orEmpty()
             .ifBlank { tables["/system/license"]?.firstOrNull()?.get("software-id").orEmpty() }
-        return NetServicesData(NetworkServices.analyze(tables, missing), tables, management, version, routerId)
+        return NetServicesData(NetworkServices.analyze(tables, missing), tables, management, version, routerId, RouterFeatureDependencies.evaluateAll(packages))
     }
 
     /** السر لا يغادر طبقة القراءة. */
@@ -248,6 +252,6 @@ class NetworkServicesSource @Inject constructor(
         entries.mapNotNull { (k, v) -> (v as? JsonPrimitive)?.content?.let { k to it } }.toMap()
 
     private companion object {
-        val EXTRA = listOf("/interface", NetworkPlans.NAT, NetworkPlans.FILTER, NetworkPlans.POOL_USED, NetworkPlans.DNS_STATIC, "/user/active", NetworkPlans.HOTSPOT_USER_PROFILE, "/system/resource", "/system/routerboard", "/system/license")
+        val EXTRA = listOf("/interface", NetworkPlans.NAT, NetworkPlans.FILTER, NetworkPlans.POOL_USED, NetworkPlans.DNS_STATIC, "/user/active", NetworkPlans.HOTSPOT_USER_PROFILE, "/system/resource", "/system/routerboard", "/system/license", "/system/package")
     }
 }
