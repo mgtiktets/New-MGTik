@@ -805,6 +805,46 @@ class UserManSource @Inject constructor(
         }
     }
 
+
+    /**
+     * يقرأ عدادات كل مدخل RADIUS من الراوتر مباشرة. أمر monitor once قراءة فقط؛ لا يرسل Access-Request
+     * ولا يصطنع مصادقة. تُرجع لقطة مستقلة لكل مدخل حتى لا تختلط خوادم RADIUS المتعددة.
+     */
+    suspend fun radiusRuntime(config: RouterConfig): AppResult<List<UmRadiusClientSnapshot>> =
+        connectionManager.execute(config, kind = RouterOpKind.BULK) { api ->
+            val clients = api.print("/radius")
+            val capturedAt = System.currentTimeMillis()
+            clients.mapNotNull { client ->
+                val id = client.string(".id")?.takeIf(String::isNotBlank) ?: return@mapNotNull null
+                val monitor = api.commandRows(
+                    "/radius/monitor",
+                    mapOf("numbers" to id, "once" to true)
+                ).firstOrNull() ?: return@mapNotNull UmRadiusClientSnapshot(
+                    id = id,
+                    address = client.string("address"),
+                    services = client.string("service"),
+                    enabled = client.string("disabled")?.let { it != "true" },
+                    stats = UmRadiusRuntimeStats(state = UmRadiusMonitorState.NO_DATA),
+                    capturedAtEpochMs = capturedAt
+                )
+                val values = monitor.mapValues { (_, value) ->
+                    value.toString().trim('"').takeIf { it.isNotBlank() }
+                }
+                val stats = UmRadiusRuntimeStats.fromRow(values)
+                UmRadiusClientSnapshot(
+                    id = id,
+                    address = client.string("address"),
+                    services = client.string("service"),
+                    enabled = client.string("disabled")?.let { it != "true" },
+                    stats = stats,
+                    challenges = values["challenges"]?.toLongOrNull(),
+                    accountingResponses = values["accounting-responses"]?.toLongOrNull(),
+                    otherReplies = values["other-replies"]?.toLongOrNull(),
+                    capturedAtEpochMs = capturedAt
+                )
+            }
+        }
+
     suspend fun backupDatabase(config: RouterConfig, name: String): AppResult<Unit> =
         run(config, RouterOpKind.BULK) { api, d -> d.backupDatabase(api, name) }
 
