@@ -290,7 +290,7 @@ fun S47_NetworkCenterScreen(
                     }
                     3 -> {
                         item { OutlinedButton(onClick = onOpenActiveUsers) { Text(stringResource(R.string.net_open_active)) } }
-                        lanItems(data.lan, devices, lanQuery, { lanQuery = it }, lanFilter, { lanFilter = it },
+                        lanItems(data.lan, devices, data.lanStale, lanQuery, { lanQuery = it }, lanFilter, { lanFilter = it },
                         !state.busy && !data.stale, viewModel::request, { renaming = it }, viewModel::forget,
                             onOpenHotspotUser, onOpenDeviceLogs) { onOpenServices("DHCP") }
                     }
