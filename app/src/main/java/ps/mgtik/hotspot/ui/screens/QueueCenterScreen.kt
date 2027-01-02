@@ -303,6 +303,8 @@ internal fun ps.mgtik.hotspot.domain.queue.QueueDiagnostics.Code.text() = when (
     "FASTTRACK" -> "FastTrack مفعّل وقد يتجاوز الطوابير"
     "PCQ_NO_CLASSIFIER" -> "PCQ بلا classifier:"
     "MISSING_MARK" -> "علامة غير موجودة في Mangle:"
+    "MARK_DIRECTION_CONFLICT" -> "علامة الحزم نفسها مستخدمة عبر سلاسل Mangle مختلفة، راجع اتجاه المطابقة:"
+    "TREE_NO_TRAFFIC" -> "لا توجد حزم أو بايتات مسجلة لهذا الطابور في العداد الحالي:"
     else -> "Simple وTree معاً، راجع التعارض"
 }
 
