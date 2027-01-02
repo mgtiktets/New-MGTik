@@ -4,6 +4,8 @@ import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -44,6 +46,9 @@ import java.text.DateFormat
 import ps.mgtik.hotspot.ui.viewmodel.ChangeStep
 import ps.mgtik.hotspot.ui.viewmodel.GovernanceChangesViewModel
 import java.util.Date
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun S49_GovernanceScreen(
@@ -56,6 +61,24 @@ fun S49_GovernanceScreen(
     var pageName by rememberSaveable { mutableStateOf<String?>(null) }
     val page = pageName?.let(GovernancePage::valueOf)
     var deleting by remember { mutableStateOf<String?>(null) }
+    var fileError by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            fileError = null
+            scope.launch {
+                val result = runCatching {
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                            ?: error("تعذّر فتح الملف المحدد")
+                    }
+                }
+                result.onSuccess { content -> viewModel.compareRsc(uri.lastPathSegment?.substringAfterLast('/') ?: "router-export.rsc", content) }
+                    .onFailure { fileError = it.message ?: "تعذّرت قراءة الملف" }
+            }
+        }
+    }
     val diff = state.diff
     fun back() {
         when {
@@ -99,7 +122,10 @@ fun S49_GovernanceScreen(
                             MgtikIconButton(icon = Icons.Default.Delete, contentDescription = "حذف", onClick = { deleting = s.id }, style = MgtikIconButtonStyle.Danger)
                         }
                     }
-                    GovernancePage.COMPARE -> if (diff != null) DiffList(diff) else {
+                    GovernancePage.COMPARE -> if (diff != null) DiffList(diff, state.comparisonNotice) else {
+                        ps.mgtik.hotspot.ui.designsystem.MgtikButton("رفع ملف RSC ومقارنته بالحالة الحالية", onClick = { importLauncher.launch(arrayOf("text/*", "application/octet-stream", "*/*")) }, enabled = !state.busy, style = ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle.Secondary)
+                        fileError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                        Text("يدعم تصدير RouterOS النصي .rsc. ملفات .backup الثنائية غير مدعومة للمقارنة.", style = MaterialTheme.typography.bodySmall)
                         ps.mgtik.hotspot.ui.designsystem.MgtikButton("قارن المحددتين", onClick = viewModel::compare, enabled = !state.busy && state.selected.size == 2)
                         SnapshotList(state, onClick = viewModel::toggle) { s ->
                             Checkbox(checked = s.id in state.selected, onCheckedChange = { viewModel.toggle(s.id) })
@@ -191,12 +217,13 @@ private fun SnapshotList(state: GovernanceUiState, onClick: ((String) -> Unit)?,
 }
 
 @Composable
-private fun DiffList(diff: SnapshotDiff) {
+private fun DiffList(diff: SnapshotDiff, notice: String?) {
     val changes = diff.sections.flatMap { it.changes }
     val incomplete = diff.sections.filter { it.incompleteReason != null }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Column(Modifier.padding(vertical = 8.dp)) {
+                notice?.let { Text(it, color = MaterialTheme.colorScheme.tertiary) }
                 if (!diff.sameRouter) Text("اللقطتان من راوترين مختلفين: الاختلاف ليس خطأ بالضرورة.")
                 if (diff.crossMajorVersion) Text("إصدارا نظام مايكروتك مختلفان: الثقة أقل.")
                 Text("${changes.size} تغييراً")
