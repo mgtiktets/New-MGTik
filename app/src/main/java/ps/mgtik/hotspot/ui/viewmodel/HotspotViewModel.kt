@@ -606,7 +606,7 @@ class HotspotViewModel @Inject constructor(
             } catch (e: CancellationException) { _uiState.update { it.copy(busyId = null, genRun = it.genRun?.copy(running = false, cancelling = false, errorText = "Operation cancelled")) }; throw e } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
             if (cfg != null && (r is AppResult.Success || r is AppResult.Error)) withContext(NonCancellable) {
                 try {
-                    if (r is AppResult.Success) auditRepository.logAction("hotspot.generation", "Created: ${r.data.added.size}; failed: ${r.data.failures.size}; not attempted: ${r.data.notAttempted}", if (r.data.failures.isEmpty() && r.data.notAttempted == 0) LogSeverity.INFO else LogSeverity.WARNING)
+                    if (r is AppResult.Success) auditRepository.logAction(if (kind == BatchLogRecorder.KIND_CREATE_FORM) "hotspot.user.create_batch" else "hotspot.generation", "Created: ${r.data.added.size}; failed: ${r.data.failures.size}; not attempted: ${r.data.notAttempted.size}", if (r.data.failures.isEmpty() && r.data.notAttempted == 0) LogSeverity.INFO else LogSeverity.WARNING)
                     else auditRepository.logAction("hotspot.generation", "Generation operation failed", LogSeverity.WARNING)
                 } catch (_: Exception) { /* batch log remains the detailed item ledger */ }
             }
