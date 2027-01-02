@@ -1,0 +1,251 @@
+commit=e0b84c60608445750848a38c3121769774afa4e7 tests=failure apk=failure
+===== tests.log =====
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/data/servicespackages/DeploymentController.kt:64:13 Unresolved reference 'uploadAttempted'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/data/userman/UserManDialect.kt:1520:17 No parameter with name 'runtime' found.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/discovery/id/SnmpV3.kt:48:57 Cannot access 'fun getMPv3(): MPv3!': it is private in 'org/snmp4j/Snmp'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/discovery/id/SnmpV3.kt:65:47 Unresolved reference 'SnmpConstants'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/components/userman/UserManComponents.kt:158:26 Unresolved reference 'runtime'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:447:17 No parameter with name 'onRouterShutdown' found.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:447:36 Unresolved reference 'execute'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:447:38 Unresolved reference 'powerViewModel'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:448:17 No parameter with name 'onRouterReboot' found.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:448:34 Unresolved reference 'execute'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:448:36 Unresolved reference 'powerViewModel'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:449:17 No parameter with name 'routerPowerBusy' found.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:449:35 Unresolved reference 'powerState'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:450:17 No parameter with name 'routerPowerMessage' found.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:450:38 Unresolved reference 'powerState'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:451:17 No parameter with name 'onRouterPowerMessageShown' found.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:451:45 Unresolved reference 'powerViewModel'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/BroadbandScreen.kt:380:52 Unresolved reference 'onOpenPackages'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S50_ServicesPackagesScreen.kt:431:73 Unresolved reference 'pendingPackageAction'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S50_ServicesPackagesScreen.kt:433:73 Unresolved reference 'pendingPackageAction'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S50_ServicesPackagesScreen.kt:436:104 Unresolved reference 'pendingPackageAction'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:71:47 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:73:117 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:87:45 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:97:111 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:100:44 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:106:77 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:107:53 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:116:44 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:121:45 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:122:45 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:128:45 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:138:53 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:147:85 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:152:139 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:154:163 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:163:45 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:165:44 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:173:49 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:179:53 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:194:49 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:195:49 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:196:49 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:200:73 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:202:53 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:204:49 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:219:57 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:239:43 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:240:42 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:242:112 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:244:100 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:250:43 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:251:42 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:253:111 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:255:103 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:271:45 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:300:67 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:300:112 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:303:133 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:306:51 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:307:60 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:311:41 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:314:41 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:318:110 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:319:81 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/DiscoveryLiveMapper.kt:142:32 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/DiscoveryLiveMapper.kt:142:32 Not enough information to infer type argument for 'E'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/DiscoveryLiveMapper.kt:143:78 Unresolved reference 'TopologyEvidenceUi'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/DiscoveryLiveMapper.kt:147:75 Unresolved reference 'TopologyEvidenceUi'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/DiscoveryLiveMapper.kt:151:48 Unresolved reference 'TopologyEvidenceUi'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/DiscoveryUiModels.kt:129:32 Unresolved reference 'TopologyEvidenceUi'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/DiscoveryUiModels.kt:129:54 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:187:46 No value passed for parameter 'onClick'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:187:50 Argument type mismatch: actual type is 'kotlin.Function0<kotlin.Unit>', but 'androidx.compose.ui.Modifier' was expected.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:234:51 Unresolved reference 'TopologyEvidenceUi'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:235:21 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:235:38 Unresolved reference 'layer'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:235:59 Unresolved reference 'confidence'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:235:100 Unresolved reference 'source'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:236:47 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:236:92 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:237:35 Unresolved reference 'explanation'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:237:70 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:237:115 @Composable invocations can only happen from the context of a @Composable function
+> Task :app:compileDebugKotlin FAILED
+BUILD FAILED in 3m 9s
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+> Task :app:compileDebugKotlin FAILED
+
+[Incubating] Problems report is available at: file:///home/runner/work/New-MGTik/New-MGTik/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.3.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 3m 9s
+20 actionable tasks: 20 executed
+===== apk.log =====
+> Task :app:compileDebugKotlin FAILED
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/data/servicespackages/DeploymentController.kt:64:13 Unresolved reference 'uploadAttempted'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/data/userman/UserManDialect.kt:1520:17 No parameter with name 'runtime' found.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/discovery/id/SnmpV3.kt:48:57 Cannot access 'fun getMPv3(): MPv3!': it is private in 'org/snmp4j/Snmp'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/discovery/id/SnmpV3.kt:65:47 Unresolved reference 'SnmpConstants'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/components/userman/UserManComponents.kt:158:26 Unresolved reference 'runtime'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:447:17 No parameter with name 'onRouterShutdown' found.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:447:36 Unresolved reference 'execute'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:447:38 Unresolved reference 'powerViewModel'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:448:17 No parameter with name 'onRouterReboot' found.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:448:34 Unresolved reference 'execute'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:448:36 Unresolved reference 'powerViewModel'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:449:17 No parameter with name 'routerPowerBusy' found.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:449:35 Unresolved reference 'powerState'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:450:17 No parameter with name 'routerPowerMessage' found.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:450:38 Unresolved reference 'powerState'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:451:17 No parameter with name 'onRouterPowerMessageShown' found.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/navigation/MgtikNavGraph.kt:451:45 Unresolved reference 'powerViewModel'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/BroadbandScreen.kt:380:52 Unresolved reference 'onOpenPackages'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S50_ServicesPackagesScreen.kt:431:73 Unresolved reference 'pendingPackageAction'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S50_ServicesPackagesScreen.kt:433:73 Unresolved reference 'pendingPackageAction'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S50_ServicesPackagesScreen.kt:436:104 Unresolved reference 'pendingPackageAction'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:71:47 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:73:117 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:87:45 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:97:111 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:100:44 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:106:77 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:107:53 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:116:44 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:121:45 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:122:45 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:128:45 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:138:53 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:147:85 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:152:139 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:154:163 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:163:45 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:165:44 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:173:49 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:179:53 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:194:49 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:195:49 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:196:49 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:200:73 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:202:53 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:204:49 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:219:57 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:239:43 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:240:42 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:242:112 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:244:100 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:250:43 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:251:42 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:253:111 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:255:103 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:271:45 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:300:67 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:300:112 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:303:133 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:306:51 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:307:60 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:311:41 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:314:41 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:318:110 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/S58_HotspotAllowedAppsScreen.kt:319:81 Unresolved reference 'R'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/DiscoveryLiveMapper.kt:142:32 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/DiscoveryLiveMapper.kt:142:32 Not enough information to infer type argument for 'E'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/DiscoveryLiveMapper.kt:143:78 Unresolved reference 'TopologyEvidenceUi'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/DiscoveryLiveMapper.kt:147:75 Unresolved reference 'TopologyEvidenceUi'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/DiscoveryLiveMapper.kt:151:48 Unresolved reference 'TopologyEvidenceUi'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/DiscoveryUiModels.kt:129:32 Unresolved reference 'TopologyEvidenceUi'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/DiscoveryUiModels.kt:129:54 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:187:46 No value passed for parameter 'onClick'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:187:50 Argument type mismatch: actual type is 'kotlin.Function0<kotlin.Unit>', but 'androidx.compose.ui.Modifier' was expected.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:234:51 Unresolved reference 'TopologyEvidenceUi'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:235:21 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:235:38 Unresolved reference 'layer'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:235:59 Unresolved reference 'confidence'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:235:100 Unresolved reference 'source'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:236:47 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:236:92 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:237:35 Unresolved reference 'explanation'.
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:237:70 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:237:115 @Composable invocations can only happen from the context of a @Composable function
+BUILD FAILED in 2m 14s
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+e: file:///home/runner/work/New-MGTik/New-MGTik/app/src/main/java/ps/mgtik/hotspot/ui/screens/discovery/TopologyScreen.kt:237:115 @Composable invocations can only happen from the context of a @Composable function
+
+[Incubating] Problems report is available at: file:///home/runner/work/New-MGTik/New-MGTik/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.3.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 2m 14s
+27 actionable tasks: 9 executed, 18 up-to-date
