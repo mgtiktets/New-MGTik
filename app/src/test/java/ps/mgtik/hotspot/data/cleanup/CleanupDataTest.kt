@@ -296,6 +296,16 @@ class CleanupDataTest {
         assertFalse(text.contains("s3cret"))
     }
 
+    @Test fun records_appendEvent_isVisibleInRunHistory() {
+        val files = CleanupRecordFiles(java.nio.file.Files.createTempDirectory("rec").toFile())
+        val name = files.startRun("USERS", "selected=2", 1L)
+        files.appendEvent(name, "UM_CLEANUP_BATCH", "audit unavailable", 2L)
+        val text = files.read(name)
+        assertTrue(text.contains("AUDIT_WARNING"))
+        assertTrue(text.contains("UM_CLEANUP_BATCH"))
+        assertTrue(text.contains("audit unavailable"))
+    }
+
     // ───────────── قواعد السلامة ─────────────
 
     @Test fun users_renewedRunningSubscriber_isNeverExpired() {
