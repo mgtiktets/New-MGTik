@@ -125,7 +125,7 @@ class DeploymentController @Inject constructor(
     /** رفع NPK اختاره المستخدم من الهاتف إلى جذر الراوتر بعد التحقق من الإصدار والمعمارية. */
     fun uploadLocalPackage(config: RouterConfig, file: File, allowEnableFtp: Boolean) = launch(config) { engine, session ->
         _state.update { it.copy(stage = null, install = null, catalog = null, step = DeployStep.PREFLIGHT) }
-        require(file.isFile && file.length() in 5..(200L * 1024 * 1024)) { "ملف NPK غير صالح أو يتجاوز 200 MiB" }
+        require(file.isFile && file.length() in 5L..(200L * 1024 * 1024)) { "ملف NPK غير صالح أو يتجاوز 200 MiB" }
         require(file.name.endsWith(".npk", ignoreCase = true)) { "اختر ملف .npk فقط" }
         val magic = file.inputStream().use { input -> ByteArray(4).also { require(input.read(it) == 4) } }
         require(magic.contentEquals(OfficialPackageSource.NPK_MAGIC)) { "ترويسة NPK غير صحيحة" }
