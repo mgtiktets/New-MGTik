@@ -209,7 +209,7 @@ fun BroadbandScreen(
         if (state.busy) MgtikProgressIndicator.Linear(Modifier.fillMaxWidth())
         state.message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
         if (section == null && !adding && name == null) {
-            Home(data, state, viewModel, add = { adding = true }, go = { selected = it.name }, list = ::openList)
+            Home(data, state, viewModel, add = { adding = true }, go = { selected = it.name }, list = ::openList, onOpenPackages = onOpenPackages)
             return@BbScreen
         }
         if (name == null) BbHeading(
@@ -233,7 +233,7 @@ fun BroadbandScreen(
             MgtikButton(text = "إعادة المحاولة", onClick = { viewModel.refresh() }, enabled = !state.busy, style = MgtikButtonStyle.Secondary)
             return@BbScreen
         }
-        Notices(data, state)
+        Notices(data, state, onOpenPackages)
         when {
             adding -> AddForm(data, state.busy, viewModel, prefill) { adding = false; prefill = null }
             name != null -> Detail(data, name, state, viewModel, DetailTab.valueOf(tab), { tab = it.name },
@@ -258,7 +258,7 @@ fun BroadbandScreen(
 
 @Composable
 private fun Home(data: BroadbandData?, state: BroadbandState, vm: BroadbandViewModel,
-                 add: () -> Unit, go: (Section) -> Unit, list: (ListFilter) -> Unit) {
+                 add: () -> Unit, go: (Section) -> Unit, list: (ListFilter) -> Unit, onOpenPackages: () -> Unit) {
     val statuses = data?.accounts?.map { data.status(it) }
     val names = data?.accounts?.map { it.name }?.toSet().orEmpty()
     val online = data?.sessions?.map { it.name }?.distinct()?.count { it in names }
@@ -304,7 +304,7 @@ private fun Home(data: BroadbandData?, state: BroadbandState, vm: BroadbandViewM
         }
         if (data != null) item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Notices(data, state)
+                Notices(data, state, onOpenPackages)
                 ExpiryCard(data, state.busy, vm)
             }
         }
@@ -355,7 +355,7 @@ private fun Home(data: BroadbandData?, state: BroadbandState, vm: BroadbandViewM
 }
 
 @Composable
-private fun Notices(data: BroadbandData, state: BroadbandState) {
+private fun Notices(data: BroadbandData, state: BroadbandState, onOpenPackages: () -> Unit) {
     state.stale?.let { Text("$it\nالمعروض من آخر قراءة ناجحة.", color = MaterialTheme.colorScheme.error) }
     if (data.expiredNow.isNotEmpty()) Text(
         "عُطّل الآن ${data.expiredNow.size} حساب لانتهاء مدته: ${data.expiredNow.take(5).joinToString()}",

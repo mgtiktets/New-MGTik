@@ -61,7 +61,6 @@ class DeploymentController @Inject constructor(
         engine = repository.engine,
         uploader = { port, file, progress ->
             val context = currentCoroutineContext()
-            uploadAttempted = true
             runInterruptible(Dispatchers.IO) {
                 FtpClient(config.host, port).use { ftp ->
                     ftp.login(config.username, config.password)

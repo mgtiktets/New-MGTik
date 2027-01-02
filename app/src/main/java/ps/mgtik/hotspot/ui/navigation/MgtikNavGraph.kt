@@ -444,11 +444,6 @@ fun MgtikNavGraph(
             S7_BillingDashboardScreen(
                 onBack = { navController.popBackStack() },
                 state = mgtikState,
-                onRouterShutdown = { powerViewModel.execute(ps.mgtik.hotspot.ui.viewmodel.RouterPowerAction.SHUTDOWN) },
-                onRouterReboot = { powerViewModel.execute(ps.mgtik.hotspot.ui.viewmodel.RouterPowerAction.REBOOT) },
-                routerPowerBusy = powerState.busy,
-                routerPowerMessage = powerState.message,
-                onRouterPowerMessageShown = powerViewModel::consumeMessage,
                 successMessageResId = subscriptionsState.successMessageResId ?: subscriptionsState.warningMessageResId,
                 errorMessageResId = subscriptionsState.errorMessageResId,
                 onMessageShown = subscriptionsViewModel::clearMessages,
@@ -695,6 +690,11 @@ fun MgtikNavGraph(
             val usageState by usageViewModel.state.collectAsState()
             S3_OverviewScreen(
                 state = mgtikState,
+                onRouterShutdown = { powerViewModel.execute(ps.mgtik.hotspot.ui.viewmodel.RouterPowerAction.SHUTDOWN) },
+                onRouterReboot = { powerViewModel.execute(ps.mgtik.hotspot.ui.viewmodel.RouterPowerAction.REBOOT) },
+                routerPowerBusy = powerState.busy,
+                routerPowerMessage = powerState.message,
+                onRouterPowerMessageShown = powerViewModel::consumeMessage,
                 onNavigateToRouterSetup = { navController.navigateSingle(Screen.RouterSetup.route) },
                 onNavigateToGenerator = { navController.navigateToRoot(Screen.GeneratorWizard.route) },
                 onNavigateToProfiles = { navController.navigateToRoot(Screen.Profiles.route) },

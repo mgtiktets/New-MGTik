@@ -186,7 +186,7 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
                     item { Muted(stringResource(R.string.sp_read_at, time(inv.readAtMs))) }
                     when (tab) {
                         0 -> overviewTab(state, inv, viewModel)
-                        1 -> packagesTab(inv, query, { query = it }, busy, viewModel, onOpenCenter)
+                        1 -> packagesTab(inv, query, { query = it }, busy, viewModel, onOpenCenter) { name, action -> pendingPackageAction = name to action }
                         else -> servicesTab(inv, busy, viewModel) { editing = it }
                     }
                 }
@@ -355,7 +355,7 @@ private fun LazyListScope.overviewTab(state: ServicesPackagesUiState, inv: Inven
 
 // ---------- Packages ----------
 
-private fun LazyListScope.packagesTab(inv: Inventory, query: String, onQuery: (String) -> Unit, busy: Boolean, vm: ServicesPackagesViewModel, onOpenCenter: (String) -> Unit) {
+private fun LazyListScope.packagesTab(inv: Inventory, query: String, onQuery: (String) -> Unit, busy: Boolean, vm: ServicesPackagesViewModel, onOpenCenter: (String) -> Unit, onAction: (String, PackageAction) -> Unit) {
     val packages = inv.packages
     if (packages == null) {
         item { Muted(sectionError(inv, ps.mgtik.hotspot.domain.servicespackages.Section.PACKAGES)) }
@@ -428,12 +428,12 @@ private fun LazyListScope.packagesTab(inv: Inventory, query: String, onQuery: (S
                         } else if (p.availableOnly) {
                             Muted("غير مثبتة: ارفع ملف NPK المطابق من قسم النشر ثم أعد تشغيل الراوتر.")
                         } else if (p.disabled) {
-                            OutlinedButton(enabled = !busy, onClick = { pendingPackageAction = p.name to PackageAction.ENABLE }) { Text("تفعيل") }
+                            OutlinedButton(enabled = !busy, onClick = { onAction(p.name, PackageAction.ENABLE) }) { Text("تفعيل") }
                         } else {
-                            OutlinedButton(enabled = !busy, onClick = { pendingPackageAction = p.name to PackageAction.DISABLE }) { Text("تعطيل") }
+                            OutlinedButton(enabled = !busy, onClick = { onAction(p.name, PackageAction.DISABLE) }) { Text("تعطيل") }
                         }
                         if (!p.availableOnly) {
-                            OutlinedButton(enabled = !busy && p.scheduled.isNullOrBlank(), onClick = { pendingPackageAction = p.name to PackageAction.UNINSTALL }) { Text("إلغاء تثبيت") }
+                            OutlinedButton(enabled = !busy && p.scheduled.isNullOrBlank(), onClick = { onAction(p.name, PackageAction.UNINSTALL) }) { Text("إلغاء تثبيت") }
                         }
                     }
                 } else {

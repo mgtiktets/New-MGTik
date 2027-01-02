@@ -136,6 +136,16 @@ data class DeviceUi(
     val overallConf: Conf get() = listOf(vendorConf, modelConf, kindConf).maxByOrNull { it.level } ?: Conf.NONE
 }
 
+/** علاقة طوبولوجيا مبنية على دليل من الراوتر، مع درجة ثقتها وشرحها. */
+data class TopologyEvidenceUi(
+    val layer: String,
+    val source: Proto,
+    val confidence: Double,
+    val localPort: String?,
+    val remotePort: String?,
+    val explanation: String
+)
+
 enum class VendorVerify(@StringRes val label: Int) {
     VERIFIED(R.string.nd_vv_verified), CACHED_EXTERNAL(R.string.nd_vv_external), UNVERIFIED(R.string.nd_vv_unverified),
     NOT_ALLOCATED(R.string.nd_vv_not_allocated)

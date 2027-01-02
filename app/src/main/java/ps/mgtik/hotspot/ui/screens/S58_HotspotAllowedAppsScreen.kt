@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ps.mgtik.hotspot.domain.hotspot.HotspotAllowedApp
+import ps.mgtik.hotspot.R
 import ps.mgtik.hotspot.domain.hotspot.HotspotAllowedApps
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
 import ps.mgtik.hotspot.ui.viewmodel.HotspotAllowedAppsViewModel

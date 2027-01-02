@@ -184,7 +184,7 @@ fun TopologyScreen(
             if (unlinked.isEmpty()) {
                 Text(stringResource(R.string.nd_topo_unlinked_empty), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-                unlinked.forEach { DeviceRow(it) { onOpenDevice(it.id) } }
+                unlinked.forEach { DeviceRow(it, { onOpenDevice(it.id) }) }
             }
         }
     }

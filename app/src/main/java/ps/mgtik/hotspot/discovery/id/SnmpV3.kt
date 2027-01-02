@@ -45,7 +45,7 @@ class SnmpV3Probe : IdentificationProbe {
             transport = udpTransport
             val snmpSession = SnmpSession(udpTransport)
             session = snmpSession
-            val localEngineId = OctetString(snmpSession.getMPv3().getLocalEngineID())
+            val localEngineId = OctetString((snmpSession.messageDispatcher.getMessageProcessingModel(org.snmp4j.mp.MPv3.ID) as org.snmp4j.mp.MPv3).localEngineID)
             val usm = USM(protocols, localEngineId, 0)
             SecurityModels.getInstance().addSecurityModel(usm)
             val securityName = OctetString(credentials.username)
@@ -62,7 +62,7 @@ class SnmpV3Probe : IdentificationProbe {
                 ?: return@guarded ProbeResult(protocol, EvSource.SNMP, Outcome.ERROR, detail = "invalid SNMP target address")
             val remoteTarget = org.snmp4j.UserTarget()
             remoteTarget.address = remote
-            remoteTarget.version = org.snmp4j.SnmpConstants.version3
+            remoteTarget.version = org.snmp4j.mp.SnmpConstants.version3
             remoteTarget.securityLevel = SecurityLevel.AUTH_PRIV
             remoteTarget.securityName = securityName
             remoteTarget.timeout = target.timeoutMs.toLong()

@@ -471,7 +471,8 @@ data class UmRadiusDiagnostics(
     val routerRadiusEntry: UmEvidenceState = UmEvidenceState.UNKNOWN,
     val sharedSecret: UmEvidenceState = UmEvidenceState.UNKNOWN,
     val hotspotProfiles: UmEvidenceState = UmEvidenceState.UNKNOWN,
-    val authentication: UmAuthenticationEvidence = UmAuthenticationEvidence.NOT_TESTED
+    val authentication: UmAuthenticationEvidence = UmAuthenticationEvidence.NOT_TESTED,
+    val runtime: UmRadiusRuntimeStats = UmRadiusRuntimeStats()
 ) {
     val configurationReady: Boolean
         get() = routerRadiusEntry == UmEvidenceState.VERIFIED &&
@@ -486,8 +487,10 @@ data class UmRadiusDiagnostics(
             radiusSecretMatches: Boolean,
             hotspotProfilesReadable: Boolean,
             hotspotProfileCount: Int,
-            profilesAllUseRadius: Boolean
+            profilesAllUseRadius: Boolean,
+            runtime: UmRadiusRuntimeStats = UmRadiusRuntimeStats()
         ) = UmRadiusDiagnostics(
+            runtime = runtime,
             routerRadiusEntry = when {
                 !radiusTableReadable -> UmEvidenceState.NOT_READABLE
                 radiusEntryFound -> UmEvidenceState.VERIFIED
