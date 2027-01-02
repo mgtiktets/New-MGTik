@@ -84,6 +84,26 @@ internal class UserManV7Dialect : BaseDialect() {
 
     override suspend fun userPackages(api: RouterApi): Map<String, String> = packageIndex(api)
 
+    /**
+     * إسنادات v7 صفوف مستقلة؛ تغيير اسم Profile لا يُفترض أن يغيّر حقل profile داخل user-profile.
+     * نرحّل كل الفترات (الجارية والسابقة) ونقرأها ثانيةً لإثبات عدم بقاء الاسم القديم.
+     */
+    override suspend fun migratePackageAssignments(api: RouterApi, oldName: String, newName: String) {
+        val rows = api.print(userProfile, query = mapOf("profile" to oldName), props = listOf(".id", "user", "profile"))
+        rows.forEach { row ->
+            val id = row.string(".id") ?: throw RouterCommandRejected("cannot rename package: assignment id missing")
+            api.set(userProfile, id, mapOf("profile" to newName))
+        }
+        val remaining = api.print(userProfile, query = mapOf("profile" to oldName), props = listOf(".id"))
+        if (remaining.isNotEmpty()) {
+            throw RouterCommandRejected("cannot verify package assignment migration: " + remaining.size + " assignment(s) still use '$oldName'")
+        }
+        val migrated = api.print(userProfile, query = mapOf("profile" to newName), props = listOf(".id", "profile"))
+        if (migrated.size < rows.size || migrated.any { it.string("profile") != newName }) {
+            throw RouterCommandRejected("cannot verify all package assignments after rename")
+        }
+    }
+
     /** أسماء وتعليقات فقط: طلب واحد دون أي بحث عن الباقات. */
     override suspend fun listUserNames(api: RouterApi): List<Pair<String, String>> =
         api.print(user, props = listOf("name", "comment")).map { it.string("name").orEmpty() to it.string("comment").orEmpty() }
