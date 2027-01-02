@@ -313,8 +313,22 @@ class HotspotAllowedAppsRouter @Inject constructor(
         return "$address/$prefix"
     }
 
+    /**
+     * Keep RouterOS reads narrow: these tables can be large, and the policy planner only
+     * needs the fields below. This reduces wire payload on both API and REST transports.
+     */
+    private fun properties(path: String): List<String> = when (path) {
+        HotspotAllowedApps.PROFILE_PATH -> listOf(".id", "name", "address-list")
+        HotspotAllowedApps.FILTER_PATH -> listOf(".id", "chain", "action", "src-address-list", "dst-address-list", "comment", "disabled", "hotspot")
+        HotspotAllowedApps.ADDRESS_PATH -> listOf(".id", "list", "address", "comment", "dynamic", "timeout", "disabled")
+        HotspotAllowedApps.DNS_STATIC_PATH -> listOf(".id", "name", "match-subdomain", "address-list", "disabled", "comment", "ttl", "type")
+        "/ip/address" -> listOf("address")
+        "/ipv6/route" -> listOf("dst-address", "disabled", "active")
+        else -> emptyList()
+    }
+
     private suspend fun rows(api: RouterApi, path: String): List<Map<String, String>> =
-        api.print(path).map { item ->
+        api.print(path, props = properties(path)).map { item ->
             item.entries.mapNotNull { (key, value) ->
                 (value as? JsonPrimitive)?.content?.let { key to it }
             }.toMap()
