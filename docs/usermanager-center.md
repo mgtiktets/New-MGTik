@@ -1,0 +1,82 @@
+# User Manager Center — Technical Audit
+
+Last reviewed: 2027-01-02
+Branch: `main`
+
+## Scope and architecture
+
+The User Manager center is a RouterOS-backed subsystem, not a local subscriber database. The center is registered through `NavigationCatalog.userManagerMain`, `userManagerPackages`, and `userManagerMaintenance`, and its home entry is `UserManHomeScreen`.
+
+The current implementation is distributed across these layers:
+
+- **UI:** `ui/screens/modules/UserManHomeScreen.kt`, `UmUsersScreen.kt`, the User Manager profile/limitation/generation/archive/setup/cleanup screens, and shared active-session and usage screens.
+- **ViewModels:** `UserManHomeViewModel`, `UmUsersViewModel`, `UserManViewModel`, plus the focused ViewModels for user detail, generation, sessions, workspace and archive.
+- **Data:** `data/userman/UserManSource.kt` coordinates reads, writes, cache invalidation, capability detection and dialect selection.
+- **RouterOS dialects:** `UserManV6Dialect` and `UserManV7Dialect` isolate the different menu paths, fields and operation semantics.
+- **Domain:** User Manager models, use cases, status/renewal/edit/bulk rules and the shared assignment/usage engine.
+- **Tests:** extensive focused tests under `app/src/test/java/ps/mgtik/hotspot/data/userman` and `domain/usecase`.
+
+## Functions currently present
+
+### Accounts
+- List, search, filter and page through RouterOS User Manager users.
+- Create accounts, edit password/comment, enable and disable accounts.
+- Select visible users and perform sequential bulk enable/disable with per-account verification and partial-result reporting.
+- Read account usage, sessions, profile assignments and related status through shared data services.
+
+### Packages and policy
+- List, create, edit, rename and remove packages/profiles and limitations.
+- Link and unlink profile limitations, inspect package assignments and verify package changes.
+- Apply package activation and renewal operations.
+- Categories and classifications are separate adjacent screens and are part of the center navigation.
+
+### Sessions, history and usage
+- Open User Manager-scoped active sessions and user workspace.
+- Read session history and usage summaries.
+- Use assignment aggregation to derive subscription states and expose filters such as active, waiting, used, expired, no profile and needs review.
+
+### Generation, archive and maintenance
+- Generate accounts in batches and verify created users.
+- Browse/restore archived records and run cleanup workflows.
+- Check service availability, inspect RADIUS runtime counters, inspect RouterOS capabilities, audit schema/logging/read sources, back up the User Manager database, optimize it where supported, and scan/remove orphan limitations.
+
+## RouterOS compatibility and operational behavior
+
+- The source selects a dialect from the detected RouterOS generation and supports distinct v6 and v7 command paths.
+- The v6 dialect documents the legacy `/tool/user-manager` customer model and the v7 dialect uses `/user-manager` resources.
+- Capability-dependent optimizations are gated by evidence from router probes. An inconclusive probe is not treated as support.
+- User list pages are pages over a shared in-memory snapshot. They are **not server-side RouterOS pagination**: the source must read the full users table before slicing it into pages. This is the main known scale limitation for very large installations.
+- Some destructive operations refuse to proceed when the assignment inventory is incomplete or required RouterOS IDs are missing. This is safer than deleting users while leaving unknown profile assignments behind.
+- Router commands and live RADIUS behavior still require validation on representative RouterOS v6 and v7 routers. Repository code and unit tests alone cannot certify field compatibility, permissions, or production behavior on every router build.
+
+## Findings and fixes in this review
+
+1. **Filter/page race:** changing a search or filter while another list load was active could leave the filter applied only to the currently loaded page. The ViewModel now resumes full-snapshot loading after the active refresh/page operation finishes. The full-snapshot predicate is extracted and covered by a new unit test.
+2. **Cancellation state:** list refresh, next-page loading and full-snapshot filtering now release their loading state in `finally`, while rethrowing coroutine cancellation. Unexpected read exceptions are surfaced as state errors.
+3. **Bulk operation cancellation:** completed per-account enable/disable results are retained in UI state if the bulk operation is cancelled, and the saving state is released. This avoids presenting already changed router accounts as unchanged locally.
+4. **Setup and maintenance cancellation:** status checks, read checks, schema/logging/capability probes, settings save and database maintenance now release their busy flags in `finally` blocks.
+5. **Home localization:** the User Manager home RADIUS summary, no-server/error states, package-readiness label and package-management action now use Arabic/English string resources rather than hardcoded Arabic copy.
+
+## Remaining risks and work
+
+- **Server-side pagination:** not available through the currently used RouterOS API adapters. Large user tables still require a full read for each fresh snapshot. Do not describe this as backend paging.
+- **Very large datasets:** memory use and first-load latency should be measured against real routers with large user and session inventories.
+- **UI localization/RTL:** the home summary fixes above address visible hardcoded copy in the home banner, but the complete User Manager screen family still needs a systematic string-resource and RTL/LTR review. Some user-list ViewModel status/error text is currently authored as English strings.
+- **Lifecycle coverage:** focused domain/data tests exist, but the ViewModel cancellation and concurrent-filter paths need dedicated coroutine/ViewModel tests. The new filter predicate test is not a substitute for those integration tests.
+- **Router compatibility:** run controlled validation on supported v6 and v7 versions, including permissions, missing package, customer configuration, profile/limitation relationships, session history, RADIUS and interrupted writes.
+- **Cross-center ownership:** User Manager users are distinct from local subscriber records and Hotspot users. Navigation intentionally exposes related subscriber, session, usage, package and archive services; integrations must preserve source ownership and must not silently treat these records as interchangeable.
+- **Audit coverage:** sensitive operations have audit paths in the codebase, but the full matrix of single, bulk, generation, restore, renewal, package and cleanup actions should be reviewed for consistent actor, target, outcome and partial-failure records.
+
+## Tests
+
+The repository already contains broad User Manager tests for dialect behavior, reads, paging, sessions, capabilities, limits, package/profile assignment, setup, operation verification and domain rules. This review added:
+
+- `ui/viewmodel/UmUsersFilteringTest.kt`: confirms when full-snapshot loading is required for text/status/profile/subscription filters.
+
+No Build, unit test, integration test, PR, CI workflow or GitHub Action was run as part of this review. Test source presence does not imply that the current branch passes those tests.
+
+## Production-readiness assessment
+
+The center is substantially beyond a UI prototype: it has real RouterOS-backed operations, v6/v7 dialect separation, shared reads, cache invalidation, capability probes, guarded destructive paths, verification and a meaningful unit-test base.
+
+It is **not yet certified production-ready**. The outstanding blockers are real-router validation, very-large-dataset performance evidence, complete UI localization/RTL review, ViewModel concurrency/cancellation tests, and a complete audit-coverage review.
