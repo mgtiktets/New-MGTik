@@ -103,7 +103,7 @@ object Snmp {
 /**
  * SNMPv2c GET لـ sysDescr/sysObjectID/sysName **بمجتمع (community) قدّمه المستخدم فقط** — لا تخمين ولا قاموس كلمات.
  * بلا community ⇒ SKIPPED. مهلة SNMP v2c لا تميّز بين «غير مدعوم» و«community خاطئ»؛ تُعلَن كمهلة لا كرفض.
- * SNMPv3 غير منفّذ (يُعلن SKIPPED عند طلبه).
+ * SNMPv3 authPriv منفّذ بصورة مستقلة في [SnmpV3Probe] ويستخدم بيانات اعتماد مؤقتة مقدمة من المستخدم.
  */
 class SnmpProbe : IdentificationProbe {
     override val protocol = "SNMP"
