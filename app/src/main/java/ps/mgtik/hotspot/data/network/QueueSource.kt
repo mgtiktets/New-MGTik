@@ -184,10 +184,12 @@ class QueueSource @Inject constructor(private val manager: RouterConnectionManag
     private suspend fun RouterApi.detach(name: String, ids: List<String>) {
         val current = rows("/queue/simple")
         val selected = current.filter { it[".id"] in ids }
-        rule(selected.size == ids.size && selected.all { it["parent"] == name }) {
-            "تغير أحد الطوابير المحددة أو لم يعد تحت السقف المشترك؛ لم يُنفذ التراجع"
+        rule(selected.size == ids.size && selected.all { (it["parent"] ?: "none") == name || (it["parent"] ?: "none") == "none" }) {
+            "تغير أحد الطوابير المحددة؛ لم يُنفذ التراجع"
         }
-        selected.forEach { command("/queue/simple/set", mapOf(".id" to it.getValue(".id"), "parent" to "none")) }
+        selected.filter { it["parent"] == name }.forEach {
+            command("/queue/simple/set", mapOf(".id" to it.getValue(".id"), "parent" to "none"))
+        }
 
         val remaining = rows("/queue/simple")
         if (remaining.none { it["parent"] == name }) {
