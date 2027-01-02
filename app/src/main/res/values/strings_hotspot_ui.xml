@@ -46,6 +46,7 @@
     <string name="hui_ex_already_disabled">معطّل أصلاً</string>
     <string name="hui_ex_already_enabled">مفعّل أصلاً</string>
     <string name="hui_ex_no_uptime_limit">بلا حد مدة (مفتوح)</string>
+    <string name="hui_ex_extend_overflow">قيمة التمديد تتجاوز الحد العددي المسموح؛ لم يُنفَّذ التعديل</string>
     <string name="hui_ex_offline">غير متصل</string>
     <string name="hui_ex_same_profile">على هذا الملف أصلاً</string>
     <string name="hui_ex_same_value">القيمة نفسها</string>
