@@ -26,7 +26,10 @@ import org.snmp4j.transport.DefaultUdpTransportMapping
 class SnmpV3Probe : IdentificationProbe {
     override val protocol = "SNMPv3"
 
-    override fun probe(target: ProbeTarget): ProbeResult = guarded(protocol, EvSource.SNMP) {
+    // SNMP4J 2.8 uses process-wide SecurityModels/USM registries; serialize setup and request
+    // so parallel device identification cannot replace another request's active USM credentials.
+    override fun probe(target: ProbeTarget): ProbeResult = synchronized(USM_LOCK) {
+        guarded(protocol, EvSource.SNMP) {
         val credentials = target.snmpV3Credentials
             ?: return@guarded ProbeResult(protocol, EvSource.SNMP, Outcome.SKIPPED, detail = "no per-run SNMPv3 credentials")
         if (!credentials.valid) {
@@ -98,5 +101,10 @@ class SnmpV3Probe : IdentificationProbe {
             runCatching { session?.close() }
             runCatching { transport?.close() }
         }
+        }
+    }
+
+    private companion object {
+        val USM_LOCK = Any()
     }
 }
