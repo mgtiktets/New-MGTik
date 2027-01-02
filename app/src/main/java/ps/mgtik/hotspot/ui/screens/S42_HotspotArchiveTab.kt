@@ -29,14 +29,13 @@ import ps.mgtik.hotspot.data.hotspot.RestoreDraft
 import ps.mgtik.hotspot.data.local.entity.HotspotArchiveEntity
 import ps.mgtik.hotspot.ui.util.formatLimitBytes
 import ps.mgtik.hotspot.ui.viewmodel.HotspotArchiveViewModel
-import java.text.SimpleDateFormat
+import java.text.DateFormat
 import java.util.Date
-import java.util.Locale
 
 /** سقف النسخ: الحافظة لا تتحمل نصوصاً ضخمة. */
 private const val COPY_LIMIT = 2000
 
-private fun time(ms: Long) = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ENGLISH).format(Date(ms))
+private fun time(ms: Long) = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(ms))
 
 private fun copyText(rows: List<HotspotArchiveEntity>): String =
     "username\tpassword\tprofile\tcomment\tlimit-uptime\tlimit-bytes-total\tbytes-in\tbytes-out\n" +
