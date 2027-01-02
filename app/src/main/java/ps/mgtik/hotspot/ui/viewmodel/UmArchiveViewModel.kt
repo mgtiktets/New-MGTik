@@ -10,6 +10,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import ps.mgtik.hotspot.R
 import ps.mgtik.hotspot.data.cleanup.CleanupRecords
 import ps.mgtik.hotspot.data.cleanup.UmUserArchiveRecord
 import javax.inject.Inject
@@ -18,7 +19,8 @@ data class UmArchiveUiState(
     val records: List<UmUserArchiveRecord> = emptyList(),
     val query: String = "",
     val loading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val errorResId: Int? = null
 ) {
     val visibleRecords: List<UmUserArchiveRecord>
         get() = records.filter { record ->
@@ -46,7 +48,7 @@ class UmArchiveViewModel @Inject constructor(
 
     fun refresh() {
         if (_state.value.loading) return
-        _state.value = _state.value.copy(loading = true, error = null)
+        _state.value = _state.value.copy(loading = true, error = null, errorResId = null)
         viewModelScope.launch {
             try {
                 val archived = withContext(Dispatchers.IO) { recordsStore.archivedUmUsers() }
@@ -55,7 +57,8 @@ class UmArchiveViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
-                    error = e.message ?: "Could not read the local User Manager archive"
+                    error = e.message,
+                    errorResId = if (e.message.isNullOrBlank()) R.string.um_error_archive_load else null
                 )
             } finally {
                 _state.value = _state.value.copy(loading = false)
