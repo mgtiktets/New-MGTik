@@ -28,6 +28,20 @@ class NetworkServicesTest {
         assertNull(r.statuses.getValue(N.Service.HOTSPOT).activeSessions)
     }
 
+    @Test fun runtimeActivityIsSeparateFromConfigurationHealth() {
+        val idle = N.analyze(healthy + (N.HOTSPOT_ACTIVE to emptyList()))
+        assertEquals(N.State.ENABLED, idle.statuses.getValue(N.Service.HOTSPOT).state)
+        assertEquals(N.RuntimeState.CONFIGURED_IDLE, idle.statuses.getValue(N.Service.HOTSPOT).runtimeState)
+
+        val active = N.analyze(healthy + (N.HOTSPOT_ACTIVE to listOf(row("user" to "client1"))))
+        assertEquals(1, active.statuses.getValue(N.Service.HOTSPOT).activeSessions)
+        assertEquals(N.RuntimeState.HAS_ACTIVE_SESSIONS, active.statuses.getValue(N.Service.HOTSPOT).runtimeState)
+
+        val unreadable = N.analyze(healthy - N.HOTSPOT_ACTIVE, setOf(N.HOTSPOT_ACTIVE))
+        assertNull(unreadable.statuses.getValue(N.Service.HOTSPOT).activeSessions)
+        assertEquals(N.RuntimeState.UNKNOWN, unreadable.statuses.getValue(N.Service.HOTSPOT).runtimeState)
+    }
+
     @Test fun disablingDnsReachesHotspotAndDhcp() {
         val affected = N.analyze(healthy).impactOfDisabling(N.Service.DNS).map { it.from }.toSet()
         assertEquals(setOf(N.Service.HOTSPOT, N.Service.DHCP), affected)
