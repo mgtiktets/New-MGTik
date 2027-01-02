@@ -40,7 +40,7 @@ object RouterFeatureDependencies {
             State.PENDING_REBOOT -> "تغيير الحزمة ينتظر إعادة تشغيل الراوتر"
             State.AVAILABLE_NOT_INSTALLED -> "الحزمة متاحة للتنزيل لكنها غير مثبتة"
             State.MISSING -> "الحزمة غير موجودة"
-            State.VERSION_MISMATCH -> "إصدار الحزمة لا يطابق إصدار RouterOS؛ لا تعتبر الخدمة جاهزة"
+            State.VERSION_MISMATCH -> "إصدار الحزمة ${pkg.version} لا يطابق إصدار RouterOS ${systemVersion}"
             State.VERSION_UNKNOWN -> "تعذر التحقق من توافق إصدار الحزمة مع RouterOS"
             State.UNKNOWN -> "حالة الحزمة غير معروفة"
         }
