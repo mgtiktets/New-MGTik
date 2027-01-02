@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import ps.mgtik.hotspot.core.result.AppResult
 import ps.mgtik.hotspot.data.userman.UmPackage
@@ -151,22 +152,30 @@ class UmUsersViewModel @Inject constructor(
         if (_state.value.loading) return
         viewModelScope.launch {
             _state.value = _state.value.copy(loading = true, error = null)
-            val users = userMan.listUsersPage(config, force = true)
-            val profiles = userMan.listPackagesShared(config, force = true)
-            val assignments = userMan.assignmentAggregatesShared(config, force = true)
-            val userPage = (users as? AppResult.Success)?.data
-            val profileData = (profiles as? AppResult.Success)?.data
-            val assignmentData = (assignments as? AppResult.Success)?.data
-            _state.value = _state.value.copy(
-                users = userPage?.items ?: _state.value.users,
-                nextPage = userPage?.next,
-                totalCount = userPage?.total ?: _state.value.totalCount,
-                profiles = profileData ?: _state.value.profiles,
-                assignmentStates = assignmentData?.byUser ?: emptyMap(),
-                subscriptionStatesAvailable = assignmentData?.complete == true,
-                loading = false,
-                error = (users as? AppResult.Error)?.error?.message ?: (profiles as? AppResult.Error)?.error?.message
-            )
+            try {
+                val users = userMan.listUsersPage(config, force = true)
+                val profiles = userMan.listPackagesShared(config, force = true)
+                val assignments = userMan.assignmentAggregatesShared(config, force = true)
+                val userPage = (users as? AppResult.Success)?.data
+                val profileData = (profiles as? AppResult.Success)?.data
+                val assignmentData = (assignments as? AppResult.Success)?.data
+                _state.value = _state.value.copy(
+                    users = userPage?.items ?: _state.value.users,
+                    nextPage = userPage?.next,
+                    totalCount = userPage?.total ?: _state.value.totalCount,
+                    profiles = profileData ?: _state.value.profiles,
+                    assignmentStates = assignmentData?.byUser ?: emptyMap(),
+                    subscriptionStatesAvailable = assignmentData?.complete == true,
+                    error = (users as? AppResult.Error)?.error?.message ?: (profiles as? AppResult.Error)?.error?.message
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.message ?: "User Manager refresh failed")
+            } finally {
+                _state.value = _state.value.copy(loading = false)
+                if (needsAllPagesForFiltering()) loadAllPagesForFiltering()
+            }
         }
     }
 
@@ -177,20 +186,28 @@ class UmUsersViewModel @Inject constructor(
         if (_state.value.loading) return
         viewModelScope.launch {
             _state.value = _state.value.copy(loading = true, error = null)
-            when (val result = userMan.listUsersPage(config, token = token)) {
-                is AppResult.Success -> {
-                    val page = result.data
-                    val merged = LinkedHashMap(_state.value.users.associateBy { it.name.lowercase() })
-                    page.items.forEach { merged[it.name.lowercase()] = it }
-                    _state.value = _state.value.copy(
-                        users = merged.values.toList(),
-                        nextPage = page.next,
-                        totalCount = page.total,
-                        loading = false
-                    )
+            try {
+                when (val result = userMan.listUsersPage(config, token = token)) {
+                    is AppResult.Success -> {
+                        val page = result.data
+                        val merged = LinkedHashMap(_state.value.users.associateBy { it.name.lowercase() })
+                        page.items.forEach { merged[it.name.lowercase()] = it }
+                        _state.value = _state.value.copy(
+                            users = merged.values.toList(),
+                            nextPage = page.next,
+                            totalCount = page.total
+                        )
+                    }
+                    is AppResult.Error -> _state.value = _state.value.copy(error = result.error.message)
+                    is AppResult.Loading -> Unit
                 }
-                is AppResult.Error -> _state.value = _state.value.copy(loading = false, error = result.error.message)
-                is AppResult.Loading -> _state.value = _state.value.copy(loading = false)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.message ?: "Could not load the next User Manager page")
+            } finally {
+                _state.value = _state.value.copy(loading = false)
+                if (needsAllPagesForFiltering()) loadAllPagesForFiltering()
             }
         }
     }
@@ -199,32 +216,42 @@ class UmUsersViewModel @Inject constructor(
      * البحث والتصفية يجب أن يشملا اللقطة كلها لا الصفحة المرئية فقط.
      * الصفحات التالية تُقتطع من لقطة القراءة نفسها في الذاكرة؛ لا يُعاد طلب جدول المستخدمين من الراوتر.
      */
+    private fun needsAllPagesForFiltering(): Boolean =
+        _state.value.query.isNotBlank() ||
+            _state.value.filter != UmUsersFilter.ALL ||
+            _state.value.profileFilter != null ||
+            _state.value.subscriptionFilter != UmSubscriptionFilter.ALL
+
     private fun loadAllPagesForFiltering() {
-        if (_state.value.loading || _state.value.nextPage == null) return
+        if (_state.value.loading || _state.value.nextPage == null || !needsAllPagesForFiltering()) return
         val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: return
         viewModelScope.launch {
             _state.value = _state.value.copy(loading = true, error = null)
-            var token = _state.value.nextPage
-            while (token != null) {
-                when (val result = userMan.listUsersPage(config, token = token)) {
-                    is AppResult.Success -> {
-                        val page = result.data
-                        val merged = LinkedHashMap(_state.value.users.associateBy { it.name.lowercase() })
-                        page.items.forEach { merged[it.name.lowercase()] = it }
-                        token = page.next
-                        _state.value = _state.value.copy(
-                            users = merged.values.toList(),
-                            nextPage = token
-                        )
+            try {
+                var token = _state.value.nextPage
+                while (token != null) {
+                    when (val result = userMan.listUsersPage(config, token = token)) {
+                        is AppResult.Success -> {
+                            val page = result.data
+                            val merged = LinkedHashMap(_state.value.users.associateBy { it.name.lowercase() })
+                            page.items.forEach { merged[it.name.lowercase()] = it }
+                            token = page.next
+                            _state.value = _state.value.copy(users = merged.values.toList(), nextPage = token)
+                        }
+                        is AppResult.Error -> {
+                            _state.value = _state.value.copy(error = result.error.message)
+                            token = null
+                        }
+                        is AppResult.Loading -> token = null
                     }
-                    is AppResult.Error -> {
-                        _state.value = _state.value.copy(error = result.error.message)
-                        token = null
-                    }
-                    is AppResult.Loading -> token = null
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.message ?: "Could not complete User Manager filtering")
+            } finally {
+                _state.value = _state.value.copy(loading = false)
             }
-            _state.value = _state.value.copy(loading = false)
         }
     }
 
