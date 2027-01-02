@@ -366,4 +366,7 @@
     <string name="nd_kind_laptop">Laptop</string>
     <string name="nd_f_laptops">Laptops</string>
     <string name="nd_hist_external">External monitoring event</string>
+    <string name="nd_conf_vendor_score">Vendor confidence: %1$d%%</string>
+    <string name="nd_conf_model_score">Model confidence: %1$d%%</string>
+    <string name="nd_conf_kind_score">Classification confidence: %1$d%%</string>
 </resources>
