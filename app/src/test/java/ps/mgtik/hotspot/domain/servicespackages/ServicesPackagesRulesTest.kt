@@ -130,7 +130,7 @@ class ServicesPackagesRulesTest {
             RouterFeatureDependencies.evaluate(feature, mismatch, "7.15.2").state)
         assertEquals(RouterFeatureDependencies.State.VERSION_UNKNOWN,
             RouterFeatureDependencies.evaluate(feature, unknown, "7.15.2").state)
-        assertEquals(RouterFeatureDependencies.State.UNKNOWN,
+        assertEquals(RouterFeatureDependencies.State.VERSION_UNKNOWN,
             RouterFeatureDependencies.evaluate(feature, matching, "unparseable").state)
     }
 
