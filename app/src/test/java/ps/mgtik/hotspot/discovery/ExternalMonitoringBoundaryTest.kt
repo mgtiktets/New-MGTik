@@ -71,7 +71,7 @@ class ExternalMonitoringBoundaryTest {
     }
 
     @Test fun `external identity labels remain inferred and cannot self confirm`() {
-        val normalized = (ExternalMonitoringBoundary.validate(observation(), now) as ObservationValidation.Accepted).value
+        val normalized = (ExternalMonitoringBoundary.validate(observation(), MonitoringTrust.VERIFIED_RELAY, now) as ObservationValidation.Accepted).value
         val facts = normalized.identityFacts()
         assertTrue(facts.isNotEmpty())
         assertTrue(facts.all { it.source == EvSource.EXTERNAL && it.status == FactStatus.INFERRED })
