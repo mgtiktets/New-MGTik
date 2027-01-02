@@ -24,6 +24,7 @@ class RscSnapshotImporter @Inject constructor(fingerprinter: SecretFingerprinter
             }
             val commandLine = if (matched != null) {
                 current = matched
+                rows.getOrPut(matched) { mutableListOf() }
                 val cliPath = "/" + matched.path.removePrefix("/").replace("/", " ")
                 line.substring(cliPath.length).trim()
             } else line
