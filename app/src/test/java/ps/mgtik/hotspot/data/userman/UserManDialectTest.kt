@@ -159,6 +159,28 @@ class UserManDialectTest {
     }
 
     @Test
+    fun `limitation rename rolls back name and links when replacement cannot be verified`() = runBlocking {
+        val api = FakeRouterApi()
+        api.tables["/user-manager/limitation"] = mutableListOf(
+            mutableMapOf(".id" to "*l1", "name" to "old-limit")
+        )
+        api.tables["/user-manager/profile-limitation"] = mutableListOf(
+            mutableMapOf(".id" to "*r1", "profile" to "profile-a", "limitation" to "old-limit",
+                "from-time" to "08:00:00", "till-time" to "18:00:00", "weekdays" to "mon,tue")
+        )
+        api.interceptAdd = { path, _ -> path == "/user-manager/profile-limitation" }
+
+        val error = runCatching { UserManV7Dialect().renameLimitation(api, "old-limit", "new-limit") }.exceptionOrNull()
+
+        assertTrue(error is RouterCommandRejected)
+        assertEquals("old-limit", api.tables["/user-manager/limitation"]!!.single()["name"])
+        assertEquals(1, api.tables["/user-manager/profile-limitation"]!!.size)
+        assertEquals("old-limit", api.tables["/user-manager/profile-limitation"]!!.single()["limitation"])
+        assertEquals("08:00:00", api.tables["/user-manager/profile-limitation"]!!.single()["from-time"])
+        assertEquals("mon,tue", api.tables["/user-manager/profile-limitation"]!!.single()["weekdays"])
+    }
+
+    @Test
     fun `v7 user lifecycle create disable renew delete`() = runBlocking {
         val api = FakeRouterApi(); val d = UserManV7Dialect()
         d.upsertPackage(api, spec)
