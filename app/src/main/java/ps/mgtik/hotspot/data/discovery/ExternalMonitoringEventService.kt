@@ -28,7 +28,8 @@ sealed interface ExternalIngestResult {
  */
 @Singleton
 class ExternalMonitoringEventService @Inject constructor(
-    private val dao: NetDeviceDao
+    private val dao: NetDeviceDao,
+    private val reporter: DiscoveryReporter
 ) {
     suspend fun ingest(
         routerId: String,
@@ -65,6 +66,11 @@ class ExternalMonitoringEventService @Inject constructor(
             toValue = normalized.source.state.name,
             at = normalized.source.observedAtMillis
         )))
+        reporter.externalMonitoringEvent(
+            deviceKey = key, provider = normalized.source.provider.name,
+            state = normalized.source.state.name, eventKey = eventField,
+            at = normalized.source.observedAtMillis
+        )
         return ExternalIngestResult.Stored(key, type)
     }
 }
