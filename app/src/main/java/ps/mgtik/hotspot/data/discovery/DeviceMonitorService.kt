@@ -114,8 +114,13 @@ class DeviceMonitorService @Inject constructor(
                 val seenSources = device?.sources?.split(",")?.toSet().orEmpty()
                 val coreSources = setOf(SourceKind.ARP, SourceKind.BRIDGE_HOST).filter { it.name in seenSources }
                 val requiredSources = if (coreSources.isNotEmpty()) coreSources else listOf(SourceKind.NEIGHBOR).filter { it.name in seenSources }
-                // A failed source is never treated as evidence that the device disappeared.
-                if (requiredSources.isEmpty() || requiredSources.any { col.outcomes[it]?.ok != true }) {
+                // Absence is counted only from a fresh successful read of every source
+                // that previously contributed evidence for this device. A cached snapshot
+                // is the same observation, not a new independent miss.
+                if (requiredSources.isEmpty() || requiredSources.any { sourceKind ->
+                        val outcome = col.outcomes[sourceKind]
+                        outcome?.ok != true || outcome.fromCache || outcome.readAtMillis == null
+                    }) {
                     gapPending = true
                     continue
                 }
@@ -127,7 +132,7 @@ class DeviceMonitorService @Inject constructor(
                     // تأكيد نشط خفيف قبل احتساب الغياب: لا يُفحص إلا المشتبه به وبمنفذ إدارة معروف
                     if (withContext(Dispatchers.IO) { prober.reachable(ip!!, ports) }) present = true
                 }
-                val res = PresenceTracker.step(prev, Observation(r.deviceKey, present, ip, ports.isNotEmpty()), true, afterGap, now, policyFor(r))
+                val res = PresenceTracker.step(prev, Observation(r.deviceKey, present, ip, ports.isNotEmpty() && ip != null), true, afterGap, now, policyFor(r))
                 out += res.record.toEntity(now)
                 handle(r, prev, res.record, res.events, res.alerts, routerId, now)
             }
