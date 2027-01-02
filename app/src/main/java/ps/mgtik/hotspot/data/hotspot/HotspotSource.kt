@@ -117,17 +117,17 @@ class HotspotSource @Inject constructor(
 
     suspend fun listUsers(config: RouterConfig): AppResult<List<HotspotUser>> =
         connectionManager.execute(config) { api ->
-            api.print(USER_PATH).map { it.toUser() }.filter { it.name.isNotBlank() }.sortedBy { it.name.lowercase() }
+            api.print(USER_PATH, props = USER_PROPS).map { it.toUser() }.filter { it.name.isNotBlank() }.sortedBy { it.name.lowercase() }
         }
 
     suspend fun listProfiles(config: RouterConfig): AppResult<List<HotspotUserProfile>> =
         connectionManager.execute(config) { api ->
-            api.print(PROFILE_PATH).map { it.toProfile() }.filter { it.name.isNotBlank() }.sortedBy { it.name.lowercase() }
+            api.print(PROFILE_PATH, props = PROFILE_PROPS).map { it.toProfile() }.filter { it.name.isNotBlank() }.sortedBy { it.name.lowercase() }
         }
 
     suspend fun listSessions(config: RouterConfig): AppResult<List<HotspotSession>> =
         connectionManager.execute(config) { api ->
-            api.print(ACTIVE_PATH).map { it.toHotspotSession() }
+            api.print(ACTIVE_PATH, props = SESSION_PROPS).map { it.toHotspotSession() }
         }
 
     /** تعطيل/تفعيل مستخدم Hotspot بمعرّفه (.id). */
@@ -147,7 +147,7 @@ class HotspotSource @Inject constructor(
      */
     suspend fun setProfileUsersDisabled(config: RouterConfig, profileName: String, disabled: Boolean): AppResult<HotspotBulkResult> =
         connectionManager.execute(config, kind = RouterOpKind.BULK) { api ->
-            val targets = api.print(USER_PATH).map { it.toUser() }.filter { it.name.isNotBlank() && it.profile == profileName }
+            val targets = api.print(USER_PATH, props = PROFILE_USER_PROPS).map { it.toUser() }.filter { it.name.isNotBlank() && it.profile == profileName }
             var changed = 0
             var failed = 0
             var firstError: String? = null
@@ -220,7 +220,7 @@ class HotspotSource @Inject constructor(
         onProgress: (Int, Int) -> Unit
     ): AppResult<HotspotAddOutcome> =
         connectionManager.execute(config, kind = RouterOpKind.BULK) { api ->
-            val existing = api.print(USER_PATH).mapNotNull { it.string("name")?.lowercase() }.toHashSet()
+            val existing = api.print(USER_PATH, props = listOf("name")).mapNotNull { it.string("name")?.lowercase() }.toHashSet()
             val added = ArrayList<String>()
             val failures = ArrayList<HotspotAddFailure>()
             val notAttempted = ArrayList<String>()
@@ -338,8 +338,8 @@ class HotspotSource @Inject constructor(
         config: RouterConfig, drafts: List<RestoreDraft>, onRestored: suspend (String) -> Unit, onProgress: (Int, Int) -> Unit
     ): AppResult<HotspotBulkOpResult> =
         connectionManager.execute(config, kind = RouterOpKind.BULK) { api ->
-            val existing = api.print(USER_PATH).mapNotNull { it.string("name")?.lowercase() }.toHashSet()
-            val profiles = api.print(PROFILE_PATH).mapNotNull { it.string("name") }.toSet()
+            val existing = api.print(USER_PATH, props = listOf("name")).mapNotNull { it.string("name")?.lowercase() }.toHashSet()
+            val profiles = api.print(PROFILE_PATH, props = listOf("name")).mapNotNull { it.string("name") }.toSet()
             val byKey = drafts.associateBy { it.archiveId }
             runBulk(drafts.map { HotspotBulkTarget(it.archiveId, it.name) }, onProgress) { id ->
                 val d = byKey.getValue(id)
@@ -403,6 +403,23 @@ class HotspotSource @Inject constructor(
     )
 
     private companion object {
+        // RouterOS print لا يدعم ترقيم صفحات من الخادم؛ .proplist يقلل حجم الرد لكنه لا يقلل عدد الصفوف.
+        // نطلب الحقول التي تحتاجها الشاشة فقط، مع .id اللازم لإجراءات التعديل والحذف.
+        val USER_PROPS = listOf(
+            ".id", "name", "profile", "disabled", "comment", "uptime", "bytes-in", "bytes-out",
+            "limit-uptime", "limit-bytes-total", "server", "password", "address", "mac-address",
+            "email", "limit-bytes-in", "limit-bytes-out"
+        )
+        val PROFILE_PROPS = listOf(
+            ".id", "name", "rate-limit", "shared-users", "session-timeout", "idle-timeout",
+            "address-pool", "keepalive-timeout", "status-autorefresh", "mac-cookie-timeout",
+            "add-mac-cookie", "transparent-proxy", "on-login", "on-logout"
+        )
+        val PROFILE_USER_PROPS = listOf(".id", "name", "profile", "disabled")
+        val SESSION_PROPS = listOf(
+            ".id", "user", "address", "mac-address", "uptime", "bytes-in", "bytes-out",
+            "server", "login-by", "idle-time", "session-time-left", "rx-rate", "tx-rate"
+        )
         const val USER_CHANGED = "user changed on router; refresh and retry"
         const val USER_PATH = "/ip/hotspot/user"
         const val PROFILE_PATH = "/ip/hotspot/user/profile"
