@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import ps.mgtik.hotspot.R
 import ps.mgtik.hotspot.core.result.AppResult
 import ps.mgtik.hotspot.core.result.IdempotencyKeyProvider
 import ps.mgtik.hotspot.data.userman.UmStartMode
@@ -65,12 +66,12 @@ class UmLocalGenerationViewModel @Inject constructor(
 
     fun refresh() {
         val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: run {
-            _state.value = _state.value.copy(loading = false, error = "Router is not configured")
+            _state.value = _state.value.copy(loading = false, error = null, errorMessageResId = R.string.um_error_router_required)
             return
         }
         if (_state.value.loading) return
         viewModelScope.launch {
-            _state.value = _state.value.copy(loading = true, error = null)
+            _state.value = _state.value.copy(loading = true, error = null, errorMessageResId = null)
             try {
                 when (val result = userMan.listPackagesShared(config, force = true)) {
                     is AppResult.Success -> _state.value = _state.value.copy(
@@ -100,7 +101,7 @@ class UmLocalGenerationViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.value = _state.value.copy(error = e.message ?: "Could not load User Manager profiles")
+                _state.value = _state.value.copy(error = e.message, errorMessageResId = if (e.message.isNullOrBlank()) R.string.um_error_generation_profiles_load else null)
             } finally {
                 _state.value = _state.value.copy(loading = false)
             }
