@@ -740,6 +740,10 @@ internal abstract class BaseDialect : UserManDialect {
 
     override suspend fun removeProfile(api: RouterApi, name: String): Boolean {
         val id = api.idOf(umProfilePath, "name", name) ?: return false
+        val assignedUsers = usersOnPackage(api, name)
+        if (assignedUsers.isNotEmpty()) {
+            throw RouterCommandRejected("cannot delete profile '$name': assigned to ${assignedUsers.size} user(s)")
+        }
         val before = linkRows(api, name)
         try {
             before.forEach { row ->
