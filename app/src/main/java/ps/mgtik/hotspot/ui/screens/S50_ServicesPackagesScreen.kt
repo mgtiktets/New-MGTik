@@ -14,6 +14,14 @@ import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.provider.OpenableColumns
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -91,6 +99,33 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
     var confirmReboot by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<String?>(null) }
     var pendingPackageAction by remember { mutableStateOf<Pair<String, PackageAction>?>(null) }
+    var localPackageFile by remember { mutableStateOf<File?>(null) }
+    var localPackageError by remember { mutableStateOf<String?>(null) }
+    var confirmLocalUpload by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val localPackagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            try {
+                val displayName = withContext(Dispatchers.IO) {
+                    context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                        if (cursor.moveToFirst()) cursor.getString(0) else null
+                    }
+                } ?: "package.npk"
+                val safeName = displayName.substringAfterLast('/').take(120)
+                val target = File(context.cacheDir, "manual-package-$safeName")
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { input -> target.outputStream().use { output -> input.copyTo(output) } }
+                        ?: throw IllegalStateException("تعذر قراءة الملف المحدد")
+                }
+                localPackageFile = target
+                localPackageError = null
+                confirmLocalUpload = true
+            } catch (e: Exception) {
+                localPackageError = e.message ?: "تعذر قراءة الملف"
+            }
+        }
+    }
     var pendingPackageAction by remember { mutableStateOf<Pair<String, PackageAction>?>(null) }
     // بعد انتهاء نقل أو تثبيت تُقرأ حالة الراوتر من جديد
     LaunchedEffect(deployment.busy) {
@@ -130,7 +165,8 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
                     onTransfer = { confirmTransfer = true },
                     onReboot = { confirmReboot = true },
                     onCancel = viewModel::cancelDeployment,
-                    onDelete = { deleting = it }
+                    onDelete = { deleting = it },
+                    onPickLocal = { localPackagePicker.launch(arrayOf("application/octet-stream", "application/x-binary", "*/*")) }
                 )
                 else state.inventory?.let { inv ->
                     item { Muted(stringResource(R.string.sp_read_at, time(inv.readAtMs))) }
@@ -150,6 +186,18 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
     openEvent?.let { EventDialog(it) { openEvent = null } }
 
     val archive = deployment.catalog
+    if (confirmLocalUpload && localPackageFile != null) {
+        val ftpOff = state.inventory?.services?.any { it.kind == ServiceKind.FTP && it.disabled } == true
+        MgtikConfirmSheet(
+            title = "رفع الحزمة من الهاتف",
+            body = "سيتم التحقق من ترويسة NPK والإصدار والمعمارية ثم رفع الملف إلى جذر الراوتر. بعد ذلك يلزم تأكيد إعادة التشغيل لتثبيته." + if (ftpOff) "\nسيُفعّل FTP مؤقتاً للنقل ثم يحاول التطبيق إعادته إلى حالته السابقة." else "",
+            summary = listOf("الملف" to (localPackageFile?.name ?: ""), "الحجم" to "${(localPackageFile?.length() ?: 0L) / 1024} KiB"),
+            confirmLabel = "رفع الحزمة",
+            onConfirm = { localPackageFile?.let { viewModel.uploadLocalPackage(it, allowEnableFtp = ftpOff) }; confirmLocalUpload = false },
+            onDismiss = { confirmLocalUpload = false }
+        )
+    }
+    localPackageError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     if (confirmTransfer && archive != null) {
         val chosen = archive.packages.filter { it.name in selected }
         val ftpOff = state.inventory?.services?.any { it.kind == ServiceKind.FTP && it.disabled } == true
