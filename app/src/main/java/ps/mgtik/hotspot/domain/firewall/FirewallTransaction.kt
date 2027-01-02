@@ -28,9 +28,9 @@ object FirewallTransaction {
     }
 
     fun quote(value: String): String = "\"" + value
-        .replace("\\\\", "\\\\\\\\")
-        .replace("\"", "\\\\"")
-        .replace("$", "\\\\$")
+        .replace("\\", "\\\\")
+        .replace("\"", "\\\"")
+        .replace("$", "\\$")
         .replace("\r", "")
         .replace("\n", "\\n") + "\""
 }
