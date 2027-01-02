@@ -589,18 +589,20 @@ internal abstract class BaseDialect : UserManDialect {
         } catch (failure: Throwable) {
             // Best-effort transactional restoration: retain the original failure and restore both links and schedules.
             try {
-                val now = linkRows(api, profile)
-                now.forEach { row -> api.remove(umProfileLimitationPath, row.id) }
-                before.forEach { row ->
-                    val attrs = mapOf("profile" to profile, "limitation" to row.limitation) +
-                        (if (row.schedule.isAlwaysOn) emptyMap() else UmScheduleRules.attrs(row.schedule))
-                    api.add(umProfileLimitationPath, attrs)
-                }
-                val restored = linkRows(api, profile)
-                val expected = before.groupingBy { it.limitation to it.schedule }.eachCount()
-                val actualRestored = restored.groupingBy { it.limitation to it.schedule }.eachCount()
-                if (expected != actualRestored) {
-                    throw RouterCommandRejected("profile-limitation rollback could not be verified")
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                    val now = linkRows(api, profile)
+                    now.forEach { row -> api.remove(umProfileLimitationPath, row.id) }
+                    before.forEach { row ->
+                        val attrs = mapOf("profile" to profile, "limitation" to row.limitation) +
+                            (if (row.schedule.isAlwaysOn) emptyMap() else UmScheduleRules.attrs(row.schedule))
+                        api.add(umProfileLimitationPath, attrs)
+                    }
+                    val restored = linkRows(api, profile)
+                    val expected = before.groupingBy { it.limitation to it.schedule }.eachCount()
+                    val actualRestored = restored.groupingBy { it.limitation to it.schedule }.eachCount()
+                    if (expected != actualRestored) {
+                        throw RouterCommandRejected("profile-limitation rollback could not be verified")
+                    }
                 }
             } catch (rollbackFailure: Throwable) {
                 if (rollbackFailure !== failure) failure.addSuppressed(rollbackFailure)
