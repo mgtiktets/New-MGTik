@@ -83,6 +83,11 @@ import ps.mgtik.hotspot.ui.designsystem.mgtikAdaptiveHorizontalPadding
 @Composable
 fun S3_OverviewScreen(
     state: MgtikUiState,
+    onRouterShutdown: () -> Unit = {},
+    onRouterReboot: () -> Unit = {},
+    routerPowerBusy: Boolean = false,
+    routerPowerMessage: String? = null,
+    onRouterPowerMessageShown: () -> Unit = {},
     onNavigateToRouterSetup: () -> Unit,
     onNavigateToGenerator: () -> Unit,
     onNavigateToProfiles: () -> Unit,
@@ -227,6 +232,7 @@ fun S3_OverviewScreen(
         val c = liveSessions.activeCount
         if (liveSessions.source == LiveDataSource.LIVE && c != null) onLiveCount(c)
     }
+    var powerConfirmation by rememberSaveable { mutableStateOf<ps.mgtik.hotspot.ui.viewmodel.RouterPowerAction?>(null) }
     var detailsExpanded by rememberSaveable { mutableStateOf(false) }
     var showAllFindings by rememberSaveable { mutableStateOf(false) }
     var showAllActions by remember { mutableStateOf(false) }
@@ -324,6 +330,16 @@ fun S3_OverviewScreen(
                 }
             )
         }
+    powerConfirmation?.let { action ->
+        val shutdown = action == ps.mgtik.hotspot.ui.viewmodel.RouterPowerAction.SHUTDOWN
+        AlertDialog(
+            onDismissRequest = { powerConfirmation = null },
+            title = { Text(if (shutdown) "تأكيد إيقاف الراوتر" else "تأكيد إعادة تشغيل الراوتر") },
+            text = { Text(if (shutdown) "سيتم إيقاف الراوتر بالكامل، وستنقطع خدمة الإنترنت والاتصالات ولن يعود تلقائياً. هل أنت متأكد؟" else "سيُعاد تشغيل الراوتر، وستنقطع اتصالات الإنترنت والجلسات مؤقتاً حتى يكتمل الإقلاع. هل تريد المتابعة؟") },
+            confirmButton = { TextButton(onClick = { powerConfirmation = null; if (shutdown) onRouterShutdown() else onRouterReboot() }) { Text(if (shutdown) "إيقاف الراوتر" else "إعادة التشغيل", color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { powerConfirmation = null }) { Text("إلغاء") } }
+        )
+    }
     ) { padding ->
         LazyColumn(
             state = listState,
@@ -335,6 +351,18 @@ fun S3_OverviewScreen(
             contentPadding = PaddingValues(bottom = 88.dp),
             verticalArrangement = Arrangement.spacedBy(Dimens.SectionSpacing)
         ) {
+            item(key = "router-power-controls") {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(onClick = { powerConfirmation = ps.mgtik.hotspot.ui.viewmodel.RouterPowerAction.SHUTDOWN }, enabled = !routerPowerBusy && state.routerOverview.link == RouterLinkState.CONNECTED, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Default.PowerSettingsNew, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("إيقاف الراوتر")
+                    }
+                    Button(onClick = { powerConfirmation = ps.mgtik.hotspot.ui.viewmodel.RouterPowerAction.REBOOT }, enabled = !routerPowerBusy && state.routerOverview.link == RouterLinkState.CONNECTED, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Default.RestartAlt, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("إعادة التشغيل")
+                    }
+                }
+                if (routerPowerBusy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 6.dp))
+                routerPowerMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
             if (!isOnline) item(key = "offline") { MgtikOfflineBanner() }
 
             // 1) النبض: حكم واحد ومؤشرات حيّة؛ تفاصيل الراوتر (وساعته) تنفتح في مكانها
