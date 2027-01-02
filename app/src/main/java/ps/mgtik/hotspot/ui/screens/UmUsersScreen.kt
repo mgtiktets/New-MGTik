@@ -47,6 +47,7 @@ import ps.mgtik.hotspot.ui.designsystem.MgtikCheckbox
 import ps.mgtik.hotspot.ui.designsystem.MgtikCard
 import ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip
 import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikExtendedActionButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikLinearProgress
 import ps.mgtik.hotspot.ui.designsystem.MgtikSearchField
 import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
@@ -88,10 +89,10 @@ fun UmUsersScreen(
             )
         },
         floatingActionButton = {
-            androidx.compose.material3.ExtendedFloatingActionButton(
+            MgtikExtendedActionButton(
+                text = stringResource(R.string.um_users_add),
                 onClick = { showCreate = true },
-                icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text(stringResource(R.string.um_users_add)) }
+                icon = Icons.Default.Add
             )
         }
     ) { padding ->
