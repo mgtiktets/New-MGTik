@@ -8,6 +8,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -24,6 +26,8 @@ import ps.mgtik.hotspot.data.local.entity.NetRunEntity
 import ps.mgtik.hotspot.data.userman.ReadPriority
 import ps.mgtik.hotspot.discovery.core.MergedDevice
 import ps.mgtik.hotspot.discovery.core.SourceKind
+import ps.mgtik.hotspot.discovery.core.ProtocolHealth
+import ps.mgtik.hotspot.discovery.core.ProtocolHealthTracker
 import ps.mgtik.hotspot.discovery.alerts.DiscoveryOpsEvents
 import ps.mgtik.hotspot.discovery.history.EventType
 import ps.mgtik.hotspot.discovery.history.ChangeDetector
@@ -102,6 +106,16 @@ class NetworkDiscoveryService @Inject constructor(
     private val mutex = Mutex()
     private val _state = MutableStateFlow<DiscoveryRunState>(DiscoveryRunState.Idle)
     val state: StateFlow<DiscoveryRunState> = _state.asStateFlow()
+    private val _protocolHealth = MutableStateFlow<Map<String, ProtocolHealth>>(emptyMap())
+    val protocolHealth: StateFlow<Map<String, ProtocolHealth>> = _protocolHealth.asStateFlow()
+
+    private fun recordProtocolHealth(results: List<ps.mgtik.hotspot.discovery.id.ProbeResult>) {
+        val now = System.currentTimeMillis()
+        _protocolHealth.value = results.fold(_protocolHealth.value) { current, result ->
+            if (result.outcome == ps.mgtik.hotspot.discovery.id.Outcome.SKIPPED) current
+            else current + (result.protocol to ProtocolHealthTracker.record(current[result.protocol], result, now))
+        }
+    }
 
     private fun joinList(l: List<String>) = l.joinToString(",")
 
@@ -216,7 +230,7 @@ class NetworkDiscoveryService @Inject constructor(
             orch.run(targets, last, options.forceIdentify || scopeForce).collect { ev ->
                 when (ev) {
                     is RunEvent.Started -> _state.value = DiscoveryRunState.Identifying(runId, 0, ev.toProcess)
-                    is RunEvent.DeviceDone -> { val dev = current.getValue(ev.key); val evs = persistIdentity(routerId, dev, ev.report, storedByKey[ev.key] ?: continue_(ev.key)); reportIdentity(runId, dev, ev.report, evs, ev.key in newKeys, baseline); done++; _state.value = DiscoveryRunState.Identifying(runId, done, (_state.value as? DiscoveryRunState.Identifying)?.total ?: 0) }
+                    is RunEvent.DeviceDone -> { recordProtocolHealth(ev.report.probes); val dev = current.getValue(ev.key); val evs = persistIdentity(routerId, dev, ev.report, storedByKey[ev.key] ?: continue_(ev.key)); reportIdentity(runId, dev, ev.report, evs, ev.key in newKeys, baseline); done++; _state.value = DiscoveryRunState.Identifying(runId, done, (_state.value as? DiscoveryRunState.Identifying)?.total ?: 0) }
                     is RunEvent.DeviceFailed -> { failed++; done++ }
                     is RunEvent.Skipped -> skipped++
                     is RunEvent.Finished -> { full = ev.summary.identified; partial = ev.summary.partial; unknown = ev.summary.unknown }
