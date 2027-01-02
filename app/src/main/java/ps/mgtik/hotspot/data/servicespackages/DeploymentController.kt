@@ -91,7 +91,7 @@ class DeploymentController @Inject constructor(
     }
 
     fun loadCatalog(config: RouterConfig) = launch(config) { engine, session ->
-        _state.update { it.copy(catalog = null, stage = null, install = null, step = DeployStep.PREFLIGHT) }
+        _state.update { it.copy(catalog = null, catalogRequest = null, stage = null, install = null, step = DeployStep.PREFLIGHT) }
         val inventory = when (val r = repository.inventory(config)) {
             is AppResult.Success -> r.data
             is AppResult.Error -> { _state.update { it.copy(error = r.error.message) }; return@launch }
