@@ -45,6 +45,10 @@ class ServicesPackagesRepository @Inject constructor(
 
     suspend fun checkUpdates(config: RouterConfig): AppResult<UpdateInfo> = engine.checkUpdates(session(config))
 
+    suspend fun managePackage(config: RouterConfig, name: String, action: PackageAction): AppResult<List<ps.mgtik.hotspot.domain.servicespackages.RouterPackage>> =
+        engine.managePackage(session(config), name, action)
+
+
     /** عمليات هذه الوحدة من سجل العمليات المحلي، الأحدث أولاً. */
     fun activity(limit: Int = 200): Flow<List<OpsEvent>> =
         events.observeTimeline(
