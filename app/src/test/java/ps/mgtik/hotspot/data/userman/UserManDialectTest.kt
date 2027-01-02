@@ -106,6 +106,59 @@ class UserManDialectTest {
     }
 
     @Test
+    fun `limitation deletion is blocked while any profile references it`() = runBlocking {
+        val api = FakeRouterApi()
+        api.tables["/user-manager/limitation"] = mutableListOf(
+            mutableMapOf(".id" to "*l1", "name" to "shared-limit")
+        )
+        api.tables["/user-manager/profile"] = mutableListOf(
+            mutableMapOf(".id" to "*p1", "name" to "profile-a"),
+            mutableMapOf(".id" to "*p2", "name" to "profile-b")
+        )
+        api.tables["/user-manager/profile-limitation"] = mutableListOf(
+            mutableMapOf(".id" to "*r1", "profile" to "profile-a", "limitation" to "shared-limit"),
+            mutableMapOf(".id" to "*r2", "profile" to "profile-b", "limitation" to "shared-limit")
+        )
+
+        val error = runCatching { UserManV7Dialect().removeLimitation(api, "shared-limit") }.exceptionOrNull()
+
+        assertTrue(error is RouterCommandRejected)
+        assertEquals(1, api.tables["/user-manager/limitation"]!!.size)
+        assertEquals(2, api.tables["/user-manager/profile-limitation"]!!.size)
+        assertEquals(0, UserManV7Dialect().removeLimitations(api, listOf("shared-limit")))
+    }
+
+    @Test
+    fun `limitation rename recreates profile links with their original schedules`() = runBlocking {
+        val api = FakeRouterApi()
+        api.tables["/user-manager/limitation"] = mutableListOf(
+            mutableMapOf(".id" to "*l1", "name" to "old-limit")
+        )
+        api.tables["/user-manager/profile"] = mutableListOf(
+            mutableMapOf(".id" to "*p1", "name" to "profile-a"),
+            mutableMapOf(".id" to "*p2", "name" to "profile-b")
+        )
+        api.tables["/user-manager/profile-limitation"] = mutableListOf(
+            mutableMapOf(".id" to "*r1", "profile" to "profile-a", "limitation" to "old-limit",
+                "from-time" to "08:00:00", "till-time" to "18:00:00", "weekdays" to "mon,tue"),
+            mutableMapOf(".id" to "*r2", "profile" to "profile-b", "limitation" to "old-limit",
+                "from-time" to "09:00:00", "till-time" to "17:00:00", "weekdays" to "wed,thu")
+        )
+
+        assertTrue(UserManV7Dialect().renameLimitation(api, "old-limit", "new-limit"))
+
+        val links = api.tables["/user-manager/profile-limitation"]!!
+        assertEquals(2, links.size)
+        assertTrue(links.all { it["limitation"] == "new-limit" })
+        assertEquals("08:00:00", links.first { it["profile"] == "profile-a" }["from-time"])
+        assertEquals("18:00:00", links.first { it["profile"] == "profile-a" }["till-time"])
+        assertEquals("mon,tue", links.first { it["profile"] == "profile-a" }["weekdays"])
+        assertEquals("09:00:00", links.first { it["profile"] == "profile-b" }["from-time"])
+        assertEquals("17:00:00", links.first { it["profile"] == "profile-b" }["till-time"])
+        assertEquals("wed,thu", links.first { it["profile"] == "profile-b" }["weekdays"])
+    }
+
+    @Test
     fun `v7 user lifecycle create disable renew delete`() = runBlocking {
         val api = FakeRouterApi(); val d = UserManV7Dialect()
         d.upsertPackage(api, spec)
