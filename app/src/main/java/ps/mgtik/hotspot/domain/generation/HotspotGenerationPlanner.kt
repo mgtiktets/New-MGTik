@@ -61,8 +61,8 @@ object HotspotGenerationPlanner {
         val m = BYTES_RE.matchEntire(text.trim()) ?: return null
         val n = m.groupValues[1].toLongOrNull() ?: return null
         val mult = when (m.groupValues[2].lowercase()) { "k" -> 1L shl 10; "m" -> 1L shl 20; "g" -> 1L shl 30; else -> 1L }
-        val v = n * mult
-        return if (n <= 0 || v / mult != n) null else v
+        if (n <= 0 || n > Long.MAX_VALUE / mult) return null
+        return n * mult
     }
 
     fun plan(o: Options, taken: Set<String>, random: Random = java.security.SecureRandom()): Plan {
