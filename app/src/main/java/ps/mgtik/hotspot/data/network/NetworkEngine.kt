@@ -44,6 +44,8 @@ data class EngineState(
     val host: String = "",
     val monitor: MonitorState = MonitorState(),
     val lan: LanSnapshot? = null,
+    /** Last LAN read failed or was partial; cached data must not appear current. */
+    val lanStale: Boolean = false,
     val rates: Map<String, List<IfRate>> = emptyMap(),
     val loading: Boolean = true,
     /** آخر قراءة فشلت: ما يُعرض قديم. */
@@ -494,7 +496,14 @@ class NetworkEngine @Inject constructor(
         notifier.show("net-wan-$iface", context.getString(R.string.net_title), message, null, null)
 
     private suspend fun readLan(config: RouterConfig, now: Long) {
-        val raw = (source.readLan(config) as? AppResult.Success)?.data ?: return
+        val result = source.readLan(config)
+        val raw = (result as? AppResult.Success)?.data
+        if (raw == null) {
+            _state.update { current ->
+                if (current.host == config.host) current.copy(lanStale = true) else current
+            }
+            return
+        }
         lastLanMs = now
         val wanSide = _state.value.monitor.last?.interfaces.orEmpty()
             .filter { it.role == IfRole.WAN || it.role == IfRole.WAN_CARRIER }.map { it.name }.toSet()
@@ -515,7 +524,10 @@ class NetworkEngine @Inject constructor(
         }
         if (rows.isNotEmpty()) dao.saveDevices(rows)
         if (events.isNotEmpty()) store(events)
-        _state.update { it.copy(lan = lan) }
+        _state.update { current ->
+            if (current.host == config.host) current.copy(lan = lan, lanStale = raw.unavailableSources.isNotEmpty())
+            else current
+        }
     }
 
     /**
