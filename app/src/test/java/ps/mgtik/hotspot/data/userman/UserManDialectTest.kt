@@ -344,6 +344,27 @@ class UserManDialectTest {
     }
 
     @Test
+    fun `v6 package rename is rejected while users reference actual profile`() = runBlocking {
+        val api = FakeRouterApi(); val d = UserManV6Dialect()
+        d.upsertPackage(api, spec)
+        api.tables["/tool/user-manager/user"] = mutableListOf(
+            mutableMapOf(".id" to "*u1", "username" to "u1", "actual-profile" to "gold-1m")
+        )
+
+        val error = try {
+            d.renamePackage(api, "gold-1m", "gold-2m")
+            null
+        } catch (e: RouterCommandRejected) {
+            e
+        }
+
+        assertNotNull(error)
+        assertNotNull(api.tables["/tool/user-manager/profile"]!!.firstOrNull { it["name"] == "gold-1m" })
+        assertNull(api.tables["/tool/user-manager/profile"]!!.firstOrNull { it["name"] == "gold-2m" })
+        assertEquals("gold-1m", api.tables["/tool/user-manager/user"]!!.single()["actual-profile"])
+    }
+
+    @Test
     fun `v6 re-activation of the already running package is skipped but explicit renew goes through`() = runBlocking {
         val api = FakeRouterApi(); val d = UserManV6Dialect()
         d.upsertPackage(api, spec)
