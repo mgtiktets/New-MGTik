@@ -113,10 +113,17 @@ class HotspotArchiveViewModel @Inject constructor(
     fun loadRouterInfo() {
         ui.update { it.copy(routerNames = null, routerProfiles = null) }
         viewModelScope.launch {
-            val cfg = getRouterConfig().first().takeIf { it.host.isNotBlank() } ?: return@launch
-            val users = (source.listUsers(cfg) as? AppResult.Success)?.data?.map { it.name.lowercase() }?.toSet()
-            val profiles = (source.listProfiles(cfg) as? AppResult.Success)?.data?.map { it.name }
-            ui.update { it.copy(routerNames = users, routerProfiles = profiles) }
+            try {
+                val cfg = getRouterConfig().first().takeIf { it.host.isNotBlank() } ?: return@launch
+                val users = (source.listUsers(cfg) as? AppResult.Success)?.data?.map { it.name.lowercase() }?.toSet()
+                val profiles = (source.listProfiles(cfg) as? AppResult.Success)?.data?.map { it.name }
+                ui.update { it.copy(routerNames = users, routerProfiles = profiles) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // null تعني أن المقارنة مع الراوتر غير متاحة؛ لا نعرض قائمة قديمة على أنها حديثة.
+                ui.update { it.copy(routerNames = null, routerProfiles = null) }
+            }
         }
     }
 
