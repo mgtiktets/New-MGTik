@@ -123,7 +123,7 @@ class DiscoveryLiveViewModel @Inject constructor(
                 last?.status == "PARTIAL" -> ScreenState.PARTIAL
                 else -> ScreenState.READY
             }
-            val withRouter = if (mapped.isEmpty()) mapped else listOf(DiscoveryLiveMapper.routerNode(st.config.host, "")) + mapped
+            val withRouter = if (!connected) mapped else listOf(DiscoveryLiveMapper.routerNode(st.config.host, "")) + mapped
             val status = oui.status()
             val src = when (status.meta?.origin) { "ieee" -> "IEEE"; "manual" -> "استيراد يدوي"; else -> "نسخة مضمّنة" }
             val updated = status.meta?.builtAtMillis?.let { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(it)) }
