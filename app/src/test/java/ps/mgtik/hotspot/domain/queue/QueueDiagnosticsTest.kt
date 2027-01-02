@@ -49,4 +49,43 @@ class QueueDiagnosticsTest {
         listOf(Code.DUPLICATE_TARGET, Code.FASTTRACK),
         codes(listOf(q("a", "10.0.0.5/32"), q("b", "10.0.0.5/32")), listOf(mapOf("action" to "fasttrack-connection")))
     )
+    @Test fun detectsPacketMarkAssignedAcrossDifferentMangleChains() {
+        val report = QueueDiagnostics.analyze(
+            simple = emptyList(), tree = listOf(mapOf("name" to "download", "packet-mark" to "shared")),
+            types = emptyList(),
+            mangle = listOf(
+                mapOf("action" to "mark-packet", "new-packet-mark" to "shared", "chain" to "forward"),
+                mapOf("action" to "mark-packet", "new-packet-mark" to "shared", "chain" to "postrouting")
+            ),
+            filter = emptyList()
+        )
+        assertEquals(listOf(Code.MARK_DIRECTION_CONFLICT), report.findings.map { it.code })
+    }
+
+    @Test fun reportsTreeQueueWithZeroCountersOnlyWhenCountersAreAvailable() {
+        val report = QueueDiagnostics.analyze(
+            simple = emptyList(),
+            tree = listOf(
+                mapOf("name" to "idle", "packet-mark" to "idle-mark", "bytes" to "0", "packets" to "0"),
+                mapOf("name" to "unknown", "packet-mark" to "other-mark")
+            ),
+            types = emptyList(),
+            mangle = listOf(mapOf("action" to "mark-packet", "new-packet-mark" to "idle-mark", "chain" to "forward")),
+            filter = emptyList()
+        )
+        assertEquals(listOf(Code.TREE_NO_TRAFFIC, Code.MISSING_MARK), report.findings.map { it.code })
+        assertEquals("idle", report.findings.first().subject)
+    }
+
+    @Test fun ignoresDisabledMangleRulesWhenCheckingPacketMarks() {
+        val report = QueueDiagnostics.analyze(
+            simple = emptyList(),
+            tree = listOf(mapOf("name" to "q", "packet-mark" to "disabled-mark")),
+            types = emptyList(),
+            mangle = listOf(mapOf("action" to "mark-packet", "new-packet-mark" to "disabled-mark", "disabled" to "yes")),
+            filter = emptyList()
+        )
+        assertEquals(listOf(Code.MISSING_MARK), report.findings.map { it.code })
+    }
+
 }
