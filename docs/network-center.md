@@ -69,7 +69,7 @@ The same configured router connection is the source of truth. Do not create a pa
 - Discovery uses shared MGTik design components for loading, offline, error and common form states, while some complex Material components remain.
 - The topology screen had Arabic-only literal labels despite an English resource set. These labels are now resource-backed in both Arabic and English, including device-type labels.
 - A full visual RTL/LTR pass is still required for long evidence strings, horizontal controls, tables and mixed Arabic/English technical values.
-- The LAN tab still contains direct Material3 controls (for example search/filter controls); full design-system convergence is incomplete.
+- The LAN tab search, filter chips and rename form now use shared MGTik design-system components. Other direct Material3 controls remain in the center and discovery dialogs; full design-system convergence is incomplete.
 
 ## Error handling and performance
 
@@ -112,5 +112,6 @@ Do not label the Network Center production-ready until all of the following are 
 - Network Center action confirmation now clears its busy state in finally; cancellation is rethrown and unexpected exceptions produce the existing localized failure state.
 - Network Engine no longer treats AppResult.Loading as a silent no-op: the previous snapshot is retained but marked stale and the loading flag is cleared. Unexpected cycle exceptions also retain the last snapshot and mark it stale.
 - Network Discovery topology static labels now use Arabic/English string resources, including localized device-kind labels.
+- The LAN device list now uses shared MGTik search/filter controls and a shared text-field/button pattern for local rename.
 
 No Build, unit tests, instrumentation tests or CI workflows were run as part of this audit.
