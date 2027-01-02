@@ -3391,4 +3391,10 @@
     <string name="center_um_generation_desc">إنشاء حسابات User Manager فردياً أو على دفعات.</string>
     <string name="crm_settings_moved">تم نقل إعدادات رمز الدولة واسم الوكيل وسلوك الدعم إلى الإعدادات ← الدعم.</string>
     <string name="center_um_maintenance_desc">إدارة تنظيف بيانات User Manager وسجلاته وأعمال الصيانة بأمان.</string>
+    <string name="um_home_radius_none">RADIUS: لا توجد خوادم مهيأة</string>
+    <string name="um_home_radius_stats">RADIUS %1$s: الطلبات %2$s، القبول %3$s، الرفض %4$s، المهلات %5$s، الردود غير الصالحة %6$s، التحديات %7$s، ردود المحاسبة %8$s، ردود أخرى %9$s</string>
+    <string name="um_home_radius_error">تعذرت قراءة عدادات RADIUS: %1$s</string>
+    <string name="um_home_no_counters">لا توجد عدادات</string>
+    <string name="um_home_package_readiness">جاهزية حزمة User Manager: %1$s</string>
+    <string name="um_home_manage_package">إدارة حزمة الراوتر</string>
 </resources>
