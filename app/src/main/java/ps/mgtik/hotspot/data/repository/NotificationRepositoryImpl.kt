@@ -86,12 +86,12 @@ class NotificationRepositoryImpl @Inject constructor(
         return cloud
     }
 
-    override suspend fun addNotification(notification: MgtikNotification): AppResult<Unit> {
+    override suspend fun addNotification(notification: MgtikNotification, trayPending: Boolean): AppResult<Unit> {
         return try {
             // بلا جلسة: يُحفظ بـ adminUid فارغ ويُتبنّى عند أول جلسة (syncPending)؛ الحدث لا يضيع
             val uid = cloudDataSource.currentUidOrNull().orEmpty()
             val toStore = resolveDedup(notification, uid)
-            dao.upsert(NotificationEventEntity.fromDomain(toStore, uid, synced = false))
+            dao.upsert(NotificationEventEntity.fromDomain(toStore, uid, synced = false, trayPending = trayPending))
             // الرفع والتبنّي والسقف في مسار واحد؛ فشله لا يغيّر نجاح الحفظ المحلي
             if (uid.isNotEmpty()) syncPending()
             AppResult.Success(Unit)
@@ -101,6 +101,12 @@ class NotificationRepositoryImpl @Inject constructor(
             AppResult.Error(ApiError(code = ApiError.CODE_UNEXPECTED_CLIENT, message = e.message ?: "notification local write failed"))
         }
     }
+
+    override suspend fun pendingTrayNotifications(): List<MgtikNotification> =
+        dao.pendingTray(TRAY_BATCH).map { it.toDomain() }
+
+    override suspend fun markTrayDelivered(notificationId: String, timestamp: Long): Boolean =
+        dao.markTrayDelivered(notificationId, timestamp) > 0
 
     override suspend fun syncPending() {
         val uid = cloudDataSource.currentUidOrNull() ?: return
@@ -152,6 +158,7 @@ class NotificationRepositoryImpl @Inject constructor(
         AppResult.Error(ApiError(code = ApiError.CODE_UNEXPECTED_CLIENT, message = "No authenticated admin session"))
 
     private companion object {
+        const val TRAY_BATCH = 100
         const val SYNC_BATCH = 50
         const val MAX_SYNC_ROUNDS = NotificationRetention.MAX_EVENTS / SYNC_BATCH
     }
