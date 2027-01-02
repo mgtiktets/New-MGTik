@@ -171,7 +171,7 @@ data class UmSchedule(
         const val MAX_SECONDS = 86_399
         val ALWAYS = UmSchedule()
 
-        fun clock(seconds: Int): String = "%02d:%02d:%02d".format(seconds / 3600, seconds / 60 % 60, seconds % 60)
+        fun clock(seconds: Int): String = "%02d:%02d:%02d".format(java.util.Locale.US, seconds / 3600, seconds / 60 % 60, seconds % 60)
         fun weekdaysWire(days: Set<UmWeekday>): String = UmWeekday.entries.filter { it in days }.joinToString(",") { it.wire }
 
         /** "08:00:00" أو "0s" من الراوتر ← ثوانٍ، وfallback إن غابت القيمة. */

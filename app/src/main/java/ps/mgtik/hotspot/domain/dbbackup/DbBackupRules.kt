@@ -84,8 +84,8 @@ object BackupNaming {
 
     /** نقاط عنوان الراوتر تُستبدل بشرطة: لا نترك نقاطاً في اسم ملف يُلحق به الراوتر امتداد .umb بنفسه. */
     fun build(pattern: String, host: String, type: BackupType, at: ZonedDateTime): String {
-        val d = "%04d%02d%02d".format(at.year, at.monthValue, at.dayOfMonth)
-        val t = "%02d%02d%02d".format(at.hour, at.minute, at.second)
+        val d = "%04d%02d%02d".format(java.util.Locale.US, at.year, at.monthValue, at.dayOfMonth)
+        val t = "%02d%02d%02d".format(java.util.Locale.US, at.hour, at.minute, at.second)
         val raw = pattern.replace("{host}", host.replace('.', '-')).replace("{date}", d).replace("{time}", t).replace("{type}", type.name.lowercase())
         return sanitize(raw)
     }

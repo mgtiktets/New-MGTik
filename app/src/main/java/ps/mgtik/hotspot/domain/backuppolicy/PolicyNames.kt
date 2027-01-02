@@ -16,7 +16,7 @@ object PolicyNames {
     /** اسم أساسي (بلا امتداد) لملف راوتر: `<بادئة><tag>-<host>-<yyyyMMdd>-<HHmmss>` ≤ 48 حرفاً. */
     fun routerBase(policyId: String?, kind: BackupKind, host: String, at: LocalDateTime): String {
         val h = host.replace('.', '-').filter { it.isLetterOrDigit() || it == '-' }.take(15).trim('-').ifEmpty { "router" }
-        return RouterBackupRules.sanitize("%s%s-%s-%04d%02d%02d-%02d%02d%02d".format(prefix(policyId), kind.tag, h, at.year, at.monthValue, at.dayOfMonth, at.hour, at.minute, at.second))
+        return RouterBackupRules.sanitize("%s%s-%s-%04d%02d%02d-%02d%02d%02d".format(java.util.Locale.US, prefix(policyId), kind.tag, h, at.year, at.monthValue, at.dayOfMonth, at.hour, at.minute, at.second))
     }
 
     /** اسم ملف UM المصدَّر إلى المجلد المحلي: بادئة + اسم السجل + ‎.umb. */

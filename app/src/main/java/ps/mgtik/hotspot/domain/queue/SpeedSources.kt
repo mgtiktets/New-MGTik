@@ -36,7 +36,7 @@ object SpeedSources {
 
             val direct = enabled.filter { queue ->
                 queue["name"] == iface || queue.targets().any { target ->
-                    target == iface || (address.isNotBlank() && contains(target, address))
+                    target == iface || (address.isNotBlank() && target.isHost() && contains(target, address))
                 }
             }
             val dynamic = direct.any { it.isDynamic() }
@@ -71,6 +71,9 @@ object SpeedSources {
 
     private fun Map<String, String>.targets(): List<String> =
         this["target"].orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+
+    /** المطابقة المباشرة لمضيف واحد فقط؛ الشبكات الأوسع تُصنَّف طوابير مجموعة. */
+    private fun String.isHost(): Boolean = '/' !in this || substringAfter('/').trim() == "32"
 
     private fun Map<String, String>.isDisabled(): Boolean =
         this["disabled"].isTrue()

@@ -68,7 +68,7 @@ class CloudHistoryDataSource @Inject constructor(
         historyCollection.document(batchId).update(
             mapOf(
                 "status" to "archived",
-                "archive_date" to java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
+                "archive_date" to java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date())
             )
         ).await()
     }

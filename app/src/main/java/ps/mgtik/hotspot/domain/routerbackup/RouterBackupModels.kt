@@ -121,7 +121,7 @@ object RouterBackupRules {
 
     /** `<prefix>-<host>-<yyyymmdd>-<hhmmss>`؛ النقاط في العنوان تُستبدل بشرطة. */
     fun autoName(prefix: String, host: String, y: Int, mo: Int, d: Int, h: Int, mi: Int, s: Int): String =
-        sanitize("%s-%s-%04d%02d%02d-%02d%02d%02d".format(prefix, host.replace('.', '-'), y, mo, d, h, mi, s))
+        sanitize("%s-%s-%04d%02d%02d-%02d%02d%02d".format(java.util.Locale.US, prefix, host.replace('.', '-'), y, mo, d, h, mi, s))
 
     /** اسم لا يطابق (بلا حساسية أحرف) أي اسم أساسي في [takenBaseNames]. */
     fun unique(base: String, takenBaseNames: Collection<String>): String {

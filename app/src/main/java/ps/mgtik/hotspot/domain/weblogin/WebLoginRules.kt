@@ -86,7 +86,7 @@ object WebLoginRules {
     fun zipName(host: String, dir: String, y: Int, mo: Int, d: Int, h: Int, mi: Int, s: Int, prefix: String = "weblogin"): String {
         fun token(s: String) = s.replace(Regex("[^A-Za-z0-9_-]+"), "-").trim('-').take(24)
         val parts = listOf(prefix, token(host), token(dir)).filter { it.isNotEmpty() }
-        return "%s-%04d%02d%02d-%02d%02d%02d.zip".format(parts.joinToString("-"), y, mo, d, h, mi, s)
+        return "%s-%04d%02d%02d-%02d%02d%02d.zip".format(java.util.Locale.US, parts.joinToString("-"), y, mo, d, h, mi, s)
     }
 
     /** أسماء ملفات الـZIP المحلية: اسم بسيط بلا فواصل مسار، بامتداد zip. */

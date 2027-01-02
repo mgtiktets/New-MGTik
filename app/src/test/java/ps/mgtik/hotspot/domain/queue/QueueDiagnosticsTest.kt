@@ -41,7 +41,7 @@ class QueueDiagnosticsTest {
             tree = emptyList(), types = emptyList(), mangle = emptyList(), filter = emptyList()
         )
         assertEquals(1, report.disabled)
-        assertEquals(1, report.static)
+        assertEquals(2, report.static)
         assertEquals(listOf(Code.SHADOWED), report.findings.map { it.code })
     }
 
