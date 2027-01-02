@@ -26,8 +26,6 @@ data class ExternalDeviceObservation(
     val observedAtMillis: Long,
     val receivedAtMillis: Long,
     val transport: MonitoringTransport,
-    /** Set by the adapter after transport verification; never trust a payload-supplied flag. */
-    val trust: MonitoringTrust,
     val state: MonitoredState = MonitoredState.UNKNOWN,
     val mac: String? = null,
     val ip: String? = null,
@@ -43,13 +41,15 @@ enum class ObservationRejection {
 
 data class NormalizedExternalObservation(
     val source: ExternalDeviceObservation,
+    /** Established by the adapter after verifying the transport, never read from the remote payload. */
+    val trust: MonitoringTrust,
     val normalizedMac: String?,
     val freshnessAgeMillis: Long,
     val deduplicationKey: String
 ) {
     /** Third-party labels are weak corroboration only; they never confirm identity or topology. */
     fun identityFacts(): List<Fact> {
-        if (source.trust == MonitoringTrust.UNVERIFIED) return emptyList()
+        if (trust == MonitoringTrust.UNVERIFIED) return emptyList()
         val facts = ArrayList<Fact>(4)
         source.vendor?.trim()?.takeIf { it.isNotEmpty() }?.let {
             facts += Fact(Field.VENDOR, it, FactStatus.INFERRED, EvSource.EXTERNAL,
@@ -88,6 +88,7 @@ object ExternalMonitoringBoundary {
 
     fun validate(
         observation: ExternalDeviceObservation,
+        trust: MonitoringTrust,
         nowMillis: Long,
         maxAgeMillis: Long = DEFAULT_MAX_AGE_MS
     ): ObservationValidation {
@@ -109,7 +110,7 @@ object ExternalMonitoringBoundary {
         if (nowMillis - observation.observedAtMillis > maxAgeMillis) {
             return ObservationValidation.Rejected(ObservationRejection.EXPIRED)
         }
-        val trustMatchesTransport = when (observation.trust) {
+        val trustMatchesTransport = when (trust) {
             MonitoringTrust.VERIFIED_RELAY -> observation.transport == MonitoringTransport.VERIFIED_WEBHOOK_RELAY
             MonitoringTrust.OPERATOR_CONFIRMED -> observation.transport == MonitoringTransport.OPERATOR_IMPORT ||
                 observation.transport == MonitoringTransport.ROUTEROS_LOG
@@ -124,7 +125,7 @@ object ExternalMonitoringBoundary {
             ?: observation.observedAtMillis.toString()
         val key = "${observation.provider}:${observation.externalDeviceId.trim()}:$eventPart"
         return ObservationValidation.Accepted(
-            NormalizedExternalObservation(observation, mac, (nowMillis - observation.observedAtMillis).coerceAtLeast(0L), key)
+            NormalizedExternalObservation(observation, trust, mac, (nowMillis - observation.observedAtMillis).coerceAtLeast(0L), key)
         )
     }
 
