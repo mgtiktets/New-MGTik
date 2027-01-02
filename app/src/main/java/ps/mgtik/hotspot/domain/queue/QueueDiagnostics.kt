@@ -2,7 +2,7 @@ package ps.mgtik.hotspot.domain.queue
 
 /** تشخيص للقراءة فقط لصفوف RouterOS v6 (طباعة المسارات كما هي). لا يعدّل أي إعداد. */
 object QueueDiagnostics {
-    enum class Code { INVALID, DUPLICATE_TARGET, SHADOWED, FASTTRACK, PCQ_NO_CLASSIFIER, MISSING_MARK, SIMPLE_AND_TREE }
+    enum class Code { INVALID, DUPLICATE_TARGET, SHADOWED, FASTTRACK, PCQ_NO_CLASSIFIER, MISSING_MARK, MARK_DIRECTION_CONFLICT, TREE_NO_TRAFFIC, SIMPLE_AND_TREE }
 
     data class Finding(val code: Code, val subject: String = "", val other: String = "")
     data class Report(val static: Int, val dynamic: Int, val disabled: Int, val tree: Int, val findings: List<Finding>)
@@ -42,10 +42,27 @@ object QueueDiagnostics {
         types.filter { it["kind"] == "pcq" && it["pcq-classifier"].isNullOrBlank() }
             .forEach { out += Finding(Code.PCQ_NO_CLASSIFIER, it.name()) }
 
-        val marks = mangle.filter { !it.flag("disabled") }.mapNotNull { it["new-packet-mark"] }.toSet()
+        val activeMangle = mangle.filter { !it.flag("disabled") && it["action"] == "mark-packet" }
+        val markRules = activeMangle.mapNotNull { row ->
+            row["new-packet-mark"]?.trim()?.takeIf { it.isNotEmpty() && it != "no-mark" }
+                ?.let { it to row["chain"].orEmpty().trim().ifBlank { "unknown" } }
+        }
+        val marks = markRules.map { it.first }.toSet()
+        markRules.groupBy { it.first }.forEach { (mark, rules) ->
+            val chains = rules.map { it.second }.distinct()
+            if (chains.size > 1) out += Finding(Code.MARK_DIRECTION_CONFLICT, mark, chains.joinToString())
+        }
         onTree.forEach { q ->
-            q["packet-mark"].orEmpty().split(',').filter { it.isNotBlank() && it != "no-mark" && it !in marks }
+            q["packet-mark"].orEmpty().split(',').map { it.trim() }
+                .filter { it.isNotEmpty() && it != "no-mark" && it !in marks }
                 .forEach { out += Finding(Code.MISSING_MARK, q.name(), it) }
+
+            // Only report zero traffic when RouterOS actually supplied both counters.
+            val bytes = q["bytes"]?.toLongOrNull()
+            val packets = q["packets"]?.toLongOrNull()
+            if (bytes != null && packets != null && bytes == 0L && packets == 0L) {
+                out += Finding(Code.TREE_NO_TRAFFIC, q.name(), q["packet-mark"].orEmpty())
+            }
         }
 
         if (on.isNotEmpty() && onTree.isNotEmpty()) out += Finding(Code.SIMPLE_AND_TREE)
