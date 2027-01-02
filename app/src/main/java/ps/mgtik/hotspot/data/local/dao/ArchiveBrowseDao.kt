@@ -42,7 +42,7 @@ interface ArchiveBrowseDao {
     suspend fun byIds(ids: List<String>): List<HotspotArchiveEntity>
 
     @Query("DELETE FROM hotspot_archive WHERE archive_id IN (:ids)")
-    suspend fun delete(ids: List<String>)
+    suspend fun delete(ids: List<String>): Int
 
     @Query("UPDATE hotspot_archive SET restored_at = :at WHERE archive_id = :id")
     suspend fun markRestored(id: String, at: Long)
