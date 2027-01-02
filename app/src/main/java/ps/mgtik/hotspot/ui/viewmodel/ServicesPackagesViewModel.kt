@@ -44,7 +44,8 @@ data class ServicesPackagesUiState(
     /** خطة بانتظار تأكيد المستخدم أو إظهار سبب المنع. */
     val pending: ChangePlan? = null,
     val lastResult: ChangeResult? = null,
-    @StringRes val errorResId: Int? = null
+    @StringRes val errorResId: Int? = null,
+    val packageNotice: String? = null
 ) {
     /** أثناء أي عملية لا تبدأ عملية أخرى. */
     val busy: Boolean get() = loading || applying || checkingUpdates
