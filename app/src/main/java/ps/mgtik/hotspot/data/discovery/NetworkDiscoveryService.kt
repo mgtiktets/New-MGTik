@@ -57,6 +57,8 @@ data class DiscoveryOptions(
     val forceIdentify: Boolean = false,
     /** SNMP community **أدخلها المستخدم** (لا تخمين). null = لا SNMP. */
     val snmpCommunity: String? = null,
+    /** SNMPv3 authPriv credentials, supplied for this run only; never persisted. */
+    val snmpV3Credentials: ps.mgtik.hotspot.discovery.id.SnmpV3Credentials? = null,
     /** بحث خارجي بـ OUI فقط؛ يتطلب موافقة صريحة (معطّل افتراضياً). */
     val externalLookup: Boolean = false,
     /** null = من الإعدادات. */
@@ -205,7 +207,7 @@ class NetworkDiscoveryService @Inject constructor(
                 // تأكيد المستخدم دليل مباشر لحقل النوع فقط (لا يُعمَّم على أجهزة أخرى)
                 prev?.userKind?.let { extra += Fact(Field.KIND, it, FactStatus.DIRECT, EvSource.USER) }
                 val ip = d.primaryIp?.takeIf { !d.ipConflict && d.leaseActive != false }
-                val target = ip?.let { ProbeTarget(it, timeoutMs = (options.protocolTimeoutMs ?: (settings.current.timeoutSec * 1000)) * (attempt + 1), snmpCommunity = options.snmpCommunity) }
+                val target = ip?.let { ProbeTarget(it, timeoutMs = (options.protocolTimeoutMs ?: (settings.current.timeoutSec * 1000)) * (attempt + 1), snmpCommunity = options.snmpCommunity, snmpV3Credentials = options.snmpV3Credentials) }
                 withContext(Dispatchers.IO) { identifier.identify(d, lookup, target, System.currentTimeMillis(), extra) }
             })
             val last = previous.associate { it.deviceKey to it.identifiedAt }.filterValues { it > 0 }
