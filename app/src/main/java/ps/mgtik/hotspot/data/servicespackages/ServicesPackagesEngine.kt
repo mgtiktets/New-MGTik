@@ -105,6 +105,11 @@ class ServicesPackagesEngine(
                     "Router package state or dependent feature readiness changed after confirmation. Refresh and review the impact again."
                 )
             }
+            if (currentAssessment.uncertain.isNotEmpty()) {
+                throw RouterCommandRejected(
+                    "Dependent feature readiness cannot be verified safely. Resolve the package or RouterOS version reading before changing this package."
+                )
+            }
             val target = before.firstOrNull { it.name.equals(packageName, ignoreCase = true) }
                 ?: throw RouterCommandRejected("Package not found: $packageName")
             val targetRow = rows.firstOrNull { (it["name"] as? JsonPrimitive)?.content == packageName }
