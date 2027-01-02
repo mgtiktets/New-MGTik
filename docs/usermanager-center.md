@@ -59,12 +59,15 @@ The current implementation is distributed across these layers:
 6. **Refresh diagnostics:** a failed assignment-aggregate read is now included in the user-list refresh error selection instead of silently disabling subscription-state filters without explaining why.
 7. **Audit failure isolation:** a failed audit write no longer stops the remaining bulk account updates or falsely reports a successful RouterOS mutation as failed. The UI reports the audit-log failure separately from the router-side result.
 8. **Missing router feedback:** list paging/filter continuation and single/bulk account actions now expose a clear state error when no router is configured instead of silently returning.
+9. **Maintenance localization:** the RADIUS configuration evidence, runtime counters, unsupported/no-data states and orphan-list overflow marker now use Arabic/English resources.
+10. **Account workflow localization:** user-list ViewModel messages for router availability, validation, paging/filter failures, single/bulk mutations, cancellation and audit failures now resolve through the application locale. Raw RouterOS/domain errors remain unchanged so diagnostic details are not discarded.
+11. **Design-system consistency:** the user selection checkbox now uses a shared MGTik design-system wrapper rather than importing a screen-local Material control directly.
 
 ## Remaining risks and work
 
 - **Server-side pagination:** not available through the currently used RouterOS API adapters. Large user tables still require a full read for each fresh snapshot. Do not describe this as backend paging.
 - **Very large datasets:** memory use and first-load latency should be measured against real routers with large user and session inventories.
-- **UI localization/RTL:** the home summary fixes above address visible hardcoded copy in the home banner, but the complete User Manager screen family still needs a systematic string-resource and RTL/LTR review. Some user-list ViewModel status/error text is currently authored as English strings. The user list also mixes shared MGTik components with a few direct Material 3 controls, so final design-system consistency still needs a screen-wide pass.
+- **UI localization/RTL:** the home, maintenance RADIUS diagnostics and account-list ViewModel messages now use Arabic/English resources. The complete User Manager screen family (including setup, packages, generation, archive, cleanup, dialogs and secondary actions) still needs a full RTL/LTR visual pass. Raw RouterOS/domain error strings remain unmodified. The account list still uses a Material 3 extended FAB directly; remaining screen-specific controls need a component-by-component design-system review.
 - **Lifecycle coverage:** focused domain/data tests exist, but the ViewModel cancellation and concurrent-filter paths need dedicated coroutine/ViewModel tests. The new filter predicate test is not a substitute for those integration tests.
 - **Router compatibility:** run controlled validation on supported v6 and v7 versions, including permissions, missing package, customer configuration, profile/limitation relationships, session history, RADIUS and interrupted writes.
 - **Cross-center ownership:** User Manager users are distinct from local subscriber records and Hotspot users. Navigation intentionally exposes related subscriber, session, usage, package and archive services; integrations must preserve source ownership and must not silently treat these records as interchangeable.
@@ -76,6 +79,8 @@ The repository already contains 31 focused User Manager data tests and 16 relate
 
 - `ui/viewmodel/UmUsersFilteringTest.kt`: confirms when full-snapshot loading is required for text/status/profile/subscription filters.
 - `ui/viewmodel/UmUsersUiStateTest.kt`: covers case-insensitive username/comment/profile search, combined status/profile filters, subscription aggregation filtering and behavior when subscription data is unavailable.
+
+The maintenance RADIUS diagnostics and user-list ViewModel now use matching Arabic and English string resources. The list checkbox is routed through the shared MGTik design-system component.
 
 No Build, unit test, integration test, PR, CI workflow or GitHub Action was run as part of this review. Test source presence does not imply that the current branch passes those tests.
 
