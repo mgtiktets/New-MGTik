@@ -3325,6 +3325,7 @@
     <string name="umc_err_invalid_target">نوع هدف التنظيف غير صالح لهذه العملية.</string>
     <string name="umc_local_config_unavailable">لا توجد إعدادات User Manager محلية بعد. اتصل مرة لترحيل الإعداد المحفوظ سابقاً، أو أدخل الإعدادات واحفظها محلياً.</string>
     <string name="um_users_title">مستخدمو يوزر مانجر</string>
+    <string name="um_users_count">المعروض: %1$d من %2$d</string>
     <string name="um_archive_title">أرشيف يوزر مانجر</string>
     <string name="um_archive_local_note">أرشيف محلي لحسابات User Manager المحذوفة من الراوتر، سواء أُنشئت من التطبيق أو كانت موجودة مسبقاً. لا تُحفظ كلمات المرور أو الأسرار.</string>
     <string name="um_archive_export">تصدير الأرشيف</string>
