@@ -10,7 +10,12 @@ data class PoolUse(val pool: String, val total: Long, val used: Long?) {
 data class RadiusCounters(val server: String, val requests: Long, val rejects: Long, val timeouts: Long)
 
 /** عينة صحة حية. null = لم يُفحص أو تعذر الفحص. */
-data class HealthSample(val dnsResolves: Boolean? = null, val radius: List<RadiusCounters> = emptyList())
+data class HealthSample(
+    val dnsResolves: Boolean? = null,
+    val radius: List<RadiusCounters> = emptyList(),
+    /** فحص ICMP إلى عنوان IP ثابت؛ لا يُستخدم للاستدلال على نجاح DNS. */
+    val icmpReachable: Boolean? = null
+)
 
 object ServiceAlerts {
     fun capacity(tables: Map<String, List<Row>>): List<PoolUse> {
@@ -33,7 +38,8 @@ object ServiceAlerts {
             if (previousStates[it.service.name] == NS.State.ENABLED.name && it.state == NS.State.STOPPED) add("${it.service}: توقفت الخدمة")
         }
         pools.filter { it.nearlyFull }.forEach { add("نطاق ${it.pool} قارب على النفاد (${it.used}/${it.total})") }
-        if (health.dnsResolves == false) add("DNS: فشل تحليل اسم خارجي أو الوصول إليه")
+        if (health.dnsResolves == false) add("DNS: فشل تحليل الاسم")
+        if (health.icmpReachable == false) add("الوصول الشبكي: لا يوجد رد ICMP من 1.1.1.1؛ قد يكون ICMP محجوباً")
         health.radius.forEach { now ->
             val old = previousHealth?.radius?.firstOrNull { it.server == now.server } ?: return@forEach
             if (now.timeouts > old.timeouts) add("RADIUS ${now.server}: طلبات بلا رد (${now.timeouts - old.timeouts})")
