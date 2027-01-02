@@ -16,6 +16,7 @@ import ps.mgtik.hotspot.discovery.id.DeviceKind
 import ps.mgtik.hotspot.discovery.simulation.EnvironmentFault
 import ps.mgtik.hotspot.discovery.simulation.EnvironmentScale
 import ps.mgtik.hotspot.discovery.simulation.NetworkEnvironmentSimulator
+import ps.mgtik.hotspot.discovery.simulation.NetworkLifecycleSimulator
 import javax.inject.Inject
 
 data class DiscoveryLabState(val running: Boolean = false, val report: String? = null, val simulationReport: String? = null, val updating: Boolean = false, val ouiLine: String? = null, val message: String? = null)
@@ -79,7 +80,9 @@ class DiscoveryLabViewModel @Inject constructor(
                 "السيناريو: ${fault.name}",
                 "ملاحظة: النتائج تختبر طبقة التطبيع والدمج فقط؛ لا تمثل قياس أداء أجهزة أو بروتوكولات حقيقية."
             )
-            _state.value = _state.value.copy(simulationReport = lines.joinToString("\n"))
+            val lifecycle = NetworkLifecycleSimulator.run()
+            val report = lines.joinToString("\n") + "\n\n" + lifecycle.render()
+            _state.value = _state.value.copy(simulationReport = report)
         }
     }
 
