@@ -54,7 +54,7 @@ class FirewallSource @Inject constructor(private val manager: RouterConnectionMa
             try {
                 new.forEach { rule ->
                     val before = if (table == "filter") FirewallAnalyzer.insertBefore(rule["chain"], current) else null
-                    api.add(path, if (before == null) rule else rule + ("place-before" to before))
+                    api.command("$path/add", if (before == null) rule else rule + ("place-before" to before))
                 }
                 val added = api.rows(path).filter { it["comment"].orEmpty().startsWith("$tag:") }
                 check(added.size == new.size && added.none { it["invalid"] == "true" }) { "لم تتحقق القواعد" }
