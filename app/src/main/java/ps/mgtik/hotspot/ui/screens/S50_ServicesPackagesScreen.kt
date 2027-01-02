@@ -242,11 +242,26 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
     pendingPackageAction?.let { pending ->
         val name = pending.first
         val action = pending.second
-        val consumers = RouterFeatureDependencies.consumers(name)
-        val impact = if (consumers.isEmpty()) {
+        val dependencyAction = when (action) {
+            PackageAction.ENABLE -> RouterFeatureDependencies.ChangeAction.ENABLE
+            PackageAction.DISABLE -> RouterFeatureDependencies.ChangeAction.DISABLE
+            PackageAction.UNINSTALL -> RouterFeatureDependencies.ChangeAction.UNINSTALL
+            PackageAction.UNSCHEDULE -> RouterFeatureDependencies.ChangeAction.UNSCHEDULE
+        }
+        val assessment = RouterFeatureDependencies.assessChange(
+            name, dependencyAction, state.inventory?.packages, state.inventory?.system?.version
+        )
+        val impact = if (assessment.impacts.isEmpty()) {
             "لم يُعرّف التطبيق ارتباطاً مباشراً لهذه الحزمة بمركز محدد؛ قد توجد تبعيات إضافية على الراوتر."
         } else {
-            "المراكز المعتمدة عليها: ${consumers.joinToString("، ")}. تعطيلها أو إزالتها قد يوقف وظائف هذه المراكز بعد إعادة التشغيل."
+            val states = assessment.impacts.joinToString("؛ ") { item ->
+                "${item.feature.title}: ${item.readiness.detail}"
+            }
+            buildString {
+                append("المراكز المعتمدة: ${assessment.affectedCenters.joinToString("، ")}. الحالة الحالية: $states. ")
+                if (assessment.uncertain.isNotEmpty()) append("تعذر التحقق من بعض الحالات؛ سيتم منع التنفيذ حتى تتضح.")
+                if (assessment.currentlyReady.isNotEmpty() && assessment.destructive) append(" قد تتوقف وظائف جاهزة بعد إعادة التشغيل.")
+            }
         }
         val verb = when (action) {
             PackageAction.ENABLE -> "تفعيل"
@@ -259,7 +274,7 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
             body = "سيُرسل الأمر إلى RouterOS ويُجدول تطبيقه عند إعادة التشغيل.\\n$impact",
             confirmLabel = verb,
             destructive = action == PackageAction.DISABLE || action == PackageAction.UNINSTALL,
-            onConfirm = { viewModel.managePackage(name, action); pendingPackageAction = null },
+            onConfirm = { viewModel.managePackage(name, action, assessment); pendingPackageAction = null },
             onDismiss = { pendingPackageAction = null }
         )
     }
