@@ -156,6 +156,17 @@ class BroadbandViewModel @Inject constructor(
                 _state.update { it.copy(message = "لم تُقرأ الاشتراكات بعد؛ أعد المحاولة بعد لحظات") }
                 return@work
             }
+            val userManagerNames = _state.value.data?.accounts.orEmpty()
+                .filter { it.source == B.Source.USER_MANAGER }.map { it.name }.toSet()
+            val touchesUserManager = ops.any { it.target in userManagerNames }
+            val userManagerReadiness = _state.value.data?.packageReadiness?.firstOrNull {
+                it.feature == ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.Feature.USER_MANAGER
+            }
+            if (touchesUserManager && userManagerReadiness?.ready != true) {
+                val detail = userManagerReadiness?.detail ?: "تعذر التحقق من حزمة user-manager"
+                _state.update { it.copy(message = "لم تُنفذ العملية على حسابات User Manager: $detail. راجع مركز خدمات والحزم ثم أعد القراءة.") }
+                return@work
+            }
             val direct = mutableListOf<Op>()
             var linkedDone = 0
             val linkedErrors = mutableListOf<String>()
