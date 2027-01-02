@@ -15,10 +15,8 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import ps.mgtik.hotspot.R
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikSearchField
 import ps.mgtik.hotspot.ui.viewmodel.UmArchiveViewModel
 
 @Composable
@@ -46,15 +46,13 @@ fun UmArchiveScreen(
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.um_archive_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
+                    MgtikIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back), onBack)
                 },
                 actions = {
-                    IconButton(onClick = viewModel::refresh, enabled = !state.loading) {
-                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.net_refresh))
-                    }
-                    IconButton(
+                    MgtikIconButton(Icons.Default.Refresh, stringResource(R.string.net_refresh), viewModel::refresh, enabled = !state.loading)
+                    MgtikIconButton(
+                        icon = Icons.Default.Share,
+                        contentDescription = stringResource(R.string.um_archive_export),
                         onClick = {
                             val intent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/tab-separated-values"
@@ -63,9 +61,7 @@ fun UmArchiveScreen(
                             context.startActivity(Intent.createChooser(intent, context.getString(R.string.um_archive_export)))
                         },
                         enabled = state.records.isNotEmpty()
-                    ) {
-                        Icon(Icons.Default.Share, contentDescription = stringResource(R.string.um_archive_export))
-                    }
+                    )
                 }
             )
         }
@@ -79,12 +75,10 @@ fun UmArchiveScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            OutlinedTextField(
-                value = state.query,
-                onValueChange = viewModel::setQuery,
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                label = { Text(stringResource(R.string.common_search)) }
+            MgtikSearchField(
+                query = state.query,
+                onQueryChange = viewModel::setQuery,
+                placeholder = stringResource(R.string.common_search)
             )
             Text(
                 stringResource(R.string.um_archive_count, state.visibleRecords.size, state.records.size),
