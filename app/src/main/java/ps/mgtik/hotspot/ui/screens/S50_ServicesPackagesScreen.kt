@@ -60,6 +60,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.navigation.compose.hiltViewModel
 import ps.mgtik.hotspot.R
 import ps.mgtik.hotspot.data.servicespackages.ChangeResult
+import ps.mgtik.hotspot.data.servicespackages.PackageAction
 import ps.mgtik.hotspot.domain.servicespackages.*
 import ps.mgtik.hotspot.ops.core.OpsEvent
 import ps.mgtik.hotspot.ops.core.OpsStatus
@@ -89,6 +90,7 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
     var confirmTransfer by remember { mutableStateOf(false) }
     var confirmReboot by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<String?>(null) }
+    var pendingPackageAction by remember { mutableStateOf<Pair<String, PackageAction>?>(null) }
     // بعد انتهاء نقل أو تثبيت تُقرأ حالة الراوتر من جديد
     LaunchedEffect(deployment.busy) {
         if (!deployment.busy && (deployment.stage != null || deployment.install != null)) viewModel.refresh()
@@ -132,7 +134,7 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
                     item { Muted(stringResource(R.string.sp_read_at, time(inv.readAtMs))) }
                     when (tab) {
                         0 -> overviewTab(state, inv, viewModel)
-                        1 -> packagesTab(inv, query, { query = it }, onOpenCenter)
+                        1 -> packagesTab(inv, query, { query = it }, busy, viewModel, onOpenCenter)
                         else -> servicesTab(inv, busy, viewModel) { editing = it }
                     }
                 }
@@ -278,7 +280,7 @@ private fun LazyListScope.packagesTab(inv: Inventory, query: String, onQuery: (S
             placeholder = stringResource(R.string.sp_search_packages)
         )
     }
-    item { Muted(stringResource(R.string.sp_packages_read_only)) }
+    item { Muted("إدارة الحزم مرتبطة مباشرة بحالة RouterOS؛ الأوامر تُجدول وتحتاج إعادة تشغيل الراوتر.") }
     item {
         ps.mgtik.hotspot.ui.designsystem.MgtikCard {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
