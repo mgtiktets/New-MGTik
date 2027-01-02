@@ -1,5 +1,6 @@
 package ps.mgtik.hotspot.ui.screens
 
+import ps.mgtik.hotspot.ui.designsystem.MgtikCheckbox
 import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikIconButtonStyle
 
@@ -29,7 +30,6 @@ import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -369,7 +369,7 @@ private fun ProfileFormDialog(
                 Text(stringResource(R.string.um_section_limitations), style = MaterialTheme.typography.labelLarge)
                 overview.graph.limitations.sortedBy { it.name.lowercase() }.forEach { l ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = l.name in links, onCheckedChange = { on -> links = if (on) links + l.name else links - l.name })
+                        MgtikCheckbox(checked = l.name in links, onCheckedChange = { on -> links = if (on) links + l.name else links - l.name })
                         Text(l.name, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
