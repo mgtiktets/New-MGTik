@@ -416,6 +416,39 @@ object UmCheckKeys {
 enum class UmEvidenceState { VERIFIED, MISSING, NOT_CONFIGURED, NOT_READABLE, UNKNOWN }
 enum class UmAuthenticationEvidence { NOT_TESTED }
 
+enum class UmRadiusMonitorState { AVAILABLE, NO_MATCHING_CLIENT, UNSUPPORTED, NO_DATA }
+
+data class UmRadiusRuntimeStats(
+    val state: UmRadiusMonitorState = UmRadiusMonitorState.NO_DATA,
+    val requests: Long? = null,
+    val accepts: Long? = null,
+    val rejects: Long? = null,
+    val resends: Long? = null,
+    val timeouts: Long? = null,
+    val badReplies: Long? = null,
+    val pending: Long? = null,
+    val lastRequestRtt: String? = null
+) {
+    val hasActivity: Boolean get() = (requests ?: 0L) > 0L
+    val hasFailures: Boolean get() = (rejects ?: 0L) > 0L || (timeouts ?: 0L) > 0L ||
+        (badReplies ?: 0L) > 0L || (resends ?: 0L) > 0L
+
+    companion object {
+        fun fromRow(row: Map<String, String?>): UmRadiusRuntimeStats {
+            fun count(key: String) = row[key]?.trim()?.toLongOrNull()
+            val hasCounters = listOf("requests", "accepts", "rejects", "resends", "timeouts", "bad-replies", "pending")
+                .any { count(it) != null }
+            return if (!hasCounters) UmRadiusRuntimeStats(state = UmRadiusMonitorState.NO_DATA)
+            else UmRadiusRuntimeStats(
+                state = UmRadiusMonitorState.AVAILABLE,
+                requests = count("requests"), accepts = count("accepts"), rejects = count("rejects"),
+                resends = count("resends"), timeouts = count("timeouts"), badReplies = count("bad-replies"),
+                pending = count("pending"), lastRequestRtt = row["last-request-rtt"]?.takeIf(String::isNotBlank)
+            )
+        }
+    }
+}
+
 /**
  * أدلة إعداد RADIUS فقط. لا تمثل VERIFIED هنا نجاح مصادقة فعلية؛
  * ذلك يحتاج تبادل Access-Request/Accept/Reject موثقاً مع بيانات اختبار مخصصة.
