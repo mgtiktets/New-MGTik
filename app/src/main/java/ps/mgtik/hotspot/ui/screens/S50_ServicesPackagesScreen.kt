@@ -279,6 +279,26 @@ private fun LazyListScope.packagesTab(inv: Inventory, query: String, onQuery: (S
         )
     }
     item { Muted(stringResource(R.string.sp_packages_read_only)) }
+    item {
+        ps.mgtik.hotspot.ui.designsystem.MgtikCard {
+            Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
+                Text("ارتباط الحزم بالمراكز", fontWeight = FontWeight.Bold)
+                inv.featureReadiness.forEach { readiness ->
+                    val status = when (readiness.state) {
+                        ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.READY -> "جاهزة"
+                        ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.DISABLED -> "مثبتة لكنها معطّلة"
+                        ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.PENDING_REBOOT -> "بانتظار إعادة التشغيل"
+                        ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.AVAILABLE_NOT_INSTALLED -> "متاحة وغير مثبتة"
+                        ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.MISSING -> "غير موجودة"
+                        ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.UNKNOWN -> "غير معروفة"
+                    }
+                    Text(readiness.feature.title + " · " + status, fontWeight = FontWeight.SemiBold)
+                    Muted("الحزمة: " + readiness.feature.packageName + " · " + readiness.detail)
+                    Muted("المراكز: " + readiness.feature.centers.joinToString("، "))
+                }
+            }
+        }
+    }
     items(packages.filter { it.name.contains(query.trim(), ignoreCase = true) }, key = { "${it.name}-${it.availableOnly}" }) { p ->
         ps.mgtik.hotspot.ui.designsystem.MgtikCard {
             Column {
