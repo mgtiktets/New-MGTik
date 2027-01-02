@@ -228,6 +228,11 @@ private fun DeviceEvidenceCard(device: DeviceUi, evidence: String, onClick: () -
                 Text(device.displayName, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                 Text(listOfNotNull(device.ip, device.mac).joinToString(" · ").ifBlank { "العناوين غير متوفرة" }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(evidence, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                device.topologyEvidence.forEach { relation ->
+                    Text("${relation.layer} · ${(relation.confidence * 100).toInt()}% · ${relation.source.code}",
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                    Text(relation.explanation, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 device.remoteInterface?.takeIf { it.isNotBlank() }?.let {
                     Text("واجهة الجهاز المعلنة: $it", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
