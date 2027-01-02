@@ -1,5 +1,6 @@
 name: Android Debug APK Build
 
+# Runs manually, or on a push to main whose commit message contains [build].
 on:
   workflow_dispatch:
   push:
@@ -10,6 +11,7 @@ permissions:
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
     runs-on: ubuntu-latest
 
     steps:

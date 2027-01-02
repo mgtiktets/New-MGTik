@@ -1,0 +1,20 @@
+name: tmp apply fixes
+on:
+  push:
+    branches: [main]
+    paths: [fix2.py]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          set -e
+          if [ ! -f fix2.py ]; then exit 0; fi
+          python3 fix2.py
+          git rm -q fix2.py
+          git add app
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m "fix: resolve Kotlin compile errors"
+          git push origin main
