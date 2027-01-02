@@ -581,7 +581,9 @@ class NetworkEngine @Inject constructor(
                 is WanPlanner.Plan.Refused -> plan.reason to false
                 is WanPlanner.Plan.Apply -> {
                     val done = source.applyWanPlan(config, plan) is AppResult.Success
-                    forgetAutomatic(iface)
+                    // Keep auto-heal ownership if the manual router write failed; otherwise
+                    // a later recovery would no longer know which exclusions it may restore.
+                    if (done) forgetAutomatic(iface)
                     null to done
                 }
             }
