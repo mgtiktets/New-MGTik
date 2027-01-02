@@ -41,35 +41,36 @@ class NotificationPublisherImpl @Inject constructor(
             // التنقية لا تُقصّ رسالة المستخدم الاعتيادية؛ نحتفظ بالأصل إن لم يتغيّر سوى المسافات
             if (it == event.message.trim()) event.message else it
         } ?: event.message
-        // إشعار النظام أولاً ومستقلاً عن التخزين: يظهر حتى لو فشلت الكتابة المحلية/السحابية
-        // التفضيلات (مستوى/مصدر) تمنع الشريط فقط؛ الحرجة تُظهَر دائماً، والتسجيل في المركز أدناه لا يتأثر
+        // Persist locally before attempting the transient Android tray delivery. The Room row
+        // is the durable outbox and remains pending for cloud sync after process death.
+        // If the local write fails, propagate the failure so stateful producers can retry
+        // instead of committing their state while silently losing the notification.
+        val result = repository.addNotification(
+            MgtikNotification(
+                id = id,
+                title = title,
+                message = message,
+                category = event.category,
+                isRead = false,
+                timestamp = System.currentTimeMillis(),
+                targetType = event.targetType,
+                targetId = event.targetId,
+                level = event.level,
+                source = event.source,
+                status = event.status,
+                targetTab = event.targetTab,
+                refId = event.refId,
+                detail = NotificationSanitizer.sanitize(event.rawDetail),
+                dedupKey = event.dedupKey?.takeIf { it.isNotBlank() }
+            )
+        )
+        if (result !is ps.mgtik.hotspot.core.result.AppResult.Success) {
+            throw IllegalStateException("Notification could not be persisted locally")
+        }
+        // Tray delivery is intentionally after durable storage. User preferences suppress
+        // only the tray; the notification-center record and cloud outbox are still retained.
         if (NotificationPolicy.showInTray(event.level, event.source, prefs.notificationPolicy.value)) {
             systemNotifier.show(id, title, message, event.targetType, event.targetId, event.level, event.targetTab, event.refId)
-        }
-        try {
-            repository.addNotification(
-                MgtikNotification(
-                    id = id,
-                    title = title,
-                    message = message,
-                    category = event.category,
-                    isRead = false,
-                    timestamp = System.currentTimeMillis(),
-                    targetType = event.targetType,
-                    targetId = event.targetId,
-                    level = event.level,
-                    source = event.source,
-                    status = event.status,
-                    targetTab = event.targetTab,
-                    refId = event.refId,
-                    detail = NotificationSanitizer.sanitize(event.rawDetail),
-                    dedupKey = event.dedupKey?.takeIf { it.isNotBlank() }
-                )
-            )
-        } catch (e: CancellationException) {
-            throw e // runCatching كان يبتلع إلغاء الكوروتين أيضاً فيستمر العمل بعد إيقاف العامل
-        } catch (e: Exception) {
-            // الإشعار ثانوي: فشله لا يفشّل الدفع أو التوليد
         }
     }
 
