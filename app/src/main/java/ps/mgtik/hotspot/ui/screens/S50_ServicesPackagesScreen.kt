@@ -267,9 +267,15 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
                 }
                 "${item.feature.title}: ${current}"
             }
-            "المراكز المعتمدة: ${assessment.affectedCenters.joinToString("، ")}. الحالة الحالية: $featureStates. " +
-                if (assessment.uncertain.isNotEmpty()) "بعض الحالات غير قابلة للتحقق؛ لا تعتبر هذه المراكز سليمة تلقائياً. " else ""
-                + if (assessment.currentlyReady.isNotEmpty() && assessment.destructive) "قد تتوقف الوظائف الجاهزة بعد إعادة التشغيل." else ""
+            buildString {
+                append("المراكز المعتمدة: ${assessment.affectedCenters.joinToString("، ")}. الحالة الحالية: $featureStates. ")
+                if (assessment.uncertain.isNotEmpty()) {
+                    append("بعض الحالات غير قابلة للتحقق؛ لا تعتبر هذه المراكز سليمة تلقائياً. ")
+                }
+                if (assessment.currentlyReady.isNotEmpty() && assessment.destructive) {
+                    append("قد تتوقف الوظائف الجاهزة بعد إعادة التشغيل.")
+                }
+            }
         }
         val verb = when (action) {
             PackageAction.ENABLE -> "تفعيل"
