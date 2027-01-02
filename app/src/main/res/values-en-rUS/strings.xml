@@ -3375,4 +3375,24 @@
     <string name="um_home_no_counters">No counters</string>
     <string name="um_home_package_readiness">User Manager package readiness: %1$s</string>
     <string name="um_home_manage_package">Manage router package</string>
+
+    <string name="um_evidence_verified">Verified in configuration</string>
+    <string name="um_evidence_missing">Missing or mismatched</string>
+    <string name="um_evidence_not_configured">Not configured</string>
+    <string name="um_evidence_not_readable">Could not read</string>
+    <string name="um_evidence_unknown">Unknown</string>
+    <string name="um_radius_diagnostics_title">RADIUS diagnostics (configuration only)</string>
+    <string name="um_radius_router_entry">Router RADIUS entry: %1$s</string>
+    <string name="um_radius_secret_match">Shared secret match: %1$s</string>
+    <string name="um_radius_hotspot_profiles">Hotspot profiles use RADIUS: %1$s</string>
+    <string name="um_radius_auth_not_tested">Live authentication was not tested; no Access-Accept/Reject evidence is available.</string>
+    <string name="um_radius_runtime_title">RADIUS runtime counters</string>
+    <string name="um_radius_request_stats">Requests: %1$s · accepts: %2$s · rejects: %3$s</string>
+    <string name="um_radius_error_stats">Resends: %1$s · timeouts: %2$s · invalid replies: %3$s</string>
+    <string name="um_radius_pending_stats">Pending requests: %1$s · last request RTT: %2$s</string>
+    <string name="um_radius_failures_hint">Cumulative counters show failures or resends; compare two readings to assess changes.</string>
+    <string name="um_radius_no_matching_client">No RADIUS client matches this configuration.</string>
+    <string name="um_radius_unsupported">RADIUS monitoring is unsupported by the current connection method or was rejected by the router.</string>
+    <string name="um_radius_no_data">No readable counters are available.</string>
+    <string name="um_orphans_more">…</string>
 </resources>
