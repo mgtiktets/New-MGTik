@@ -46,7 +46,7 @@ class NetworkServicesMonitor @Inject constructor(
             .associate { it.substringBefore('=') to it.substringAfter('=') } else emptyMap()
         val alerts = ServiceAlerts.evaluate(data.report, ServiceAlerts.capacity(data.tables), health, previous, states)
         val signature = ServiceAlerts.notificationSignature(alerts)
-        if (alerts.isNotEmpty() && (!sameTarget || signature != prefs.getString("signature", ""))) {
+        if (ServiceAlerts.shouldPublish(alerts, sameTarget, prefs.getString("signature", ""))) {
             publisher.publish(AppEvent(
                 title = "خدمات الشبكة تحتاج انتباهك",
                 message = alerts.take(5).joinToString("\n"),
