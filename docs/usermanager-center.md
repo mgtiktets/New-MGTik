@@ -70,6 +70,7 @@ The current implementation is distributed across these layers:
 17. **Account-list localization and filter consistency:** the visible/total account count now uses Arabic and English resources. If the assignment snapshot is unavailable after refresh, the subscription-state filter is reset to `ALL` so the UI does not silently retain a filter that cannot currently be evaluated.
 18. **Ambiguous single-account creation:** if the RouterOS create request times out or the connection drops after sending, `UserManSource.createUser` now performs a read-back and confirms matching account attributes before reporting success. If verification is unavailable or does not match, the original error is retained; the app does not blindly resend the create command.
 19. **Ambiguous single-account deletion:** `deleteAndVerify` now reads the account again after a timeout or connection loss. It reports deletion as successful only when the follow-up read confirms the account is absent; otherwise it preserves the original error for safe operator review.
+20. **Package activation verification under concurrency:** RouterOS v7 activation now confirms that the number of assignments for the requested package increased, rather than accepting any increase in the user's assignment-row count. This prevents an unrelated concurrent package assignment from being mistaken for successful activation. A focused fake-router regression test covers that race.
 
 ## Remaining risks and work
 
