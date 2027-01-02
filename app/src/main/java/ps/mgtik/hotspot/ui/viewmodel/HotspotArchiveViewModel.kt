@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,6 +27,8 @@ import ps.mgtik.hotspot.data.local.entity.HotspotArchiveEntity
 import ps.mgtik.hotspot.core.result.ApiError
 import ps.mgtik.hotspot.core.result.AppResult
 import ps.mgtik.hotspot.domain.usecase.GetRouterConfigUseCase
+import ps.mgtik.hotspot.domain.model.LogSeverity
+import ps.mgtik.hotspot.domain.repository.IAuditRepository
 import ps.mgtik.hotspot.ui.util.ErrorTranslator
 import javax.inject.Inject
 
@@ -56,7 +60,8 @@ data class ArchiveUi(
 class HotspotArchiveViewModel @Inject constructor(
     private val dao: ArchiveBrowseDao,
     private val source: HotspotSource,
-    private val getRouterConfig: GetRouterConfigUseCase
+    private val getRouterConfig: GetRouterConfigUseCase,
+    private val auditRepository: IAuditRepository
 ) : ViewModel() {
 
     val query = MutableStateFlow(ArchiveQuery())
@@ -101,10 +106,12 @@ class HotspotArchiveViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 ids.chunked(500).forEach { dao.delete(it) }
+                withContext(NonCancellable) { runCatching { auditRepository.logAction("hotspot.archive.delete_permanent", "Deleted archive records: ${ids.size}", LogSeverity.WARNING) } }
                 ui.update { it.copy(selected = it.selected - ids.toSet(), messageResId = R.string.arch_deleted_fmt, messageArgs = listOf(ids.size.toString())) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                withContext(NonCancellable) { runCatching { auditRepository.logAction("hotspot.archive.delete_permanent", "Permanent archive deletion failed", LogSeverity.WARNING) } }
                 ui.update { it.copy(messageResId = R.string.arch_storage_error, messageArgs = emptyList()) }
             }
         }
@@ -156,6 +163,15 @@ class HotspotArchiveViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 AppResult.Error(ApiError.mapThrowable(e))
+            }
+            withContext(NonCancellable) {
+                try {
+                    when (result) {
+                        is AppResult.Success -> auditRepository.logAction("hotspot.archive.restore", "Restored: ${result.data.done}; failed: ${result.data.failures.size}; not attempted: ${result.data.notAttempted}", if (result.data.complete) LogSeverity.INFO else LogSeverity.WARNING)
+                        is AppResult.Error -> auditRepository.logAction("hotspot.archive.restore", "Archive restore failed", LogSeverity.WARNING)
+                        is AppResult.Loading -> Unit
+                    }
+                } catch (_: Exception) { /* لا يغيّر فشل سجل التدقيق نتيجة الاسترجاع */ }
             }
             ui.update {
                 when (result) {
