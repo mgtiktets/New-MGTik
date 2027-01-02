@@ -1,6 +1,7 @@
 package ps.mgtik.hotspot.data.network
 
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonPrimitive
 import ps.mgtik.hotspot.core.network.RouterApi
@@ -155,9 +156,30 @@ class FirewallSource @Inject constructor(private val manager: RouterConnectionMa
             FIREWALL_TX_TAG.matches(tag) -> {
                 val guard = api.rows(GUARD).firstOrNull { it["name"] == tag }
                     ?: error("حارس الاستعادة غير موجود؛ حدّث إعدادات الراوتر")
-                api.action(GUARD, "run", guard[".id"] ?: error("حارس الاستعادة بلا معرّف"))
+                val id = guard[".id"] ?: error("حارس الاستعادة بلا معرّف")
+                val clock = api.rows("/system/clock").firstOrNull()
+                    ?: error("ساعة الراوتر غير متاحة؛ بقي حارس الاستعادة فعالاً")
+                val date = clock["date"] ?: error("تاريخ الراوتر غير متاح؛ بقي حارس الاستعادة فعالاً")
+                val time = clock["time"] ?: error("وقت الراوتر غير متاح؛ بقي حارس الاستعادة فعالاً")
+                val retryAt = java.util.Calendar.getInstance(
+                    java.util.TimeZone.getTimeZone("UTC"), java.util.Locale.US
+                ).apply {
+                    this.time = parseRouterDateTime(date, time)
+                    add(java.util.Calendar.SECOND, 5)
+                }
+                val retryTime = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).apply {
+                    timeZone = java.util.TimeZone.getTimeZone("UTC")
+                }.format(retryAt.time)
+                api.set(GUARD, id, mapOf(
+                    "start-date" to date,
+                    "start-time" to retryTime,
+                    "interval" to "10s"
+                ))
+                // Give RouterOS time to run the scheduler once. If restoration fails, its 10s
+                // interval remains active and it will retry without depending on this app.
+                delay(7_000)
                 check(api.rows(GUARD).none { it["name"] == tag }) {
-                    "لم ينفذ الراوتر الاستعادة؛ اترك الحارس فعالاً حتى موعده التلقائي"
+                    "بدأ التراجع لكن حارس الاستعادة ما زال فعالاً وسيعيد المحاولة تلقائياً"
                 }
             }
             else -> error("معرّف العملية غير صالح")
