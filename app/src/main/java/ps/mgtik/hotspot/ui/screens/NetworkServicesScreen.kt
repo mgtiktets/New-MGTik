@@ -298,11 +298,11 @@ private fun Header(service: Service, status: NetworkServices.Status, busy: Boole
             Text(about(service), style = MaterialTheme.typography.bodyMedium)
             if (service != Service.DNS && service != Service.NTP && status.total > 0)
                 Text("المفعّل ${status.enabled} من ${status.total}", style = MaterialTheme.typography.labelMedium)
-            if (status.state != NetworkServices.State.UNAVAILABLE) Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
+            if (status.state != NetworkServices.State.UNAVAILABLE || service == Service.PPPOE) Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                 Button(onClick = onWizard, enabled = !busy, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Default.AutoFixHigh, null)
                     Spacer(Modifier.width(Dimens.SpaceXS))
-                    Text("معالج الإعداد")
+                    Text(if (service == Service.PPPOE) "معالج إعداد البرودباند" else "معالج الإعداد")
                 }
                 OutlinedButton(onClick = onTest, enabled = !busy, modifier = Modifier.weight(1f)) { Text("اختبار وتشخيص") }
             }
