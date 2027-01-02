@@ -94,9 +94,13 @@ class NetworkCenterSource @Inject constructor(
     /** جداول الأجهزة أثقل وأبطأ تغيّراً: تُقرأ بفاصل أطول. الجدول غير المدعوم يبقى فارغاً. */
     suspend fun readLan(config: RouterConfig): AppResult<LanRaw> =
         manager.execute(config, kind = RouterOpKind.STANDARD) { api ->
+            val unavailable = linkedSetOf<String>()
             suspend fun rows(path: String): List<Row> = try {
                 api.print(path).map { it.toRow() }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: RouterCommandRejected) {
+                unavailable += path
                 emptyList()
             }
             LanRaw(
@@ -108,7 +112,8 @@ class NetworkCenterSource @Inject constructor(
                 poolUsed = rows("/ip/pool/used"),
                 dns = rows("/ip/dns").firstOrNull().orEmpty(),
                 hotspotActive = rows("/ip/hotspot/active"),
-                hotspotCookies = rows("/ip/hotspot/cookie")
+                hotspotCookies = rows("/ip/hotspot/cookie"),
+                unavailableSources = unavailable
             )
         }
 
