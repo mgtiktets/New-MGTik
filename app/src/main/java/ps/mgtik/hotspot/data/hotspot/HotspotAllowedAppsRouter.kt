@@ -148,7 +148,7 @@ class HotspotAllowedAppsRouter @Inject constructor(
     }
 
     private suspend fun readSnapshot(api: RouterApi): HotspotAllowedAppsSnapshot {
-        val version = api.print("/system/resource").firstOrNull()?.string("version")
+        val version = api.print("/system/resource", props = listOf("version")).firstOrNull()?.string("version")
             ?: error("تعذر قراءة إصدار RouterOS.")
         val profiles = rows(api, HotspotAllowedApps.PROFILE_PATH).mapNotNull { row ->
             val name = row["name"]?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
@@ -160,8 +160,8 @@ class HotspotAllowedAppsRouter @Inject constructor(
         val localNetworks = rows(api, "/ip/address").mapNotNull { row -> ipv4Network(row["address"]) }.distinct()
         val major = version.substringBefore('.').toIntOrNull()
         val dns = if (major == 7) rows(api, HotspotAllowedApps.DNS_STATIC_PATH) else emptyList()
-        val dnsRemote = api.print("/ip/dns").firstOrNull()?.string("allow-remote-requests") == "true"
-        val ipv6Default = api.print("/ipv6/route").any { row ->
+        val dnsRemote = api.print("/ip/dns", props = listOf("allow-remote-requests")).firstOrNull()?.string("allow-remote-requests") == "true"
+        val ipv6Default = api.print("/ipv6/route", props = listOf("dst-address", "disabled", "active")).any { row ->
             row.string("dst-address") == "::/0" &&
                 row.string("disabled") != "true" && row.string("disabled") != "yes" &&
                 row.string("active") != "false"
