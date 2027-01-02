@@ -20,6 +20,8 @@ private class FakeRouterApi : RouterApi {
     val tables = mutableMapOf<String, MutableList<MutableMap<String, String>>>()
     val commands = mutableListOf<Pair<String, Map<String, Any?>>>()
     private var seq = 0
+    /** يسمح باختبار كتابة متزامنة/منافسة بدلاً من الإضافة المطلوبة. */
+    var interceptAdd: ((String, Map<String, Any?>) -> Boolean)? = null
 
     private fun table(path: String) = tables.getOrPut(path) { mutableListOf() }
 
@@ -28,6 +30,7 @@ private class FakeRouterApi : RouterApi {
             .map { row -> JsonObject(row.mapValues { JsonPrimitive(it.value) }) }
 
     override suspend fun add(path: String, attrs: Map<String, Any?>) {
+        if (interceptAdd?.invoke(path, attrs) == true) return
         val row = attrs.mapValues { it.value.toString() }.toMutableMap()
         row[".id"] = "*${++seq}"
         table(path).add(row)
@@ -116,6 +119,33 @@ class UserManDialectTest {
         assertNull(d.findUser(api, "u1"))
         assertTrue(api.tables["/user-manager/user-profile"]!!.isEmpty())
         assertFalse(d.deleteUser(api, "u1"))
+    }
+
+    @Test
+    fun `v7 activation does not accept an unrelated concurrent assignment as verification`() = runBlocking {
+        val api = FakeRouterApi(); val d = UserManV7Dialect()
+        api.tables["/user-manager/user"] = mutableListOf(
+            mutableMapOf(".id" to "*u1", "username" to "u1")
+        )
+        api.interceptAdd = { path, attrs ->
+            if (path == "/user-manager/user-profile" && attrs["profile"] == "gold-1m") {
+                // محاكاة كتابة متزامنة أضافت باقة أخرى بينما إسناد gold لم يظهر.
+                api.tables.getOrPut(path) { mutableListOf() }.add(
+                    mutableMapOf(".id" to "*other", "user" to "u1", "profile" to "silver-1m", "state" to "running")
+                )
+                true
+            } else false
+        }
+
+        val error = try {
+            d.activatePackage(api, "u1", "gold-1m", renew = true)
+            null
+        } catch (e: RouterApiException) {
+            e
+        }
+
+        assertNotNull("يجب ألا تُقبل زيادة صفوف غير مرتبطة بالباقة المطلوبة", error)
+        assertEquals("silver-1m", api.tables["/user-manager/user-profile"]!!.single()["profile"])
     }
 
     @Test
