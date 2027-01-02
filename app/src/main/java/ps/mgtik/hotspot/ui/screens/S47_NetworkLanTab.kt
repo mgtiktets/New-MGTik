@@ -50,6 +50,9 @@ internal fun LazyListScope.lanItems(
     enabled: Boolean, onAction: (NetAction) -> Unit, onRename: (LanEntry) -> Unit, onForget: (String) -> Unit,
     onOpenHotspotUser: (String) -> Unit, onOpenDeviceLogs: (String) -> Unit, onReserveAddress: () -> Unit
 ) {
+    if (lan != null && lan.unavailableSources.isNotEmpty()) item {
+        Text(stringResource(R.string.net_lan_partial_sources, lan.unavailableSources.sorted().joinToString()))
+    }
     if (lan != null) item {
         NetCard(stringResource(R.string.net_pools)) {
             lan.pools.forEach {
