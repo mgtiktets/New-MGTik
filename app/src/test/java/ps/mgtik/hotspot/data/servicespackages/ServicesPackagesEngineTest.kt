@@ -31,6 +31,8 @@ private class FakeRouter : RouterApi {
     var offline = false
     var addressKey = "address"
     var routerboardMissing = false
+    val packages = mutableListOf(mutableMapOf(".id" to "*pkg1", "name" to "user-manager", "version" to "6.49.23", "disabled" to "false"))
+    val packageActions = mutableListOf<Pair<String, String?>>()
 
     private fun json(m: Map<String, String>) = JsonObject(m.mapValues { JsonPrimitive(it.value) })
 
@@ -40,7 +42,7 @@ private class FakeRouter : RouterApi {
             "/ip/service" -> services.map(::json)
             "/system/resource" -> listOf(json(mapOf("version" to "6.49.23 (long-term)", "architecture-name" to "mmips")))
             "/system/routerboard" -> if (routerboardMissing) throw RouterCommandRejected("no such command") else listOf(json(mapOf("model" to "RB760iGS")))
-            "/system/package" -> listOf(json(mapOf("name" to "system", "version" to "6.49.23")))
+            "/system/package" -> packages.map(::json)
             "/system/package/update" -> listOf(json(mapOf("installed-version" to "6.49.23", "latest-version" to "6.49.23", "status" to "System is already up to date")))
             else -> emptyList()
         }
@@ -58,7 +60,16 @@ private class FakeRouter : RouterApi {
         if (dropAfterWrite) throw java.io.IOException("connection reset")
     }
 
-    override suspend fun action(path: String, action: String, ref: String?) = Unit
+    override suspend fun action(path: String, action: String, ref: String?) {
+        if (path == "/system/package") {
+            packageActions += action to ref
+            val row = packages.firstOrNull { it[".id"] == ref } ?: throw RouterCommandRejected("missing package id")
+            when (action) {
+                "enable", "disable", "uninstall" -> row["scheduled"] = "scheduled for $action"
+                "unschedule" -> row.remove("scheduled")
+            }
+        }
+    }
     override suspend fun add(path: String, attrs: Map<String, Any?>) = error("unused")
     override suspend fun remove(path: String, ref: String): Boolean = error("unused")
     override fun close() = Unit
@@ -150,6 +161,30 @@ class ServicesPackagesEngineTest {
         assertEquals(4, inv.services?.size)
     }
 
+    @Test
+    fun packageDisableUsesRouterIdAndConfirmsScheduledState() {
+        val result = runBlocking { engine.managePackage(FakeSession(router), "user-manager", PackageAction.DISABLE) }
+        assertTrue(result is AppResult.Success)
+        assertEquals(listOf("disable" to "*pkg1"), router.packageActions)
+        assertEquals("scheduled for disable", (result as AppResult.Success).data.single().scheduled)
+    }
+
+    @Test
+    fun availablePackageCannotBeEnabledAsIfAlreadyInstalled() {
+        router.packages.clear()
+        router.packages += mutableMapOf(".id" to "*pkg2", "name" to "wifi-qcom", "version" to "", "available" to "true")
+        val result = runBlocking { engine.managePackage(FakeSession(router), "wifi-qcom", PackageAction.ENABLE) }
+        assertTrue(result is AppResult.Error)
+        assertTrue(router.packageActions.isEmpty())
+    }
+
+    @Test
+    fun pendingPackageCannotReceiveASecondLifecycleAction() {
+        router.packages.single()["scheduled"] = "scheduled for disable"
+        val result = runBlocking { engine.managePackage(FakeSession(router), "user-manager", PackageAction.ENABLE) }
+        assertTrue(result is AppResult.Error)
+        assertTrue(router.packageActions.isEmpty())
+    }
     @Test
     fun updateCheckReadsRouterAnswer() {
         val info = (runBlocking { engine.checkUpdates(FakeSession(router)) } as AppResult.Success).data
