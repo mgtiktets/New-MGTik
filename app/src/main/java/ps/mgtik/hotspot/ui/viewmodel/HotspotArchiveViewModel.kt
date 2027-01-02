@@ -43,6 +43,9 @@ data class ArchiveQuery(val text: String = "", val filter: String = "", val limi
 
 const val ARCHIVE_PAGE = 50
 
+internal fun nextArchiveLimit(current: Int): Int =
+    if (current < 0 || current > Int.MAX_VALUE - ARCHIVE_PAGE) Int.MAX_VALUE else current + ARCHIVE_PAGE
+
 data class ArchiveUi(
     val selected: Set<String> = emptySet(),
     val progress: HotspotBulkProgress? = null,
@@ -77,7 +80,7 @@ class HotspotArchiveViewModel @Inject constructor(
     // تغيير البحث أو المرشّح يلغي التحديد كي لا يُنفَّذ إجراء على عناصر غير ظاهرة
     fun setText(text: String) { query.update { it.copy(text = text, limit = ARCHIVE_PAGE) }; clearSelection() }
     fun setFilter(filter: String) { query.update { it.copy(filter = filter, limit = ARCHIVE_PAGE) }; clearSelection() }
-    fun loadMore() = query.update { it.copy(limit = if (it.limit > Int.MAX_VALUE - ARCHIVE_PAGE) Int.MAX_VALUE else it.limit + ARCHIVE_PAGE) }
+    fun loadMore() = query.update { it.copy(limit = nextArchiveLimit(it.limit)) }
 
     fun toggle(id: String) = ui.update { it.copy(selected = if (id in it.selected) it.selected - id else it.selected + id) }
     fun clearSelection() = ui.update { it.copy(selected = emptySet()) }
