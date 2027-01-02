@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hsapps_title">بروفايلات التطبيقات المسموحة</string>
+    <string name="hsapps_back">رجوع</string>
+    <string name="hsapps_choose_profile">اختر بروفايل Hotspot</string>
+    <string name="hsapps_refresh">تحديث</string>
+    <string name="hsapps_explainer">تُربط أجهزة مستخدمي هذا البروفايل بقائمة مصدر عند تسجيل الدخول. يُحجب الإنترنت عنهم إلا الوجهات المختارة، مع إبقاء الشبكات المحلية متاحة.</string>
+    <string name="hsapps_active_rollback">السياسة مطبّقة على الراوتر — التراجع متاح. للتعديل: تراجع أولاً، ثم غيّر التطبيقات وأعد المعاينة.</string>
+    <string name="hsapps_active_no_rollback">السياسة موجودة على الراوتر، لكن لقطة الاستعادة المحلية غير متاحة؛ التراجع الآلي معطّل حفاظاً على الإعداد الأصلي.</string>
+    <string name="hsapps_no_profiles">لم يتم العثور على بروفايلات Hotspot على الراوتر.</string>
+    <string name="hsapps_apps">التطبيقات</string>
+    <string name="hsapps_apps_hint">فعّل التطبيق لتضمين دوميناته في سياسة السماح.</string>
+    <string name="hsapps_add">إضافة</string>
+    <string name="hsapps_domain_count">%1$d دومين</string>
+    <string name="hsapps_no_domains">لا توجد دومينات</string>
+    <string name="hsapps_edit_domains">تعديل الدومينات</string>
+    <string name="hsapps_delete">حذف</string>
+    <string name="hsapps_review_execute">المراجعة والتنفيذ</string>
+    <string name="hsapps_local_only">تبديل التطبيقات وتعديل الدومينات يحفظ محلياً فقط. زر المعاينة يقرأ الراوتر ويعرض الأوامر دون تنفيذها.</string>
+    <string name="hsapps_preview">معاينة أوامر RouterOS</string>
+    <string name="hsapps_rollback">التراجع عن تطبيق هذا البروفايل</string>
+    <string name="hsapps_preview_version">معاينة فعلية — RouterOS %1$s</string>
+    <string name="hsapps_profile_fmt">البروفايل: %1$s</string>
+    <string name="hsapps_user_list_fmt">قائمة المستخدمين: %1$s</string>
+    <string name="hsapps_warning_fmt">تنبيه: %1$s</string>
+    <string name="hsapps_no_changes">لا توجد تغييرات؛ الإعدادات المملوكة للميزة متزامنة بالفعل.</string>
+    <string name="hsapps_commands_after_approval">الأوامر التي ستُرسل بعد موافقتك</string>
+    <string name="hsapps_apply">موافقة وتطبيق على الراوتر</string>
+    <string name="hsapps_confirm_apply">تأكيد تطبيق السياسة</string>
+    <string name="hsapps_apply_body">سيتم إضافة قواعد السماح ثم قاعدة منع لبقية الإنترنت لهذا البروفايل فقط، قبل قواعد FastTrack وAccept. لن تُلمس العناصر التي لا تحمل تعليق MGTIK الخاص بالميزة. هل توافق؟</string>
+    <string name="hsapps_yes_apply">نعم، طبّق</string>
+    <string name="hsapps_cancel">إلغاء</string>
+    <string name="hsapps_confirm_rollback">تأكيد التراجع</string>
+    <string name="hsapps_rollback_body">ستُزال قواعد وعناصر هذه الميزة فقط، وتُعاد قيمة address-list الأصلية للبروفايل. لن تُحذف أي قاعدة أخرى.</string>
+    <string name="hsapps_rollback_action">تراجع</string>
+    <string name="hsapps_choose_profile_hint">اختر بروفايل</string>
+    <string name="hsapps_add_app">إضافة تطبيق</string>
+    <string name="hsapps_edit_app_fmt">تعديل %1$s</string>
+    <string name="hsapps_app_name">اسم التطبيق</string>
+    <string name="hsapps_domains_label">الدومينات — دومين واحد في كل سطر</string>
+    <string name="hsapps_domains_help">أدخل أسماء كاملة مثل api.example.com دون * أو https://</string>
+    <string name="hsapps_invalid_domains_fmt">دومينات غير صالحة: %1$s</string>
+    <string name="hsapps_shared_domain_warning">تنبيه: بعض هذه النطاقات مشتركة وقد تسمح بخدمات أخرى على عناوين IP نفسها.</string>
+    <string name="hsapps_save_local">حفظ محلي</string>
+</resources>
