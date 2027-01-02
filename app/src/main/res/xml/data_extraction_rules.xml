@@ -25,6 +25,21 @@
         <exclude .../>
         -->
     </cloud-backup>
+    <device-transfer>
+        <!-- الأرشيف وسجل الدفعات يحتويان بيانات اعتماد؛ استثنِ قواعد البيانات من نقل جهاز إلى جهاز أيضاً. -->
+        <exclude domain="database" path="mgtik_core.db" />
+        <exclude domain="database" path="mgtik_core.db-wal" />
+        <exclude domain="database" path="mgtik_core.db-shm" />
+        <exclude domain="database" path="mgtik_local_cache.db" />
+        <exclude domain="database" path="mgtik_local_cache.db-wal" />
+        <exclude domain="database" path="mgtik_local_cache.db-shm" />
+        <exclude domain="database" path="mgtik_ops.db" />
+        <exclude domain="database" path="mgtik_ops.db-wal" />
+        <exclude domain="database" path="mgtik_ops.db-shm" />
+        <exclude domain="database" path="mgtik_governance.db" />
+        <exclude domain="database" path="mgtik_governance.db-wal" />
+        <exclude domain="database" path="mgtik_governance.db-shm" />
+    </device-transfer>
     <!--
     <device-transfer>
         <include .../>
