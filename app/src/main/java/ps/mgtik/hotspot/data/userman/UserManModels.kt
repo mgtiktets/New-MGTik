@@ -453,6 +453,20 @@ data class UmRadiusRuntimeStats(
  * أدلة إعداد RADIUS فقط. لا تمثل VERIFIED هنا نجاح مصادقة فعلية؛
  * ذلك يحتاج تبادل Access-Request/Accept/Reject موثقاً مع بيانات اختبار مخصصة.
  */
+
+/** لقطة مراقبة فعلية لمدخل RADIUS واحد؛ تُقرأ بـ /radius/monitor <id> once دون تغيير إعداد الراوتر. */
+data class UmRadiusClientSnapshot(
+    val id: String,
+    val address: String?,
+    val services: String?,
+    val enabled: Boolean?,
+    val stats: UmRadiusRuntimeStats,
+    val challenges: Long? = null,
+    val accountingResponses: Long? = null,
+    val otherReplies: Long? = null,
+    val capturedAtEpochMs: Long
+)
+
 data class UmRadiusDiagnostics(
     val routerRadiusEntry: UmEvidenceState = UmEvidenceState.UNKNOWN,
     val sharedSecret: UmEvidenceState = UmEvidenceState.UNKNOWN,
