@@ -2802,6 +2802,7 @@
     <string name="net_pools">Addressing</string>
     <string name="net_devices_count">Online %1$d · offline %2$d</string>
     <string name="net_lan_partial_sources">LAN data is partial; these sources could not be read: %1$s. Their absence does not mean no devices exist.</string>
+    <string name="net_lan_read_stale">LAN could not be refreshed. The displayed data is the last saved snapshot and may be stale; it is not a current presence result.</string>
     <string name="net_online">Online</string>
     <string name="net_offline">Offline</string>
     <string name="net_random_mac">Randomised MAC</string>
