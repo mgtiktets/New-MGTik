@@ -118,7 +118,27 @@ class NetworkServicesViewModel @Inject constructor(
     fun preview(request: NetworkPlans.Request) {
         val data = _state.value.data ?: return
         val plan = NetworkPlans.plan(request, data.tables, data.managementIps)
-        _state.update { it.copy(pending = PendingChange(request, plan, titleOf(request, data)), message = null) }
+        val required = when (request) {
+            is NetworkPlans.Request.Pppoe -> ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.Feature.BROADBAND_PPP
+            is NetworkPlans.Request.Hotspot, is NetworkPlans.Request.CreateHotspotProfile, is NetworkPlans.Request.UpdateHotspotProfile,
+            is NetworkPlans.Request.HotspotProfileServers -> ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.Feature.HOTSPOT
+            is NetworkPlans.Request.Toggle -> when (request.service) {
+                NetworkServices.Service.PPPOE -> ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.Feature.BROADBAND_PPP
+                NetworkServices.Service.HOTSPOT -> ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.Feature.HOTSPOT
+                else -> null
+            }
+            is NetworkPlans.Request.Restart -> when (request.service) {
+                NetworkServices.Service.PPPOE -> ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.Feature.BROADBAND_PPP
+                NetworkServices.Service.HOTSPOT -> ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.Feature.HOTSPOT
+                else -> null
+            }
+            else -> null
+        }
+        val readiness = required?.let { feature -> data.packageReadiness.firstOrNull { it.feature == feature } }
+        val guarded = if (readiness != null && !readiness.ready)
+            plan.copy(errors = plan.errors + "لا يمكن تنفيذ العملية: ${readiness.detail}. افتح مركز خدمات والحزم وثبّت/فعّل الحزمة ثم أعد القراءة.")
+        else plan
+        _state.update { it.copy(pending = PendingChange(request, guarded, titleOf(request, data)), message = null) }
     }
 
     /** معاينة التراجع تُبنى على قراءة جديدة للراوتر. */
