@@ -51,6 +51,13 @@ class HotspotUserStatsTest {
         assertEquals(100L, s.limitUploadBytes); assertEquals(200L, s.limitDownloadBytes)
     }
 
+    @Test fun uptime_extension_rejects_negative_and_overflowing_values() {
+        assertEquals(7200L, HotspotUserStats.extendedUptimeSeconds(3600L, 3600L))
+        assertNull(HotspotUserStats.extendedUptimeSeconds(Long.MAX_VALUE - 2L, 3L))
+        assertNull(HotspotUserStats.extendedUptimeSeconds(3600L, -1L))
+        assertNull(HotspotUserStats.extendedUptimeSeconds(0L, 3600L))
+    }
+
     @Test fun total_usage_saturates_instead_of_overflowing() {
         assertEquals(Long.MAX_VALUE, HotspotUserStats.totalBytes(user(inB = Long.MAX_VALUE - 5, outB = 10)))
         assertEquals(Long.MAX_VALUE, HotspotUserStats.snapshot(user(inB = Long.MAX_VALUE - 5, outB = 10)).usedBytes)
