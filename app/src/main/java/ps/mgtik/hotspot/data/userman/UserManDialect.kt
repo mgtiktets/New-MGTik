@@ -633,29 +633,74 @@ internal abstract class BaseDialect : UserManDialect {
 
     override suspend fun renamePackage(api: RouterApi, oldName: String, newName: String): Boolean {
         val profId = api.idOf(umProfilePath, "name", oldName) ?: return false
-        if (!oldName.equals(newName, ignoreCase = true) && api.idOf(umProfilePath, "name", newName) != null) {
+        if (oldName.equals(newName, ignoreCase = true)) return true
+        if (api.idOf(umProfilePath, "name", newName) != null) {
             throw RouterCommandRejected("failure: already have such entry (profile $newName)")
         }
+
         val oldDerived = limitationName(oldName)
         val newDerived = limitationName(newName)
-        val before = linksOf(api, oldName)
+        val beforeLinks = linkRows(api, oldName)
+        val derivedId = api.idOf(umLimitationPath, "name", oldDerived)
+        val derivedOwners = if (derivedId == null) emptyList() else api.print(
+            umProfileLimitationPath,
+            query = mapOf("limitation" to oldDerived),
+            props = listOf("profile")
+        ).mapNotNull { it.string("profile") }.distinct()
+        val derivedIsPrivate = derivedId != null && derivedOwners.all { it == oldName || it == newName }
+        val renameDerived = derivedIsPrivate && api.idOf(umLimitationPath, "name", newDerived) == null
+
         api.set(umProfilePath, profId, mapOf("name" to newName, "name-for-users" to newName))
         try {
             migratePackageAssignments(api, oldName, newName)
+            if (renameDerived) api.set(umLimitationPath, derivedId!!, mapOf("name" to newDerived))
+
+            // قد لا يحدّث RouterOS طرفي الرابط تلقائياً عند إعادة تسمية Profile أو Limitation؛
+            // نبني الروابط المطلوبة بالاسمين الجديدين ونحافظ على نافذة كل رابط.
+            val expected = beforeLinks.map { row ->
+                (if (renameDerived && row.limitation == oldDerived) newDerived else row.limitation) to row.schedule
+            }
+            val currentNew = linkRows(api, newName)
+            expected.forEach { (limitation, schedule) ->
+                val matching = currentNew.firstOrNull { it.limitation == limitation && it.schedule == schedule }
+                if (matching == null) {
+                    val attrs = mapOf("profile" to newName, "limitation" to limitation) +
+                        (if (schedule.isAlwaysOn) emptyMap() else UmScheduleRules.attrs(schedule))
+                    api.add(umProfileLimitationPath, attrs)
+                }
+            }
+
+            val verified = linkRows(api, newName)
+            val missing = expected.filter { (limitation, schedule) ->
+                verified.none { it.limitation == limitation && it.schedule == schedule }
+            }
+            if (missing.isNotEmpty()) {
+                throw RouterCommandRejected("cannot verify all profile-limitation links after package rename")
+            }
+
+            // لا نحذف روابط الاسم القديم إلا بعد ثبوت اكتمال الروابط الجديدة.
+            val stale = api.print(umProfileLimitationPath, query = mapOf("profile" to oldName), props = listOf(".id"))
+                .mapNotNull { it.string(".id") }
+            stale.forEach { api.remove(umProfileLimitationPath, it) }
+            val remainingOld = api.print(umProfileLimitationPath, query = mapOf("profile" to oldName), props = listOf(".id"))
+            if (remainingOld.isNotEmpty()) {
+                throw RouterCommandRejected("old profile-limitation links remain after package rename")
+            }
         } catch (e: Throwable) {
-            // لا نترك Profile باسم جديد مع إسنادات لم تُرحَّل؛ نحاول إعادة الاسم الأصلي قبل إعادة الخطأ.
-            try { api.set(umProfilePath, profId, mapOf("name" to oldName, "name-for-users" to oldName)) } catch (_: Exception) { }
+            // استعادة أفضل جهد: الروابط الجديدة تُزال، والاسماء والعلاقات تعاد إلى حالتها السابقة.
+            try {
+                api.print(umProfileLimitationPath, query = mapOf("profile" to newName), props = listOf(".id"))
+                    .mapNotNull { it.string(".id") }.forEach { api.remove(umProfileLimitationPath, it) }
+                beforeLinks.forEach { row ->
+                    val attrs = mapOf("profile" to oldName, "limitation" to row.limitation) +
+                        (if (row.schedule.isAlwaysOn) emptyMap() else UmScheduleRules.attrs(row.schedule))
+                    api.add(umProfileLimitationPath, attrs)
+                }
+                if (renameDerived) api.set(umLimitationPath, requireId(api.idOf(umLimitationPath, "name", newDerived), "renamed limitation"), mapOf("name" to oldDerived))
+                api.set(umProfilePath, profId, mapOf("name" to oldName, "name-for-users" to oldName))
+            } catch (_: Exception) { }
             throw e
         }
-        // Limitation المشتق يُعاد تسميته فقط إن كان خاصاً بهذه الباقة؛ المشترك مع Profile آخر يبقى باسمه
-        val derivedId = api.idOf(umLimitationPath, "name", oldDerived)
-        val derivedIsPrivate = derivedId != null && api.print(umProfileLimitationPath, query = mapOf("limitation" to oldDerived), props = listOf("profile"))
-            .all { it.string("profile") in setOf(oldName, newName) }
-        val renamedDerived = derivedId != null && derivedIsPrivate && api.idOf(umLimitationPath, "name", newDerived) == null
-        if (renamedDerived) api.set(umLimitationPath, derivedId!!, mapOf("name" to newDerived))
-        val after = linksOf(api, newName)
-        before.map { if (renamedDerived && it == oldDerived) newDerived else it }.filter { it !in after }
-            .forEach { api.add(umProfileLimitationPath, mapOf("profile" to newName, "limitation" to it)) }
         return true
     }
 
