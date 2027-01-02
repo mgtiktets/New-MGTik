@@ -118,6 +118,31 @@ class ServicesPackagesRulesTest {
     }
 
     @Test
+    fun featureReadinessRejectsMismatchedOrUnverifiablePackageVersions() {
+        val feature = RouterFeatureDependencies.Feature.USER_MANAGER
+        val matching = listOf(RouterPackage("user-manager", "7.15.2", false, false, null, null))
+        val mismatch = listOf(RouterPackage("user-manager", "7.14.3", false, false, null, null))
+        val unknown = listOf(RouterPackage("user-manager", null, false, false, null, null))
+
+        assertEquals(RouterFeatureDependencies.State.READY,
+            RouterFeatureDependencies.evaluate(feature, matching, "7.15.2 (stable)").state)
+        assertEquals(RouterFeatureDependencies.State.VERSION_MISMATCH,
+            RouterFeatureDependencies.evaluate(feature, mismatch, "7.15.2").state)
+        assertEquals(RouterFeatureDependencies.State.VERSION_UNKNOWN,
+            RouterFeatureDependencies.evaluate(feature, unknown, "7.15.2").state)
+        assertEquals(RouterFeatureDependencies.State.UNKNOWN,
+            RouterFeatureDependencies.evaluate(feature, matching, "unparseable").state)
+    }
+
+    @Test
+    fun pendingPackageChangeTakesPrecedenceOverVersionReadiness() {
+        val feature = RouterFeatureDependencies.Feature.USER_MANAGER
+        val pending = listOf(RouterPackage("user-manager", "7.14.3", false, false, "scheduled for enable", null))
+        assertEquals(RouterFeatureDependencies.State.PENDING_REBOOT,
+            RouterFeatureDependencies.evaluate(feature, pending, "7.15.2").state)
+    }
+
+    @Test
     fun availablePackagesAreNotInstalledOnes() {
         val p = InventoryParser.packages(listOf(mapOf("name" to "container", "available" to "true", "version" to "")))
         assertTrue(p.single().availableOnly)
