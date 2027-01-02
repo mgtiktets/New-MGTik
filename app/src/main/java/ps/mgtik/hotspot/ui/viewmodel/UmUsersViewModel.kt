@@ -165,7 +165,7 @@ class UmUsersViewModel @Inject constructor(
                 selectedUsernames = _state.value.selectedUsernames - succeeded,
                 saving = false,
                 notice = "Updated ${succeeded.size} of ${selected.size} accounts directly on User Manager",
-                error = failures.takeIf { it.isNotEmpty() }?.joinToString("\\n")
+                error = failures.takeIf { it.isNotEmpty() }?.joinToString("\n")
             )
         }
     }
