@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -200,9 +199,10 @@ fun UmLocalGenerationScreen(
             )
 
             state.errorMessageResId?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-            Button(
+            MgtikButton(
+                text = stringResource(R.string.um_generate_start),
                 onClick = {
-                    val selected = profile ?: return@Button
+                    val selected = profile ?: return@MgtikButton
                     viewModel.start(
                         selected,
                         ps.mgtik.hotspot.ui.viewmodel.UmLocalGenerationInput(
@@ -218,8 +218,10 @@ fun UmLocalGenerationScreen(
                     )
                 },
                 enabled = valid,
-                modifier = Modifier.fillMaxWidth().height(54.dp)
-            ) { Text(stringResource(R.string.um_generate_start)) }
+                loading = state.isSubmitting,
+                modifier = Modifier.fillMaxWidth(),
+                style = MgtikButtonStyle.Primary
+            )
             Spacer(Modifier.width(1.dp))
         }
     }
