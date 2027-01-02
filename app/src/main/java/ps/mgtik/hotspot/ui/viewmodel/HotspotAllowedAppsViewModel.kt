@@ -223,7 +223,6 @@ class HotspotAllowedAppsViewModel @Inject constructor(
                 }
                 when (val result = router.apply(cfg, plan, apps)) {
                     is AppResult.Success -> {
-                        audit("hotspot.allowed_apps.apply", "Applied policy for profile; source list: ${result.data.sourceList}")
                         val old = readApplied(plan.profileName)
                         val record = AppliedPolicyRecord(
                             result.data.sourceList,
@@ -231,6 +230,7 @@ class HotspotAllowedAppsViewModel @Inject constructor(
                         )
                         val rollbackSaved = writeApplied(plan.profileName, record)
                         if (rollbackSaved) {
+                            audit("hotspot.allowed_apps.apply", "Applied policy for profile; source list: ${result.data.sourceList}")
                             _state.update {
                                 it.copy(
                                     busy = false, activeOnRouter = true, rollbackAvailable = true,
@@ -245,6 +245,7 @@ class HotspotAllowedAppsViewModel @Inject constructor(
                                 cfg, plan.profileName, record.sourceList, record.originalAddressList
                             )) {
                                 is AppResult.Success -> {
+                                    audit("hotspot.allowed_apps.apply", "Policy application was automatically reverted because its recovery record could not be saved", LogSeverity.WARNING)
                                     volatileRollback = null
                                     _state.update {
                                         it.copy(
@@ -256,6 +257,7 @@ class HotspotAllowedAppsViewModel @Inject constructor(
                                     }
                                 }
                                 is AppResult.Error -> {
+                                    audit("hotspot.allowed_apps.apply", "Policy applied but automatic rollback failed: ${undo.error.message}", LogSeverity.CRITICAL)
                                     _state.update {
                                         it.copy(
                                             busy = false, activeOnRouter = true, rollbackAvailable = true,
