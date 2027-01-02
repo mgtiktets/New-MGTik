@@ -234,9 +234,13 @@ internal fun BulkInputSheet(op: UserOp, onSubmit: (OpParams) -> Unit, onDismiss:
     val mbVal = mb.trim().toLongOrNull()
     val mbOk = mb.isBlank() || (mbVal != null && mbVal >= 0)
     val amountVal = amount.trim().toLongOrNull()
+    val byteMultiplier = 1024L * 1024L
+    val mbFits = mbVal == null || mbVal <= Long.MAX_VALUE / byteMultiplier
+    val extendMultiplier = if (days) 86_400L else 3_600L
+    val amountFits = amountVal != null && amountVal > 0 && amountVal <= Long.MAX_VALUE / extendMultiplier
     val valid = when (op) {
-        UserOp.LIMITS -> uptimeOk && mbOk && (uptimeText.isNotEmpty() || mbVal != null)
-        UserOp.EXTEND -> amountVal != null && amountVal > 0
+        UserOp.LIMITS -> uptimeOk && mbOk && mbFits && (uptimeText.isNotEmpty() || mbVal != null)
+        UserOp.EXTEND -> amountFits
         UserOp.COMMENT -> comment.isNotBlank()
         else -> false
     }
@@ -275,8 +279,8 @@ internal fun BulkInputSheet(op: UserOp, onSubmit: (OpParams) -> Unit, onDismiss:
             Button(
                 onClick = {
                     onSubmit(when (op) {
-                        UserOp.LIMITS -> OpParams(uptime = uptimeText.takeIf { it.isNotEmpty() }, bytesTotal = mbVal?.times(1024L * 1024L))
-                        UserOp.EXTEND -> OpParams(extraSeconds = (amountVal ?: 0L) * if (days) 86_400L else 3_600L)
+                        UserOp.LIMITS -> OpParams(uptime = uptimeText.takeIf { it.isNotEmpty() }, bytesTotal = mbVal?.times(byteMultiplier))
+                        UserOp.EXTEND -> OpParams(extraSeconds = (amountVal ?: 0L) * extendMultiplier)
                         else -> OpParams(comment = comment.trim(), append = append)
                     })
                 },
@@ -342,9 +346,14 @@ internal const val T_PROBLEM = "PROBLEM"
 internal class UserCtx(val sessions: List<HotspotSession>?, val problems: Set<String>, val multi: Set<String>)
 
 /** «اقترب من نفاد الحجم/الوقت» = استُهلك ≥ 80% من الحد ولم يُستنفد بعد؛ بلا حد ⇒ لا يُحكم (لا تخمين). */
-private fun usedShare(used: Long, limit: Long): Boolean = limit > 0 && used * 100 >= limit * 80 && used < limit
+private fun usedShare(used: Long, limit: Long): Boolean =
+    limit > 0 && used >= limit - (limit / 5) && used < limit
 
-internal fun nearData(u: HotspotUser): Boolean = usedShare(u.bytesIn + u.bytesOut, u.limitBytesTotal)
+private fun saturatedAdd(a: Long, b: Long): Long =
+    if (a > Long.MAX_VALUE - b) Long.MAX_VALUE else a + b
+
+internal fun nearData(u: HotspotUser): Boolean =
+    usedShare(saturatedAdd(u.bytesIn.coerceAtLeast(0L), u.bytesOut.coerceAtLeast(0L)), u.limitBytesTotal)
 
 /** Hotspot بلا تاريخ صلاحية: «اقتراب الانتهاء» = استهلاك ≥ 80% من limit-uptime. */
 internal fun nearExpiry(u: HotspotUser): Boolean {
@@ -358,7 +367,7 @@ internal fun userMatchesTemplate(u: HotspotUser, key: String, c: UserCtx): Boole
     T_NEAR_DATA -> !u.disabled && nearData(u)
     T_NEAR_EXPIRY -> !u.disabled && nearExpiry(u)
     // لا «آخر استخدام» في Hotspot: خامل = استُخدم سابقاً (عدّادات > 0) وغير متصل الآن؛ يحتاج قراءة الجلسات
-    T_IDLE -> c.sessions != null && !u.disabled && (u.bytesIn + u.bytesOut > 0 || (LiveSessionRules.parseUptimeSeconds(u.uptime) ?: 0L) > 0L) && u.name.lowercase() !in c.sessions.map { it.user.lowercase() }.toSet()
+    T_IDLE -> c.sessions != null && !u.disabled && (saturatedAdd(u.bytesIn.coerceAtLeast(0L), u.bytesOut.coerceAtLeast(0L)) > 0 || (LiveSessionRules.parseUptimeSeconds(u.uptime) ?: 0L) > 0L) && u.name.lowercase() !in c.sessions.map { it.user.lowercase() }.toSet()
     T_MULTI -> c.sessions != null && u.name.lowercase() in c.multi
     T_PROBLEM -> u.name.lowercase() in c.problems
     else -> null
