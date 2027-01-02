@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import ps.mgtik.hotspot.core.result.AppResult
 import ps.mgtik.hotspot.data.userman.UserManAvailabilityMonitor
 import ps.mgtik.hotspot.data.userman.UserManSource
+import ps.mgtik.hotspot.data.userman.UmRadiusClientSnapshot
 import ps.mgtik.hotspot.data.servicespackages.ServicesPackagesRepository
 import ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies
 import ps.mgtik.hotspot.domain.repository.IRouterStateManager
@@ -28,6 +29,10 @@ class UserManHomeViewModel @Inject constructor(
     val packageCount: StateFlow<Int?> = _packageCount.asStateFlow()
     private val _packageReadiness = MutableStateFlow<RouterFeatureDependencies.Readiness?>(null)
     val packageReadiness: StateFlow<RouterFeatureDependencies.Readiness?> = _packageReadiness.asStateFlow()
+    private val _radiusSnapshots = MutableStateFlow<List<UmRadiusClientSnapshot>?>(null)
+    val radiusSnapshots: StateFlow<List<UmRadiusClientSnapshot>?> = _radiusSnapshots.asStateFlow()
+    private val _radiusError = MutableStateFlow<String?>(null)
+    val radiusError: StateFlow<String?> = _radiusError.asStateFlow()
     private val _loading = MutableStateFlow(false)
     val loading: StateFlow<Boolean> = _loading.asStateFlow()
     val availability = monitor.state
@@ -48,6 +53,11 @@ class UserManHomeViewModel @Inject constructor(
                 when (val profiles = userMan.listPackagesShared(config, force = true)) {
                     is AppResult.Success -> _packageCount.value = profiles.data.size
                     is AppResult.Error -> _packageCount.value = null
+                    is AppResult.Loading -> Unit
+                }
+                when (val radius = userMan.radiusRuntime(config)) {
+                    is AppResult.Success -> { _radiusSnapshots.value = radius.data; _radiusError.value = null }
+                    is AppResult.Error -> { _radiusSnapshots.value = null; _radiusError.value = radius.error.message }
                     is AppResult.Loading -> Unit
                 }
                 when (val inventory = servicesPackages.inventory(config)) {
