@@ -183,14 +183,15 @@ class HotspotArchiveViewModel @Inject constructor(
                     }
                 source.restoreUsers(
                     cfg, drafts,
-                    // لا نبتلع إلغاء Coroutine؛ وفشل تحديث سجل الأرشيف لا يلغي استرجاع الراوتر الناجح.
+                    // تثبيت علامة الاسترجاع محلياً لا يُقطع بإلغاء واجهة المستخدم بعد نجاح الإضافة على الراوتر.
+                    // يبقى فشل التخزين المحلي غير مؤثر في نتيجة أمر الراوتر؛ وفحص الاسم يمنع إنشاء نسخة مكررة عند المحاولة لاحقاً.
                     onRestored = { id ->
-                        try {
-                            dao.markRestored(id, System.currentTimeMillis())
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (_: Exception) {
-                            Unit
+                        withContext(NonCancellable) {
+                            try {
+                                dao.markRestored(id, System.currentTimeMillis())
+                            } catch (_: Exception) {
+                                Unit
+                            }
                         }
                     },
                     onProgress = { done, total -> ui.update { it.copy(progress = HotspotBulkProgress(done, total)) } }
