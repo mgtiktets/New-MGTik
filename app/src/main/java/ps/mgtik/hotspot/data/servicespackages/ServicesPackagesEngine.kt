@@ -32,7 +32,7 @@ enum class PackageAction(val routerCommand: String) { ENABLE("enable"), DISABLE(
 
 /** نتيجة موثقة لتغيير الحزمة؛ لا تُسمّى العملية ناجحة إلا بعد قراءة الحالة من الراوتر. */
 sealed interface PackageActionResult {
-    data class Scheduled(val packages: List<RouterPackage>, val action: PackageAction) : PackageActionResult
+    data class Verified(val packages: List<RouterPackage>, val action: PackageAction) : PackageActionResult
     data class Rejected(val message: String) : PackageActionResult
     data class NotApplied(val packages: List<RouterPackage>) : PackageActionResult
     data class Unknown(val error: ApiError) : PackageActionResult
@@ -169,7 +169,7 @@ class ServicesPackagesEngine(
                             changed?.scheduled?.contains(action.routerCommand, ignoreCase = true) == true
                     }
                     when {
-                        applied -> PackageActionResult.Scheduled(after, action)
+                        applied -> PackageActionResult.Verified(after, action)
                         write is AppResult.Error && write.error.code == ApiError.CODE_ROUTER_REJECTED ->
                             PackageActionResult.Rejected(write.error.message)
                         else -> PackageActionResult.NotApplied(after)
@@ -191,7 +191,7 @@ class ServicesPackagesEngine(
         result: PackageActionResult
     ) {
         val (status, response, error) = when (result) {
-            is PackageActionResult.Scheduled -> Triple(true, "VERIFIED scheduled=${result.packages.firstOrNull { it.name.equals(packageName, true) }?.scheduled}", null)
+            is PackageActionResult.Verified -> Triple(true, "VERIFIED scheduled=${result.packages.firstOrNull { it.name.equals(packageName, true) }?.scheduled}", null)
             is PackageActionResult.Rejected -> Triple(false, "REJECTED ${result.message}", result.message)
             is PackageActionResult.NotApplied -> Triple(false, "NOT_APPLIED", "RouterOS did not confirm the requested package state")
             is PackageActionResult.Unknown -> Triple(false, "UNKNOWN ${result.error.message}", result.error.message)
