@@ -68,7 +68,6 @@ object NetworkEnvironmentSimulator {
 
         val infrastructure = scale.infrastructureCount
         val clients = scale.clientCount
-        val deviceTotal = infrastructure + clients
         val subnetThird = when (scale) {
             EnvironmentScale.SMALL -> 88
             EnvironmentScale.MEDIUM -> 90
@@ -96,7 +95,7 @@ object NetworkEnvironmentSimulator {
         for (index in 1..clients) {
             val mac = mac(index + infrastructure, infrastructure = false, seed = seed)
             val ipIndex = index + infrastructure + 1
-            val ip = "10.$subnetThird.0.$ipIndex"
+            val ip = address(ipIndex)
             val vlan = vlan(index + infrastructure)
             val iface = if (index % 4 == 0) "wlan$vlan" else "ether${((index - 1) % 8) + 1}"
             val host = when (index % 5) {
