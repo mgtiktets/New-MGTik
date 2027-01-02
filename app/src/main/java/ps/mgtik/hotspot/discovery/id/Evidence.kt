@@ -48,10 +48,21 @@ data class ProbeResult(
 )
 
 /** هدف محاولة: العنوان فقط + منافذ قابلة للتجاوز (للاختبار) + بيانات اعتماد **قدّمها المستخدم** إن وُجدت (لا تخمين). */
+/** Ephemeral SNMPv3 authPriv credentials. Never persisted or included in diagnostics/log output. */
+data class SnmpV3Credentials(
+    val username: String,
+    val authPassphrase: String,
+    val privacyPassphrase: String
+) {
+    val valid: Boolean get() = username.isNotBlank() && username.length <= 32 &&
+        authPassphrase.length >= 8 && privacyPassphrase.length >= 8
+}
+
 data class ProbeTarget(
     val ip: String,
     val timeoutMs: Int = 3_000,
     val snmpCommunity: String? = null,
+    val snmpV3Credentials: SnmpV3Credentials? = null,
     val snmpPort: Int = 161,
     val ssdpPort: Int = 1900,
     val mdnsPort: Int = 5353,
