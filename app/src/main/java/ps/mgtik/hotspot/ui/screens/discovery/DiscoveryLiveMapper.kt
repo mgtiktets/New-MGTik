@@ -124,7 +124,7 @@ object DiscoveryLiveMapper {
         }
         val attempts = probes.map { ProbeAttempt(proto(it.protocol), outcome(it.outcome.name), it.detail, ageMin(now, ev.firstOrNull { e -> e.field == ATTEMPT && e.source == it.protocol }?.observedAt ?: 0L)) }
         val history = events.map { e ->
-            HistoryEvent(when (e.type) { "FIRST_SEEN" -> HistoryKind.FIRST_SEEN; "IP_CHANGED" -> HistoryKind.IP_CHANGED; "IDENTITY_CHANGED" -> HistoryKind.IDENTITY_CHANGED; "DISAPPEARED" -> HistoryKind.DISAPPEARED; else -> HistoryKind.IDENTITY_CHANGED }, e.fromValue, e.toValue, ageMin(now, e.at))
+            HistoryEvent(when (e.type) { "FIRST_SEEN" -> HistoryKind.FIRST_SEEN; "IP_CHANGED" -> HistoryKind.IP_CHANGED; "IDENTITY_CHANGED" -> HistoryKind.IDENTITY_CHANGED; "DISAPPEARED" -> HistoryKind.DISAPPEARED; "EXTERNAL_MONITOR_UP", "EXTERNAL_MONITOR_DOWN" -> HistoryKind.EXTERNAL_EVENT; else -> HistoryKind.IDENTITY_CHANGED }, e.fromValue, e.toValue, ageMin(now, e.at))
         }
         val sources = d.sources.split(",").toSet()
         val neighborInterface = ev.firstOrNull { it.source == "NEIGHBOR" && it.field == "SERVICES" && it.raw == "neighbor-interface" }?.value
