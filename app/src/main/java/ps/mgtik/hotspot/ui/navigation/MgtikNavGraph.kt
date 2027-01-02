@@ -487,7 +487,7 @@ fun MgtikNavGraph(
                 val createdId = subscriptionsState.createdId
                 if (createdId != null) {
                     subscriptionsViewModel.consumeCreated()
-                    navController.navigate("${Screen.SubscriptionDetail.route}/$createdId?scope=${if (managerOnly) "USER_MANAGER" else "FINANCE"}") {
+                    navController.navigate("${Screen.SubscriptionDetail.route}/$createdId?scope=${subscriptionsState.createdSource?.name ?: "ALL"}") {
                         popUpTo(formRoute) { inclusive = true }
                     }
                 }
@@ -516,7 +516,7 @@ fun MgtikNavGraph(
                     val source = mgtikState.subscriptions.firstOrNull { it.id == id }?.source?.name ?: "ALL"
                     navController.navigateSingle("${Screen.SubscriptionDetail.route}/$id?scope=$source")
                 },
-                onNew = { navController.navigateSingle(Screen.SubscriptionForm.route + "/user-manager") },
+                onNew = { navController.navigateSingle(Screen.SubscriptionForm.route) },
                 onBack = { navController.popBackStack() }
             )
         }
