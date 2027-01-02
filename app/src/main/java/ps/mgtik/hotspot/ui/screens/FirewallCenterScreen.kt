@@ -5,6 +5,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
@@ -101,10 +102,19 @@ class FirewallViewModel @Inject constructor(
     }
     fun apply(rules: List<Map<String, String>>, tag: String, table: String = "filter") =
         act("إضافة ${rules.size} قاعدة في $table", test = true) { source.apply(config, tag, rules, table) }
-    fun toggle(table: String, id: String, disabled: Boolean) =
-        act("${if (disabled) "تعطيل" else "تفعيل"} $id في $table") { source.setDisabled(config, table, id, disabled) }
-    fun edit(table: String, id: String, values: Map<String, String>?) =
-        act("${if (values == null) "حذف" else "تعديل $values"} $id في $table") { source.edit(config, table, id, values) }
+    private fun transactionTag() = "mgtik-fwtx" + UUID.randomUUID().toString().replace("-", "").take(12)
+    fun toggle(table: String, id: String, disabled: Boolean): Unit {
+        val tag = transactionTag()
+        act("${if (disabled) "تعطيل" else "تفعيل"} $id في $table") {
+            source.setDisabled(config, table, id, disabled, tag)
+        }
+    }
+    fun edit(table: String, id: String, values: Map<String, String>?): Unit {
+        val tag = transactionTag()
+        act("${if (values == null) "حذف" else "تعديل $values"} $id في $table") {
+            source.edit(config, table, id, values, tag)
+        }
+    }
     fun keep(tag: String) = act("تثبيت $tag") { source.confirm(config, tag) }
     fun rollback(tag: String) = act("تراجع $tag") { source.rollback(config, tag) }
 }
@@ -163,7 +173,7 @@ fun FirewallCenterScreen(onBack: () -> Unit, vm: FirewallViewModel = hiltViewMod
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(if (old[".id"] == null) "قاعدة جديدة: تُحذف بعد 5 دقائق ما لم تثبّتها."
-                        else "التعديل فوري بلا تراجع تلقائي، وقد يقطع اتصالك. ترك الحقل فارغاً لا يمسحه.")
+                        else "يُحفظ وضع القاعدة السابق على الراوتر ويُستعاد تلقائياً بعد 5 دقائق ما لم تثبّت التعديل. ترك الحقل فارغاً لا يمسحه.")
                     if (table == "mangle") Text("تغيير Mangle قد يعطل PCC أو الطوابير أو الهوتسبوت.")
                     keys.forEach { k -> ps.mgtik.hotspot.ui.designsystem.MgtikTextField(input[k].orEmpty(), { input[k] = it.trim() }, label = k) }
                 }
@@ -183,7 +193,7 @@ fun FirewallCenterScreen(onBack: () -> Unit, vm: FirewallViewModel = hiltViewMod
     }
     deleting?.let { r ->
         ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(onDismissRequest = { deleting = null },
-            text = { Text("حذف: ${FirewallAnalyzer.explain(r)}؟ لا يمكن التراجع، وقد يقطع اتصالك.") },
+            text = { Text("حذف: ${FirewallAnalyzer.explain(r)}؟ سيحفظ الراوتر القاعدة ويعيدها تلقائياً بعد 5 دقائق ما لم تثبّت الحذف.") },
             confirmButton = { TextButton({ deleting = null; r[".id"]?.let { vm.edit(table, it, null) } }) { Text("حذف") } },
             dismissButton = { TextButton({ deleting = null }) { Text("إلغاء") } })
     }
@@ -191,7 +201,7 @@ fun FirewallCenterScreen(onBack: () -> Unit, vm: FirewallViewModel = hiltViewMod
     confirm?.let { r ->
         val off = r["disabled"] != "true"
         ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog(onDismissRequest = { confirm = null },
-            text = { Text("${if (off) "تعطيل" else "تفعيل"}: ${FirewallAnalyzer.explain(r)}؟ لا يوجد تراجع تلقائي، وقد يقطع اتصالك.") },
+            text = { Text("${if (off) "تعطيل" else "تفعيل"}: ${FirewallAnalyzer.explain(r)}؟ سيُستعاد وضعها السابق تلقائياً بعد 5 دقائق ما لم تثبّت العملية.") },
             confirmButton = { TextButton({ confirm = null; r[".id"]?.let { vm.toggle(table, it, off) } }) { Text("تنفيذ") } },
             dismissButton = { TextButton({ confirm = null }) { Text("إلغاء") } })
     }
@@ -209,7 +219,7 @@ fun FirewallCenterScreen(onBack: () -> Unit, vm: FirewallViewModel = hiltViewMod
             Text("عناوين في قوائم حظر MGTik: ${d["/ip/firewall/address-list"].orEmpty().count {
                 it["list"] in setOf("mgtik-blocked", "mgtik-scanners", "mgtik-flood") }}")
             pending?.let { tag ->
-                Text("قواعد جديدة ستُحذف تلقائياً خلال 5 دقائق من تطبيقها. تأكد أن اتصالك يعمل ثم ثبّتها.")
+                Text("توجد عملية Firewall معلّقة. سيُنفّذ الراوتر الاستعادة تلقائياً بعد 5 دقائق إن لم تثبّت العملية. اختبر وصول الإدارة قبل التثبيت.")
                 Row {
                     Button({ vm.keep(tag) }, enabled = !vm.busy) { Text("تثبيت") }
                     TextButton({ vm.rollback(tag) }, enabled = !vm.busy) { Text("تراجع الآن") }
@@ -268,12 +278,12 @@ fun FirewallCenterScreen(onBack: () -> Unit, vm: FirewallViewModel = hiltViewMod
                     if (r["comment"].orEmpty().startsWith("mgtik-fw")) Text("أنشأها MGTik", color = MaterialTheme.colorScheme.primary)
                     Text(r.filterKeys { it != ".id" }.entries.joinToString("\n") { "${it.key}: ${it.value}" })
                     val id = r[".id"]
-                    if (tab in tables && id != null && r["dynamic"] != "true") TextButton({ confirm = r }, enabled = !vm.busy) {
+                    if (tab in tables && id != null && r["dynamic"] != "true") TextButton({ confirm = r }, enabled = !vm.busy && pending == null) {
                         Text(if (r["disabled"] == "true") "تفعيل" else "تعطيل")
                     }
                     if (tab in tables && id != null && r["dynamic"] != "true") Row {
-                        TextButton({ editing = r }, enabled = !vm.busy) { Text("تعديل") }
-                        TextButton({ deleting = r }, enabled = !vm.busy) { Text("حذف") }
+                        TextButton({ editing = r }, enabled = !vm.busy && pending == null) { Text("تعديل") }
+                        TextButton({ deleting = r }, enabled = !vm.busy && pending == null) { Text("حذف") }
                     }
                 }
             }
