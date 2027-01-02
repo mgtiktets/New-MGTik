@@ -193,6 +193,29 @@ class UserManDialectTest {
     }
 
     @Test
+    fun `profile rename preserves limitation link schedules`() = runBlocking {
+        val api = FakeRouterApi()
+        api.tables["/user-manager/profile"] = mutableListOf(
+            mutableMapOf(".id" to "*p1", "name" to "old-profile", "name-for-users" to "Old")
+        )
+        api.tables["/user-manager/profile-limitation"] = mutableListOf(
+            mutableMapOf(".id" to "*r1", "profile" to "old-profile", "limitation" to "limit-a",
+                "from-time" to "08:00:00", "till-time" to "18:00:00", "weekdays" to "mon,tue")
+        )
+
+        assertTrue(UserManV7Dialect().renameProfile(api, "old-profile", "new-profile", true))
+
+        assertEquals("new-profile", api.tables["/user-manager/profile"]!!.single()["name"])
+        assertEquals("new-profile", api.tables["/user-manager/profile"]!!.single()["name-for-users"])
+        val links = api.tables["/user-manager/profile-limitation"]!!
+        assertEquals(1, links.size)
+        assertEquals("new-profile", links.single()["profile"])
+        assertEquals("08:00:00", links.single()["from-time"])
+        assertEquals("18:00:00", links.single()["till-time"])
+        assertEquals("mon,tue", links.single()["weekdays"])
+    }
+
+    @Test
     fun `limitation rename recreates profile links with their original schedules`() = runBlocking {
         val api = FakeRouterApi()
         api.tables["/user-manager/limitation"] = mutableListOf(
