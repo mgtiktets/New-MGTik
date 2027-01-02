@@ -603,10 +603,20 @@ internal abstract class BaseDialect : UserManDialect {
             verified.filter { it.limitation == oldName }.forEach { api.remove(umProfileLimitationPath, it.id) }
             return true
         } catch (error: Exception) {
-            // تراجع أفضل جهد: أعد الاسم الأصلي؛ لا نخفي الخطأ الأصلي.
+            // تراجع أفضل جهد: أعد الاسم الأصلي، واستعد كل رابط/جدول، ثم أزل أي رابط جزئي بالاسم الجديد.
             runCatching {
                 val newId = api.idOf(umLimitationPath, "name", newName)
                 if (newId != null) api.set(umLimitationPath, newId, mapOf("name" to oldName))
+                val current = api.print(umProfileLimitationPath, props = linkProps).mapNotNull { it.toLinkRow() }
+                before.forEach { row ->
+                    if (current.none { it.profile == row.profile && it.limitation == oldName && it.schedule == row.schedule }) {
+                        val attrs = mapOf("profile" to row.profile, "limitation" to oldName) +
+                            if (row.schedule.isAlwaysOn) emptyMap() else UmScheduleRules.attrs(row.schedule)
+                        api.add(umProfileLimitationPath, attrs)
+                    }
+                }
+                api.print(umProfileLimitationPath, props = linkProps).mapNotNull { it.toLinkRow() }
+                    .filter { it.limitation == newName }.forEach { api.remove(umProfileLimitationPath, it.id) }
             }
             throw error
         }
