@@ -69,6 +69,8 @@ Router operations go through `RouterConnectionManager`. Queue mutations are reco
 - Subscriber speed-source matching now handles comma-separated targets, whitespace, host targets without a CIDR suffix, IPv4 CIDR ranges, and RouterOS `true/yes` flags. The subscriber view displays matched direct queues and broader group queues as evidence; a RADIUS session marker is no longer presented as proof that the account is specifically managed by User Manager.
 - Queue metrics and diagnostics normalize RouterOS boolean flag values and trim queue target entries before matching.
 
+- Unified-profile and shared-cap rollback now re-check current parent relationships before detaching children. They refuse to overwrite a profile/queue that has since been moved elsewhere, detach only rows still owned by the policy being removed, and retain a parent/type resource while other objects still reference it. Partial unified-profile linking failure attempts identity-checked cleanup of the selected profiles.
+
 ## Validation status
 
 The changes above were applied directly to `main`. Automated tests and Android builds have not been run in this work session; production readiness is therefore not certified.
