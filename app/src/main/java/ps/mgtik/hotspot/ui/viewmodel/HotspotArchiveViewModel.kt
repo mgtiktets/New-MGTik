@@ -103,16 +103,53 @@ class HotspotArchiveViewModel @Inject constructor(
 
     /** حذف نهائي من الأرشيف المحلي فقط (لا يمس الراوتر). */
     fun deletePermanently(ids: Collection<String>) {
+        val targets = ids.distinct()
+        if (targets.isEmpty() || ui.value.busy) return
+        ui.update { it.copy(busy = true, messageResId = null, messageArgs = emptyList()) }
         viewModelScope.launch {
+            var deleted = 0
             try {
-                ids.chunked(500).forEach { dao.delete(it) }
-                withContext(NonCancellable) { runCatching { auditRepository.logAction("hotspot.archive.delete_permanent", "Deleted archive records: ${ids.size}", LogSeverity.WARNING) } }
-                ui.update { it.copy(selected = it.selected - ids.toSet(), messageResId = R.string.arch_deleted_fmt, messageArgs = listOf(ids.size.toString())) }
+                targets.chunked(500).forEach { chunk -> deleted += dao.delete(chunk) }
+                withContext(NonCancellable) {
+                    runCatching {
+                        auditRepository.logAction(
+                            "hotspot.archive.delete_permanent",
+                            "Deleted archive records: $deleted of ${targets.size}",
+                            if (deleted == targets.size) LogSeverity.WARNING else LogSeverity.ERROR
+                        )
+                    }
+                }
+                ui.update {
+                    it.copy(
+                        busy = false,
+                        selected = it.selected - targets.toSet(),
+                        messageResId = R.string.arch_deleted_fmt,
+                        messageArgs = listOf(deleted.toString())
+                    )
+                }
             } catch (e: CancellationException) {
+                withContext(NonCancellable) {
+                    runCatching {
+                        auditRepository.logAction(
+                            "hotspot.archive.delete_permanent",
+                            "Deletion cancelled after removing $deleted of ${targets.size} archive records",
+                            if (deleted > 0) LogSeverity.WARNING else LogSeverity.INFO
+                        )
+                    }
+                }
+                ui.update { it.copy(busy = false, progress = null, selected = emptySet()) }
                 throw e
             } catch (e: Exception) {
-                withContext(NonCancellable) { runCatching { auditRepository.logAction("hotspot.archive.delete_permanent", "Permanent archive deletion failed", LogSeverity.WARNING) } }
-                ui.update { it.copy(messageResId = R.string.arch_storage_error, messageArgs = emptyList()) }
+                withContext(NonCancellable) {
+                    runCatching {
+                        auditRepository.logAction(
+                            "hotspot.archive.delete_permanent",
+                            "Deletion failed after removing $deleted of ${targets.size} archive records",
+                            LogSeverity.ERROR
+                        )
+                    }
+                }
+                ui.update { it.copy(busy = false, selected = emptySet(), messageResId = R.string.arch_storage_error, messageArgs = emptyList()) }
             }
         }
     }
