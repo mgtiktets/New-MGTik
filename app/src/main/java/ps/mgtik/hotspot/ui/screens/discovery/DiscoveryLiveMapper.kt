@@ -34,7 +34,7 @@ object DiscoveryLiveMapper {
 
     private fun kind(s: String?) = when (runCatching { DeviceKind.valueOf(s ?: "") }.getOrNull()) {
         DeviceKind.ROUTER -> Kind.ROUTER; DeviceKind.ACCESS_POINT -> Kind.ACCESS_POINT; DeviceKind.SWITCH -> Kind.SWITCH; DeviceKind.REPEATER -> Kind.REPEATER
-        DeviceKind.CAMERA -> Kind.CAMERA; DeviceKind.SMARTPHONE -> Kind.SMARTPHONE; DeviceKind.COMPUTER -> Kind.COMPUTER; DeviceKind.PRINTER -> Kind.PRINTER
+        DeviceKind.CAMERA -> Kind.CAMERA; DeviceKind.SMARTPHONE -> Kind.SMARTPHONE; DeviceKind.LAPTOP -> Kind.LAPTOP; DeviceKind.COMPUTER -> Kind.COMPUTER; DeviceKind.PRINTER -> Kind.PRINTER
         DeviceKind.IOT -> Kind.IOT; DeviceKind.NETWORK_CONTROLLER -> Kind.SWITCH; DeviceKind.UNKNOWN, null -> Kind.UNKNOWN
     }
 
