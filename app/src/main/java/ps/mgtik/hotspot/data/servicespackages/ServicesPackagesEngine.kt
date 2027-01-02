@@ -28,6 +28,8 @@ interface RouterSession {
     suspend fun <T> probe(block: suspend (RouterApi) -> T): AppResult<T> = run(false, block)
 }
 
+enum class PackageAction(val routerCommand: String) { ENABLE("enable"), DISABLE("disable"), UNINSTALL("uninstall"), UNSCHEDULE("unschedule") }
+
 /** نتيجة تغيير خدمة بعد إعادة قراءتها من الراوتر. */
 sealed interface ChangeResult {
     /** أُعيدت قراءة الخدمة وهي مطابقة للمطلوب. */
@@ -73,6 +75,24 @@ class ServicesPackagesEngine(
             errors = errors
         )
     }
+
+    /** إدارة حزمة RouterOS؛ الأوامر لا تُطبّق فعلياً إلا بعد إعادة التشغيل. */
+    suspend fun managePackage(session: RouterSession, packageName: String, action: PackageAction): AppResult<List<RouterPackage>> =
+        session.run { api ->
+            require(packageName.matches(Regex("[A-Za-z0-9._-]{1,80}"))) { "Invalid package name" }
+            require(!packageName.equals("routeros", ignoreCase = true)) { "The core routeros package is protected" }
+            val before = InventoryParser.packages(api.print("/system/package").map { it.toRow() })
+            val target = before.firstOrNull { it.name == packageName }
+                ?: throw RouterCommandRejected("Package not found: $packageName")
+            when (action) {
+                PackageAction.ENABLE -> if (!target.disabled && !target.availableOnly) throw RouterCommandRejected("Package is already enabled")
+                PackageAction.DISABLE -> if (target.disabled) throw RouterCommandRejected("Package is already disabled")
+                PackageAction.UNINSTALL -> if (target.availableOnly) throw RouterCommandRejected("Package is not installed")
+                PackageAction.UNSCHEDULE -> if (target.scheduled.isNullOrBlank()) throw RouterCommandRejected("No scheduled package action")
+            }
+            api.action("/system/package", action.routerCommand, packageName)
+            InventoryParser.packages(api.print("/system/package").map { it.toRow() })
+        }
 
     /**
      * يطبّق تغييراً على خدمة: يقرأ الحالة الحالية ويعيد فحص المنع والتحذيرات عليها، يرسل الأمر، ثم يعيد القراءة
