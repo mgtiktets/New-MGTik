@@ -31,7 +31,7 @@
     <string name="hsapps_yes_apply">Yes, apply</string>
     <string name="hsapps_cancel">Cancel</string>
     <string name="hsapps_confirm_rollback">Confirm rollback</string>
-    <string name="hsapps_rollback_body">Only rules and entries owned by this feature will be removed, and the profile's original address-list value will be restored. No other rule will be deleted.</string>
+    <string name="hsapps_rollback_body">Only rules and entries owned by this feature will be removed, and the profile\'s original address-list value will be restored. No other rule will be deleted.</string>
     <string name="hsapps_rollback_action">Roll back</string>
     <string name="hsapps_choose_profile_hint">Choose a profile</string>
     <string name="hsapps_add_app">Add application</string>
