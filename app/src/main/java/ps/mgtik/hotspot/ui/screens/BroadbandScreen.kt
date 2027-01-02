@@ -359,6 +359,13 @@ private fun Notices(data: BroadbandData, state: BroadbandState) {
         Text("$it. بيانات مشتركي User Manager قد تكون غير مكتملة حتى نجاح القراءة.",
             color = MaterialTheme.colorScheme.error)
     }
+    data.packageReadiness.filter { it.feature == ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.Feature.USER_MANAGER ||
+        it.feature == ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.Feature.BROADBAND_PPP }.forEach { readiness ->
+        if (!readiness.ready) Text(
+            "اعتماد ${readiness.feature.title}: ${readiness.detail}. راجع مركز خدمات والحزم قبل تشغيل وظائف هذا المركز.",
+            color = MaterialTheme.colorScheme.error
+        )
+    }
     if (data.expiryErrors.isNotEmpty())
         Text("تعذر إنهاء ${data.expiryErrors.size} اشتراك تلقائياً: ${data.expiryErrors.take(3).joinToString()}",
             color = MaterialTheme.colorScheme.error)
