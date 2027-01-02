@@ -468,7 +468,7 @@ private fun QuickStartGroup(state: HotspotUiState, vm: HotspotViewModel, running
                         Column(Modifier.fillMaxWidth().clickable { vm.applyGenerationRecent(f); sheet = null }.padding(vertical = Dimens.SpaceSM)) {
                             Text(f.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                             Text(
-                                "×${f.options.count} · " + java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ENGLISH).format(java.util.Date(f.savedAtMs)),
+                                "×${f.options.count} · " + java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(f.savedAtMs)),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
