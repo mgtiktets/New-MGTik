@@ -1239,6 +1239,7 @@ fun MgtikNavGraph(
             ps.mgtik.hotspot.ui.screens.BroadbandScreen(
                 onBack = { navController.popBackStack() },
                 onOpenUmProfiles = { navController.navigate("${Screen.UmProfiles.route}?focus=") { launchSingleTop = true } },
+                onOpenPackages = { navController.navigate(Screen.ServicesPackages.route) { launchSingleTop = true } },
                 onOpenSubscription = { id -> navController.navigateSingle("${Screen.SubscriptionDetail.route}/$id") },
                 onSellSubscription = { user, um, name, phone ->
                     navController.navigateSingle(sellRoute(user, if (um) ps.mgtik.hotspot.domain.model.AccountSource.USER_MANAGER else ps.mgtik.hotspot.domain.model.AccountSource.PPP, name, phone))
@@ -1251,6 +1252,7 @@ fun MgtikNavGraph(
                 ps.mgtik.hotspot.ui.screens.BroadbandScreen(
                     onBack = { navController.popBackStack() },
                     onOpenUmProfiles = { navController.navigate("${Screen.UmProfiles.route}?focus=") { launchSingleTop = true } },
+                    onOpenPackages = { navController.navigate(Screen.ServicesPackages.route) { launchSingleTop = true } },
                     initialSection = section,
                     onOpenSubscription = { id -> navController.navigateSingle("${Screen.SubscriptionDetail.route}/$id") },
                     onSellSubscription = { user, um, name, phone ->
@@ -1278,7 +1280,8 @@ fun MgtikNavGraph(
                 onBack = { navController.popBackStack() },
                 onOpenPppoeSessions = { navController.navigate("${Screen.Broadband.route}/SESSIONS") { launchSingleTop = true } },
                 onOpenHotspotSessions = { navController.navigate("${Screen.ActiveUsers.route}/HOTSPOT") { launchSingleTop = true } },
-                onOpenPppProfiles = { navController.navigate("${Screen.Broadband.route}/PROFILES") { launchSingleTop = true } }
+                onOpenPppProfiles = { navController.navigate("${Screen.Broadband.route}/PROFILES") { launchSingleTop = true } },
+                onOpenPackages = { navController.navigate(Screen.ServicesPackages.route) { launchSingleTop = true } }
             )
         }
         }
