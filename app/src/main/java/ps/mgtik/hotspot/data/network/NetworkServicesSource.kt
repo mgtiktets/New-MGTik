@@ -74,7 +74,7 @@ class NetworkServicesSource @Inject constructor(
         val packages = tables["/system/package"]?.let { InventoryParser.packages(it) }
         val routerId = tables["/system/routerboard"]?.firstOrNull()?.get("serial-number").orEmpty()
             .ifBlank { tables["/system/license"]?.firstOrNull()?.get("software-id").orEmpty() }
-        return NetServicesData(NetworkServices.analyze(tables, missing), tables, management, version, routerId, RouterFeatureDependencies.evaluateAll(packages))
+        return NetServicesData(NetworkServices.analyze(tables, missing), tables, management, version, routerId, RouterFeatureDependencies.evaluateAll(packages, version))
     }
 
     /** السر لا يغادر طبقة القراءة. */
