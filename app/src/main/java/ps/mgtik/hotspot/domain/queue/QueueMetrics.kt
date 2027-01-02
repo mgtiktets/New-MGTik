@@ -55,7 +55,9 @@ object QueueMetrics {
         else -> Load.NORMAL
     }
 
-    private fun active(row: Map<String, String>) = row["disabled"] != "true" && row["invalid"] != "true"
+    private fun active(row: Map<String, String>) = !row.flag("disabled") && !row.flag("invalid")
+
+    private fun Map<String, String>.flag(key: String) = this[key]?.trim()?.equals("true", true) == true || this[key]?.trim()?.equals("yes", true) == true
 
     /** مجموع طوابير Simple العليا فقط، كي لا يُحسب الابن مع أبيه. ليس قياساً لمنفذ WAN. */
     fun total(simple: List<Map<String, String>>): Pair2? {
