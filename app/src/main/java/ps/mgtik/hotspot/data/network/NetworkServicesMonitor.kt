@@ -43,7 +43,7 @@ class NetworkServicesMonitor @Inject constructor(
         val states = if (host == config.host) prefs.getStringSet("states", emptySet()).orEmpty()
             .associate { it.substringBefore('=') to it.substringAfter('=') } else emptyMap()
         val alerts = ServiceAlerts.evaluate(data.report, ServiceAlerts.capacity(data.tables), health, previous, states)
-        val signature = alerts.map { it.filterNot(Char::isDigit) }.sorted().joinToString("\n")
+        val signature = ServiceAlerts.notificationSignature(alerts)
         if (alerts.isNotEmpty() && (host != config.host || signature != prefs.getString("signature", ""))) {
             publisher.publish(AppEvent(
                 title = "خدمات الشبكة تحتاج انتباهك",
