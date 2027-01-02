@@ -499,6 +499,8 @@ class NetworkEngine @Inject constructor(
         notifier.show("net-wan-$iface", context.getString(R.string.net_title), message, null, null)
 
     private suspend fun readLan(config: RouterConfig, now: Long) {
+        // Count failed attempts too, so a rejected LAN table does not trigger a retry on every monitor tick.
+        lastLanMs = now
         val result = source.readLan(config)
         val raw = (result as? AppResult.Success)?.data
         if (raw == null) {
@@ -507,7 +509,6 @@ class NetworkEngine @Inject constructor(
             }
             return
         }
-        lastLanMs = now
         val wanSide = _state.value.monitor.last?.interfaces.orEmpty()
             .filter { it.role == IfRole.WAN || it.role == IfRole.WAN_CARRIER }.map { it.name }.toSet()
         val lan = LanAnalyzer.analyze(raw.copy(wanInterfaces = wanSide))
