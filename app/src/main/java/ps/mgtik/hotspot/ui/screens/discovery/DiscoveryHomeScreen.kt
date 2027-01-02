@@ -164,18 +164,18 @@ private fun HomeContent(
                 MgtikTextField(range, { range = it }, stringResource(R.string.nd_range_label), error = if (!rangeOk) stringResource(R.string.nd_range_invalid) else null, hint = if (rangeOk) stringResource(R.string.nd_range_help) else null)
             }
             MgtikButton(
-                text = if (snmpV3Expanded) "إخفاء إعداد SNMPv3" else "إعداد SNMPv3 الآمن (اختياري)",
+                text = stringResource(if (snmpV3Expanded) R.string.nd_snmpv3_hide else R.string.nd_snmpv3_show),
                 onClick = { snmpV3Expanded = !snmpV3Expanded },
                 modifier = Modifier.fillMaxWidth(),
                 style = MgtikButtonStyle.Secondary
             )
             if (snmpV3Expanded) {
-                Text("مصادقة HMAC-SHA-256 وتشفير AES-128. بيانات الاعتماد مؤقتة لهذه الجولة ولا تُحفظ في الإعدادات أو السجل.",
+                Text(stringResource(R.string.nd_snmpv3_note),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedTextField(snmpV3User, { snmpV3User = it }, label = { Text("SNMPv3 Security Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(snmpV3Auth, { snmpV3Auth = it }, label = { Text("Authentication passphrase (8+ characters)") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(snmpV3Privacy, { snmpV3Privacy = it }, label = { Text("Privacy passphrase (8+ characters)") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
-                if (v3Any && !v3Valid) Text("أدخل اسم مستخدم وكلمتي مرور بطول 8 أحرف على الأقل، أو اترك الحقول كلها فارغة.",
+                OutlinedTextField(snmpV3User, { snmpV3User = it }, label = { Text(stringResource(R.string.nd_snmpv3_user)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(snmpV3Auth, { snmpV3Auth = it }, label = { Text(stringResource(R.string.nd_snmpv3_auth)) }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(snmpV3Privacy, { snmpV3Privacy = it }, label = { Text(stringResource(R.string.nd_snmpv3_privacy)) }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                if (v3Any && !v3Valid) Text(stringResource(R.string.nd_snmpv3_invalid),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
             if (mode == DiscoveryMode.INTERFACE) {
@@ -209,7 +209,7 @@ private fun HomeContent(
         if (run.status != LiveRunStatus.IDLE) RunProgress(run)
 
         if (sourceHealth.isNotEmpty()) {
-            SectionCard("صحة مصادر الاكتشاف") {
+            SectionCard(stringResource(R.string.nd_source_health_title)) {
                 sourceHealth.toSortedMap(compareBy { it.name }).forEach { (source, health) ->
                     val label = when (source) {
                         SourceKind.ARP -> "ARP"
@@ -218,38 +218,38 @@ private fun HomeContent(
                         SourceKind.NEIGHBOR -> "Neighbor Discovery"
                     }
                     val state = when (health.state) {
-                        SourceHealthState.HEALTHY -> "سليم"
-                        SourceHealthState.DEGRADED -> "متدهور / بيانات مخزنة"
-                        SourceHealthState.UNAVAILABLE -> "غير متاح"
-                        SourceHealthState.UNKNOWN -> "غير معروف"
+                        SourceHealthState.HEALTHY -> stringResource(R.string.nd_health_ok)
+                        SourceHealthState.DEGRADED -> stringResource(R.string.nd_health_degraded)
+                        SourceHealthState.UNAVAILABLE -> stringResource(R.string.nd_health_unavailable)
+                        SourceHealthState.UNKNOWN -> stringResource(R.string.nd_health_unknown)
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(label, style = MaterialTheme.typography.bodyMedium)
                         Text(state, style = MaterialTheme.typography.labelMedium,
                             color = if (health.state == SourceHealthState.UNAVAILABLE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Text("فشل متتالٍ: ${health.consecutiveFailures} · آخر زمن استجابة: ${health.lastLatencyMillis?.let { "${it} ms" } ?: "—"} · آخر نجاح حي: ${health.lastLiveSuccessAtMillis?.let { java.text.DateFormat.getTimeInstance().format(java.util.Date(it)) } ?: "—"}",
+                    Text(stringResource(R.string.nd_health_failures, health.consecutiveFailures) + " · " + stringResource(R.string.nd_health_latency, health.lastLatencyMillis?.let { "${it} ms" } ?: "—") + " · " + stringResource(R.string.nd_health_last_live, health.lastLiveSuccessAtMillis?.let { java.text.DateFormat.getTimeInstance().format(java.util.Date(it)) } ?: "—"),
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
 
         if (protocolHealth.isNotEmpty()) {
-            SectionCard("صحة بروتوكولات التعرف") {
+            SectionCard(stringResource(R.string.nd_protocol_health_title)) {
                 protocolHealth.toSortedMap().forEach { (protocol, health) ->
                     val stateLabel = when (health.state) {
-                        ProtocolHealthState.HEALTHY -> "سليم"
-                        ProtocolHealthState.DEGRADED -> "متدهور"
-                        ProtocolHealthState.UNAVAILABLE -> "غير متاح"
-                        ProtocolHealthState.NOT_SUPPORTED -> "غير مدعوم / لا رد"
-                        ProtocolHealthState.UNKNOWN -> "غير معروف"
+                        ProtocolHealthState.HEALTHY -> stringResource(R.string.nd_health_ok)
+                        ProtocolHealthState.DEGRADED -> stringResource(R.string.nd_health_degraded)
+                        ProtocolHealthState.UNAVAILABLE -> stringResource(R.string.nd_health_unavailable)
+                        ProtocolHealthState.NOT_SUPPORTED -> stringResource(R.string.nd_health_not_supported)
+                        ProtocolHealthState.UNKNOWN -> stringResource(R.string.nd_health_unknown)
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(protocol, style = MaterialTheme.typography.bodyMedium)
                         Text(stateLabel, style = MaterialTheme.typography.labelMedium,
                             color = if (health.state == ProtocolHealthState.UNAVAILABLE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Text("محاولات: ${health.attempts} · نجاح: ${health.successes} · فشل متتالٍ: ${health.consecutiveFailures} · آخر زمن: ${health.lastLatencyMillis?.let { "${it} ms" } ?: "—"}",
+                    Text(stringResource(R.string.nd_health_attempts, health.attempts.toInt()) + " · " + stringResource(R.string.nd_health_successes, health.successes.toInt()) + " · " + stringResource(R.string.nd_health_consecutive, health.consecutiveFailures) + " · " + stringResource(R.string.nd_health_last_latency, health.lastLatencyMillis?.let { "${it} ms" } ?: "—"),
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
