@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import ps.mgtik.hotspot.R
+import ps.mgtik.hotspot.data.subscription.RouterDirectory
+import ps.mgtik.hotspot.data.subscription.DiscoveredRouterAccount
 import ps.mgtik.hotspot.domain.model.AccountSource
 import ps.mgtik.hotspot.domain.model.Subscription
 import ps.mgtik.hotspot.domain.subscription.SubscriberDirectory
@@ -43,7 +45,10 @@ fun S55_SubscribersScreen(
     phoneKey: (String) -> String?,
     onOpenSubscription: (String) -> Unit,
     onNew: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    routerDirectory: RouterDirectory? = null,
+    routerReadFailed: Boolean = false,
+    onLinkAccount: (DiscoveredRouterAccount) -> Unit = {}
 ) {
     var filter by rememberSaveable { mutableStateOf(SubscriberFilter.ALL) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -81,6 +86,39 @@ fun S55_SubscribersScreen(
                 }
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM), contentPadding = PaddingValues(bottom = Dimens.Space3XL * 3)) {
+                item {
+                    Text("حسابات مكتشفة على الراوتر", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    when {
+                        routerReadFailed -> Text("تعذرت قراءة حسابات الراوتر. لم يتم اعتبارها حسابات غير موجودة.", color = MaterialTheme.colorScheme.error)
+                        routerDirectory == null -> Text("لم تكتمل قراءة حسابات الراوتر بعد.", style = MaterialTheme.typography.bodySmall)
+                        routerDirectory.accounts.isEmpty() -> Text("لم تُكتشف حسابات في المصادر المقروءة.", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                routerDirectory?.accounts?.distinctBy { it.source to it.name }?.forEach { account ->
+                    item(key = "router:${account.source.name}:${account.name}") {
+                        val linked = subscriptions.firstOrNull {
+                            it.source == account.source && it.customerUsername.equals(account.name, ignoreCase = true)
+                        }
+                        MgtikCard {
+                            Text(account.name, fontWeight = FontWeight.Bold)
+                            Text(
+                                when (account.source) {
+                                    AccountSource.USER_MANAGER -> "User Manager"
+                                    AccountSource.PPP -> "PPPoE"
+                                    AccountSource.HOTSPOT -> "Hotspot"
+                                } + " · " + account.profile +
+                                    if (account.disabled) " · معطّل" else " · مفعّل",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            if (linked != null) {
+                                Text("مرتبط باشتراك: ${linked.id}", color = MaterialTheme.colorScheme.primary)
+                            } else {
+                                Text("حساب مكتشف — لم يُثبت أنه يمثل عميلاً", style = MaterialTheme.typography.bodySmall)
+                                TextButton(onClick = { onLinkAccount(account) }) { Text("ربط باشتراك") }
+                            }
+                        }
+                    }
+                }
                 if (shown.isEmpty()) item { Text(stringResource(R.string.subs_empty)) }
                 items(shown, key = { it.key }) { person ->
                     MgtikCard {
