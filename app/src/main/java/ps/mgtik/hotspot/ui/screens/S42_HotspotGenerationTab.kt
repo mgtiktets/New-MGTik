@@ -480,7 +480,6 @@ private fun QuickStartGroup(state: HotspotUiState, vm: HotspotViewModel, running
     }
 }
 
-private fun Modifier.navigationBarsPadding(): Modifier = this.then(Modifier.navigationBarsPadding())
 
 @Composable
 private fun StatusLine(icon: ImageVector, text: String, color: androidx.compose.ui.graphics.Color) {
