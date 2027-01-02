@@ -52,7 +52,7 @@ data class DiscoverySettings(
 
     /** وحدات التعرف المفعّلة فقط (تعطيل وحدة لا يمسّ غيرها). */
     fun enabledProbes(): List<IdentificationProbe> = buildList {
-        if (snmp) add(SnmpProbe()); if (ssdp) add(SsdpProbe()); if (mdns) add(MdnsProbe()); if (http) add(HttpProbe()); if (ports) add(PortProbe())
+        if (snmp) { add(SnmpV3Probe()); add(SnmpProbe()) }; if (ssdp) add(SsdpProbe()); if (mdns) add(MdnsProbe()); if (http) add(HttpProbe()); if (ports) add(PortProbe())
     }
 
     fun toMap(): Map<String, String> = mapOf(
