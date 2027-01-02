@@ -479,7 +479,7 @@ class RouterStateManager internal constructor(
         }
     }
 
-    private fun onConfig(cfg: RouterConfig) {
+    private suspend fun onConfig(cfg: RouterConfig) {
         configObserverDead = false
         if (cfg.host.isBlank()) {
             stopMonitor()
@@ -490,7 +490,7 @@ class RouterStateManager internal constructor(
             lostConnection = false
             resetLifecycleCore()
             connectionManager.setOperationGate(ApiError.routerNotConfigured())
-            scope.launch { connectionManager.reset() }
+            connectionManager.reset()
             forceStatus(
                 RouterStatus(
                     state = RouterConnectionState.NOT_CONFIGURED,
@@ -929,7 +929,7 @@ class RouterStateManager internal constructor(
         }
     }
 
-    private fun endConfiguring() {
+    private suspend fun endConfiguring() {
         if (--configuring > 0) return
         configuring = 0
         transition("configuring-end") {
