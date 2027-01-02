@@ -242,11 +242,34 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
     pendingPackageAction?.let { pending ->
         val name = pending.first
         val action = pending.second
-        val consumers = RouterFeatureDependencies.consumers(name)
-        val impact = if (consumers.isEmpty()) {
+        val dependencyAction = when (action) {
+            PackageAction.ENABLE -> RouterFeatureDependencies.ChangeAction.ENABLE
+            PackageAction.DISABLE -> RouterFeatureDependencies.ChangeAction.DISABLE
+            PackageAction.UNINSTALL -> RouterFeatureDependencies.ChangeAction.UNINSTALL
+            PackageAction.UNSCHEDULE -> RouterFeatureDependencies.ChangeAction.UNSCHEDULE
+        }
+        val assessment = RouterFeatureDependencies.assessChange(
+            name, dependencyAction, state.inventory?.packages, state.inventory?.system?.version
+        )
+        val impact = if (assessment.impacts.isEmpty()) {
             "لم يُعرّف التطبيق ارتباطاً مباشراً لهذه الحزمة بمركز محدد؛ قد توجد تبعيات إضافية على الراوتر."
         } else {
-            "المراكز المعتمدة عليها: ${consumers.joinToString("، ")}. تعطيلها أو إزالتها قد يوقف وظائف هذه المراكز بعد إعادة التشغيل."
+            val featureStates = assessment.impacts.joinToString("؛ ") { item ->
+                val current = when (item.readiness.state) {
+                    RouterFeatureDependencies.State.READY -> "جاهز"
+                    RouterFeatureDependencies.State.DISABLED -> "معطّل"
+                    RouterFeatureDependencies.State.PENDING_REBOOT -> "ينتظر إعادة التشغيل"
+                    RouterFeatureDependencies.State.AVAILABLE_NOT_INSTALLED -> "غير مثبت"
+                    RouterFeatureDependencies.State.MISSING -> "مفقود"
+                    RouterFeatureDependencies.State.VERSION_MISMATCH -> "اختلاف إصدار"
+                    RouterFeatureDependencies.State.VERSION_UNKNOWN -> "تعذر التحقق من الإصدار"
+                    RouterFeatureDependencies.State.UNKNOWN -> "الحالة غير معروفة"
+                }
+                "${item.feature.title}: ${current}"
+            }
+            "المراكز المعتمدة: ${assessment.affectedCenters.joinToString("، ")}. الحالة الحالية: $featureStates. " +
+                if (assessment.uncertain.isNotEmpty()) "بعض الحالات غير قابلة للتحقق؛ لا تعتبر هذه المراكز سليمة تلقائياً. " else ""
+                + if (assessment.currentlyReady.isNotEmpty() && assessment.destructive) "قد تتوقف الوظائف الجاهزة بعد إعادة التشغيل." else ""
         }
         val verb = when (action) {
             PackageAction.ENABLE -> "تفعيل"
