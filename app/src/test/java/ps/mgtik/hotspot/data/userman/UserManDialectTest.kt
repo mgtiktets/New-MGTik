@@ -348,7 +348,7 @@ class UserManDialectTest {
     fun `package rename keeps a shared limitation and other profile link intact`() = runBlocking {
         val api = FakeRouterApi(); val d = UserManV7Dialect()
         d.upsertPackage(api, spec)
-        d.createProfile(api, UmProfileSpec(name = "silver-profile"))
+        api.tables["/user-manager/profile"]!!.add(mutableMapOf(".id" to "*silver", "name" to "silver-profile"))
         d.linkLimitation(api, "silver-profile", "mgtik-gold-1m")
 
         assertTrue(d.renamePackage(api, "gold-1m", "gold-2m"))
