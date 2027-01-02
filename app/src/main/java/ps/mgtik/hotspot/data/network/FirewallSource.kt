@@ -197,7 +197,7 @@ class FirewallSource @Inject constructor(private val manager: RouterConnectionMa
         val startDate = java.text.SimpleDateFormat("MMM/dd/yyyy", java.util.Locale.US).apply {
             isLenient = false
             timeZone = java.util.TimeZone.getTimeZone("UTC")
-        }.format(deadline.time)
+        }.format(deadline.time).lowercase(java.util.Locale.US)
         val startTime = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).apply {
             timeZone = java.util.TimeZone.getTimeZone("UTC")
         }.format(deadline.time)
