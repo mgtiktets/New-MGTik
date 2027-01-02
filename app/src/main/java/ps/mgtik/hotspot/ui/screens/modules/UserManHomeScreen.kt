@@ -23,6 +23,14 @@ import ps.mgtik.hotspot.ui.viewmodel.UserManHomeViewModel
 @Composable
 fun UserManHomeScreen(onOpen: (String) -> Unit, viewModel: UserManHomeViewModel = hiltViewModel()) {
     val state by viewModel.availability.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshCounts()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val users by viewModel.userCount.collectAsState()
     val packages by viewModel.packageCount.collectAsState()
     val loading by viewModel.loading.collectAsState()
