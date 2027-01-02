@@ -62,6 +62,7 @@ The current implementation is distributed across these layers:
 9. **Maintenance localization:** the RADIUS configuration evidence, runtime counters, unsupported/no-data states and orphan-list overflow marker now use Arabic/English resources.
 10. **Account workflow localization:** user-list ViewModel messages for router availability, validation, paging/filter failures, single/bulk mutations, cancellation and audit failures now resolve through the application locale. Raw RouterOS/domain errors remain unchanged so diagnostic details are not discarded.
 11. **Design-system consistency:** the user selection checkbox now uses a shared MGTik design-system wrapper rather than importing a screen-local Material control directly.
+12. **Account audit events:** account creation and failed create/enable/disable/detail-update attempts now produce explicit audit actions; successful single and bulk mutations remain separately recorded. Audit failures are isolated from router writes and surfaced without pretending the router mutation was rolled back.
 
 ## Remaining risks and work
 
@@ -71,7 +72,7 @@ The current implementation is distributed across these layers:
 - **Lifecycle coverage:** focused domain/data tests exist, but the ViewModel cancellation and concurrent-filter paths need dedicated coroutine/ViewModel tests. The new filter predicate test is not a substitute for those integration tests.
 - **Router compatibility:** run controlled validation on supported v6 and v7 versions, including permissions, missing package, customer configuration, profile/limitation relationships, session history, RADIUS and interrupted writes.
 - **Cross-center ownership:** User Manager users are distinct from local subscriber records and Hotspot users. Navigation intentionally exposes related subscriber, session, usage, package and archive services; integrations must preserve source ownership and must not silently treat these records as interchangeable.
-- **Audit coverage:** user enable/disable and detail updates now distinguish router mutation outcomes from audit-write failures. The full matrix of generation, restore, renewal, package and cleanup actions still needs review for consistent actor, target, outcome and partial-failure records.
+- **Audit coverage:** user create, enable/disable, bulk enable/disable and detail-update success/failure paths now emit explicit action identifiers and separate audit-write failures from RouterOS results. The full matrix of generation, restore, renewal, package and cleanup actions still needs review for consistent actor, target, outcome and partial-failure records.
 
 ## Tests
 
