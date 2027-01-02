@@ -90,17 +90,27 @@ internal class UserManV7Dialect : BaseDialect() {
      */
     override suspend fun migratePackageAssignments(api: RouterApi, oldName: String, newName: String) {
         val rows = api.print(userProfile, query = mapOf("profile" to oldName), props = listOf(".id", "user", "profile"))
-        rows.forEach { row ->
-            val id = row.string(".id") ?: throw RouterCommandRejected("cannot rename package: assignment id missing")
-            api.set(userProfile, id, mapOf("profile" to newName))
-        }
-        val remaining = api.print(userProfile, query = mapOf("profile" to oldName), props = listOf(".id"))
-        if (remaining.isNotEmpty()) {
-            throw RouterCommandRejected("cannot verify package assignment migration: " + remaining.size + " assignment(s) still use '$oldName'")
-        }
-        val migrated = api.print(userProfile, query = mapOf("profile" to newName), props = listOf(".id", "profile"))
-        if (migrated.size < rows.size || migrated.any { it.string("profile") != newName }) {
-            throw RouterCommandRejected("cannot verify all package assignments after rename")
+        val changedIds = mutableListOf<String>()
+        try {
+            rows.forEach { row ->
+                val id = row.string(".id") ?: throw RouterCommandRejected("cannot rename package: assignment id missing")
+                api.set(userProfile, id, mapOf("profile" to newName))
+                changedIds += id
+            }
+            val remaining = api.print(userProfile, query = mapOf("profile" to oldName), props = listOf(".id"))
+            if (remaining.isNotEmpty()) {
+                throw RouterCommandRejected("cannot verify package assignment migration: " + remaining.size + " assignment(s) still use '$oldName'")
+            }
+            val migrated = api.print(userProfile, query = mapOf("profile" to newName), props = listOf(".id", "profile"))
+            if (migrated.size < rows.size || migrated.any { it.string("profile") != newName }) {
+                throw RouterCommandRejected("cannot verify all package assignments after rename")
+            }
+        } catch (e: Throwable) {
+            // نعيد فقط الصفوف التي غيّرتها هذه العملية؛ لا نمسّ إسنادات سابقة إلى الاسم الجديد.
+            changedIds.asReversed().forEach { id ->
+                try { api.set(userProfile, id, mapOf("profile" to oldName)) } catch (_: Exception) { }
+            }
+            throw e
         }
     }
 
