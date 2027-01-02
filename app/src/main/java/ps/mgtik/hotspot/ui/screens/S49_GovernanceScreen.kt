@@ -178,7 +178,7 @@ private fun governanceStats(state: GovernanceUiState): Map<GovernancePage, Strin
     val latest = state.snapshots.firstOrNull()
     return buildMap {
         put(GovernancePage.SNAPSHOTS, "${state.snapshots.size} لقطة")
-        put(GovernancePage.COMPARE, if (state.snapshots.size < 2) "تلزم لقطتان" else "جاهزة")
+        put(GovernancePage.COMPARE, "لقطات محفوظة أو ملف RSC")
         latest?.let {
             val partial = if (it.completeness == "COMPLETE") "" else " (جزئية)"
             put(GovernancePage.INSPECTION, "آخر لقطة ${format.format(Date(it.takenAtMs))}$partial")
