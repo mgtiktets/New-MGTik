@@ -3,6 +3,8 @@ package ps.mgtik.hotspot.data.engine
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import ps.mgtik.hotspot.core.result.ApiError
 import ps.mgtik.hotspot.core.result.AppResult
 import ps.mgtik.hotspot.core.util.HashUtils
@@ -25,13 +27,15 @@ class SyncEngine @Inject constructor(
     private val templateDao: TemplateDao
 ) {
     private val assetsDir = TemplateStorage.assetsDir(context)
+    // يمنع تشغيل مزامنتين كاملتين معاً؛ فلكل قالب/أصل ملف مؤقت ثابت الاسم ويجب ألا تتنافس كتابتاهما.
+    private val fullSyncMutex = Mutex()
 
     private companion object {
         const val ERR_TEMPLATE_SYNC_INCOMPLETE = "ERR_TEMPLATE_SYNC_INCOMPLETE"
     }
 
-    suspend fun performFullSync(): AppResult<Unit> {
-        return when (val result = cloudDataSource.getPublishedTemplatesSnapshot()) {
+    suspend fun performFullSync(): AppResult<Unit> = fullSyncMutex.withLock {
+        when (val result = cloudDataSource.getPublishedTemplatesSnapshot()) {
             is AppResult.Success -> {
                 val remoteTemplates = result.data
                 val seenIds = remoteTemplates.map { it.templateId }
