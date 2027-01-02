@@ -57,6 +57,8 @@ import ps.mgtik.hotspot.ui.theme.Dimens
 import ps.mgtik.hotspot.discovery.core.SourceHealth
 import ps.mgtik.hotspot.discovery.core.SourceKind
 import ps.mgtik.hotspot.discovery.core.SourceHealthState
+import ps.mgtik.hotspot.discovery.core.ProtocolHealth
+import ps.mgtik.hotspot.discovery.core.ProtocolHealthState
 
 /** الشاشة الرئيسية: ملخص الشبكة، مركز الاكتشاف، وتقدّم الجولة **الحقيقية** (من الراوتر). */
 @Composable
@@ -73,6 +75,7 @@ fun DiscoveryHomeScreen(
     onOpenExplorer: (QuickFilter) -> Unit,
     onOpenDevice: (String) -> Unit = {},
     sourceHealth: Map<SourceKind, SourceHealth> = emptyMap(),
+    protocolHealth: Map<String, ProtocolHealth> = emptyMap(),
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -82,14 +85,14 @@ fun DiscoveryHomeScreen(
             title = stringResource(R.string.nd_err_title), message = stringResource(R.string.nd_err_msg),
             onRetry = onRetry, modifier = modifier.fillMaxSize()
         )
-        else -> HomeContent(state, devices, interfaces, run, activeScan, onStart, onCancel, onStartActiveScan, onCancelActiveScan, onOpenExplorer, onOpenDevice, sourceHealth, modifier)
+        else -> HomeContent(state, devices, interfaces, run, activeScan, onStart, onCancel, onStartActiveScan, onCancelActiveScan, onOpenExplorer, onOpenDevice, sourceHealth, protocolHealth, modifier)
     }
 }
 
 @Composable
 private fun HomeContent(
     state: ScreenState, devices: List<DeviceUi>, interfaces: List<String>, run: LiveRunUi, activeScan: ActiveScanUi,
-    onStart: (DiscoveryMode, String, String, ps.mgtik.hotspot.discovery.id.SnmpV3Credentials?) -> Unit, onCancel: () -> Unit, onStartActiveScan: (String) -> Unit, onCancelActiveScan: () -> Unit, onOpenExplorer: (QuickFilter) -> Unit, onOpenDevice: (String) -> Unit, sourceHealth: Map<SourceKind, SourceHealth>, modifier: Modifier
+    onStart: (DiscoveryMode, String, String, ps.mgtik.hotspot.discovery.id.SnmpV3Credentials?) -> Unit, onCancel: () -> Unit, onStartActiveScan: (String) -> Unit, onCancelActiveScan: () -> Unit, onOpenExplorer: (QuickFilter) -> Unit, onOpenDevice: (String) -> Unit, sourceHealth: Map<SourceKind, SourceHealth>, protocolHealth: Map<String, ProtocolHealth>, modifier: Modifier
 ) {
     var mode by rememberSaveable { mutableStateOf(DiscoveryMode.FULL) }
     var range by rememberSaveable { mutableStateOf("") }
@@ -226,6 +229,27 @@ private fun HomeContent(
                             color = if (health.state == SourceHealthState.UNAVAILABLE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Text("فشل متتالٍ: ${health.consecutiveFailures} · آخر زمن استجابة: ${health.lastLatencyMillis?.let { "${it} ms" } ?: "—"} · آخر نجاح حي: ${health.lastLiveSuccessAtMillis?.let { java.text.DateFormat.getTimeInstance().format(java.util.Date(it)) } ?: "—"}",
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+
+        if (protocolHealth.isNotEmpty()) {
+            SectionCard("صحة بروتوكولات التعرف") {
+                protocolHealth.toSortedMap().forEach { (protocol, health) ->
+                    val stateLabel = when (health.state) {
+                        ProtocolHealthState.HEALTHY -> "سليم"
+                        ProtocolHealthState.DEGRADED -> "متدهور"
+                        ProtocolHealthState.UNAVAILABLE -> "غير متاح"
+                        ProtocolHealthState.NOT_SUPPORTED -> "غير مدعوم / لا رد"
+                        ProtocolHealthState.UNKNOWN -> "غير معروف"
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(protocol, style = MaterialTheme.typography.bodyMedium)
+                        Text(stateLabel, style = MaterialTheme.typography.labelMedium,
+                            color = if (health.state == ProtocolHealthState.UNAVAILABLE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text("محاولات: ${health.attempts} · نجاح: ${health.successes} · فشل متتالٍ: ${health.consecutiveFailures} · آخر زمن: ${health.lastLatencyMillis?.let { "${it} ms" } ?: "—"}",
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
