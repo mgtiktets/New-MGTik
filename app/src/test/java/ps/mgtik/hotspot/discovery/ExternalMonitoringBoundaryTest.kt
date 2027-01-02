@@ -90,4 +90,10 @@ class ExternalMonitoringBoundaryTest {
         val result = ExternalMonitoringBoundary.validate(future, MonitoringTrust.VERIFIED_RELAY, now)
         assertEquals(ObservationRejection.INVALID_TIME, (result as ObservationValidation.Rejected).reason)
     }
-}
+
+    @Test fun `oversized payload fields are rejected before normalization`() {
+        val oversized = observation().copy(hostname = "x".repeat(254))
+        val result = ExternalMonitoringBoundary.validate(oversized, MonitoringTrust.VERIFIED_RELAY, now)
+        assertEquals(ObservationRejection.OVERSIZED_PAYLOAD, (result as ObservationValidation.Rejected).reason)
+    }
+}\n
