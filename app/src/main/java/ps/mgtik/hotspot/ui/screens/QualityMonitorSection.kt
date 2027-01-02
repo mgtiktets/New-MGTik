@@ -76,12 +76,23 @@ class QualityViewModel @Inject constructor(private val source: QualitySource, pr
         if (busy) return
         busy = true
         viewModelScope.launch {
-            when (val r = source.read(router.status.value.config, host)) {
-                is AppResult.Success -> { sample = r.data; error = ""; store(r.data, wan) }
-                is AppResult.Error -> { sample = null; error = "تعذر القياس: ${r.error.message}" }
-                else -> Unit
+            try {
+                when (val result = source.read(router.status.value.config, host)) {
+                    is AppResult.Success -> {
+                        sample = result.data
+                        error = ""
+                        store(result.data, wan)
+                    }
+                    is AppResult.Error -> error = "تعذر القياس: ${result.error.message}"
+                    else -> Unit
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                error = "تعذر القياس: ${failure.message ?: "خطأ غير معروف"}"
+            } finally {
+                busy = false
             }
-            busy = false
         }
     }
 }
