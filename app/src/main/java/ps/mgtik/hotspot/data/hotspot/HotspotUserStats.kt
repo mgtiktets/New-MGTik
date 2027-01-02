@@ -13,6 +13,13 @@ import ps.mgtik.hotspot.domain.usecase.UserStatusResolver
  * حد 0 أو فارغ = بلا حد. لا أمر معلّق في Hotspot.
  */
 object HotspotUserStats {
+    /** Router counters are non-negative; saturate instead of wrapping at Long.MAX_VALUE. */
+    fun totalBytes(u: HotspotUser): Long {
+        val upload = u.bytesIn.coerceAtLeast(0L)
+        val download = u.bytesOut.coerceAtLeast(0L)
+        return if (Long.MAX_VALUE - upload < download) Long.MAX_VALUE else upload + download
+    }
+
     fun snapshot(u: HotspotUser): RouterUserSnapshot = RouterUserSnapshot(
         disabled = u.disabled,
         limitUptimeSeconds = LiveSessionRules.parseUptimeSeconds(u.limitUptime)?.takeIf { it > 0 },
@@ -20,7 +27,7 @@ object HotspotUserStats {
         limitDownloadBytes = u.limitBytesOut.takeIf { it > 0 },
         limitUploadBytes = u.limitBytesIn.takeIf { it > 0 },
         usedUptimeSeconds = LiveSessionRules.parseUptimeSeconds(u.uptime),
-        usedBytes = u.bytesIn + u.bytesOut,
+        usedBytes = totalBytes(u),
         usedDownloadBytes = u.bytesOut,
         usedUploadBytes = u.bytesIn,
         usageIsAllTime = true
