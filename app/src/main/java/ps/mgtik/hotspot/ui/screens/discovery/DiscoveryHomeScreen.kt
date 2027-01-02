@@ -252,6 +252,12 @@ private fun RunProgress(run: LiveRunUi) {
     val phases = DiscoveryPhase.entries
     val finished = run.status == LiveRunStatus.DONE || run.status == LiveRunStatus.PARTIAL
     SectionCard(stringResource(R.string.nd_progress_title)) {
+        if (run.running) {
+            androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            Text(if (run.status == LiveRunStatus.IDENTIFYING && run.total > 0) "${run.done.coerceIn(0, run.total)} / ${run.total}" else stringResource(R.string.nd_run_collecting), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else if (finished) {
+            androidx.compose.material3.LinearProgressIndicator(progress = { 1f }, modifier = Modifier.fillMaxWidth())
+        }
         phases.forEach { p ->
             val st = when {
                 run.status == LiveRunStatus.COLLECTING -> if (p == DiscoveryPhase.COLLECT) PhaseState.RUNNING else PhaseState.PENDING
