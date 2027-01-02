@@ -400,8 +400,11 @@ class UmUsersViewModel @Inject constructor(
     }
 
     private suspend fun recordAudit(action: String, target: String): String? = try {
-        audit.logAction(action, target, LogSeverity.INFO)
-        null
+        when (val result = audit.logAction(action, target, LogSeverity.INFO)) {
+            is AppResult.Success -> null
+            is AppResult.Error -> result.error.message.ifBlank { message(R.string.um_error_audit_write_failed) }
+            is AppResult.Loading -> message(R.string.um_error_audit_write_failed)
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
