@@ -3,7 +3,6 @@ package ps.mgtik.hotspot.data.network
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import ps.mgtik.hotspot.core.network.RouterApi
@@ -16,6 +15,7 @@ import ps.mgtik.hotspot.domain.routing.RoutingTemplates
 
 class RoutingSourceTest {
     private class FakeRouterApi(
+        private val version: String = "7.15.3",
         private val failOnPath: String? = null
     ) : RouterApi {
         override val kind = RouterConnectionType.REST
@@ -29,7 +29,7 @@ class RoutingSourceTest {
             props: List<String>
         ): List<JsonObject> {
             if (path == "/system/resource") {
-                return listOf(JsonObject(mapOf("version" to JsonPrimitive("7.15.3"))))
+                return listOf(JsonObject(mapOf("version" to JsonPrimitive(version))))
             }
             return rows[path].orEmpty().map { row ->
                 JsonObject(row.mapValues { JsonPrimitive(it.value) })
@@ -104,5 +104,31 @@ class RoutingSourceTest {
             "Rollback must leave no policy rules",
             api.rows["/routing/rule"].orEmpty().isEmpty()
         )
+    }
+
+    @Test
+    fun v6_apply_then_confirm_keeps_route_and_removes_only_guard() = runBlocking {
+        val api = FakeRouterApi(version = "6.49.17")
+        val manager = RouterConnectionManager(RouterOsRestClient()).also { it.apiOverride = api }
+        val source = RoutingSource(manager)
+        val plan = RoutingTemplates.build(
+            RoutingTemplates.Template.STATIC,
+            "10.20.0.0/24",
+            "10.0.0.1",
+            "mgtik-rtv6"
+        )
+
+        val applied = source.apply(config, "mgtik-rtv6", plan)
+        assertTrue("Expected v6 apply to succeed", applied is AppResult.Success)
+        assertTrue(api.rows["/ip/route"].orEmpty().any { it["comment"] == "mgtik-rtv6:0" })
+        assertTrue(api.rows["/system/scheduler"].orEmpty().isNotEmpty())
+
+        val confirmed = source.confirm(config, "mgtik-rtv6")
+        assertTrue("Expected confirmation to succeed", confirmed is AppResult.Success)
+        assertTrue(
+            "Confirmation commits the route but removes the rollback guard",
+            api.rows["/ip/route"].orEmpty().any { it["comment"] == "mgtik-rtv6:0" }
+        )
+        assertTrue(api.rows["/system/scheduler"].orEmpty().isEmpty())
     }
 }
