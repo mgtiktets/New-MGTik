@@ -1014,31 +1014,46 @@ internal abstract class BaseDialect : UserManDialect {
     }
 
     private suspend fun linkAll(api: RouterApi, spec: UmPackageSpec, wanted: List<String>, log: UmOpLog, undo: ArrayDeque<Undo>) {
+        // Keep full rows: a link's schedule is independent state and must survive rollback.
         val rows = linkRows(api, spec.name)
         val current = rows.map { it.limitation }.distinct()
         val schedule = spec.schedule?.takeIf { spec.willWrite(UmWrite.SCHEDULE) }
+
         wanted.filter { it !in current }.forEach { lim ->
-            // رابط جديد بجدول افتراضي لا يحتاج خصائص إضافية (القيم الافتراضية في RouterOS هي نفسها: طوال الأسبوع وعلى مدار الساعة)
             val extra = schedule?.takeIf { !it.isAlwaysOn }?.let { UmScheduleRules.attrs(it) }.orEmpty()
             api.add(umProfileLimitationPath, mapOf("profile" to spec.name, "limitation" to lim) + extra)
             log.add(UmStepAction.LINKED, UmComponentType.LIMITATION, lim, "-> ${spec.name}")
             undo.addFirst(Undo(UmComponentType.LIMITATION, lim) { unlinkLimitation(api, spec.name, lim) })
         }
-        // روابط قائمة: الجدول يُحدَّث فقط إن اختلف عن المطلوب (إعادة المحاولة لا تكتب شيئاً)، ويُعاد القديم عند التراجع
+
         if (schedule != null) {
             rows.filter { it.limitation in wanted && it.schedule != schedule }.forEach { row ->
                 api.set(umProfileLimitationPath, row.id, UmScheduleRules.attrs(schedule))
                 log.add(UmStepAction.UPDATED, UmComponentType.LIMITATION, row.limitation, "schedule")
-                undo.addFirst(Undo(UmComponentType.LIMITATION, row.limitation) { api.set(umProfileLimitationPath, row.id, UmScheduleRules.attrs(row.schedule)) })
+                undo.addFirst(Undo(UmComponentType.LIMITATION, row.limitation) {
+                    setLinkSchedule(api, spec.name, row.limitation, row.schedule)
+                })
             }
         }
-        // قائمة صريحة = المرجع الدقيق: الروابط الزائدة تُفصل (دون حذف أي Limitation). القائمة المشتقة القديمة لا تفصل شيئاً.
+
+        // An explicit limitation list is authoritative; preserve each removed link's exact schedule for rollback.
         if (spec.limitationNames.isNotEmpty()) {
-            current.filter { it !in wanted }.forEach { lim ->
-                unlinkLimitation(api, spec.name, lim)
-                log.add(UmStepAction.UNLINKED, UmComponentType.LIMITATION, lim, "<- ${spec.name}")
-                undo.addFirst(Undo(UmComponentType.LIMITATION, lim) { linkLimitation(api, spec.name, lim) })
+            rows.filter { it.limitation !in wanted }.forEach { row ->
+                unlinkLimitation(api, spec.name, row.limitation)
+                log.add(UmStepAction.UNLINKED, UmComponentType.LIMITATION, row.limitation, "<- ${spec.name}")
+                undo.addFirst(Undo(UmComponentType.LIMITATION, row.limitation) {
+                    linkLimitation(api, spec.name, row.limitation)
+                    setLinkSchedule(api, spec.name, row.limitation, row.schedule)
+                })
             }
+        }
+
+        val after = linkRows(api, spec.name)
+        val actual = after.map { it.limitation }.toSet()
+        val expected = if (spec.limitationNames.isNotEmpty()) wanted.toSet() else (current + wanted).toSet()
+        if (actual != expected) throw RouterCommandRejected("cannot verify package limitation links for '${spec.name}'")
+        if (schedule != null && after.any { it.limitation in wanted && it.schedule != schedule }) {
+            throw RouterCommandRejected("cannot verify package limitation schedules for '${spec.name}'")
         }
     }
 
