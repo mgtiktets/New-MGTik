@@ -20,7 +20,7 @@ The manual also documents a dynamic `dudes` service on UDP 514 while the server 
 
 ## Protocol policy
 
-- RouterOS API over TLS / API-SSL or REST over HTTPS is preferred for authenticated RouterOS reads. Use a dedicated least-privilege read-only account and validate certificates.
+- Prefer RouterOS API-SSL or REST over HTTPS for authenticated RouterOS reads, with a dedicated least-privilege read-only account. **Current MGTik transport caveat:** `TrustRouterCertificate` and the REST hostname verifier currently accept self-signed certificates without chain/hostname verification. Traffic is encrypted, but this does not prevent an active man-in-the-middle. Add per-router certificate pinning or an explicit trusted-CA flow before describing this transport as fully authenticated TLS. Plain HTTP/API must not be used across untrusted networks.
 - SNMPv3 with authentication and privacy is the preferred SNMP mode where supported. The current in-app `SnmpProbe` implements SNMPv2c GET only; it does not yet implement SNMPv3, table walks or traps. Do not represent it as SNMPv3-capable.
 - LLDP/MNDP/CDP neighbor announcements, bridge forwarding-database observations and VLAN data are distinct evidence types. They must not be collapsed into an assumed physical cable graph.
 - SNMPv1/v2c communities are secrets sent without encryption. If legacy v2c is unavoidable, use a read-only community restricted to the collector's trusted source addresses and keep UDP/161 off untrusted networks.
