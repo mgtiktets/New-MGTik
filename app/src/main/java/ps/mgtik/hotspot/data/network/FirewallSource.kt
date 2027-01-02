@@ -182,8 +182,8 @@ class FirewallSource @Inject constructor(private val manager: RouterConnectionMa
     }
 
     private suspend fun armGuard(api: RouterApi, tag: String, event: String) {
-        // Use the router's own clock and a one-shot scheduler deadline. This keeps the watchdog
-        // independent from Android time, app lifetime, and periodic scheduler drift.
+        // Mirror the network center's proven router-clock watchdog pattern: check every 10s,
+        // restore after the five-minute deadline, and keep retrying if a restore attempt errors.
         val clock = api.rows("/system/clock").firstOrNull()
             ?: error("ساعة الراوتر غير متاحة؛ لم يتم تنفيذ التغيير")
         val date = clock["date"] ?: error("تاريخ الراوتر غير متاح؛ لم يتم تنفيذ التغيير")
@@ -194,19 +194,17 @@ class FirewallSource @Inject constructor(private val manager: RouterConnectionMa
             this.time = parseRouterDateTime(date, time)
             add(java.util.Calendar.MINUTE, 5)
         }
-        val startDate = java.text.SimpleDateFormat("MMM/dd/yyyy", java.util.Locale.US).apply {
-            isLenient = false
-            timeZone = java.util.TimeZone.getTimeZone("UTC")
-        }.format(deadline.time).lowercase(java.util.Locale.US)
-        val startTime = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).apply {
+        val expiryTime = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).apply {
             timeZone = java.util.TimeZone.getTimeZone("UTC")
         }.format(deadline.time)
+        val guardedEvent = ":if (([/system clock get date] != \"$date\") || " +
+            "([:totime [/system clock get time]] >= [:totime \"$expiryTime\"])) do={ $event }"
         api.add(GUARD, mapOf(
             "name" to tag,
-            "start-date" to startDate,
-            "start-time" to startTime,
-            "interval" to "00:00:00",
-            "on-event" to event,
+            "start-date" to date,
+            "start-time" to "00:00:00",
+            "interval" to "10s",
+            "on-event" to guardedEvent,
             "policy" to "read,write,policy,test",
             "disabled" to false
         ))
@@ -214,7 +212,6 @@ class FirewallSource @Inject constructor(private val manager: RouterConnectionMa
             "لم يتم حفظ حارس الاستعادة على الراوتر؛ أُلغيت العملية"
         }
     }
-
     private fun parseRouterDateTime(date: String, time: String): java.util.Date {
         for (pattern in listOf("MMM/dd/yyyy HH:mm:ss", "yyyy-MM-dd HH:mm:ss")) {
             val parsed = runCatching {
