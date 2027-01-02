@@ -56,6 +56,7 @@ The current implementation is distributed across these layers:
 3. **Bulk operation cancellation:** completed per-account enable/disable results are retained in UI state if the bulk operation is cancelled, and the saving state is released. This avoids presenting already changed router accounts as unchanged locally.
 4. **Setup and maintenance cancellation:** status checks, read checks, schema/logging/capability probes, settings save and database maintenance now release their busy flags in `finally` blocks. Single-account enable/disable, details update and account creation also release the saving state when cancelled or when an unexpected exception occurs.
 5. **Home localization:** the User Manager home RADIUS summary, no-server/error states, package-readiness label and package-management action now use Arabic/English string resources rather than hardcoded Arabic copy.
+6. **Refresh diagnostics:** a failed assignment-aggregate read is now included in the user-list refresh error selection instead of silently disabling subscription-state filters without explaining why.
 
 ## Remaining risks and work
 
@@ -72,6 +73,7 @@ The current implementation is distributed across these layers:
 The repository already contains 31 focused User Manager data tests and 16 related user-domain/use-case test files for dialect behavior, reads, paging, sessions, capabilities, limits, package/profile assignment, setup, operation verification and domain rules. This review added:
 
 - `ui/viewmodel/UmUsersFilteringTest.kt`: confirms when full-snapshot loading is required for text/status/profile/subscription filters.
+- `ui/viewmodel/UmUsersUiStateTest.kt`: covers case-insensitive username/comment/profile search, combined status/profile filters, subscription aggregation filtering and behavior when subscription data is unavailable.
 
 No Build, unit test, integration test, PR, CI workflow or GitHub Action was run as part of this review. Test source presence does not imply that the current branch passes those tests.
 
