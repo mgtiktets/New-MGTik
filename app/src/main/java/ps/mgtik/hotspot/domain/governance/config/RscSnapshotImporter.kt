@@ -18,18 +18,24 @@ class RscSnapshotImporter @Inject constructor(fingerprinter: SecretFingerprinter
 
         val rows = linkedMapOf<SectionId, MutableList<Map<String, String>>>()
         var current: SectionId? = null
+        val knownPaths = SectionId.entries.sortedByDescending { it.path.length }
         text.lineSequence().forEach { raw ->
             val line = raw.trim()
             if (line.isEmpty() || line.startsWith("#")) return@forEach
-            if (line.startsWith("/")) {
-                val path = line.substringBefore(' ').trimEnd('/')
-                current = SectionId.entries.firstOrNull { it.path == path }
-                return@forEach
+            val matched = knownPaths.firstOrNull { id ->
+                val cliPath = "/" + id.path.removePrefix("/").replace("/", " ")
+                line.startsWith(cliPath) && (line.length == cliPath.length || line[cliPath.length].isWhitespace())
             }
+            val commandLine = if (matched != null) {
+                current = matched
+                val cliPath = "/" + matched.path.removePrefix("/").replace("/", " ")
+                line.substring(cliPath.length).trim()
+            } else line
             val section = current ?: return@forEach
-            val command = line.substringBefore(' ')
+            if (commandLine.isEmpty()) return@forEach
+            val command = commandLine.substringBefore(' ').substringBefore('\t')
             if (command != "add" && command != "set") return@forEach
-            val args = parseArguments(line.substringAfter(' ', ""))
+            val args = parseArguments(commandLine.substringAfter(command).trim())
             if (args.isNotEmpty()) rows.getOrPut(section) { mutableListOf() }.add(args)
         }
 
