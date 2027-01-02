@@ -591,16 +591,25 @@ internal abstract class BaseDialect : UserManDialect {
             try {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                     val now = linkRows(api, profile)
-                    now.forEach { row -> api.remove(umProfileLimitationPath, row.id) }
+                    // Remove only newly introduced limitation links; never clear unrelated/current rows.
+                    now.filter { it.limitation in added && before.none { old -> old.limitation == it.limitation } }
+                        .forEach { api.remove(umProfileLimitationPath, it.id) }
+                    val remaining = linkRows(api, profile)
+                    val expected = before.groupingBy { it.limitation to it.schedule }.eachCount()
+                    val present = remaining.groupingBy { it.limitation to it.schedule }.eachCount().toMutableMap()
                     before.forEach { row ->
-                        val attrs = mapOf("profile" to profile, "limitation" to row.limitation) +
-                            (if (row.schedule.isAlwaysOn) emptyMap() else UmScheduleRules.attrs(row.schedule))
-                        api.add(umProfileLimitationPath, attrs)
+                        val key = row.limitation to row.schedule
+                        val count = present[key] ?: 0
+                        if (count < (expected[key] ?: 0)) {
+                            val attrs = mapOf("profile" to profile, "limitation" to row.limitation) +
+                                (if (row.schedule.isAlwaysOn) emptyMap() else UmScheduleRules.attrs(row.schedule))
+                            api.add(umProfileLimitationPath, attrs)
+                            present[key] = count + 1
+                        }
                     }
                     val restored = linkRows(api, profile)
-                    val expected = before.groupingBy { it.limitation to it.schedule }.eachCount()
                     val actualRestored = restored.groupingBy { it.limitation to it.schedule }.eachCount()
-                    if (expected != actualRestored) {
+                    if (expected.any { (key, count) -> (actualRestored[key] ?: 0) < count }) {
                         throw RouterCommandRejected("profile-limitation rollback could not be verified")
                     }
                 }
