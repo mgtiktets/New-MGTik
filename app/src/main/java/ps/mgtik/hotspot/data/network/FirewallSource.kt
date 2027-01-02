@@ -252,13 +252,24 @@ class FirewallSource @Inject constructor(private val manager: RouterConnectionMa
     }
 
     private suspend fun RouterApi.drop(tag: String) {
+        // Keep the watchdog armed until every tagged rule is demonstrably gone.
+        // A false remove result or a still-visible rule must leave the scheduler in place.
         listOf("filter", "nat", "mangle", "raw").forEach { table ->
             val path = "/ip/firewall/$table"
-            rows(path).filter { it["comment"].orEmpty().startsWith("$tag:") }
-                .forEach { row -> row[".id"]?.let { remove(path, it) } }
+            val tagged = rows(path).filter { it["comment"].orEmpty().startsWith("$tag:") }
+            tagged.forEach { row ->
+                val id = row[".id"] ?: error("قاعدة موسومة بلا معرّف؛ بقي حارس الاستعادة فعالاً")
+                check(remove(path, id)) { "تعذر حذف قاعدة جزئية؛ بقي حارس الاستعادة فعالاً" }
+            }
+            check(rows(path).none { it["comment"].orEmpty().startsWith("$tag:") }) {
+                "ما زالت هناك قواعد من العملية؛ بقي حارس الاستعادة فعالاً"
+            }
         }
-        rows(GUARD).filter { it["name"] == tag }.forEach { row ->
-            row[".id"]?.let { remove(GUARD, it) }
+        val guards = rows(GUARD).filter { it["name"] == tag }
+        guards.forEach { row ->
+            val id = row[".id"] ?: error("حارس الاستعادة بلا معرّف")
+            check(remove(GUARD, id)) { "تعذر إزالة حارس الاستعادة" }
         }
+        check(rows(GUARD).none { it["name"] == tag }) { "لم يؤكد الراوتر إزالة حارس الاستعادة" }
     }
 }
