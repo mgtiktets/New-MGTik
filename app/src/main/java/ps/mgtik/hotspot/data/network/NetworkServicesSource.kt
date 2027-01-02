@@ -54,7 +54,8 @@ class NetworkServicesSource @Inject constructor(
     private suspend fun readAll(api: RouterApi): NetServicesData {
         val missing = HashSet<String>()
         val tables = HashMap<String, List<Row>>()
-        for (path in NetworkServices.PATHS + EXTRA) {
+        // إزالة التكرار تمنع طلب /interface مرتين في كل تحديث.
+        for (path in (NetworkServices.PATHS + EXTRA).distinct()) {
             try {
                 tables[path] = rows(api, path)
             } catch (e: RouterCommandRejected) {
@@ -77,13 +78,24 @@ class NetworkServicesSource @Inject constructor(
         return NetServicesData(NetworkServices.analyze(tables, missing), tables, management, version, routerId, RouterFeatureDependencies.evaluateAll(packages, version))
     }
 
-    /** السر لا يغادر طبقة القراءة. */
-    private suspend fun rows(api: RouterApi, path: String): List<Row> = api.print(path).map { json ->
-        val row = json.toRow()
-        val safe = row - "secret" - "password" - "mac-auth-password"
-        if (path == NetworkServices.RADIUS)
-            safe + (NetworkServices.HAS_SECRET to (!row["secret"].isNullOrEmpty()).toString())
-        else safe
+    /**
+     * لا نطلب أسرار RADIUS أصلاً؛ بقية الحقول الحساسة تُحذف احتياطياً قبل إرجاع الصفوف.
+     * عدم قراءة secret يعني أن وجوده غير متحقق، وليس أنه مفقود.
+     */
+    private suspend fun rows(api: RouterApi, path: String): List<Row> {
+        val props = when (path) {
+            NetworkServices.RADIUS -> listOf(".id", "service", "address", "disabled", "timeout",
+                "authentication-port", "accounting-port", "src-address", "comment")
+            "/user/active" -> listOf(".id", "name", "address", "via")
+            else -> emptyList()
+        }
+        return api.print(path, props = props).map { json ->
+            val row = json.toRow()
+            val safe = row - "secret" - "password" - "mac-auth-password"
+            if (path == NetworkServices.RADIUS)
+                safe + (NetworkServices.HAS_SECRET to "unknown")
+            else safe
+        }
     }
 
     /**
@@ -157,10 +169,15 @@ class NetworkServicesSource @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: RouterCommandRejected) {
-                "تعذر الفحص"
+                "تعذر الفحص: رفض الراوتر الأمر"
+            } catch (e: UnsupportedOperationException) {
+                "غير مدعوم عبر وسيلة الاتصال الحالية"
             }
             when (service) {
-                NetworkServices.Service.DNS -> lines += "تحليل google.com ثم ping: ${ping("google.com")}"
+                NetworkServices.Service.DNS -> {
+                    lines += "تحليل DNS: غير متحقق بشكل مستقل عبر واجهة الفحص الحالية"
+                    lines += "الوصول الشبكي (ICMP إلى 1.1.1.1): ${ping("1.1.1.1")}"
+                }
                 NetworkServices.Service.NTP -> {
                     val ntp = rows(api, NetworkServices.NTP_CLIENT).firstOrNull().orEmpty()
                     val clock = rows(api, NetworkServices.CLOCK).firstOrNull().orEmpty()
@@ -211,33 +228,37 @@ class NetworkServicesSource @Inject constructor(
         return lines
     }
 
-    /** فحص خفيف: تحليل اسم خارجي عبر ping وعدادات RADIUS. */
+    /** فحص خفيف: DNS غير محسوم مستقلاً؛ وICMP إلى IP ثابت يقيس الوصول فقط. */
     suspend fun health(config: RouterConfig): HealthSample {
         val result = manager.execute(config, kind = RouterOpKind.PROBE) { api ->
-            val dns = try {
-                val row = api.raw("/ping", mapOf("address" to "google.com", "count" to "1")).lastOrNull()?.toRow()
+            val icmp = try {
+                val row = api.raw("/ping", mapOf("address" to "1.1.1.1", "count" to "1")).lastOrNull()?.toRow()
                 (row?.get("received")?.toIntOrNull() ?: 0) > 0
             } catch (e: CancellationException) {
                 throw e
             } catch (e: RouterCommandRejected) {
-                // رفض الأمر قد يعني فشل التحليل أو عدم السماح بالأمر: لا يُحكم
+                null
+            } catch (e: UnsupportedOperationException) {
                 null
             }
+            var radiusAvailable = true
             val radius = try {
-                api.print(NetworkServices.RADIUS).map { it.toRow() }.filter { it["disabled"] != "true" }.mapNotNull { r ->
+                api.print(NetworkServices.RADIUS, props = listOf(".id", "service", "address", "disabled")).map { it.toRow() }.filter { it["disabled"] != "true" }.mapNotNull { r ->
                     val id = r[".id"] ?: return@mapNotNull null
                     val m = api.raw("/radius/monitor", mapOf(".id" to id, "once" to "")).firstOrNull()?.toRow() ?: return@mapNotNull null
                     fun n(k: String) = m[k]?.toLongOrNull() ?: 0L
                     RadiusCounters(r["address"].orEmpty(), n("requests"), n("rejects"), n("timeouts"))
                 }
             } catch (e: RouterCommandRejected) {
+                radiusAvailable = false
                 emptyList()
             } catch (e: UnsupportedOperationException) {
+                radiusAvailable = false
                 emptyList()
             }
-            HealthSample(dns, radius)
+            HealthSample(dnsResolves = null, radius = radius, icmpReachable = icmp, radiusAvailable = radiusAvailable)
         }
-        return (result as? AppResult.Success)?.data ?: HealthSample()
+        return (result as? AppResult.Success)?.data ?: HealthSample(radiusAvailable = false)
     }
 
     suspend fun flushDnsCache(config: RouterConfig): Boolean {

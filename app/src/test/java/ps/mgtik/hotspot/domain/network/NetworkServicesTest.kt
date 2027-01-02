@@ -21,6 +21,90 @@ class NetworkServicesTest {
     private fun N.Report.state(s: N.Service) = statuses.getValue(s).state
     private fun N.Report.codes() = issues.map { it.code }.toSet()
 
+
+    @Test fun notificationPolicySuppressesDuplicatesAndRealertsOnChange() {
+        val active = listOf("RADIUS 10.0.0.2: طلبات بلا رد (2)")
+        val signature = ServiceAlerts.notificationSignature(active)
+        assertTrue(ServiceAlerts.shouldPublish(active, sameTarget = false, previousSignature = signature))
+        assertFalse(ServiceAlerts.shouldPublish(active, sameTarget = true, previousSignature = signature))
+        val changed = listOf("RADIUS 10.0.0.2: طلبات مرفوضة (1)")
+        assertTrue(ServiceAlerts.shouldPublish(changed, sameTarget = true, previousSignature = signature))
+        assertFalse(ServiceAlerts.shouldPublish(emptyList(), sameTarget = true, previousSignature = signature))
+        assertEquals("", ServiceAlerts.notificationSignature(emptyList()))
+    }
+    @Test fun monitorTargetIdentitySeparatesPortsAndPhysicalRouters() {
+        val first = ServiceAlerts.targetIdentity("router.example", 8728, "serial-A")
+        assertEquals(first, ServiceAlerts.targetIdentity("router.example", 8728, "serial-A"))
+        assertNotEquals(first, ServiceAlerts.targetIdentity("router.example", 8729, "serial-A"))
+        assertNotEquals(first, ServiceAlerts.targetIdentity("router.example", 8728, "serial-B"))
+    }
+
+    @Test fun unavailableRadiusSamplePreservesLastTrustedBaseline() {
+        val previous = HealthSample(radius = listOf(
+            RadiusCounters("10.0.0.2", requests = 100, rejects = 3, timeouts = 2)
+        ))
+        val unavailable = HealthSample(radius = emptyList(), radiusAvailable = false)
+        assertEquals(previous.radius, ServiceAlerts.radiusBaseline(previous, unavailable))
+
+        val refreshed = HealthSample(radius = listOf(
+            RadiusCounters("10.0.0.2", requests = 120, rejects = 4, timeouts = 3)
+        ))
+        assertEquals(refreshed.radius, ServiceAlerts.radiusBaseline(previous, refreshed))
+    }
+
+    @Test fun notificationSignatureIgnoresOnlyDynamicAlertMeasurements() {
+        val first = ServiceAlerts.notificationSignature(listOf(
+            "RADIUS 10.0.0.2: طلبات بلا رد (2)",
+            "نطاق pool-1 قارب على النفاد (90/100)"
+        ))
+        val changedMeasurements = ServiceAlerts.notificationSignature(listOf(
+            "RADIUS 10.0.0.2: طلبات بلا رد (7)",
+            "نطاق pool-1 قارب على النفاد (95/100)"
+        ))
+        assertEquals(first, changedMeasurements)
+
+        val differentServer = ServiceAlerts.notificationSignature(listOf(
+            "RADIUS 10.0.0.3: طلبات بلا رد (7)",
+            "نطاق pool-1 قارب على النفاد (95/100)"
+        ))
+        val differentPool = ServiceAlerts.notificationSignature(listOf(
+            "RADIUS 10.0.0.2: طلبات بلا رد (7)",
+            "نطاق pool-2 قارب على النفاد (95/100)"
+        ))
+        assertNotEquals(first, differentServer)
+        assertNotEquals(first, differentPool)
+    }
+
+    @Test fun serviceStopAlertRequiresAnExistingEnabledBaseline() {
+        val stopped = N.analyze(healthy + (N.DHCP to listOf(
+            row("name" to "d1", "interface" to "bridge1", "address-pool" to "hs", "disabled" to "true")
+        )))
+        val withoutBaseline = ServiceAlerts.evaluate(stopped, emptyList(), HealthSample())
+        assertFalse(withoutBaseline.any { it.contains("توقفت الخدمة") })
+
+        val withBaseline = ServiceAlerts.evaluate(
+            stopped, emptyList(), HealthSample(),
+            previousStates = mapOf(N.Service.DHCP.name to N.State.ENABLED.name)
+        )
+        assertTrue(withBaseline.any { it.contains("توقفت الخدمة") })
+    }
+
+    @Test fun dnsAndIcmpHealthAreIndependent() {
+        val report = N.analyze(healthy)
+        val noIcmp = ServiceAlerts.evaluate(report, emptyList(),
+            HealthSample(dnsResolves = null, icmpReachable = false))
+        assertTrue(noIcmp.any { it.contains("ICMP") })
+        assertFalse(noIcmp.any { it.startsWith("DNS:") })
+
+        val dnsFailure = ServiceAlerts.evaluate(report, emptyList(),
+            HealthSample(dnsResolves = false, icmpReachable = true))
+        assertTrue(dnsFailure.any { it == "DNS: فشل تحليل الاسم" })
+        assertFalse(dnsFailure.any { it.contains("ICMP") })
+
+        val unknown = ServiceAlerts.evaluate(report, emptyList(),
+            HealthSample(dnsResolves = null, icmpReachable = null))
+        assertFalse(unknown.any { it.startsWith("DNS:") || it.contains("ICMP") })
+    }
     @Test fun healthySetupIsEnabledAndPppoeNeedsSetup() {
         val r = N.analyze(healthy)
         listOf(N.Service.DHCP, N.Service.HOTSPOT, N.Service.RADIUS, N.Service.DNS).forEach { assertEquals(N.State.ENABLED, r.state(it)) }
@@ -40,6 +124,18 @@ class NetworkServicesTest {
         val unreadable = N.analyze(healthy - N.HOTSPOT_ACTIVE, setOf(N.HOTSPOT_ACTIVE))
         assertNull(unreadable.statuses.getValue(N.Service.HOTSPOT).activeSessions)
         assertEquals(N.RuntimeState.UNKNOWN, unreadable.statuses.getValue(N.Service.HOTSPOT).runtimeState)
+    }
+
+    @Test fun dhcpBoundLeasesAreNotReportedAsActiveSessions() {
+        val report = N.analyze(healthy + (N.DHCP_LEASE to listOf(
+            row("status" to "bound", "address" to "10.0.0.10"),
+            row("status" to "bound", "address" to "10.0.0.11"),
+            row("status" to "offered", "address" to "10.0.0.12")
+        )))
+        val dhcp = report.statuses.getValue(N.Service.DHCP)
+        assertNull("DHCP bound leases are not live sessions", dhcp.activeSessions)
+        assertEquals(2, dhcp.boundLeases)
+        assertEquals(N.RuntimeState.UNKNOWN, dhcp.runtimeState)
     }
 
     @Test fun disablingDnsReachesHotspotAndDhcp() {

@@ -173,8 +173,11 @@ fun NetworkServicesScreen(
                 val status = data?.report?.statuses?.get(s)
                 CenterCard(
                     title = cardTitle(s).first, description = cardTitle(s).second, icon = icon(s), route = s.name,
-                    metric = status?.activeSessions?.toString(),
-                    status = status?.let { label(it.state) + " · " + runtimeLabel(it.runtimeState) },
+                    metric = (if (s == Service.DHCP) status?.boundLeases else status?.activeSessions)?.toString(),
+                    status = status?.let { current ->
+                        label(current.state) + " · " + runtimeLabel(current.runtimeState) +
+                            if (s == Service.DHCP && current.boundLeases != null) " · ${current.boundLeases} عقدة bound (لا تثبت حضور الجهاز)" else ""
+                    },
                     tone = if (status?.state == NetworkServices.State.PROBLEM) CenterTone.DANGER else CenterTone.NORMAL
                 )
             },
@@ -293,7 +296,12 @@ private fun Header(service: Service, status: NetworkServices.Status, busy: Boole
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMD)) {
                 Icon(icon(service), null, tint = tint)
                 Text(label(status.state), style = MaterialTheme.typography.titleLarge, color = tint, modifier = Modifier.weight(1f))
-                status.activeSessions?.let { Text("$it نشط", style = MaterialTheme.typography.titleMedium, color = tint) }
+                if (service == Service.DHCP) {
+                status.boundLeases?.let { Text("$it عقدة DHCP بحالة bound", style = MaterialTheme.typography.titleMedium, color = tint) }
+                Text("حالة bound تعني أن الراوتر خصّص العنوان؛ ولا تثبت أن الجهاز متصل الآن.", style = MaterialTheme.typography.bodySmall)
+            } else {
+                status.activeSessions?.let { Text("$it جلسة نشطة", style = MaterialTheme.typography.titleMedium, color = tint) }
+            }
             }
             Text(about(service), style = MaterialTheme.typography.bodyMedium)
             if (service != Service.DNS && service != Service.NTP && status.total > 0)
