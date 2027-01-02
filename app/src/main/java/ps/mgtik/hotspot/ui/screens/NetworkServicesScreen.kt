@@ -69,6 +69,15 @@ private fun label(s: NetworkServices.State) = when (s) {
     NetworkServices.State.UNAVAILABLE -> "غير متاحة"
 }
 
+/** وصف النشاط المرصود؛ لا نخلط غياب الجلسات بتوقف الخدمة. */
+private fun runtimeLabel(s: NetworkServices.RuntimeState) = when (s) {
+    NetworkServices.RuntimeState.HAS_ACTIVE_SESSIONS -> "نشاط فعلي: توجد جلسات"
+    NetworkServices.RuntimeState.CONFIGURED_IDLE -> "الإعداد مفعّل، ولا توجد جلسات حالياً"
+    NetworkServices.RuntimeState.STOPPED -> "لا يوجد نشاط: الخدمة متوقفة"
+    NetworkServices.RuntimeState.NOT_CONFIGURED -> "لا يوجد نشاط: الخدمة غير معدّة"
+    NetworkServices.RuntimeState.UNKNOWN -> "النشاط الفعلي غير قابل للتحقق"
+}
+
 private fun icon(s: Service) = when (s) {
     Service.PPPOE -> Icons.Default.Lan
     Service.HOTSPOT -> Icons.Default.Wifi
@@ -165,7 +174,7 @@ fun NetworkServicesScreen(
                 CenterCard(
                     title = cardTitle(s).first, description = cardTitle(s).second, icon = icon(s), route = s.name,
                     metric = status?.activeSessions?.toString(),
-                    status = status?.let { label(it.state) },
+                    status = status?.let { label(it.state) + " · " + runtimeLabel(it.runtimeState) },
                     tone = if (status?.state == NetworkServices.State.PROBLEM) CenterTone.DANGER else CenterTone.NORMAL
                 )
             },
