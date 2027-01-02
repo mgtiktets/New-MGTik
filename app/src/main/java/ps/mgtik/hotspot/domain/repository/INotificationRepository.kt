@@ -19,8 +19,12 @@ interface INotificationRepository {
     suspend fun clearReadNotifications(): AppResult<Unit>
 
     /** يكتب محلياً أولاً (لا يضيع الحدث دون شبكة/جلسة) ثم يحاول الرفع؛ النجاح = حُفظ محلياً. */
-    suspend fun addNotification(notification: MgtikNotification): AppResult<Unit>
+    suspend fun addNotification(notification: MgtikNotification, trayPending: Boolean = false): AppResult<Unit>
 
     /** يرفع الأحداث المحلية غير المزامَنة إلى Firestore ويطبّق سياسة الاحتفاظ؛ آمن للاستدعاء المتكرر ولا يرمي. */
     suspend fun syncPending()
+
+    /** عناصر شريط Android التي بقيت معلّقة بعد إغلاق/تعطل العملية. */
+    suspend fun pendingTrayNotifications(): List<MgtikNotification>
+    suspend fun markTrayDelivered(notificationId: String, timestamp: Long): Boolean
 }
