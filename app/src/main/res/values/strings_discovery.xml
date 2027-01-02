@@ -358,4 +358,9 @@
     <string name="nd_active_scan_empty">لم يُرجع الفحص أي عناوين مستجيبة خلال هذه الجولة؛ هذا لا يثبت خلو الشبكة.</string>
     <string name="nd_active_scan_failed">تعذّر الفحص: %s</string>
     <string name="nd_active_scan_cancelled">أُلغي الفحص. قد يستغرق توقف أمر الراوتر وقتاً حتى تنتهي مدته المحددة.</string>
+    <string name="nd_f_smartphones">الهواتف والأجهزة المحمولة</string>
+    <string name="nd_f_computers">الحواسيب واللابتوبات</string>
+    <string name="nd_f_cameras">الكاميرات</string>
+    <string name="nd_f_known_vendors">شركات معروفة</string>
+    <string name="nd_f_unknown_vendors">شركات غير معروفة</string>
 </resources>
