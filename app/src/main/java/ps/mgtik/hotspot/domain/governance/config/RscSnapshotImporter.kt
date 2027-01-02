@@ -1,0 +1,71 @@
+package ps.mgtik.hotspot.domain.governance.config
+
+import javax.inject.Inject
+
+/**
+ * قراءة تصدير RouterOS النصي فقط. لا ينفذ أي أمر من الملف.
+ * ملفات .backup الثنائية مرفوضة عمداً لأنها تحتاج محللاً متوافقاً مع RouterOS.
+ */
+class RscSnapshotImporter @Inject constructor(fingerprinter: SecretFingerprinter) {
+    private val normalizer = ConfigNormalizer(fingerprinter)
+
+    fun parse(text: String, routerId: String, rosVersion: String, now: Long = System.currentTimeMillis()): ConfigSnapshot {
+        require(text.isNotBlank()) { "الملف فارغ" }
+        require(!text.startsWith("\u001f\u008b")) { "الملف مضغوط أو ثنائي؛ ارفع تصدير RouterOS النصي بصيغة .rsc" }
+        require(text.any { it == '/' } && text.contains("add") || text.contains("set")) {
+            "لم يتم التعرف على محتوى تصدير RouterOS النصي"
+        }
+
+        val rows = linkedMapOf<SectionId, MutableList<Map<String, String>>>()
+        var current: SectionId? = null
+        text.lineSequence().forEach { raw ->
+            val line = raw.trim()
+            if (line.isEmpty() || line.startsWith("#")) return@forEach
+            if (line.startsWith("/")) {
+                val path = line.substringBefore(' ').trimEnd('/')
+                current = SectionId.entries.firstOrNull { it.path == path }
+                return@forEach
+            }
+            val section = current ?: return@forEach
+            val command = line.substringBefore(' ')
+            if (command != "add" && command != "set") return@forEach
+            val args = parseArguments(line.substringAfter(' ', ""))
+            if (args.isNotEmpty()) rows.getOrPut(section) { mutableListOf() }.add(args)
+        }
+
+        require(rows.isNotEmpty()) { "لم أجد أقسام إعدادات مدعومة في ملف RSC" }
+        val sections = rows.mapValues { (id, values) ->
+            ConfigSection(id, SectionStatus.CAPTURED, normalizer.normalize(id, values))
+        }
+        return ConfigSnapshot(
+            routerId = routerId,
+            rosVersion = rosVersion.ifBlank { "غير معروف (ملف مستورد)" },
+            takenAtMs = now,
+            reason = CaptureReason.EXTERNAL_CHANGE,
+            requested = sections.keys,
+            sections = sections
+        )
+    }
+
+    private fun parseArguments(source: String): Map<String, String> {
+        val tokens = mutableListOf<String>()
+        val token = StringBuilder()
+        var quoted = false
+        var escaped = false
+        source.forEach { c ->
+            when {
+                escaped -> { token.append(c); escaped = false }
+                c == '\\' -> escaped = true
+                c == '"' -> quoted = !quoted
+                c.isWhitespace() && !quoted -> if (token.isNotEmpty()) { tokens += token.toString(); token.setLength(0) }
+                else -> token.append(c)
+            }
+        }
+        if (escaped) token.append('\\')
+        if (token.isNotEmpty()) tokens += token.toString()
+        return tokens.mapNotNull { part ->
+            val at = part.indexOf('=')
+            if (at <= 0) null else part.substring(0, at) to part.substring(at + 1)
+        }.toMap()
+    }
+}
