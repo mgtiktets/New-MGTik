@@ -526,6 +526,12 @@ internal abstract class BaseDialect : UserManDialect {
 
     override suspend fun updateLimitation(api: RouterApi, spec: UmLimitationSpec): Boolean {
         val id = api.idOf(umLimitationPath, "name", spec.name) ?: return false
+        val owners = api.print(umProfileLimitationPath, props = linkProps)
+            .mapNotNull { it.toLinkRow() }.filter { it.limitation == spec.name }
+            .map { it.profile }.distinct()
+        if (owners.size > 1) {
+            throw RouterCommandRejected("cannot modify shared limitation '${spec.name}': linked to ${owners.size} profiles; detach or separate it first")
+        }
         requireValid(readLimitation(api, spec.name), spec)
         val attrs = limitationAttrs(spec)
         if (attrs.isNotEmpty()) api.set(umLimitationPath, id, attrs)
@@ -803,6 +809,15 @@ internal abstract class BaseDialect : UserManDialect {
 
     private suspend fun writeLimitation(api: RouterApi, spec: UmLimitationSpec, ownerProfile: String, log: UmOpLog, undo: ArrayDeque<Undo>) {
         val before = readLimitation(api, spec.name)
+        if (before != null) {
+            val otherOwners = api.print(umProfileLimitationPath, props = linkProps)
+                .mapNotNull { it.toLinkRow() }
+                .filter { it.limitation == spec.name && it.profile != ownerProfile }
+                .map { it.profile }.distinct()
+            if (otherOwners.isNotEmpty()) {
+                throw RouterCommandRejected("cannot modify shared limitation '${spec.name}': also linked to ${otherOwners.size} other profile(s)")
+            }
+        }
         requireValid(before, spec)
         if (before == null) {
             api.add(umLimitationPath, limitationAttrs(spec) + createExtras + ("name" to spec.name))
