@@ -1214,6 +1214,23 @@ internal abstract class BaseDialect : UserManDialect {
         val radiusSecret = radiusEntry?.string("secret")
         val secretOk = !radiusSecret.isNullOrEmpty() && radiusSecret == e.nasSecret &&
             (cfg.radiusSecret.isBlank() || radiusSecret == cfg.radiusSecret)
+
+        val radiusRuntime = when {
+            radiusEntry == null -> UmRadiusRuntimeStats(state = UmRadiusMonitorState.NO_MATCHING_CLIENT)
+            radiusEntry.string(".id").isNullOrBlank() -> UmRadiusRuntimeStats(state = UmRadiusMonitorState.NO_DATA)
+            else -> try {
+                val row = api.raw(
+                    "/radius/monitor",
+                    attrs = mapOf("numbers" to radiusEntry.string(".id").orEmpty(), "once" to "true")
+                ).firstOrNull()
+                if (row == null) UmRadiusRuntimeStats(state = UmRadiusMonitorState.NO_DATA)
+                else UmRadiusRuntimeStats.fromRow(row.mapValues { (_, value) -> value.toString().trim('"') })
+            } catch (_: UnsupportedOperationException) {
+                UmRadiusRuntimeStats(state = UmRadiusMonitorState.UNSUPPORTED)
+            } catch (_: RouterCommandRejected) {
+                UmRadiusRuntimeStats(state = UmRadiusMonitorState.UNSUPPORTED)
+            }
+        }
         checks += UmCheck(UmCheckKeys.SECRET_MATCH, secretOk, "radius secret matches user-manager router secret")
 
         val hp = lenient { api.print("/ip/hotspot/profile") }
@@ -1242,7 +1259,8 @@ internal abstract class BaseDialect : UserManDialect {
                 radiusSecretMatches = secretOk,
                 hotspotProfilesReadable = hp != null,
                 hotspotProfileCount = hp?.size ?: 0,
-                profilesAllUseRadius = !hp.isNullOrEmpty() && hp.all { it.isTrue("use-radius") }
+                profilesAllUseRadius = !hp.isNullOrEmpty() && hp.all { it.isTrue("use-radius") },
+                runtime = radiusRuntime
             )
         )
     }
