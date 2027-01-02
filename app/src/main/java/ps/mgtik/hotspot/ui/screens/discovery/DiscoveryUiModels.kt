@@ -77,7 +77,7 @@ enum class MacKind(@StringRes val label: Int) {
 
 enum class HistoryKind(@StringRes val label: Int) {
     FIRST_SEEN(R.string.nd_hist_first), IP_CHANGED(R.string.nd_hist_ip), IDENTITY_CHANGED(R.string.nd_hist_identity),
-    MAC_CHANGED(R.string.nd_hist_mac), DISAPPEARED(R.string.nd_hist_gone)
+    MAC_CHANGED(R.string.nd_hist_mac), DISAPPEARED(R.string.nd_hist_gone), EXTERNAL_EVENT(R.string.nd_hist_external)
 }
 
 data class Evidence(val proto: Proto, val field: EvField, val value: String?, val status: EvStatus, val ageMin: Int?)
