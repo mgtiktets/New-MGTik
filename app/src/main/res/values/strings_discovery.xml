@@ -369,4 +369,25 @@
     <string name="nd_conf_vendor_score">ثقة الشركة: %1$d%%</string>
     <string name="nd_conf_model_score">ثقة الموديل: %1$d%%</string>
     <string name="nd_conf_kind_score">ثقة التصنيف: %1$d%%</string>
+    <string name="nd_source_health_title">صحة مصادر الاكتشاف</string>
+    <string name="nd_protocol_health_title">صحة بروتوكولات التعرف</string>
+    <string name="nd_health_ok">سليم</string>
+    <string name="nd_health_degraded">متدهور / بيانات مخزنة</string>
+    <string name="nd_health_unavailable">غير متاح</string>
+    <string name="nd_health_unknown">غير معروف</string>
+    <string name="nd_health_not_supported">غير مدعوم / لا رد</string>
+    <string name="nd_health_failures">فشل متتالٍ: %1$d</string>
+    <string name="nd_health_latency">آخر زمن استجابة: %1$s</string>
+    <string name="nd_health_last_live">آخر نجاح حي: %1$s</string>
+    <string name="nd_health_attempts">محاولات: %1$d</string>
+    <string name="nd_health_successes">نجاح: %1$d</string>
+    <string name="nd_health_consecutive">فشل متتالٍ: %1$d</string>
+    <string name="nd_health_last_latency">آخر زمن: %1$s</string>
+    <string name="nd_snmpv3_show">إعداد SNMPv3 الآمن (اختياري)</string>
+    <string name="nd_snmpv3_hide">إخفاء إعداد SNMPv3</string>
+    <string name="nd_snmpv3_note">مصادقة HMAC-SHA-256 وتشفير AES-128. بيانات الاعتماد مؤقتة لهذه الجولة ولا تُحفظ في الإعدادات أو السجل.</string>
+    <string name="nd_snmpv3_user">SNMPv3 Security Name</string>
+    <string name="nd_snmpv3_auth">Authentication passphrase (8+ characters)</string>
+    <string name="nd_snmpv3_privacy">Privacy passphrase (8+ characters)</string>
+    <string name="nd_snmpv3_invalid">أدخل اسم مستخدم وكلمتي مرور بطول 8 أحرف على الأقل، أو اترك الحقول كلها فارغة.</string>
 </resources>
