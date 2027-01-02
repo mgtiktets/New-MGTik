@@ -57,6 +57,7 @@ class MgtikApplication : Application(), Configuration.Provider {
     @Inject lateinit var opsAlertScheduler: Lazy<ps.mgtik.hotspot.ops.work.OpsAlertScheduler>
     @Inject lateinit var routerOutageNotifier: Lazy<ps.mgtik.hotspot.data.notification.RouterOutageNotifier>
     @Inject lateinit var notificationRepository: Lazy<ps.mgtik.hotspot.domain.repository.INotificationRepository>
+    @Inject lateinit var notificationPublisher: Lazy<ps.mgtik.hotspot.domain.repository.INotificationPublisher>
     @Inject lateinit var fileStorageMonitor: Lazy<ps.mgtik.hotspot.data.files.FileStorageMonitor>
     @Inject lateinit var dbMaintenance: Lazy<ps.mgtik.hotspot.data.local.maintenance.DbMaintenance>
 
@@ -132,6 +133,8 @@ class MgtikApplication : Application(), Configuration.Provider {
         appScope.launch { runCatching { fileStorageMonitor.get().ensureScheduled() } } // الفحص اليومي للمساحة إن كان مفعّلاً
         // سجل الإشعارات المحلي: ما كُتب دون شبكة/جلسة يُرفع إلى Firestore ويُتبنّى، وتُطبَّق سياسة الاحتفاظ (بعد الإقلاع بقليل)
         appScope.launch { kotlinx.coroutines.delay(20_000L); runCatching { notificationRepository.get().syncPending() } }
+        // استعادة إشعارات شريط Android التي حُفظت قبل توقف العملية ولم تُسلَّم بعد.
+        appScope.launch { runCatching { notificationPublisher.get().recoverPendingTray() } }
         // ساغات التوليد التي قُتل تطبيقها أثناءها تُستأنف من آخر نقطة محفوظة
         appScope.launch { runCatching { generationRepository.get().resumePendingRuns() } }
     }
