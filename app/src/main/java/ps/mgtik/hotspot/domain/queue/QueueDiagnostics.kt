@@ -50,8 +50,11 @@ object QueueDiagnostics {
 
         if (on.isNotEmpty() && onTree.isNotEmpty()) out += Finding(Code.SIMPLE_AND_TREE)
 
-        val dynamic = simple.count { it.flag("dynamic") }
-        return Report(simple.size - dynamic, dynamic, (simple + tree).count { it.flag("disabled") }, tree.size, out)
+        // Disabled queues are reported separately and must not inflate active static/dynamic totals.
+        val activeSimple = simple.filter { !it.flag("disabled") }
+        val dynamic = activeSimple.count { it.flag("dynamic") }
+        val static = activeSimple.size - dynamic
+        return Report(static, dynamic, (simple + tree).count { it.flag("disabled") }, tree.size, out)
     }
 
     private fun Map<String, String>.flag(key: String) = this[key] == "true" || this[key] == "yes"
