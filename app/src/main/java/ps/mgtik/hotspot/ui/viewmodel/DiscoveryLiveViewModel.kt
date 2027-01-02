@@ -263,6 +263,32 @@ class DiscoveryLiveViewModel @Inject constructor(
         }
     }
 
+    /** تسجيل جهاز مكتشف وتفعيل مراقبته من ملفه مباشرة. */
+    fun registerAndMonitor(
+        key: String,
+        name: String,
+        kind: ps.mgtik.hotspot.ui.screens.discovery.Kind,
+        note: String,
+        onComplete: (success: Boolean, message: String?) -> Unit
+    ) = viewModelScope.launch {
+        try {
+            val category = runCatching { ps.mgtik.hotspot.discovery.id.DeviceKind.valueOf(kind.name) }.getOrNull()
+            val saved = registryService.registerAndMonitor(
+                key, name.trim().ifBlank { null }, category, note.trim().ifBlank { null }
+            )
+            if (saved) {
+                retry.value++
+                onComplete(true, "تم تسجيل الجهاز وتفعيل مراقبته.")
+            } else {
+                onComplete(false, "تعذر التسجيل أو تفعيل المراقبة؛ أعد الاكتشاف ثم حاول مجدداً.")
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            onComplete(false, e.message ?: e.javaClass.simpleName)
+        }
+    }
+
     /** اسم/نوع/ملاحظة محلية: تُحفظ في سجل الجهاز وتُغذّي التعرف لهذا الجهاز فقط. */
     fun saveLocal(
         key: String,
