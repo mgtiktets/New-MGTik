@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -44,6 +43,7 @@ import ps.mgtik.hotspot.ui.viewmodel.UmUsersViewModel
 import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import ps.mgtik.hotspot.ui.designsystem.MgtikButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
+import ps.mgtik.hotspot.ui.designsystem.MgtikCheckbox
 import ps.mgtik.hotspot.ui.designsystem.MgtikCard
 import ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip
 import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
@@ -199,7 +199,7 @@ fun UmUsersScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Checkbox(
+                            MgtikCheckbox(
                                 checked = user.name.lowercase() in state.selectedUsernames,
                                 onCheckedChange = { viewModel.setUserSelected(user.name, it) },
                                 enabled = !state.saving
