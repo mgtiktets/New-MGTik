@@ -41,10 +41,8 @@ class NotificationPublisherImpl @Inject constructor(
             // التنقية لا تُقصّ رسالة المستخدم الاعتيادية؛ نحتفظ بالأصل إن لم يتغيّر سوى المسافات
             if (it == event.message.trim()) event.message else it
         } ?: event.message
-        // Persist locally before attempting the transient Android tray delivery. The Room row
-        // is the durable outbox and remains pending for cloud sync after process death.
-        // If the local write fails, propagate the failure so stateful producers can retry
-        // instead of committing their state while silently losing the notification.
+        val trayPending = NotificationPolicy.showInTray(event.level, event.source, prefs.notificationPolicy.value)
+        val occurredAt = System.currentTimeMillis()
         val result = repository.addNotification(
             MgtikNotification(
                 id = id,
@@ -52,7 +50,7 @@ class NotificationPublisherImpl @Inject constructor(
                 message = message,
                 category = event.category,
                 isRead = false,
-                timestamp = System.currentTimeMillis(),
+                timestamp = occurredAt,
                 targetType = event.targetType,
                 targetId = event.targetId,
                 level = event.level,
@@ -62,16 +60,13 @@ class NotificationPublisherImpl @Inject constructor(
                 refId = event.refId,
                 detail = NotificationSanitizer.sanitize(event.rawDetail),
                 dedupKey = event.dedupKey?.takeIf { it.isNotBlank() }
-            )
+            ),
+            trayPending = trayPending
         )
         if (result !is ps.mgtik.hotspot.core.result.AppResult.Success) {
             throw IllegalStateException("Notification could not be persisted locally")
         }
-        // Tray delivery is intentionally after durable storage. User preferences suppress
-        // only the tray; the notification-center record and cloud outbox are still retained.
-        if (NotificationPolicy.showInTray(event.level, event.source, prefs.notificationPolicy.value)) {
-            systemNotifier.show(id, title, message, event.targetType, event.targetId, event.level, event.targetTab, event.refId)
-        }
+        if (trayPending) deliverPendingTray()
     }
 
     override suspend fun paymentRecorded(paymentId: String, invoiceId: String, amountMinor: Long) {
