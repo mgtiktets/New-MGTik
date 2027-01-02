@@ -43,11 +43,14 @@ class SyncEngine @Inject constructor(
                 // فشل قالب واحد لا يوقف بقية القوالب، لكنه لا يُخفى: المزامنة لا تُعدّ ناجحة وهناك قالب لم يُنزَّل
                 val failedIds = remoteTemplates.filterNot { applyUpsert(it) }.map { it.templateId }
 
-                val localIds = templateDao.getAllIds()
-                localIds.filter { it !in seenIds }.forEach { templateDao.deleteTemplate(it) }
-
-                if (failedIds.isEmpty()) AppResult.Success(Unit)
-                else AppResult.Error(
+                // لا نحذف قوالب محلية عند فشل تنزيل/تحقق أي قالب من اللقطة؛
+                // قد تكون النسخة المحلية القديمة هي النسخة الوحيدة القابلة للاستخدام دون اتصال.
+                // تُنفّذ المصالحة والحذف فقط بعد اكتمال جميع عمليات upsert بنجاح.
+                if (failedIds.isEmpty()) {
+                    val localIds = templateDao.getAllIds()
+                    localIds.filter { it !in seenIds }.forEach { templateDao.deleteTemplate(it) }
+                    AppResult.Success(Unit)
+                } else AppResult.Error(
                     ApiError(
                         ERR_TEMPLATE_SYNC_INCOMPLETE,
                         "Template sync incomplete: ${failedIds.size} of ${remoteTemplates.size} failed (${failedIds.take(5).joinToString()})",
