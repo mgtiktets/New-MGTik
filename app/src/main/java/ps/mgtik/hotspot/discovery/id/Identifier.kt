@@ -17,7 +17,7 @@ data class IdentificationReport(
  * blocking: يستدعيه المنسّق على خيط خلفي. الاستراتيجية الذكية الاختيارية (المرحلة 3) ليست هنا بعد.
  */
 class DeviceIdentifier(
-    private val probes: List<IdentificationProbe> = listOf(SnmpProbe(), SsdpProbe(), MdnsProbe(), HttpProbe(), PortProbe()),
+    private val probes: List<IdentificationProbe> = listOf(SnmpV3Probe(), SnmpProbe(), SsdpProbe(), MdnsProbe(), HttpProbe(), PortProbe()),
     private val classifier: Classifier = Classifier(),
     private val engine: ConfidenceEngine = ConfidenceEngine()
 ) {
