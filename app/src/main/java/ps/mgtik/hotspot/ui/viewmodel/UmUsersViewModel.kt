@@ -135,11 +135,10 @@ class UmUsersViewModel @Inject constructor(
                     when (val result = userMan.enforceDisabledState(config, user.name, disabled)) {
                         is AppResult.Success -> if (result.data) {
                             succeeded += user.name.lowercase()
-                            audit.logAction(
+                            recordAudit(
                                 if (disabled) "UM_USER_DISABLED" else "UM_USER_ENABLED",
-                                "User Manager account ${user.name}",
-                                LogSeverity.INFO
-                            )
+                                "User Manager account ${user.name}"
+                            )?.let { failures += "${user.name}: router updated, but audit logging failed: $it" }
                         } else failures += "${user.name}: account no longer exists"
                         is AppResult.Error -> failures += "${user.name}: ${result.error.message}"
                         is AppResult.Loading -> failures += "${user.name}: operation did not complete"
@@ -294,7 +293,13 @@ class UmUsersViewModel @Inject constructor(
                     is AppResult.Success -> {
                         if (result.data) {
                             _state.value = _state.value.copy(users = _state.value.users.map { if (it.name.equals(user.name, true)) it.copy(disabled = disabled) else it })
-                            audit.logAction(if (disabled) "UM_USER_DISABLED" else "UM_USER_ENABLED", "User Manager account ${user.name}", LogSeverity.INFO)
+                            val auditFailure = recordAudit(
+                                if (disabled) "UM_USER_DISABLED" else "UM_USER_ENABLED",
+                                "User Manager account ${user.name}"
+                            )
+                            _state.value = _state.value.copy(
+                                error = auditFailure?.let { "RouterOS was updated, but audit logging failed: $it" }
+                            )
                         }
                         _state.value = _state.value.copy(notice = if (result.data) "Updated on RouterOS" else "User no longer exists on RouterOS")
                     }
@@ -331,7 +336,12 @@ class UmUsersViewModel @Inject constructor(
                                 },
                                 notice = "User details updated on RouterOS"
                             )
-                            audit.logAction("UM_USER_DETAILS_UPDATED", "User Manager account ${user.name}", LogSeverity.INFO)
+                            val auditFailure = recordAudit("UM_USER_DETAILS_UPDATED", "User Manager account ${user.name}")
+                            if (auditFailure != null) {
+                                _state.value = _state.value.copy(
+                                    error = "RouterOS was updated, but audit logging failed: $auditFailure"
+                                )
+                            }
                         } else {
                             _state.value = _state.value.copy(error = "User details could not be verified on RouterOS")
                         }
@@ -347,6 +357,15 @@ class UmUsersViewModel @Inject constructor(
                 _state.value = _state.value.copy(saving = false)
             }
         }
+    }
+
+    private suspend fun recordAudit(action: String, target: String): String? = try {
+        audit.logAction(action, target, LogSeverity.INFO)
+        null
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        e.message ?: "Audit log write failed"
     }
 
     fun create(username: String, password: String, profileName: String, comment: String) {
