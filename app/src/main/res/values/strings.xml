@@ -3440,4 +3440,6 @@
     <string name="um_error_account_create_failed">فشل إنشاء حساب User Manager: %1$s</string>
     <string name="um_error_audit_write_failed">فشل حفظ سجل التدقيق.</string>
     <string name="um_notice_account_created_audit_failed">تم إنشاء الحساب، لكن تعذر حفظ سجل التدقيق: %1$s</string>
+    <string name="um_error_generation_profiles_load">تعذر تحميل باقات User Manager.</string>
+    <string name="um_error_archive_load">تعذرت قراءة أرشيف User Manager المحلي.</string>
 </resources>
