@@ -14,7 +14,9 @@ data class HealthSample(
     val dnsResolves: Boolean? = null,
     val radius: List<RadiusCounters> = emptyList(),
     /** فحص ICMP إلى عنوان IP ثابت؛ لا يُستخدم للاستدلال على نجاح DNS. */
-    val icmpReachable: Boolean? = null
+    val icmpReachable: Boolean? = null,
+    /** false عندما تعذر جمع عدادات RADIUS؛ لا تستبدل خط الأساس بعينة ناقصة. */
+    val radiusAvailable: Boolean = true
 )
 
 object ServiceAlerts {
