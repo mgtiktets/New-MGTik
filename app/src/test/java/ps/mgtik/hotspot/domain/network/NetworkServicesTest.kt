@@ -42,6 +42,18 @@ class NetworkServicesTest {
         assertEquals(N.RuntimeState.UNKNOWN, unreadable.statuses.getValue(N.Service.HOTSPOT).runtimeState)
     }
 
+    @Test fun dhcpBoundLeasesAreNotReportedAsActiveSessions() {
+        val report = N.analyze(healthy + (N.DHCP_LEASE to listOf(
+            row("status" to "bound", "address" to "10.0.0.10"),
+            row("status" to "bound", "address" to "10.0.0.11"),
+            row("status" to "offered", "address" to "10.0.0.12")
+        )))
+        val dhcp = report.statuses.getValue(N.Service.DHCP)
+        assertNull("DHCP bound leases are not live sessions", dhcp.activeSessions)
+        assertEquals(2, dhcp.boundLeases)
+        assertEquals(N.RuntimeState.UNKNOWN, dhcp.runtimeState)
+    }
+
     @Test fun disablingDnsReachesHotspotAndDhcp() {
         val affected = N.analyze(healthy).impactOfDisabling(N.Service.DNS).map { it.from }.toSet()
         assertEquals(setOf(N.Service.HOTSPOT, N.Service.DHCP), affected)
