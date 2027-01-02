@@ -568,14 +568,45 @@ internal abstract class BaseDialect : UserManDialect {
     }
 
     override suspend fun setProfileLimitations(api: RouterApi, profile: String, names: List<String>): UmLinkChange {
+        if (api.idOf(umProfilePath, "name", profile) == null) throw RouterCommandRejected("no such profile: $profile")
         val wanted = names.filter { it.isNotBlank() }.distinct()
         wanted.forEach { if (api.idOf(umLimitationPath, "name", it) == null) throw RouterCommandRejected("no such limitation: $it") }
-        val current = linksOf(api, profile)
+
+        // Snapshot the complete link rows, not just limitation names: schedules are part of the link state.
+        val before = linkRows(api, profile)
+        val current = before.map { it.limitation }.distinct()
         val added = wanted.filter { it !in current }
         val removed = current.filter { it !in wanted }
-        added.forEach { linkLimitation(api, profile, it) }
-        removed.forEach { unlinkLimitation(api, profile, it) }
-        return UmLinkChange(added, removed)
+        try {
+            added.forEach { linkLimitation(api, profile, it) }
+            removed.forEach { unlinkLimitation(api, profile, it) }
+            val after = linkRows(api, profile)
+            val actual = after.map { it.limitation }.distinct().toSet()
+            if (actual != wanted.toSet()) {
+                throw RouterCommandRejected("cannot verify profile-limitation links after update")
+            }
+            return UmLinkChange(added, removed)
+        } catch (failure: Throwable) {
+            // Best-effort transactional restoration: retain the original failure and restore both links and schedules.
+            try {
+                val now = linkRows(api, profile)
+                now.forEach { row -> api.remove(umProfileLimitationPath, row.id) }
+                before.forEach { row ->
+                    val attrs = mapOf("profile" to profile, "limitation" to row.limitation) +
+                        (if (row.schedule.isAlwaysOn) emptyMap() else UmScheduleRules.attrs(row.schedule))
+                    api.add(umProfileLimitationPath, attrs)
+                }
+                val restored = linkRows(api, profile)
+                val expected = before.groupingBy { it.limitation to it.schedule }.eachCount()
+                val actualRestored = restored.groupingBy { it.limitation to it.schedule }.eachCount()
+                if (expected != actualRestored) {
+                    throw RouterCommandRejected("profile-limitation rollback could not be verified")
+                }
+            } catch (rollbackFailure: Throwable) {
+                if (rollbackFailure !== failure) failure.addSuppressed(rollbackFailure)
+            }
+            throw failure
+        }
     }
 
     // ───────────── إعادة التسمية والحذف ─────────────
