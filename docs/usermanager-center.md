@@ -74,7 +74,7 @@ The current implementation is distributed across these layers:
 21. **Package deletion guard at the dialect layer:** `BaseDialect.deletePackage` now checks the live user-to-package assignment map and refuses deletion while any user is assigned to that package. This protects both RouterOS v6 and v7 even when deletion is invoked outside the package screen; focused fake-router tests cover both dialects and verify that the profile, derived limitation, and link remain intact.
 
 22. **Independent Limitation deletion guard:** direct deletion now refuses while any Profile↔Limitation reference exists; it no longer silently detaches links. Bulk orphan cleanup applies the same reference check and skips linked limitations even when their names carry the application prefix.
-23. **Limitation rename integrity:** rename snapshots every referencing Profile and its schedule, creates any missing new-name links with the original `from-time`/`till-time`/`weekdays`, verifies the complete replacement set, and only then removes stale old-name links. Same-name rename is a no-op and occupied target names are rejected. A focused fake-router test covers two profiles with different schedules.
+23. **Limitation rename integrity:** rename snapshots every referencing Profile and its schedule, creates any missing new-name links with the original `from-time`/`till-time`/`weekdays`, verifies the complete replacement set, and only then removes stale old-name links. Same-name rename is a no-op and occupied target names are rejected. If link verification fails, the operation attempts to restore the original limitation name, links and schedules before rethrowing. Fake-router tests cover multiple schedules and a failed replacement.
 
 ## Remaining risks and work
 
