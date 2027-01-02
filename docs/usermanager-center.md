@@ -76,6 +76,8 @@ The current implementation is distributed across these layers:
 22. **Independent Limitation deletion guard:** direct deletion now refuses while any Profile↔Limitation reference exists; it no longer silently detaches links. Bulk orphan cleanup applies the same reference check and skips linked limitations even when their names carry the application prefix.
 23. **Limitation rename integrity:** rename snapshots every referencing Profile and its schedule, creates any missing new-name links with the original `from-time`/`till-time`/`weekdays`, verifies the complete replacement set, and only then removes stale old-name links. Same-name rename is a no-op and occupied target names are rejected. If link verification fails, the operation attempts to restore the original limitation name, links and schedules before rethrowing. Fake-router tests cover multiple schedules and a failed replacement.
 
+24. **Shared Limitation write guard:** direct `updateLimitation` and package-managed writes now refuse to change a Limitation that is also linked to another Profile. The error identifies the shared-reference condition instead of silently changing every consumer. A regression test confirms a rejected edit leaves the router value untouched; to customize one consumer, create a separate Limitation and relink that Profile.
+
 ## Remaining risks and work
 
 - **Server-side pagination:** not available through the currently used RouterOS API adapters. Large user tables still require a full read for each fresh snapshot. Do not describe this as backend paging.
@@ -94,7 +96,7 @@ The repository already contains 31 focused User Manager data tests and 16 relate
 - `ui/viewmodel/UmUsersUiStateTest.kt`: covers case-insensitive username/comment/profile search, combined status/profile filters, subscription aggregation filtering and behavior when subscription data is unavailable.
 - `data/cleanup/CleanupDataTest.kt`: covers visibility of local audit-warning markers in cleanup run history.
 
-The maintenance RADIUS diagnostics and user-list ViewModel now use matching Arabic and English string resources. The list checkbox is routed through the shared MGTik design-system component. New regression tests also cover referenced Limitation deletion and schedule-preserving Limitation rename; they have not been executed.
+The maintenance RADIUS diagnostics and user-list ViewModel now use matching Arabic and English string resources. The list checkbox is routed through the shared MGTik design-system component. New regression tests also cover referenced Limitation deletion, schedule-preserving Limitation rename and rejection of shared-Limitation edits; they have not been executed.
 
 No Build, unit test, integration test, PR, CI workflow or GitHub Action was run as part of this review. Test source presence does not imply that the current branch passes those tests.
 
