@@ -28,7 +28,7 @@ enum class Conf(@StringRes val label: Int, val level: Int) {
 enum class Kind(@StringRes val label: Int) {
     ROUTER(R.string.nd_kind_router), ACCESS_POINT(R.string.nd_kind_ap), SWITCH(R.string.nd_kind_switch),
     REPEATER(R.string.nd_kind_repeater), CAMERA(R.string.nd_kind_camera), SMARTPHONE(R.string.nd_kind_phone),
-    COMPUTER(R.string.nd_kind_computer), PRINTER(R.string.nd_kind_printer), IOT(R.string.nd_kind_iot),
+    LAPTOP(R.string.nd_kind_laptop), COMPUTER(R.string.nd_kind_computer), PRINTER(R.string.nd_kind_printer), IOT(R.string.nd_kind_iot),
     UNKNOWN(R.string.nd_kind_unknown)
 }
 
@@ -194,7 +194,7 @@ enum class ScreenState(@StringRes val label: Int) {
 enum class QuickFilter(@StringRes val label: Int) {
     ALL(R.string.nd_f_all), UNKNOWN(R.string.nd_f_unknown), NEW(R.string.nd_f_new), ACCESS_POINTS(R.string.nd_f_ap),
     DISAPPEARED(R.string.nd_f_gone), NO_HOSTNAME(R.string.nd_f_no_host), VENDOR_NO_MODEL(R.string.nd_f_vendor_no_model),
-    REVIEW(R.string.nd_f_review), SMARTPHONES(R.string.nd_f_smartphones), COMPUTERS(R.string.nd_f_computers), CAMERAS(R.string.nd_f_cameras), KNOWN_VENDORS(R.string.nd_f_known_vendors), UNKNOWN_VENDORS(R.string.nd_f_unknown_vendors)
+    REVIEW(R.string.nd_f_review), SMARTPHONES(R.string.nd_f_smartphones), COMPUTERS(R.string.nd_f_computers), CAMERAS(R.string.nd_f_cameras), LAPTOPS(R.string.nd_f_laptops), KNOWN_VENDORS(R.string.nd_f_known_vendors), UNKNOWN_VENDORS(R.string.nd_f_unknown_vendors)
 }
 
 enum class ViewMode(@StringRes val label: Int) {
@@ -212,8 +212,8 @@ fun applyQuickFilter(list: List<DeviceUi>, f: QuickFilter): List<DeviceUi> = whe
     QuickFilter.VENDOR_NO_MODEL -> list.filter { it.vendorConf.level >= Conf.HIGH.level && it.model == null }
     QuickFilter.REVIEW -> list.filter { it.ident == IdentState.NEEDS_REVIEW }
     QuickFilter.SMARTPHONES -> list.filter { it.kind == Kind.SMARTPHONE }
-    QuickFilter.COMPUTERS -> list.filter { it.kind == Kind.COMPUTER }
-    QuickFilter.CAMERAS -> list.filter { it.kind == Kind.CAMERA }
+    QuickFilter.COMPUTERS -> list.filter { it.kind == Kind.COMPUTER || it.kind == Kind.LAPTOP }
+    QuickFilter.CAMERAS -> list.filter { it.kind == Kind.CAMERA }\n    QuickFilter.LAPTOPS -> list.filter { it.kind == Kind.LAPTOP }
     QuickFilter.KNOWN_VENDORS -> list.filter { !it.vendorActual.isNullOrBlank() || !it.vendorRegistered.isNullOrBlank() }
     QuickFilter.UNKNOWN_VENDORS -> list.filter { it.vendorActual.isNullOrBlank() && it.vendorRegistered.isNullOrBlank() }
 }
