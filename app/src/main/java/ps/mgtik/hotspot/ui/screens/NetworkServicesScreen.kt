@@ -127,6 +127,7 @@ fun NetworkServicesScreen(
     onOpenHotspotSessions: () -> Unit,
     onOpenPppProfiles: () -> Unit,
     initialSection: String? = null,
+    onOpenPackages: () -> Unit = {},
     viewModel: NetworkServicesViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -195,6 +196,7 @@ fun NetworkServicesScreen(
                         }
                         Text("اعتماد ${readiness.feature.title}: $stateText · ${readiness.detail}", style = MaterialTheme.typography.bodySmall,
                             color = if (readiness.ready) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
+                        if (!readiness.ready) TextButton(onClick = onOpenPackages) { Text("إدارة الحزمة في مركز خدمات والحزم") }
                     }
                     state.log.take(3).forEach {
                         Text("${status(it)} ${it.title}", style = MaterialTheme.typography.labelSmall, maxLines = 1)
