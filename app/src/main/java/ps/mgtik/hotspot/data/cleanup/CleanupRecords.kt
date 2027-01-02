@@ -18,6 +18,7 @@ class CleanupRecords @Inject constructor(@ApplicationContext private val context
     private val files by lazy { CleanupRecordFiles(context.filesDir) }
     fun startRun(target: String, header: String): String = files.startRun(target, header, System.currentTimeMillis())
     fun appendRun(name: String, results: List<Pair<CleanupItem, ItemOutcome>>) = files.appendRun(name, results)
+    fun appendEvent(name: String, event: String, detail: String) = files.appendEvent(name, event, detail, System.currentTimeMillis())
     fun archiveUmUser(user: UmUser, routerHost: String? = null) = files.archiveUmUser(user, routerHost.orEmpty(), System.currentTimeMillis())
     fun archivedUmUsers(): List<UmUserArchiveRecord> = files.readUmUserArchive()
     fun list(): List<String> = files.list()
@@ -55,6 +56,11 @@ internal class CleanupRecordFiles(root: File) {
         File(dir(), name).appendText(
             results.joinToString("") { (item, o) -> "${clean(item.label)}\t${o.kind}\t${clean(o.detail)}\n" }, Charsets.UTF_8
         )
+    }
+
+    /** Persist audit gaps in the local cleanup run record. */
+    fun appendEvent(name: String, event: String, detail: String, now: Long) {
+        File(dir(), name).appendText("${stamp(now)}\tAUDIT_WARNING\t${clean(event)}\t${clean(detail)}\n", Charsets.UTF_8)
     }
 
     /** بلا كلمة المرور: الأرشيف للمرجعة وإعادة الإنشاء اليدوية، لا استرجاع كامل. يُتحقق من الكتابة وإلا يرمي. */
