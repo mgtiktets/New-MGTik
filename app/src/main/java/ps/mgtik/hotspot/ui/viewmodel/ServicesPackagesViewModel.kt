@@ -18,6 +18,7 @@ import ps.mgtik.hotspot.core.result.AppResult
 import ps.mgtik.hotspot.data.servicespackages.ChangeResult
 import ps.mgtik.hotspot.data.servicespackages.DeploymentController
 import ps.mgtik.hotspot.data.servicespackages.DeploymentState
+import ps.mgtik.hotspot.data.servicespackages.PackageAction
 import ps.mgtik.hotspot.data.servicespackages.ServicesPackagesRepository
 import ps.mgtik.hotspot.domain.model.RouterConfig
 import ps.mgtik.hotspot.domain.servicespackages.Advisor
@@ -137,6 +138,30 @@ class ServicesPackagesViewModel @Inject constructor(
                 _state.update { it.copy(applying = false, lastResult = result, loading = true) }
             }
             load(config)
+        }
+    }
+
+    /** يرسل أمراً مجدولاً للحزمة ثم يعيد قراءة الحالة من الراوتر. */
+    fun managePackage(name: String, action: PackageAction) {
+        if (_state.value.busy || deployments.state.value.busy) return
+        _state.update { it.copy(applying = true, packageNotice = null, lastResult = null) }
+        viewModelScope.launch {
+            val config = config() ?: return@launch
+            if (config.host != snapshotHost) {
+                _state.update { it.copy(applying = false) }
+                refresh()
+                return@launch
+            }
+            when (val result = repository.managePackage(config, name, action)) {
+                is AppResult.Success -> {
+                    val item = result.data.firstOrNull { it.name == name }
+                    val detail = item?.scheduled?.let { " · $it" } ?: " · أُعيدت قراءة الحالة من الراوتر"
+                    _state.update { it.copy(applying = false, packageNotice = "$name: تم جدولة ${action.routerCommand}$detail", loading = true) }
+                    load(config)
+                }
+                is AppResult.Error -> _state.update { it.copy(applying = false, errorResId = ErrorTranslator.resIdOf(result.error)) }
+                is AppResult.Loading -> _state.update { it.copy(applying = false) }
+            }
         }
     }
 
