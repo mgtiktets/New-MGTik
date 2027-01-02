@@ -506,13 +506,16 @@ fun MgtikNavGraph(
         }
         }
 
-        // المشتركون الشهريون: اشتراكات User Manager فقط؛ لا نقرأ حسابات PPPoE من الراوتر هنا.
+        // دليل المشتركين الموحد: يعرض اشتراكات UM وPPPoE وHotspot المحفوظة في سجل الاشتراكات.
         composable(Screen.Subscribers.route) {
             val subscribersViewModel: ps.mgtik.hotspot.ui.screens.SubscribersViewModel = androidx.hilt.navigation.compose.hiltViewModel()
             ps.mgtik.hotspot.ui.screens.S55_SubscribersScreen(
                 subscriptions = mgtikState.subscriptions,
                 phoneKey = subscribersViewModel::phoneKey,
-                onOpenSubscription = { id -> navController.navigateSingle("${Screen.SubscriptionDetail.route}/$id?scope=USER_MANAGER") },
+                onOpenSubscription = { id ->
+                    val source = mgtikState.subscriptions.firstOrNull { it.id == id }?.source?.name ?: "ALL"
+                    navController.navigateSingle("${Screen.SubscriptionDetail.route}/$id?scope=$source")
+                },
                 onNew = { navController.navigateSingle(Screen.SubscriptionForm.route + "/user-manager") },
                 onBack = { navController.popBackStack() }
             )
