@@ -509,6 +509,9 @@ fun MgtikNavGraph(
         // دليل المشتركين الموحد: يعرض اشتراكات UM وPPPoE وHotspot المحفوظة في سجل الاشتراكات.
         composable(Screen.Subscribers.route) {
             val subscribersViewModel: ps.mgtik.hotspot.ui.screens.SubscribersViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+            val routerDirectory by subscribersViewModel.directory.collectAsState()
+            val routerReadFailed by subscribersViewModel.directoryReadFailed.collectAsState()
+            LaunchedEffect(Unit) { subscribersViewModel.refresh() }
             ps.mgtik.hotspot.ui.screens.S55_SubscribersScreen(
                 subscriptions = mgtikState.subscriptions,
                 phoneKey = subscribersViewModel::phoneKey,
@@ -517,7 +520,13 @@ fun MgtikNavGraph(
                     navController.navigateSingle("${Screen.SubscriptionDetail.route}/$id?scope=$source")
                 },
                 onNew = { navController.navigateSingle(Screen.SubscriptionForm.route) },
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                routerDirectory = routerDirectory,
+                routerReadFailed = routerReadFailed,
+                onLinkAccount = { account ->
+                    val route = "${Screen.SubscriptionForm.route}/link?user=${android.net.Uri.encode(account.name)}&source=${account.source.wire}&name=&phone="
+                    navController.navigateSingle(route)
+                }
             )
         }
 
