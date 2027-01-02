@@ -111,7 +111,7 @@ fun S55_SubscribersScreen(
                                 style = MaterialTheme.typography.bodySmall
                             )
                             if (linked != null) {
-                                Text("مرتبط باشتراك: ${linked.id}", color = MaterialTheme.colorScheme.primary)
+                                Text("يوجد اشتراك مطابق للمصدر واسم الحساب: ${linked.id} — يلزم التحقق من الراوتر قبل الربط.", color = MaterialTheme.colorScheme.primary)
                             } else {
                                 Text("حساب مكتشف — لم يُثبت أنه يمثل عميلاً", style = MaterialTheme.typography.bodySmall)
                                 TextButton(onClick = { onLinkAccount(account) }) { Text("ربط باشتراك") }
