@@ -255,17 +255,17 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
             "لم يُعرّف التطبيق ارتباطاً مباشراً لهذه الحزمة بمركز محدد؛ قد توجد تبعيات إضافية على الراوتر."
         } else {
             val states = assessment.impacts.joinToString("؛ ") { item ->
-                val projected = when (item.projectedState) {
+                fun stateLabel(value: RouterFeatureDependencies.State) = when (value) {
                     RouterFeatureDependencies.State.READY -> "جاهز"
-                    RouterFeatureDependencies.State.DISABLED -> "سيصبح معطّلاً"
-                    RouterFeatureDependencies.State.PENDING_REBOOT -> "سيبقى بانتظار إعادة التشغيل"
+                    RouterFeatureDependencies.State.DISABLED -> "معطّل"
+                    RouterFeatureDependencies.State.PENDING_REBOOT -> "بانتظار إعادة التشغيل"
                     RouterFeatureDependencies.State.AVAILABLE_NOT_INSTALLED -> "متاح لكنه غير مثبت"
-                    RouterFeatureDependencies.State.MISSING -> "سيصبح غير مثبت"
+                    RouterFeatureDependencies.State.MISSING -> "غير مثبت"
                     RouterFeatureDependencies.State.VERSION_MISMATCH -> "اختلاف إصدار"
                     RouterFeatureDependencies.State.VERSION_UNKNOWN -> "تعذر التحقق من الإصدار"
                     RouterFeatureDependencies.State.UNKNOWN -> "حالة غير معروفة"
                 }
-                "${item.feature.title}: الآن ${item.readiness.detail}؛ بعد الإجراء: $projected"
+                "${item.feature.title}: الآن ${item.readiness.detail}؛ مباشرة بعد الأمر: ${stateLabel(item.projectedState)}؛ بعد إعادة التشغيل: ${stateLabel(item.postRebootState)}"
             }
             buildString {
                 append("المراكز المعتمدة: ${assessment.affectedCenters.joinToString("، ")}. $states. ")
