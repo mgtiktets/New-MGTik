@@ -32,7 +32,7 @@ fun UserManHomeScreen(onOpen: (String) -> Unit, viewModel: UserManHomeViewModel 
         onOpen = onOpen,
         banner = {
             CenterBanner(
-                packageReadiness?.let { "اعتماد حزمة user-manager: ${it.detail}" } ?: stringResource(state.messageRes())
+                stringResource(state.messageRes()) + packageReadiness?.let { "\nاعتماد حزمة user-manager: ${it.detail}" }.orEmpty()
             ) {
                 Row {
                     MgtikButton(text = stringResource(R.string.module_um_rediscover), onClick = viewModel::rediscover, modifier = Modifier.weight(1f), enabled = state != UmAvailability.DISCOVERING, style = MgtikButtonStyle.Secondary)
