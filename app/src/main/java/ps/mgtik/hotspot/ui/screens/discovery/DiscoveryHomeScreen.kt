@@ -192,7 +192,7 @@ private fun HomeContent(
             } else if (activeScan.status == ActiveScanStatus.RUNNING) {
                 Text(stringResource(R.string.nd_active_scan_running), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-                MgtikButton(text = stringResource(R.string.nd_start), icon = Icons.Default.Search, onClick = { onStart(mode, range.trim(), iface, v3Credentials); snmpV3User = \"\"; snmpV3Auth = \"\"; snmpV3Privacy = \"\"; snmpV3Expanded = false }, enabled = !offline && rangeOk && ifaceOk && v3Valid, modifier = Modifier.fillMaxWidth())
+                MgtikButton(text = stringResource(R.string.nd_start), icon = Icons.Default.Search, onClick = { onStart(mode, range.trim(), iface, v3Credentials); snmpV3User = ""; snmpV3Auth = ""; snmpV3Privacy = ""; snmpV3Expanded = false }, enabled = !offline && rangeOk && ifaceOk && v3Valid, modifier = Modifier.fillMaxWidth())
                 if (offline) Text(stringResource(R.string.nd_start_disabled_offline), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
