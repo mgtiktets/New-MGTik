@@ -57,6 +57,7 @@ The current implementation is distributed across these layers:
 4. **Setup and maintenance cancellation:** status checks, read checks, schema/logging/capability probes, settings save and database maintenance now release their busy flags in `finally` blocks. Single-account enable/disable, details update and account creation also release the saving state when cancelled or when an unexpected exception occurs.
 5. **Home localization:** the User Manager home RADIUS summary, no-server/error states, package-readiness label and package-management action now use Arabic/English string resources rather than hardcoded Arabic copy.
 6. **Refresh diagnostics:** a failed assignment-aggregate read is now included in the user-list refresh error selection instead of silently disabling subscription-state filters without explaining why.
+7. **Audit failure isolation:** a failed audit write no longer stops the remaining bulk account updates or falsely reports a successful RouterOS mutation as failed. The UI reports the audit-log failure separately from the router-side result.
 
 ## Remaining risks and work
 
@@ -66,7 +67,7 @@ The current implementation is distributed across these layers:
 - **Lifecycle coverage:** focused domain/data tests exist, but the ViewModel cancellation and concurrent-filter paths need dedicated coroutine/ViewModel tests. The new filter predicate test is not a substitute for those integration tests.
 - **Router compatibility:** run controlled validation on supported v6 and v7 versions, including permissions, missing package, customer configuration, profile/limitation relationships, session history, RADIUS and interrupted writes.
 - **Cross-center ownership:** User Manager users are distinct from local subscriber records and Hotspot users. Navigation intentionally exposes related subscriber, session, usage, package and archive services; integrations must preserve source ownership and must not silently treat these records as interchangeable.
-- **Audit coverage:** sensitive operations have audit paths in the codebase, but the full matrix of single, bulk, generation, restore, renewal, package and cleanup actions should be reviewed for consistent actor, target, outcome and partial-failure records.
+- **Audit coverage:** user enable/disable and detail updates now distinguish router mutation outcomes from audit-write failures. The full matrix of generation, restore, renewal, package and cleanup actions still needs review for consistent actor, target, outcome and partial-failure records.
 
 ## Tests
 
