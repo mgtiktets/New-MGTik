@@ -35,6 +35,18 @@ class DeviceMergerTest {
         assertEquals("bridge", d.l3Interface); assertEquals("ether3", d.port); assertEquals(3, r.stats.inputRecords)
     }
 
+    @Test fun `ambiguous bridge and neighbor interfaces are not promoted to topology links`() {
+        val a = RawRecord(SourceKind.BRIDGE_HOST, mac, null, "ether2", bridge = "br-lan")
+        val b = RawRecord(SourceKind.BRIDGE_HOST, mac, null, "ether5", bridge = "br-lan")
+        val n1 = RawRecord(SourceKind.NEIGHBOR, mac, null, "bridge", hostname = "ap-east", extra = mapOf("interface-name" to "ether1"))
+        val n2 = RawRecord(SourceKind.NEIGHBOR, mac, null, "bridge", hostname = "ap-east", extra = mapOf("interface-name" to "ether3"))
+        val d = DeviceMerger.merge("r1", listOf(a, b, n1, n2)).devices.single()
+        assertNull(d.port)
+        assertEquals("br-lan", d.bridge)
+        assertNull(d.neighborInfo["interface-name"])
+        assertEquals("ap-east", d.neighborIdentity)
+    }
+
     @Test fun `duplicate records do not create duplicate devices`() {
         val r = DeviceMerger.merge("r1", listOf(arp("192.168.88.10", mac), arp("192.168.88.10", mac), arp("192.168.88.10", mac.lowercase())))
         assertEquals(1, r.devices.size)
