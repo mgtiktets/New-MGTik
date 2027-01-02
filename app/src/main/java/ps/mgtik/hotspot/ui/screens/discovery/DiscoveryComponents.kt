@@ -46,7 +46,7 @@ fun Kind.icon(): ImageVector = when (this) {
     Kind.REPEATER -> Icons.Default.WifiTethering
     Kind.CAMERA -> Icons.Default.Videocam
     Kind.SMARTPHONE -> Icons.Default.PhoneAndroid
-    Kind.COMPUTER -> Icons.Default.Computer
+    Kind.LAPTOP -> Icons.Default.Laptop\n    Kind.COMPUTER -> Icons.Default.Computer
     Kind.PRINTER -> Icons.Default.Print
     Kind.IOT -> Icons.Default.Memory
     Kind.UNKNOWN -> Icons.Default.DeviceUnknown
