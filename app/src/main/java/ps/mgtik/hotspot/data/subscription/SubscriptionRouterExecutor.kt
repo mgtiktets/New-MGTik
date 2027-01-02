@@ -35,10 +35,18 @@ data class RouterObservation(
     val activeSessions: Int
 )
 
+data class DiscoveredRouterAccount(
+    val source: AccountSource,
+    val name: String,
+    val profile: String = "",
+    val disabled: Boolean = false
+)
+
 data class RouterDirectory(
     val pppProfiles: List<String> = emptyList(),
     val hotspotProfiles: List<String> = emptyList(),
-    val pppAccounts: List<PppAccount> = emptyList()
+    val pppAccounts: List<PppAccount> = emptyList(),
+    val accounts: List<DiscoveredRouterAccount> = emptyList()
 )
 
 /** نتيجة الأمر: تحقّق النتيجة المطلوبة أم رفضه الراوتر لهذا الحساب بعينه. */
@@ -98,17 +106,32 @@ class SubscriptionRouterExecutor @Inject constructor(
         }
     }
 
-    /** أسماء البروفايلات للنموذج وحسابات PPPoE لقائمة «غير مربوط». قراءة فقط. */
-    suspend fun directory(config: RouterConfig): AppResult<RouterDirectory> = manager.execute(config) { api ->
-        suspend fun names(path: String) = api.print(path).mapNotNull { it.string("name") }.filter { it.isNotBlank() }
-        RouterDirectory(
-            pppProfiles = names(Broadband.PROFILE),
-            hotspotProfiles = names("/ip/hotspot/user/profile"),
-            pppAccounts = api.print(Broadband.SECRET)
+    /** قراءة مستقلة لحسابات المصادر الثلاثة؛ أي فشل في مصدر يجعل النتيجة فاشلة ولا يُعرض كقائمة فارغة. */
+    suspend fun directory(config: RouterConfig): AppResult<RouterDirectory> {
+        val local = manager.execute(config) { api ->
+            suspend fun names(path: String) = api.print(path).mapNotNull { it.string("name") }.filter { it.isNotBlank() }
+            val pppRows = api.print(Broadband.SECRET)
                 .filter { it.string("service").orEmpty() in listOf("pppoe", "any", "") }
-                .map { PppAccount(it.string("name").orEmpty(), it.string("profile").orEmpty(), it.string("disabled") == "true") }
-                .filter { it.name.isNotBlank() }
-        )
+            val hotspotRows = api.print(HOTSPOT_USER)
+            RouterDirectory(
+                pppProfiles = names(Broadband.PROFILE),
+                hotspotProfiles = names("/ip/hotspot/user/profile"),
+                pppAccounts = pppRows.map { PppAccount(it.string("name").orEmpty(), it.string("profile").orEmpty(), it.string("disabled") == "true") }
+                    .filter { it.name.isNotBlank() },
+                accounts = pppRows.map { DiscoveredRouterAccount(AccountSource.PPP, it.string("name").orEmpty(), it.string("profile").orEmpty(), it.string("disabled") == "true") }
+                    .filter { it.name.isNotBlank() } +
+                    hotspotRows.map { DiscoveredRouterAccount(AccountSource.HOTSPOT, it.string("name").orEmpty(), it.string("profile").orEmpty(), it.string("disabled") == "true") }
+                        .filter { it.name.isNotBlank() }
+            )
+        }
+        if (local !is AppResult.Success) return local
+        return when (val um = userMan.listUsers(config)) {
+            is AppResult.Success -> AppResult.Success(local.data.copy(accounts = local.data.accounts +
+                um.data.map { DiscoveredRouterAccount(AccountSource.USER_MANAGER, it.name, it.packageName.orEmpty(), it.disabled) }
+                    .filter { it.name.isNotBlank() }))
+            is AppResult.Error -> AppResult.Error(um.error)
+            else -> local
+        }
     }
 
     // ───────────── PPP Secret و Hotspot User ─────────────
