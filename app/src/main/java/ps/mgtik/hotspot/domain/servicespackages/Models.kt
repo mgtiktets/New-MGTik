@@ -90,4 +90,8 @@ data class Inventory(
     val services: List<RouterService>?,
     val packages: List<RouterPackage>?,
     val errors: Map<Section, String> = emptyMap()
-)
+) {
+    /** حالة الحزم التي تعتمد عليها مراكز التطبيق؛ null لا يتحول إلى «مفقود». */
+    val featureReadiness: List<RouterFeatureDependencies.Readiness>
+        get() = RouterFeatureDependencies.evaluateAll(packages)
+}
