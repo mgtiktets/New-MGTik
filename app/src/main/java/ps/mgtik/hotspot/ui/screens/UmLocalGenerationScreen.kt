@@ -149,38 +149,41 @@ fun UmLocalGenerationScreen(
 
             Text(stringResource(R.string.um_generate_mode), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = modeName == "RANDOM", onClick = { modeName = "RANDOM" }, label = { Text(stringResource(R.string.um_generate_mode_random)) })
-                FilterChip(selected = modeName == "SEQUENTIAL", onClick = {
+                MgtikFilterChip(selected = modeName == "RANDOM", onClick = { modeName = "RANDOM" }, label = stringResource(R.string.um_generate_mode_random))
+                MgtikFilterChip(selected = modeName == "SEQUENTIAL", onClick = {
                     modeName = "SEQUENTIAL"
                     format = CodeFormat.NUMERIC_ONLY.name
-                }, label = { Text(stringResource(R.string.um_generate_mode_sequential)) })
+                }, label = stringResource(R.string.um_generate_mode_sequential))
             }
 
             Text(stringResource(R.string.um_generate_format), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(CodeFormat.NUMERIC_ONLY, CodeFormat.ALPHANUMERIC, CodeFormat.UPPERCASE_ONLY).forEach { option ->
-                    FilterChip(selected = format == option.name, onClick = { if (modeName != "SEQUENTIAL" || option == CodeFormat.NUMERIC_ONLY) format = option.name }, enabled = modeName != "SEQUENTIAL" || option == CodeFormat.NUMERIC_ONLY, label = {
-                        Text(stringResource(when (option) {
+                    MgtikFilterChip(
+                        selected = format == option.name,
+                        onClick = { if (modeName != "SEQUENTIAL" || option == CodeFormat.NUMERIC_ONLY) format = option.name },
+                        enabled = modeName != "SEQUENTIAL" || option == CodeFormat.NUMERIC_ONLY,
+                        label = stringResource(when (option) {
                             CodeFormat.NUMERIC_ONLY -> R.string.um_generate_numeric
                             CodeFormat.ALPHANUMERIC -> R.string.um_generate_alphanumeric
                             else -> R.string.um_generate_uppercase
-                        }))
-                    })
+                        })
+                    )
                 }
             }
 
             Text(stringResource(R.string.um_generate_password), style = MaterialTheme.typography.titleSmall)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(PasswordType.SAME_AS_USERNAME, PasswordType.NUMERIC_ONLY, PasswordType.ALPHANUMERIC, PasswordType.MIXED_CASE_ALNUM).forEach { option ->
-                    FilterChip(
+                    MgtikFilterChip(
                         selected = passwordType == option.name,
                         onClick = { passwordType = option.name },
-                        label = { Text(stringResource(when (option) {
+                        label = stringResource(when (option) {
                             PasswordType.SAME_AS_USERNAME -> R.string.um_generate_password_same
                             PasswordType.NUMERIC_ONLY -> R.string.um_generate_numeric
                             PasswordType.ALPHANUMERIC -> R.string.um_generate_alphanumeric
                             else -> R.string.um_generate_password_mixed
-                        })) }
+                        })
                     )
                 }
             }
