@@ -410,7 +410,7 @@ class NetworkEngine @Inject constructor(
         val config = router.status.value.config
         val now = System.currentTimeMillis()
         if (config.host.isBlank()) {
-            _state.update { it.copy(loading = false, stale = true) }
+            _state.update { it.copy(loading = false, stale = true, error = context.getString(R.string.net_no_data)) }
             return@withLock
         }
         if (config.host != _state.value.host) {
@@ -422,36 +422,47 @@ class NetworkEngine @Inject constructor(
         } else if (!force && now - lastCycleMs < minGapMs) return@withLock
         lastCycleMs = now
 
-        when (val read = source.read(config, force)) {
-            is AppResult.Success -> {
-                val snapshot = NetAnalyzer.analyze(read.data, config.host, now, overrides(config.host))
-                val probes = source.probe(config, snapshot.wans)
-                val previous = _state.value.monitor
-                val monitor = NetMonitor.step(previous, snapshot, probes)
-                val newEvents = monitor.events.filter { it.atMs == snapshot.atMs }
-                // تعافٍ حدث والتطبيق مغلق: لا انتقال في الذاكرة، لكن البداية محفوظة
-                val missed = monitor.wanStates.filter { (iface, st) ->
-                    st == WanState.ONLINE && prefs.contains(downKey(iface)) && newEvents.none { it.iface == iface && it.kind == NetEventKind.WAN_STATE }
-                }.keys.map { NetEventEntity(host = config.host, atMs = now, kind = NetEventKind.WAN_STATE.name, subject = it, state = WanState.ONLINE.name, value = trackOutage(it, WanState.ONLINE, now)) }
-                val rows = missed + newEvents.map { e ->
-                    var value = e.count
-                    if (e.kind == NetEventKind.WAN_STATE) value = trackOutage(e.iface, e.wanState, now)
-                    NetEventEntity(host = config.host, atMs = e.atMs, kind = e.kind.name, subject = e.iface, state = e.wanState?.name, value = value)
+        try {
+            when (val read = source.read(config, force)) {
+                is AppResult.Success -> {
+                    val snapshot = NetAnalyzer.analyze(read.data, config.host, now, overrides(config.host))
+                    val probes = source.probe(config, snapshot.wans)
+                    val previous = _state.value.monitor
+                    val monitor = NetMonitor.step(previous, snapshot, probes)
+                    val newEvents = monitor.events.filter { it.atMs == snapshot.atMs }
+                    // Recoveries observed while the process was stopped are persisted on the next successful snapshot.
+                    val missed = monitor.wanStates.filter { (iface, st) ->
+                        st == WanState.ONLINE && prefs.contains(downKey(iface)) && newEvents.none { it.iface == iface && it.kind == NetEventKind.WAN_STATE }
+                    }.keys.map { NetEventEntity(host = config.host, atMs = now, kind = NetEventKind.WAN_STATE.name, subject = it, state = WanState.ONLINE.name, value = trackOutage(it, WanState.ONLINE, now)) }
+                    val rows = missed + newEvents.map { e ->
+                        var value = e.count
+                        if (e.kind == NetEventKind.WAN_STATE) value = trackOutage(e.iface, e.wanState, now)
+                        NetEventEntity(host = config.host, atMs = e.atMs, kind = e.kind.name, subject = e.iface, state = e.wanState?.name, value = value)
+                    }
+                    if (rows.isNotEmpty()) {
+                        store(rows)
+                        dao.prune(now - RETENTION_MS)
+                    }
+                    _state.update { state ->
+                        val rates = monitor.rates.mapValues { (name, rate) -> (state.rates[name].orEmpty() + rate).takeLast(60) }
+                        state.copy(monitor = monitor, rates = rates, loading = false, stale = false, error = null)
+                    }
+                    if (now - lastLanMs >= 60_000 || force) readLan(config, now)
+                    if (now - lastIpMs >= 600_000) refreshPublicAddress(config)
+                    if (autoHeal) heal(config)
                 }
-                if (rows.isNotEmpty()) {
-                    store(rows)
-                    dao.prune(now - RETENTION_MS)
+                is AppResult.Error -> _state.update { it.copy(loading = false, stale = true, error = read.error.message) }
+                // Loading is not a successful refresh; retain the last snapshot but mark it stale.
+                AppResult.Loading -> _state.update {
+                    it.copy(loading = false, stale = true, error = context.getString(R.string.net_no_data))
                 }
-                _state.update { s ->
-                    val rates = monitor.rates.mapValues { (name, r) -> (s.rates[name].orEmpty() + r).takeLast(60) }
-                    s.copy(monitor = monitor, rates = rates, loading = false, stale = false, error = null)
-                }
-                if (now - lastLanMs >= 60_000 || force) readLan(config, now)
-                if (now - lastIpMs >= 600_000) refreshPublicAddress(config)
-                if (autoHeal) heal(config)
             }
-            is AppResult.Error -> _state.update { it.copy(loading = false, stale = true, error = read.error.message) }
-            AppResult.Loading -> Unit
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            _state.update {
+                it.copy(loading = false, stale = true, error = e.message?.takeIf(String::isNotBlank) ?: context.getString(R.string.net_no_data))
+            }
         }
         Unit
     }
