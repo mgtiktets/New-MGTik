@@ -67,7 +67,7 @@ interface UserManDialect {
     /** يعيد تسمية Limitation مع الإبقاء على روابطه بـ Profiles. false = غير موجود. يرفض اسماً مأخوذاً. */
     suspend fun renameLimitation(api: RouterApi, oldName: String, newName: String): Boolean
 
-    /** يحذف Limitation وروابطه فقط (لا يمسّ أي Profile). الفحص الوقائي للعلاقات مسؤولية المستدعي ([UmDeleteRules]). */
+    /** يحذف Limitation غير المرتبط فقط؛ يرفض الحذف ما دام أي Profile يشير إليه. لا يفصل الروابط ضمنياً. */
     suspend fun removeLimitation(api: RouterApi, name: String): Boolean
 
     suspend fun createProfile(api: RouterApi, spec: UmProfileSpec)
@@ -290,7 +290,7 @@ interface UserManDialect {
     /** Limitations أنشأها التطبيق (بادئة mgtik-) ولا باقة لها (بقايا حذف/إعادة تسمية ناقصة). */
     suspend fun orphanLimitations(api: RouterApi): List<String>
 
-    /** يحذف الـ Limitations المعطاة مع روابطها (profile-limitation). يعيد عدد ما حُذف فعلاً. */
+    /** يحذف بقايا Limitations المشتقة غير المرتبطة فقط؛ يتخطى أي عنصر ما زال مرتبطاً بـ Profile. يعيد عدد ما حُذف فعلاً. */
     suspend fun removeLimitations(api: RouterApi, names: Collection<String>): Int
 }
 
