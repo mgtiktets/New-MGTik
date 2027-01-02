@@ -203,6 +203,8 @@ fun NetworkServicesScreen(
                             ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.PENDING_REBOOT -> "بانتظار إعادة التشغيل"
                             ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.AVAILABLE_NOT_INSTALLED -> "متاحة وغير مثبتة"
                             ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.MISSING -> "الحزمة غير موجودة"
+                            ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.VERSION_MISMATCH -> "إصدار الحزمة غير متوافق"
+                            ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.VERSION_UNKNOWN -> "تعذر التحقق من توافق الإصدار"
                             ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.UNKNOWN -> "الحالة غير معروفة"
                         }
                         Text("اعتماد ${readiness.feature.title}: $stateText · ${readiness.detail}", style = MaterialTheme.typography.bodySmall,
