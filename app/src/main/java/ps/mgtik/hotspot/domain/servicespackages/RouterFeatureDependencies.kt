@@ -10,6 +10,27 @@ object RouterFeatureDependencies {
 
     enum class State { READY, DISABLED, PENDING_REBOOT, AVAILABLE_NOT_INSTALLED, MISSING, VERSION_MISMATCH, VERSION_UNKNOWN, UNKNOWN }
 
+    enum class ChangeAction { ENABLE, DISABLE, UNINSTALL, UNSCHEDULE }
+
+    data class FeatureImpact(
+        val feature: Feature,
+        val readiness: Readiness,
+        val projectedState: State
+    )
+
+    data class ChangeAssessment(
+        val packageName: String,
+        val action: ChangeAction,
+        val impacts: List<FeatureImpact>
+    ) {
+        val destructive: Boolean get() = action == ChangeAction.DISABLE || action == ChangeAction.UNINSTALL
+        val affectedCenters: List<String> get() = impacts.flatMap { it.feature.centers }.distinct()
+        val currentlyReady: List<FeatureImpact> get() = impacts.filter { it.readiness.state == State.READY }
+        val uncertain: List<FeatureImpact> get() = impacts.filter {
+            it.readiness.state == State.UNKNOWN || it.readiness.state == State.VERSION_UNKNOWN
+        }
+    }
+
     data class Readiness(
         val feature: Feature,
         val state: State,
@@ -49,6 +70,34 @@ object RouterFeatureDependencies {
 
     fun evaluateAll(packages: List<RouterPackage>?, systemVersion: String? = null): List<Readiness> =
         Feature.entries.map { evaluate(it, packages, systemVersion) }
+
+    fun assessChange(
+        packageName: String,
+        action: ChangeAction,
+        packages: List<RouterPackage>?,
+        systemVersion: String?
+    ): ChangeAssessment {
+        val impacts = Feature.entries
+            .filter { it.packageName.equals(packageName, ignoreCase = true) }
+            .map { feature ->
+                val readiness = evaluate(feature, packages, systemVersion)
+                val projectedPackages = when (action) {
+                    ChangeAction.ENABLE -> packages?.map {
+                        if (it.name.equals(packageName, ignoreCase = true)) it.copy(disabled = false, scheduled = null) else it
+                    }
+                    ChangeAction.DISABLE -> packages?.map {
+                        if (it.name.equals(packageName, ignoreCase = true)) it.copy(disabled = true, scheduled = null) else it
+                    }
+                    ChangeAction.UNINSTALL -> packages?.filterNot { it.name.equals(packageName, ignoreCase = true) }
+                    ChangeAction.UNSCHEDULE -> packages?.map {
+                        if (it.name.equals(packageName, ignoreCase = true)) it.copy(scheduled = null) else it
+                    }
+                }
+                val projected = evaluate(feature, projectedPackages, systemVersion).state
+                FeatureImpact(feature, readiness, projected)
+            }
+        return ChangeAssessment(packageName, action, impacts)
+    }
 
     /** المراكز التابعة لحزمة بعينها؛ تُستخدم لبناء روابط الاعتماد في الواجهات. */
     fun consumers(packageName: String): List<String> =
