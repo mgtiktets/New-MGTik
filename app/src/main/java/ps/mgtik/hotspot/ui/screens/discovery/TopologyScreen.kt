@@ -123,8 +123,8 @@ fun TopologyScreen(
                 EvidenceEmpty(stringResource(R.string.nd_topo_infrastructure_empty), stringResource(R.string.nd_topo_infrastructure_empty_hint))
             } else {
                 infrastructure.groupBy { it.kind }.forEach { (kind, rows) ->
-                    Text(stringResource(R.string.nd_topo_kind_count, kind.name, rows.size), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    rows.forEach { DeviceEvidenceCard(it, stringResource(R.string.nd_topo_kind_evidence, kind.name)) { onOpenDevice(it.id) } }
+                    Text(stringResource(R.string.nd_topo_kind_count, stringResource(kind.label), rows.size), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    rows.forEach { DeviceEvidenceCard(it, stringResource(R.string.nd_topo_kind_evidence, stringResource(kind.label))) { onOpenDevice(it.id) } }
                 }
             }
         }
