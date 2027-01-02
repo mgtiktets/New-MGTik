@@ -76,7 +76,7 @@ private const val NO_SECTION = -1
 private val TABS = listOf(R.string.sp_tab_overview, R.string.sp_tab_packages, R.string.sp_tab_services, R.string.sp_tab_deployment, R.string.sp_tab_activity)
 
 @Composable
-fun S50_ServicesPackagesScreen(onBack: () -> Unit, viewModel: ServicesPackagesViewModel = hiltViewModel()) {
+fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Unit = {}, viewModel: ServicesPackagesViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     val activity by viewModel.activity.collectAsState()
     // NO_SECTION = لوحة البطاقات، وإلا رقم القسم المفتوح في TABS
@@ -132,7 +132,7 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, viewModel: ServicesPackagesVi
                     item { Muted(stringResource(R.string.sp_read_at, time(inv.readAtMs))) }
                     when (tab) {
                         0 -> overviewTab(state, inv, viewModel)
-                        1 -> packagesTab(inv, query, { query = it })
+                        1 -> packagesTab(inv, query, { query = it }, onOpenCenter)
                         else -> servicesTab(inv, busy, viewModel) { editing = it }
                     }
                 }
@@ -265,7 +265,7 @@ private fun LazyListScope.overviewTab(state: ServicesPackagesUiState, inv: Inven
 
 // ---------- Packages ----------
 
-private fun LazyListScope.packagesTab(inv: Inventory, query: String, onQuery: (String) -> Unit) {
+private fun LazyListScope.packagesTab(inv: Inventory, query: String, onQuery: (String) -> Unit, onOpenCenter: (String) -> Unit) {
     val packages = inv.packages
     if (packages == null) {
         item { Muted(sectionError(inv, ps.mgtik.hotspot.domain.servicespackages.Section.PACKAGES)) }
@@ -295,6 +295,21 @@ private fun LazyListScope.packagesTab(inv: Inventory, query: String, onQuery: (S
                     Text(readiness.feature.title + " · " + status, fontWeight = FontWeight.SemiBold)
                     Muted("الحزمة: " + readiness.feature.packageName + " · " + readiness.detail)
                     Muted("المراكز: " + readiness.feature.centers.joinToString("، "))
+                    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
+                        when (readiness.feature) {
+                            RouterFeatureDependencies.Feature.USER_MANAGER -> {
+                                OutlinedButton(onClick = { onOpenCenter(ps.mgtik.hotspot.ui.navigation.Screen.UserManHome.route) }) { Text("فتح User Manager") }
+                                OutlinedButton(onClick = { onOpenCenter(ps.mgtik.hotspot.ui.navigation.Screen.Broadband.route) }) { Text("فتح البرودباند") }
+                            }
+                            RouterFeatureDependencies.Feature.BROADBAND_PPP -> {
+                                OutlinedButton(onClick = { onOpenCenter(ps.mgtik.hotspot.ui.navigation.Screen.Broadband.route) }) { Text("فتح البرودباند") }
+                                OutlinedButton(onClick = { onOpenCenter(ps.mgtik.hotspot.ui.navigation.Screen.NetworkServicesCenter.route) }) { Text("خدمات الشبكة") }
+                            }
+                            RouterFeatureDependencies.Feature.HOTSPOT -> OutlinedButton(
+                                onClick = { onOpenCenter(ps.mgtik.hotspot.ui.navigation.Screen.NetworkServicesCenter.route + "/HOTSPOT") }
+                            ) { Text("فتح Hotspot") }
+                        }
+                    }
                 }
             }
         }
