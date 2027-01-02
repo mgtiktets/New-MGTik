@@ -174,8 +174,15 @@ class DeviceMonitorService @Inject constructor(
             }
         }
         for (e in events) when (e) {
-            is PresenceEvent.WentOffline -> if (registry.openOutage(r.deviceKey) == null) {
-                registry.insertOutage(NetOutageEntity(deviceKey = r.deviceKey, routerId = routerId, startedAt = e.since, detectedAt = e.detectedAt, endedAt = null, lastIp = e.lastIp, alerted = alerts.any { it is Alert.DeviceOffline }))
+            is PresenceEvent.WentOffline -> {
+                val existing = registry.openOutage(r.deviceKey)
+                val alerted = alerts.any { it is Alert.DeviceOffline }
+                if (existing == null) {
+                    registry.insertOutage(NetOutageEntity(deviceKey = r.deviceKey, routerId = routerId, startedAt = e.since, detectedAt = e.detectedAt, endedAt = null, lastIp = e.lastIp, alerted = alerted))
+                } else if (alerted && !existing.alerted) {
+                    // استكمال علم التنبيه إذا انقطعت العملية بعد إنشاء سجل الانقطاع.
+                    registry.updateOutage(existing.copy(alerted = true))
+                }
             }
             is PresenceEvent.CameBack -> registry.openOutage(r.deviceKey)?.let { registry.updateOutage(it.copy(endedAt = e.backAt)) }
             is PresenceEvent.BecameUnstable -> if (!devices.hasRecentEvent(r.deviceKey, "BECAME_UNSTABLE", at - UNSTABLE_EVENT_DEDUP_WINDOW_MS)) {
