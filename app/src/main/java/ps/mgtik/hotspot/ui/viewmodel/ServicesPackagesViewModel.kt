@@ -161,11 +161,11 @@ class ServicesPackagesViewModel @Inject constructor(
                 return@launch
             }
             when (val result = repository.managePackage(config, name, action, confirmedAssessment)) {
-                is PackageActionResult.Scheduled -> {
+                is PackageActionResult.Verified -> {
                     val item = result.packages.firstOrNull { it.name.equals(name, ignoreCase = true) }
                     val detail = item?.scheduled?.let { " · $it" } ?: ""
                     _state.update {
-                        it.copy(applying = false, packageNotice = "أكد الراوتر جدولة ${action.routerCommand} للحزمة $name$detail", loading = true)
+                        it.copy(applying = false, packageNotice = "أكد الراوتر تنفيذ ${action.routerCommand} للحزمة $name$detail", loading = true)
                     }
                     load(config)
                 }
