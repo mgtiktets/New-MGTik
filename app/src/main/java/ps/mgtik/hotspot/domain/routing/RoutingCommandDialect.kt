@@ -28,12 +28,10 @@ object RoutingCommandDialect {
         }
 
         val result = mutableListOf<RoutingTemplates.Item>()
-        // RouterOS v7 requires custom tables to exist before routes/rules reference them.
         result += RoutingTemplates.Item(
             "/routing/table",
             mapOf("name" to tableName, "fib" to "true", "comment" to "$operationTag:table")
         )
-
         items.forEach { item ->
             when {
                 item.path == "/ip/route" && item.attrs.containsKey("routing-mark") -> {
@@ -42,12 +40,25 @@ object RoutingCommandDialect {
                 }
                 item.path == "/ip/route/rule" -> {
                     val attrs = item.attrs.toMutableMap()
-                    attrs["action"] = "lookup-only-in-table"
+                    attrs["action"] = if (attrs["table"] == "main") "lookup" else "lookup-only-in-table"
                     result += item.copy(path = "/routing/rule", attrs = attrs)
                 }
                 else -> result += item
             }
         }
         return result
+    }
+
+    /** RouterOS scheduler script, restricted to this operation's comment/name markers. */
+    fun rollbackScript(version: RouterOsMajorVersion, tag: String, tableName: String? = null): String {
+        require(Regex("mgtik-rt[A-Za-z0-9_-]{1,40}").matches(tag))
+        val find = """[find comment~"^$tag:"]"""
+        val rules = if (version == RouterOsMajorVersion.V6) "/ip route rule" else "/routing/rule"
+        val removeTagged = "$rules remove $find; /ip route remove $find;"
+        val removeTable = if (version == RouterOsMajorVersion.V7 && tableName != null) {
+            require(tableName == "$tag$TABLE_SUFFIX")
+            """:if ([:len [/ip route find where routing-table="$tableName"]] = 0 && [:len [/routing/rule find where table="$tableName"]] = 0) do={/routing/table remove [find where name="$tableName" and comment~"^$tag:"]}; """
+        } else ""
+        return "$removeTagged $removeTable/system scheduler remove [find name=\"$tag\"]"
     }
 }
