@@ -152,7 +152,13 @@ class QueueCenterViewModel @Inject constructor(private val source: QueueSource, 
 
     fun undoLast() { val action = undo ?: return; undo = null; refresh(action) }
 
-    fun toggle(id: String, path: String, disabled: Boolean) = refresh { source.save(config, path, id, mapOf("disabled" to if (disabled) "yes" else "no")) }
+    fun toggle(id: String, path: String, disabled: Boolean) = refresh {
+        val done = source.save(config, path, id, mapOf("disabled" to if (disabled) "yes" else "no"))
+        if (done is AppResult.Success) {
+            undo = { source.save(config, path, id, mapOf("disabled" to if (disabled) "no" else "yes")) }
+        }
+        done
+    }
     fun apply(g: QueueSource.Group) = refresh { source.applyGroup(router.status.value.config, g) }
 }
 
