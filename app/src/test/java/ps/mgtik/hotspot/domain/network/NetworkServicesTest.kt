@@ -21,6 +21,23 @@ class NetworkServicesTest {
     private fun N.Report.state(s: N.Service) = statuses.getValue(s).state
     private fun N.Report.codes() = issues.map { it.code }.toSet()
 
+
+    @Test fun dnsAndIcmpHealthAreIndependent() {
+        val report = N.analyze(healthy)
+        val noIcmp = ServiceAlerts.evaluate(report, emptyList(),
+            HealthSample(dnsResolves = null, icmpReachable = false))
+        assertTrue(noIcmp.any { it.contains("ICMP") })
+        assertFalse(noIcmp.any { it.startsWith("DNS:") })
+
+        val dnsFailure = ServiceAlerts.evaluate(report, emptyList(),
+            HealthSample(dnsResolves = false, icmpReachable = true))
+        assertTrue(dnsFailure.any { it == "DNS: فشل تحليل الاسم" })
+        assertFalse(dnsFailure.any { it.contains("ICMP") })
+
+        val unknown = ServiceAlerts.evaluate(report, emptyList(),
+            HealthSample(dnsResolves = null, icmpReachable = null))
+        assertFalse(unknown.any { it.startsWith("DNS:") || it.contains("ICMP") })
+    }
     @Test fun healthySetupIsEnabledAndPppoeNeedsSetup() {
         val r = N.analyze(healthy)
         listOf(N.Service.DHCP, N.Service.HOTSPOT, N.Service.RADIUS, N.Service.DNS).forEach { assertEquals(N.State.ENABLED, r.state(it)) }
