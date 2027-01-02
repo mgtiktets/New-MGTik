@@ -42,13 +42,19 @@ internal fun LazyListScope.deploymentTab(
     onReboot: () -> Unit,
     onCancel: () -> Unit,
     onDelete: (String) -> Unit,
-    onPickLocal: () -> Unit
+    onPickLocal: () -> Unit,
+    onOpenOfficialUrl: (String) -> Unit
 ) {
     item {
         Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
             Text(stringResource(R.string.sp_dep_intro), style = MaterialTheme.typography.bodySmall)
             OutlinedButton(onClick = onLoad, enabled = !state.busy) { Text(stringResource(R.string.sp_dep_load)) }
             OutlinedButton(onClick = onPickLocal, enabled = !state.busy) { Text("رفع حزمة NPK من الهاتف") }
+            state.catalogRequest?.let { request ->
+                OutlinedButton(onClick = { onOpenOfficialUrl(request.zipUrl) }) {
+                    Text("تنزيل الحزم يدوياً من MikroTik · ${request.arch} · ${request.version}")
+                }
+            }
         }
     }
 
