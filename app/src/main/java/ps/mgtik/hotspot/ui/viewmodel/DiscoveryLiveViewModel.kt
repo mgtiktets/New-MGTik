@@ -209,7 +209,7 @@ class DiscoveryLiveViewModel @Inject constructor(
     /** استثناء جهاز (أو إلغاؤه) من التنبيهات واقتراحات الاعتماد؛ يبقى ظاهراً في القوائم. */
     fun toggleExclude(mac: String) { settings.update { it.copy(excludedMacs = if (mac in it.excludedMacs) it.excludedMacs - mac else it.excludedMacs + mac) }; retry.value++ }
 
-    fun start(mode: DiscoveryMode, cidr: String, iface: String) {
+    fun start(mode: DiscoveryMode, cidr: String, iface: String, snmpV3Credentials: ps.mgtik.hotspot.discovery.id.SnmpV3Credentials? = null) {
         if (job?.isActive == true) return
         val scope = DiscoveryScope(
             when (mode) { DiscoveryMode.FULL -> ScopeMode.FULL; DiscoveryMode.RANGE -> ScopeMode.RANGE; DiscoveryMode.INTERFACE -> ScopeMode.INTERFACE; DiscoveryMode.UNKNOWN_ONLY -> ScopeMode.UNKNOWN_ONLY; DiscoveryMode.REFRESH -> ScopeMode.REFRESH },
@@ -217,7 +217,7 @@ class DiscoveryLiveViewModel @Inject constructor(
         )
         runUi.value = LiveRunUi(LiveRunStatus.COLLECTING)
         job = viewModelScope.launch {
-            val out = try { discovery.run(DiscoveryOptions(scope = scope)) } catch (e: CancellationException) { runUi.value = LiveRunUi(LiveRunStatus.CANCELLED); throw e }
+            val out = try { discovery.run(DiscoveryOptions(scope = scope, snmpV3Credentials = snmpV3Credentials)) } catch (e: CancellationException) { runUi.value = LiveRunUi(LiveRunStatus.CANCELLED); throw e }
             catch (e: Exception) { DiscoveryOutcome.Failed(e.javaClass.simpleName) }
             runUi.value = when (out) {
                 is DiscoveryOutcome.Finished -> LiveRunUi(if (out.partialSources.isEmpty() && out.status == "COMPLETED") LiveRunStatus.DONE else LiveRunStatus.PARTIAL, devices = out.devices, failedSources = out.partialSources)
