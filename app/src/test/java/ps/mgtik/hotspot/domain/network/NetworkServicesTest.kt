@@ -22,6 +22,43 @@ class NetworkServicesTest {
     private fun N.Report.codes() = issues.map { it.code }.toSet()
 
 
+    @Test fun notificationSignatureIgnoresOnlyDynamicAlertMeasurements() {
+        val first = ServiceAlerts.notificationSignature(listOf(
+            "RADIUS 10.0.0.2: طلبات بلا رد (2)",
+            "نطاق pool-1 قارب على النفاد (90/100)"
+        ))
+        val changedMeasurements = ServiceAlerts.notificationSignature(listOf(
+            "RADIUS 10.0.0.2: طلبات بلا رد (7)",
+            "نطاق pool-1 قارب على النفاد (95/100)"
+        ))
+        assertEquals(first, changedMeasurements)
+
+        val differentServer = ServiceAlerts.notificationSignature(listOf(
+            "RADIUS 10.0.0.3: طلبات بلا رد (7)",
+            "نطاق pool-1 قارب على النفاد (95/100)"
+        ))
+        val differentPool = ServiceAlerts.notificationSignature(listOf(
+            "RADIUS 10.0.0.2: طلبات بلا رد (7)",
+            "نطاق pool-2 قارب على النفاد (95/100)"
+        ))
+        assertNotEquals(first, differentServer)
+        assertNotEquals(first, differentPool)
+    }
+
+    @Test fun serviceStopAlertRequiresAnExistingEnabledBaseline() {
+        val stopped = N.analyze(healthy + (N.DHCP to listOf(
+            row("name" to "d1", "interface" to "bridge1", "address-pool" to "hs", "disabled" to "true")
+        )))
+        val withoutBaseline = ServiceAlerts.evaluate(stopped, emptyList(), HealthSample())
+        assertFalse(withoutBaseline.any { it.contains("توقفت الخدمة") })
+
+        val withBaseline = ServiceAlerts.evaluate(
+            stopped, emptyList(), HealthSample(),
+            previousStates = mapOf(N.Service.DHCP.name to N.State.ENABLED.name)
+        )
+        assertTrue(withBaseline.any { it.contains("توقفت الخدمة") })
+    }
+
     @Test fun dnsAndIcmpHealthAreIndependent() {
         val report = N.analyze(healthy)
         val noIcmp = ServiceAlerts.evaluate(report, emptyList(),
