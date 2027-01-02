@@ -138,6 +138,21 @@ object DiscoveryLiveMapper {
         ).joinToString(" · ").ifBlank { null }
         val directNeighbor = "NEIGHBOR" in sources && !neighborInterface.isNullOrBlank()
         val learnedBehindPort = "BRIDGE_HOST" in sources && !d.port.isNullOrBlank() && d.presence == "PRESENT"
+        val sourceNames = d.sources.split(",").toSet()
+        val topologyEvidence = buildList {
+            if ("BRIDGE_HOST" in sourceNames && !d.port.isNullOrBlank()) add(TopologyEvidenceUi(
+                "L2 · MAC learned", Proto.BRIDGE_HOST, 0.90, d.port, null,
+                "عنوان MAC تعلّمه الراوتر على هذا المنفذ؛ قد توجد أجهزة وسيطة خلفه."
+            ))
+            if ("ARP" in sourceNames && !d.primaryIp.isNullOrBlank()) add(TopologyEvidenceUi(
+                "L3 · IP resolution", Proto.ARP, 0.70, d.l3Interface, null,
+                "حلّ ARP للعنوان ${d.primaryIp}؛ لا يثبت وصلة فيزيائية."
+            ))
+            if ("NEIGHBOR" in sourceNames) add(TopologyEvidenceUi(
+                "Neighbor adjacency", Proto.NEIGHBOR, 0.90, neighborInterface, remoteInterface,
+                "إعلان Neighbor Discovery؛ يثبت تجاور البروتوكول ولا يثبت كابلاً مباشراً."
+            ))
+        }
         return DeviceUi(
             id = d.deviceKey, name = d.userName, note = d.userNote, ip = d.primaryIp, mac = d.mac,
             macKind = if (macClass == MacClass.UNICAST_LOCAL) MacKind.LOCAL_RANDOM else MacKind.GLOBAL,
@@ -154,7 +169,7 @@ object DiscoveryLiveMapper {
             attachmentPort = d.port.takeIf { learnedBehindPort },
             attachmentSource = if (learnedBehindPort) Proto.BRIDGE_HOST else null,
             linkDetail = topologyDetail,
-            linkAgeMin = neighborEvidenceAt?.let { ageMin(now, it) }
+            linkAgeMin = neighborEvidenceAt?.let { ageMin(now, it) }, topologyEvidence = topologyEvidence
         )
     }
 
