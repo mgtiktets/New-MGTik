@@ -366,4 +366,7 @@
     <string name="nd_kind_laptop">لابتوب</string>
     <string name="nd_f_laptops">اللابتوبات</string>
     <string name="nd_hist_external">حدث مراقبة خارجي</string>
+    <string name="nd_conf_vendor_score">ثقة الشركة: %1$d%%</string>
+    <string name="nd_conf_model_score">ثقة الموديل: %1$d%%</string>
+    <string name="nd_conf_kind_score">ثقة التصنيف: %1$d%%</string>
 </resources>
