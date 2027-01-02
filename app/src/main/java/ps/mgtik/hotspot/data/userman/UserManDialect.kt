@@ -1221,7 +1221,7 @@ internal abstract class BaseDialect : UserManDialect {
             else -> try {
                 val row = api.raw(
                     "/radius/monitor",
-                    attrs = mapOf("numbers" to radiusEntry.string(".id").orEmpty(), "once" to "true")
+                    attrs = mapOf("numbers" to radiusEntry.string(".id").orEmpty(), "once" to "yes")
                 ).firstOrNull()
                 if (row == null) UmRadiusRuntimeStats(state = UmRadiusMonitorState.NO_DATA)
                 else UmRadiusRuntimeStats.fromRow(row.mapValues { (_, value) -> value.toString().trim('"') })
