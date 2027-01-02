@@ -51,6 +51,12 @@ class HotspotUserStatsTest {
         assertEquals(100L, s.limitUploadBytes); assertEquals(200L, s.limitDownloadBytes)
     }
 
+    @Test fun total_usage_saturates_instead_of_overflowing() {
+        assertEquals(Long.MAX_VALUE, HotspotUserStats.totalBytes(user(inB = Long.MAX_VALUE - 5, outB = 10)))
+        assertEquals(Long.MAX_VALUE, HotspotUserStats.snapshot(user(inB = Long.MAX_VALUE - 5, outB = 10)).usedBytes)
+        assertEquals(0L, HotspotUserStats.totalBytes(user(inB = -1, outB = -2)))
+    }
+
     @Test fun connection_is_separate_from_status_and_unknown_without_sessions() {
         val expired = user(name = "Ann", uptime = "1h", limitUptime = "1h")
         assertEquals(UserStatus.EXPIRED, HotspotUserStats.status(expired))
