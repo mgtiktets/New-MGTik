@@ -42,6 +42,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -67,9 +68,9 @@ fun S58_HotspotAllowedAppsScreen(
     Scaffold(
         topBar = {
             MgtikTopAppBar(
-                title = { Text("بروفايلات التطبيقات المسموحة") },
+                title = { Text(stringResource(R.string.hsapps_title)) },
                 navigationIcon = {
-                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع", onClick = onBack)
+                    MgtikIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.hsapps_back), onClick = onBack)
                 }
             )
         }
@@ -83,7 +84,7 @@ fun S58_HotspotAllowedAppsScreen(
             item {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("اختر بروفايل Hotspot", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.hsapps_choose_profile), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             BoxProfileMenu(
                                 selected = state.selectedProfile,
@@ -93,17 +94,17 @@ fun S58_HotspotAllowedAppsScreen(
                                 onSelect = viewModel::selectProfile,
                                 modifier = Modifier.weight(1f)
                             )
-                            MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = "تحديث", onClick = viewModel::refresh, enabled = !state.busy)
+                            MgtikIconButton(icon = Icons.Default.Refresh, contentDescription = stringResource(R.string.hsapps_refresh), onClick = viewModel::refresh, enabled = !state.busy)
                         }
                         Text(
-                            "تُربط أجهزة مستخدمي هذا البروفايل بقائمة مصدر عند تسجيل الدخول. يُحجب الإنترنت عنهم إلا الوجهات المختارة، مع إبقاء الشبكات المحلية متاحة.",
+                            stringResource(R.string.hsapps_explainer),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         if (state.activeOnRouter) {
                             Text(
-                                if (state.rollbackAvailable) "السياسة مطبّقة على الراوتر — التراجع متاح. للتعديل: تراجع أولاً، ثم غيّر التطبيقات وأعد المعاينة."
-                                else "السياسة موجودة على الراوتر، لكن لقطة الاستعادة المحلية غير متاحة؛ التراجع الآلي معطّل حفاظاً على الإعداد الأصلي.",
+                                if (state.rollbackAvailable) stringResource(R.string.hsapps_active_rollback)
+                                else stringResource(R.string.hsapps_active_no_rollback),
                                 color = if (state.rollbackAvailable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -112,19 +113,19 @@ fun S58_HotspotAllowedAppsScreen(
                 }
             }
             if (state.profiles.isEmpty() && !state.loading) {
-                item { Text("لم يتم العثور على بروفايلات Hotspot على الراوتر.") }
+                item { Text(stringResource(R.string.hsapps_no_profiles)) }
             }
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("التطبيقات", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("فعّل التطبيق لتضمين دوميناته في سياسة السماح.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.hsapps_apps), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.hsapps_apps_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Button(onClick = {
                         editing = HotspotAllowedApp("custom-" + UUID.randomUUID().toString().take(8), "", false, emptyList())
                     }, enabled = !state.busy && !state.activeOnRouter) {
                         Icon(Icons.Default.Add, contentDescription = null)
-                        Text("إضافة")
+                        Text(stringResource(R.string.hsapps_add))
                     }
                 }
             }
@@ -134,7 +135,7 @@ fun S58_HotspotAllowedAppsScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(app.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                                Text("${app.domains.size} دومين", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(R.string.hsapps_domain_count, app.domains.size), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Switch(
                                 checked = app.enabled,
@@ -143,14 +144,14 @@ fun S58_HotspotAllowedAppsScreen(
                             )
                         }
                         Text(
-                            app.domains.joinToString("، ").ifBlank { "لا توجد دومينات" },
+                            app.domains.joinToString("، ").ifBlank { stringResource(R.string.hsapps_no_domains) },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(onClick = { editing = app }, enabled = !state.busy && !state.activeOnRouter) { Text("تعديل الدومينات") }
+                            TextButton(onClick = { editing = app }, enabled = !state.busy && !state.activeOnRouter) { Text(stringResource(R.string.hsapps_edit_domains)) }
                             if (app.id.startsWith("custom-")) {
-                                TextButton(onClick = { viewModel.deleteCustomApp(app.id) }, enabled = !state.busy && !state.activeOnRouter) { Text("حذف") }
+                                TextButton(onClick = { viewModel.deleteCustomApp(app.id) }, enabled = !state.busy && !state.activeOnRouter) { Text(stringResource(R.string.hsapps_delete)) }
                             }
                         }
                     }
@@ -159,9 +160,9 @@ fun S58_HotspotAllowedAppsScreen(
             item {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("المراجعة والتنفيذ", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.hsapps_review_execute),, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(
-                            "تبديل التطبيقات وتعديل الدومينات يحفظ محلياً فقط. زر المعاينة يقرأ الراوتر ويعرض الأوامر دون تنفيذها.",
+                            stringResource(R.string.hsapps_local_only),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -169,13 +170,13 @@ fun S58_HotspotAllowedAppsScreen(
                             onClick = viewModel::preview,
                             enabled = state.selectedProfile != null && !state.busy,
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("معاينة أوامر RouterOS") }
+                        ) { Text(stringResource(R.string.hsapps_preview)) }
                         if (state.activeOnRouter && state.rollbackAvailable) {
                             OutlinedButton(
                                 onClick = { confirmRollback = true },
                                 enabled = !state.busy,
                                 modifier = Modifier.fillMaxWidth()
-                            ) { Text("التراجع عن تطبيق هذا البروفايل") }
+                            ) { Text(stringResource(R.string.hsapps_rollback)) }
                         }
                     }
                 }
@@ -190,17 +191,17 @@ fun S58_HotspotAllowedAppsScreen(
                 item {
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("معاينة فعلية — RouterOS ${plan.routerVersion}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            Text("البروفايل: ${plan.profileName}")
-                            Text("قائمة المستخدمين: ${plan.sourceList}")
+                            Text(stringResource(R.string.hsapps_preview_version, plan.routerVersion), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.hsapps_profile_fmt, plan.profileName))
+                            Text(stringResource(R.string.hsapps_user_list_fmt, plan.sourceList))
                             plan.blockingReason?.let {
                                 Text(it, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
                             }
-                            plan.warnings.forEach { Text("تنبيه: $it", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodySmall) }
+                            plan.warnings.forEach { Text(stringResource(R.string.hsapps_warning_fmt, it), color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodySmall) }
                             if (plan.commands.isEmpty() && plan.isValid) {
-                                Text("لا توجد تغييرات؛ الإعدادات المملوكة للميزة متزامنة بالفعل.")
+                                Text(stringResource(R.string.hsapps_no_changes))
                             }
-                            Text("الأوامر التي ستُرسل بعد موافقتك", fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.hsapps_commands_after_approval),, fontWeight = FontWeight.SemiBold)
                             if (plan.commands.isEmpty()) {
                                 Text("—", color = MaterialTheme.colorScheme.onSurfaceVariant)
                             } else {
@@ -215,7 +216,7 @@ fun S58_HotspotAllowedAppsScreen(
                             }
                             if (plan.isValid && plan.hasChanges) {
                                 Button(onClick = { confirmApply = true }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
-                                    Text("موافقة وتطبيق على الراوتر")
+                                    Text(stringResource(R.string.hsapps_apply))
                                 }
                             }
                         }
@@ -235,21 +236,21 @@ fun S58_HotspotAllowedAppsScreen(
     if (confirmApply) {
         MgtikAlertDialog(
             onDismissRequest = { confirmApply = false },
-            title = { Text("تأكيد تطبيق السياسة") },
-            text = { Text("سيتم إضافة قواعد السماح ثم قاعدة منع لبقية الإنترنت لهذا البروفايل فقط، قبل قواعد FastTrack وAccept. لن تُلمس العناصر التي لا تحمل تعليق MGTIK الخاص بالميزة. هل توافق؟") },
+            title = { Text(stringResource(R.string.hsapps_confirm_apply)) },
+            text = { stringResource(R.string.hsapps_apply_body) },
             confirmButton = {
-                TextButton(onClick = { confirmApply = false; viewModel.applyPreview() }) { Text("نعم، طبّق") }
+                TextButton(onClick = { confirmApply = false; viewModel.applyPreview() }) { Text(stringResource(R.string.hsapps_yes_apply)) }
             },
-            dismissButton = { TextButton(onClick = { confirmApply = false }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { confirmApply = false }) { Text(stringResource(R.string.hsapps_cancel)) } }
         )
     }
     if (confirmRollback) {
         MgtikAlertDialog(
             onDismissRequest = { confirmRollback = false },
-            title = { Text("تأكيد التراجع") },
-            text = { Text("ستُزال قواعد وعناصر هذه الميزة فقط، وتُعاد قيمة address-list الأصلية للبروفايل. لن تُحذف أي قاعدة أخرى.") },
+            title = { Text(stringResource(R.string.hsapps_confirm_rollback)) },
+            text = { stringResource(R.string.hsapps_rollback_body) },
             confirmButton = {
-                TextButton(onClick = { confirmRollback = false; viewModel.rollback() }) { Text("تراجع") }
+                TextButton(onClick = { confirmRollback = false; viewModel.rollback() }) { Text(stringResource(R.string.hsapps_rollback_action)) }
             },
             dismissButton = { TextButton(onClick = { confirmRollback = false }) { Text("إلغاء") } }
         )
@@ -267,7 +268,7 @@ private fun BoxProfileMenu(
 ) {
     androidx.compose.foundation.layout.Box(modifier) {
         OutlinedButton(onClick = { onExpanded(true) }, enabled = profiles.isNotEmpty()) {
-            Text(selected ?: "اختر بروفايل")
+            Text(selected ?: stringResource(R.string.hsapps_choose_profile_hint))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { onExpanded(false) }) {
             profiles.forEach { profile ->
@@ -296,25 +297,25 @@ private fun AllowedAppEditor(
 
     MgtikAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial.name.isBlank()) "إضافة تطبيق" else "تعديل ${initial.name}") },
+        title = { Text(if (initial.name.isBlank()) stringResource(R.string.hsapps_add_app) else stringResource(R.string.hsapps_edit_app_fmt, initial.name)) },
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ps.mgtik.hotspot.ui.designsystem.MgtikTextField(value = name, onValueChange = { name = it }, label = "اسم التطبيق")
+                ps.mgtik.hotspot.ui.designsystem.MgtikTextField(value = name, onValueChange = { name = it }, label = stringResource(R.string.hsapps_app_name))
                 OutlinedTextField(
                     domainsText, { domainsText = it },
-                    label = { Text("الدومينات — دومين واحد في كل سطر") },
-                    supportingText = { Text("أدخل أسماء كاملة مثل api.example.com دون * أو https://") },
+                    label = { Text(stringResource(R.string.hsapps_domains_label)) },
+                    supportingText = { Text(stringResource(R.string.hsapps_domains_help)) },
                     minLines = 4, modifier = Modifier.fillMaxWidth()
                 )
                 if (invalid.isNotEmpty()) {
-                    Text("دومينات غير صالحة: ${invalid.joinToString("، ")}", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.hsapps_invalid_domains_fmt, invalid.joinToString("، ")), color = MaterialTheme.colorScheme.error)
                 }
                 if (normalized.any { it in setOf("google.com", "googleapis.com", "gstatic.com", "facebook.com", "fbcdn.net", "cloudflare.com", "amazonaws.com") }) {
-                    Text("تنبيه: بعض هذه النطاقات مشتركة وقد تسمح بخدمات أخرى على عناوين IP نفسها.", color = MaterialTheme.colorScheme.tertiary)
+                    Text(stringResource(R.string.hsapps_shared_domain_warning), color = MaterialTheme.colorScheme.tertiary)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(candidate) }, enabled = valid) { Text("حفظ محلي") } },
+        confirmButton = { TextButton(onClick = { onSave(candidate) }, enabled = valid) { Text(stringResource(R.string.hsapps_save_local)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
     )
 }
