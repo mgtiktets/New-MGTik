@@ -116,8 +116,19 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
                 val safeName = displayName.substringAfterLast('/').replace(Regex("[^A-Za-z0-9._-]"), "_").take(120)
                 val target = File(context.cacheDir, safeName)
                 withContext(Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.use { input -> target.outputStream().use { output -> input.copyTo(output) } }
-                        ?: throw IllegalStateException("تعذر قراءة الملف المحدد")
+                    context.contentResolver.openInputStream(uri)?.use { input ->
+                        target.outputStream().use { output ->
+                            val buffer = ByteArray(32 * 1024)
+                            var total = 0L
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                total += count
+                                require(total <= 200L * 1024 * 1024) { "حجم الحزمة يتجاوز 200 MiB" }
+                                output.write(buffer, 0, count)
+                            }
+                        }
+                    } ?: throw IllegalStateException("تعذر قراءة الملف المحدد")
                 }
                 localPackageFile = target
                 localPackageError = null
