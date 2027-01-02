@@ -132,6 +132,11 @@ class NetworkServicesViewModel @Inject constructor(
                 NetworkServices.Service.HOTSPOT -> ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.Feature.HOTSPOT
                 else -> null
             }
+            is NetworkPlans.Request.Edit -> when (request.path) {
+                NetworkServices.PPPOE -> ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.Feature.BROADBAND_PPP
+                NetworkServices.HOTSPOT, NetworkServices.HOTSPOT_PROFILE -> ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.Feature.HOTSPOT
+                else -> null
+            }
             else -> null
         }
         val readiness = required?.let { feature -> data.packageReadiness.firstOrNull { it.feature == feature } }
