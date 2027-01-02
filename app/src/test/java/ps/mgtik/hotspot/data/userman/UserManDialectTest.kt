@@ -44,7 +44,7 @@ private class FakeRouterApi : RouterApi {
     var interceptRemove: ((String, String) -> Boolean)? = null
 
     override suspend fun remove(path: String, ref: String): Boolean {
-        if (interceptRemove?.invoke(path, ref) == true) throw RouterApiException("simulated remove failure")
+        if (interceptRemove?.invoke(path, ref) == true) throw IllegalStateException("simulated remove failure")
         return table(path).removeAll { it[".id"] == ref }
     }
 
