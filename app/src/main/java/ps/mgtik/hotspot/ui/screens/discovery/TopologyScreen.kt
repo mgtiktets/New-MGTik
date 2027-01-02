@@ -84,102 +84,102 @@ fun TopologyScreen(
     ) {
         if (state == ScreenState.OFFLINE) MgtikOfflineBanner()
 
-        SectionCard("نظرة عامة على البنية الشبكية") {
+        SectionCard(stringResource(R.string.nd_topo_overview_title)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                SummaryMetric("أجهزة", observed.size.toString(), Modifier.weight(1f))
-                SummaryMetric("بنية تحتية", infrastructure.size.toString(), Modifier.weight(1f))
-                SummaryMetric("جيران", neighbors.size.toString(), Modifier.weight(1f))
+                SummaryMetric(stringResource(R.string.nd_topo_devices), observed.size.toString(), Modifier.weight(1f))
+                SummaryMetric(stringResource(R.string.nd_topo_infrastructure), infrastructure.size.toString(), Modifier.weight(1f))
+                SummaryMetric(stringResource(R.string.nd_topo_neighbors), neighbors.size.toString(), Modifier.weight(1f))
             }
             Text(
-                "العلاقات المعروضة مبنية على سجلات الراوتر. لا يتم استنتاج كابل أو مسار بين جهازين من عنوان IP أو MAC وحده.",
+                stringResource(R.string.nd_topo_evidence_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
-        SectionCard("الراوتر ومصادر الرصد") {
+        SectionCard(stringResource(R.string.nd_topo_router_sources)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                 Icon(Icons.Default.Router, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
                 Column(Modifier.weight(1f)) {
                     Text(router.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Text(router.ip ?: router.mac ?: "عنوان الإدارة غير متوفر", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(router.ip ?: router.mac ?: stringResource(R.string.nd_topo_management_address_unknown), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 ConnDot(router.conn)
             }
             Text(
-                "مصادر العلاقات: Neighbor Discovery لإعلانات الجيران، وBridge Host لمواقع تعلّم عناوين MAC على المنافذ.",
+                stringResource(R.string.nd_topo_sources_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
-        SectionCard("أجهزة البنية التحتية") {
+        SectionCard(stringResource(R.string.nd_topo_infrastructure_devices)) {
             Text(
-                "نقاط الوصول والسويتشات والمكررات تُصنّف من أدلة الهوية المتاحة. ظهور الجهاز هنا لا يعني أن التطبيق قرأ عملاء Wi-Fi أو حالة الراديو؛ تُعرض هذه التفاصيل فقط عندما يوفر الجهاز بروتوكول إدارة وبيانات قابلة للقراءة.",
+                stringResource(R.string.nd_topo_infrastructure_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (infrastructure.isEmpty()) {
-                EvidenceEmpty("لم يتم تأكيد أجهزة بنية تحتية بعد.", "شغّل جولة اكتشاف، ووفّر بيانات الإدارة أو SNMP عند الحاجة، ثم راجع أدلة تعريف كل جهاز.")
+                EvidenceEmpty(stringResource(R.string.nd_topo_infrastructure_empty), stringResource(R.string.nd_topo_infrastructure_empty_hint))
             } else {
                 infrastructure.groupBy { it.kind }.forEach { (kind, rows) ->
-                    Text("${kind.name} · ${rows.size}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    rows.forEach { DeviceEvidenceCard(it, "تصنيف الجهاز: ${kind.name}") { onOpenDevice(it.id) } }
+                    Text(stringResource(R.string.nd_topo_kind_count, kind.name, rows.size), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    rows.forEach { DeviceEvidenceCard(it, stringResource(R.string.nd_topo_kind_evidence, kind.name)) { onOpenDevice(it.id) } }
                 }
             }
         }
-        SectionCard("جيران أعلنوا عن أنفسهم") {
+        SectionCard(stringResource(R.string.nd_topo_neighbors_title)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                SummaryMetric("آخر قراءة ≤ 5 د", freshNeighbors.toString(), Modifier.weight(1f))
-                SummaryMetric("قراءة أقدم", staleNeighbors.toString(), Modifier.weight(1f))
+                SummaryMetric(stringResource(R.string.nd_topo_fresh_neighbors), freshNeighbors.toString(), Modifier.weight(1f))
+                SummaryMetric(stringResource(R.string.nd_topo_stale_neighbors), staleNeighbors.toString(), Modifier.weight(1f))
             }
             Text(
-                "هذه سجلات Neighbor Discovery المستلمة على واجهات الراوتر. الإعلان يثبت وجود جار ضمن نطاق البروتوكول، لكنه لا يثبت اتصالاً كابلياً مباشراً.",
+                stringResource(R.string.nd_topo_neighbor_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (neighbors.isEmpty()) {
-                EvidenceEmpty("لا توجد إعلانات Neighbor محفوظة في آخر جولة.", "تحقق من تفعيل MNDP أو LLDP أو CDP على الأجهزة والواجهات، ومن صلاحيات قراءة /ip/neighbor.")
+                EvidenceEmpty(stringResource(R.string.nd_topo_neighbor_empty), stringResource(R.string.nd_topo_neighbor_empty_hint))
             } else {
-                neighbors.groupBy { it.iface.ifBlank { "واجهة غير محددة" } }.toSortedMap().forEach { (iface, rows) ->
+                neighbors.groupBy { it.iface.ifBlank { stringResource(R.string.nd_topo_interface_unknown) } }.toSortedMap().forEach { (iface, rows) ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                         Icon(Icons.Default.Lan, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                         Text(iface, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text("· ${rows.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    rows.forEach { DeviceEvidenceCard(it, "Neighbor Discovery · ${it.linkAgeMin?.let { age -> "آخر قراءة قبل ${age} د" } ?: "وقت الرصد غير متاح"}") { onOpenDevice(it.id) } }
+                    rows.forEach { DeviceEvidenceCard(it, stringResource(R.string.nd_topo_neighbor_evidence, it.linkAgeMin?.let { age -> stringResource(R.string.nd_age_min, age) } ?: stringResource(R.string.nd_not_available))) { onOpenDevice(it.id) } }
                 }
             }
         }
 
-        SectionCard("أجهزة تعلّمها جدول Bridge Host") {
+        SectionCard(stringResource(R.string.nd_topo_bridge_title)) {
             Text(
-                "عنوان MAC شوهد على المنفذ الموضح. قد يكون خلف سويتش أو نقطة وصول؛ لذلك لا نرسمه كوصلة مباشرة إلى الراوتر أو إلى جهاز آخر. قد يظهر الجهاز أيضاً في مجموعة الجيران إذا توفّر الدليلان معاً.",
+                stringResource(R.string.nd_topo_bridge_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (learned.isEmpty()) {
-                EvidenceEmpty("لا توجد مواقع MAC متاحة من Bridge Host.", "قد تكون قراءة /interface/bridge/host فارغة أو أن الأجهزة لم تُرصد في جدول الجسر.")
+                EvidenceEmpty(stringResource(R.string.nd_topo_bridge_empty), stringResource(R.string.nd_topo_bridge_empty_hint))
             } else {
-                learned.groupBy { it.attachmentPort ?: "منفذ غير محدد" }.toSortedMap().forEach { (port, rows) ->
+                learned.groupBy { it.attachmentPort ?: stringResource(R.string.nd_topo_port_unknown) }.toSortedMap().forEach { (port, rows) ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                         Icon(Icons.Default.Lan, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp))
                         Text(port, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                        Text("· ${rows.size} MAC", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.nd_topo_mac_count, rows.size), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    rows.forEach { DeviceEvidenceCard(it, "Bridge Host · موقع تعلّم MAC") { onOpenDevice(it.id) } }
+                    rows.forEach { DeviceEvidenceCard(it, stringResource(R.string.nd_topo_bridge_evidence)) { onOpenDevice(it.id) } }
                 }
             }
         }
 
-        SectionCard("أجهزة دون علاقة طوبولوجية مؤكدة") {
+        SectionCard(stringResource(R.string.nd_topo_unlinked_section)) {
             Text(
-                "الأجهزة معروفة من ARP أو DHCP أو مصادر أخرى، لكن لا توجد حالياً أدلة كافية لربطها بواجهة أو جار. تبقى في سجل الأجهزة ولا تُحذف ولا تُربط تخميناً.",
+                stringResource(R.string.nd_topo_unlinked_note_ar),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (unlinked.isEmpty()) {
-                Text("لا توجد أجهزة غير مرتبطة حالياً.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.nd_topo_unlinked_empty), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 unlinked.forEach { DeviceRow(it) { onOpenDevice(it.id) } }
             }
@@ -226,7 +226,7 @@ private fun DeviceEvidenceCard(device: DeviceUi, evidence: String, onClick: () -
             Icon(device.kind.icon(), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(device.displayName, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                Text(listOfNotNull(device.ip, device.mac).joinToString(" · ").ifBlank { "العناوين غير متوفرة" }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(listOfNotNull(device.ip, device.mac).joinToString(" · ").ifBlank { stringResource(R.string.nd_topo_addresses_unknown) }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(evidence, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                 device.topologyEvidence.forEach { relation ->
                     Text("${relation.layer} · ${(relation.confidence * 100).toInt()}% · ${relation.source.code}",
@@ -234,7 +234,7 @@ private fun DeviceEvidenceCard(device: DeviceUi, evidence: String, onClick: () -
                     Text(relation.explanation, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 device.remoteInterface?.takeIf { it.isNotBlank() }?.let {
-                    Text("واجهة الجهاز المعلنة: $it", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.nd_topo_remote_interface, it), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             ConnDot(device.conn)
