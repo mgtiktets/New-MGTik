@@ -81,11 +81,19 @@ object RouterFeatureDependencies {
             .filter { it.packageName.equals(packageName, ignoreCase = true) }
             .map { feature ->
                 val readiness = evaluate(feature, packages, systemVersion)
-                val projected = when (action) {
-                    ChangeAction.DISABLE -> State.DISABLED
-                    ChangeAction.UNINSTALL -> State.MISSING
-                    ChangeAction.ENABLE, ChangeAction.UNSCHEDULE -> readiness.state
+                val projectedPackages = when (action) {
+                    ChangeAction.ENABLE -> packages?.map {
+                        if (it.name.equals(packageName, ignoreCase = true)) it.copy(disabled = false, scheduled = null) else it
+                    }
+                    ChangeAction.DISABLE -> packages?.map {
+                        if (it.name.equals(packageName, ignoreCase = true)) it.copy(disabled = true, scheduled = null) else it
+                    }
+                    ChangeAction.UNINSTALL -> packages?.filterNot { it.name.equals(packageName, ignoreCase = true) }
+                    ChangeAction.UNSCHEDULE -> packages?.map {
+                        if (it.name.equals(packageName, ignoreCase = true)) it.copy(scheduled = null) else it
+                    }
                 }
+                val projected = evaluate(feature, projectedPackages, systemVersion).state
                 FeatureImpact(feature, readiness, projected)
             }
         return ChangeAssessment(packageName, action, impacts)
