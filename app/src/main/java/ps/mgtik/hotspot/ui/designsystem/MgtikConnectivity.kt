@@ -19,7 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 fun rememberIsOnline(): State<Boolean> {
     val context = LocalContext.current
     val cm = remember(context) { context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager }
-    val online = remember { mutableStateOf(cm?.let { isConnected(it) } ?: true) }
+    val online = remember { mutableStateOf(cm?.let { isConnected(it) } ?: false) }
     DisposableEffect(cm) {
         if (cm == null) return@DisposableEffect onDispose { }
         val callback = object : ConnectivityManager.NetworkCallback() {
