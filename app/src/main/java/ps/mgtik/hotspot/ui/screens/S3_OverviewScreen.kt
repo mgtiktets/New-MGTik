@@ -197,6 +197,12 @@ fun S3_OverviewScreen(
         }
     }
 
+    // نتيجة أمر الطاقة تُستهلك بعد عرضها مرة واحدة؛ لا تبقى رسالة قديمة على اللوحة.
+    LaunchedEffect(routerPowerMessage) {
+        val message = routerPowerMessage ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(message)
+        onRouterPowerMessageShown()
+    }
 
     // ───────── مركز التشخيص: كل الأحكام من دوال نقية على بيانات موجودة؛ لا دليل = لا حكم ─────────
     val link = state.routerOverview.link
@@ -361,7 +367,6 @@ fun S3_OverviewScreen(
                     }
                 }
                 if (routerPowerBusy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 6.dp))
-                routerPowerMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             if (!isOnline) item(key = "offline") { MgtikOfflineBanner() }
 
