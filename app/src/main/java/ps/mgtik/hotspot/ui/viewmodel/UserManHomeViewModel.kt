@@ -10,6 +10,8 @@ import kotlinx.coroutines.launch
 import ps.mgtik.hotspot.core.result.AppResult
 import ps.mgtik.hotspot.data.userman.UserManAvailabilityMonitor
 import ps.mgtik.hotspot.data.userman.UserManSource
+import ps.mgtik.hotspot.data.servicespackages.ServicesPackagesRepository
+import ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies
 import ps.mgtik.hotspot.domain.repository.IRouterStateManager
 import javax.inject.Inject
 
@@ -17,12 +19,15 @@ import javax.inject.Inject
 class UserManHomeViewModel @Inject constructor(
     private val monitor: UserManAvailabilityMonitor,
     private val userMan: UserManSource,
-    private val routerState: IRouterStateManager
+    private val routerState: IRouterStateManager,
+    private val servicesPackages: ServicesPackagesRepository
 ) : ViewModel() {
     private val _userCount = MutableStateFlow<Int?>(null)
     val userCount: StateFlow<Int?> = _userCount.asStateFlow()
     private val _packageCount = MutableStateFlow<Int?>(null)
     val packageCount: StateFlow<Int?> = _packageCount.asStateFlow()
+    private val _packageReadiness = MutableStateFlow<RouterFeatureDependencies.Readiness?>(null)
+    val packageReadiness: StateFlow<RouterFeatureDependencies.Readiness?> = _packageReadiness.asStateFlow()
     private val _loading = MutableStateFlow(false)
     val loading: StateFlow<Boolean> = _loading.asStateFlow()
     val availability = monitor.state
@@ -43,6 +48,15 @@ class UserManHomeViewModel @Inject constructor(
                 when (val profiles = userMan.listPackagesShared(config, force = true)) {
                     is AppResult.Success -> _packageCount.value = profiles.data.size
                     is AppResult.Error -> _packageCount.value = null
+                    is AppResult.Loading -> Unit
+                }
+                when (val inventory = servicesPackages.inventory(config)) {
+                    is AppResult.Success -> _packageReadiness.value = inventory.data.featureReadiness.firstOrNull {
+                        it.feature == RouterFeatureDependencies.Feature.USER_MANAGER
+                    }
+                    is AppResult.Error -> _packageReadiness.value = RouterFeatureDependencies.evaluate(
+                        RouterFeatureDependencies.Feature.USER_MANAGER, null
+                    )
                     is AppResult.Loading -> Unit
                 }
             } finally { _loading.value = false }
