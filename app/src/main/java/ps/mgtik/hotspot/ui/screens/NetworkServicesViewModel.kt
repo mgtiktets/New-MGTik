@@ -3,6 +3,7 @@ package ps.mgtik.hotspot.ui.screens
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -65,7 +66,15 @@ class NetworkServicesViewModel @Inject constructor(
         if (_state.value.busy) return
         _state.update { it.copy(busy = true, message = null) }
         viewModelScope.launch {
-            try { block() } finally { _state.update { it.copy(busy = false) } }
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update { it.copy(message = "تعذّر إكمال العملية: ${e.message ?: e.javaClass.simpleName}") }
+            } finally {
+                _state.update { it.copy(busy = false) }
+            }
         }
     }
 
