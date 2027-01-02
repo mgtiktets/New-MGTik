@@ -444,6 +444,11 @@ fun MgtikNavGraph(
             S7_BillingDashboardScreen(
                 onBack = { navController.popBackStack() },
                 state = mgtikState,
+                onRouterShutdown = { powerViewModel.execute(ps.mgtik.hotspot.ui.viewmodel.RouterPowerAction.SHUTDOWN) },
+                onRouterReboot = { powerViewModel.execute(ps.mgtik.hotspot.ui.viewmodel.RouterPowerAction.REBOOT) },
+                routerPowerBusy = powerState.busy,
+                routerPowerMessage = powerState.message,
+                onRouterPowerMessageShown = powerViewModel::consumeMessage,
                 successMessageResId = subscriptionsState.successMessageResId ?: subscriptionsState.warningMessageResId,
                 errorMessageResId = subscriptionsState.errorMessageResId,
                 onMessageShown = subscriptionsViewModel::clearMessages,
@@ -683,6 +688,8 @@ fun MgtikNavGraph(
             // مركز التشخيص: مستمعات على تدفقات موجودة (RouterStatus وRoom) بلا طلبات جديدة للراوتر
             val hubViewModel: ps.mgtik.hotspot.ui.viewmodel.OverviewHubViewModel = androidx.hilt.navigation.compose.hiltViewModel()
             val hubState by hubViewModel.uiState.collectAsState()
+            val powerViewModel: ps.mgtik.hotspot.ui.viewmodel.OverviewPowerViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+            val powerState by powerViewModel.state.collectAsState()
             // استهلاك آخر 24 ساعة من خانات Room المخزَّنة (محرك الاستهلاك نفسه الذي تعرضه S43)
             val usageViewModel: ps.mgtik.hotspot.ui.viewmodel.UsageStatsViewModel = androidx.hilt.navigation.compose.hiltViewModel()
             val usageState by usageViewModel.state.collectAsState()
