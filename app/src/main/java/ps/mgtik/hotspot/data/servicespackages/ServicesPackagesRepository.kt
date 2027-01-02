@@ -10,6 +10,7 @@ import ps.mgtik.hotspot.domain.model.RouterConfig
 import ps.mgtik.hotspot.domain.servicespackages.ChangeWarning
 import ps.mgtik.hotspot.domain.servicespackages.Inventory
 import ps.mgtik.hotspot.domain.servicespackages.ServiceChange
+import ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies
 import ps.mgtik.hotspot.domain.servicespackages.UpdateInfo
 import ps.mgtik.hotspot.ops.core.OpsEvent
 import ps.mgtik.hotspot.ops.core.OpsSource
@@ -45,8 +46,13 @@ class ServicesPackagesRepository @Inject constructor(
 
     suspend fun checkUpdates(config: RouterConfig): AppResult<UpdateInfo> = engine.checkUpdates(session(config))
 
-    suspend fun managePackage(config: RouterConfig, name: String, action: PackageAction): AppResult<List<ps.mgtik.hotspot.domain.servicespackages.RouterPackage>> =
-        engine.managePackage(session(config), name, action)
+    suspend fun managePackage(
+        config: RouterConfig,
+        name: String,
+        action: PackageAction,
+        confirmedAssessment: RouterFeatureDependencies.ChangeAssessment
+    ): PackageActionResult =
+        engine.managePackage(session(config), name, action, confirmedAssessment)
 
 
     /** عمليات هذه الوحدة من سجل العمليات المحلي، الأحدث أولاً. */
