@@ -694,9 +694,45 @@ internal abstract class BaseDialect : UserManDialect {
 
     override suspend fun removeProfile(api: RouterApi, name: String): Boolean {
         val id = api.idOf(umProfilePath, "name", name) ?: return false
-        api.print(umProfileLimitationPath, query = mapOf("profile" to name), props = listOf(".id"))
-            .mapNotNull { it.string(".id") }.forEach { api.remove(umProfileLimitationPath, it) }
-        return api.remove(umProfilePath, id)
+        val before = linkRows(api, name)
+        try {
+            before.forEach { row ->
+                if (!api.remove(umProfileLimitationPath, row.id)) {
+                    throw RouterCommandRejected("cannot remove profile-limitation link '${row.limitation}' from '$name'")
+                }
+            }
+            if (linkRows(api, name).isNotEmpty()) {
+                throw RouterCommandRejected("profile-limitation links remain for '$name'")
+            }
+            val removed = api.remove(umProfilePath, id)
+            if (!removed && api.idOf(umProfilePath, "name", name) != null) {
+                throw RouterCommandRejected("cannot remove profile '$name'")
+            }
+            return removed
+        } catch (failure: Throwable) {
+            // If the Profile still exists, restore its exact link/schedule snapshot before returning the failure.
+            try {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                    if (api.idOf(umProfilePath, "name", name) != null) {
+                        val current = linkRows(api, name)
+                        before.forEach { row ->
+                            if (current.none { it.limitation == row.limitation && it.schedule == row.schedule }) {
+                                val attrs = mapOf("profile" to name, "limitation" to row.limitation) +
+                                    (if (row.schedule.isAlwaysOn) emptyMap() else UmScheduleRules.attrs(row.schedule))
+                                api.add(umProfileLimitationPath, attrs)
+                            }
+                        }
+                        val restored = linkRows(api, name)
+                        if (before.any { row -> restored.none { it.limitation == row.limitation && it.schedule == row.schedule } }) {
+                            throw RouterCommandRejected("profile link rollback could not be verified")
+                        }
+                    }
+                }
+            } catch (rollbackFailure: Throwable) {
+                if (rollbackFailure !== failure) failure.addSuppressed(rollbackFailure)
+            }
+            throw failure
+        }
     }
 
     // ───────────── الباقة (Profile + Limitations) مع التراجع عند الفشل الجزئي ─────────────
