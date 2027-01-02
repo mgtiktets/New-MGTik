@@ -87,7 +87,26 @@ class UserManComponentService @Inject constructor(
 
     private suspend fun record(op: String, target: String, log: UmOpLog, ok: Boolean) {
         cloud.appendLog(op, target, ok, log.summary())
-        audit.logAction("UM_COMPONENT_${op.uppercase()}", "$target ${log.summary()}".take(900), if (ok) LogSeverity.INFO else LogSeverity.WARNING)
+        val auditFailure = try {
+            when (val result = audit.logAction(
+                "UM_COMPONENT_${op.uppercase()}",
+                "$target ${log.summary()}".take(900),
+                if (ok) LogSeverity.INFO else LogSeverity.WARNING
+            )) {
+                is AppResult.Success -> null
+                is AppResult.Error -> result.error.message
+                is AppResult.Loading -> "Audit logging did not complete"
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            e.message ?: "Audit logging failed"
+        }
+        // لا نحوّل نجاح كتابة الراوتر والتحقق إلى فشل زائف بسبب تعذّر سجل التدقيق؛
+        // نسجل فشل التدقيق في سجل عمليات المكوّن نفسه كمسار احتياطي.
+        if (!auditFailure.isNullOrBlank()) {
+            cloud.appendLog("${op}_audit_failed", target, false, auditFailure)
+        }
     }
 
     // ───────────── القراءة ─────────────
