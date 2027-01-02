@@ -212,7 +212,12 @@ class NetworkDiscoveryService @Inject constructor(
         var status = if (complete) "COMPLETED" else "PARTIAL"
         if (options.identify) {
             val resolver = if (options.externalLookup || settings.current.externalLookup) VendorResolver({ oui.currentOrEmpty() }, HttpExternalVendorSource(), externalEnabled = { true }) else null
-            val identifier = DeviceIdentifier(settings.current.enabledProbes())
+            val enabledProbes = settings.current.enabledProbes().toMutableList()
+            // Explicit per-run SNMPv3 credentials are an explicit opt-in, even if the general SNMP toggle is off.
+            if (options.snmpV3Credentials?.valid == true && enabledProbes.none { it.protocol == "SNMPv3" }) {
+                enabledProbes.add(ps.mgtik.hotspot.discovery.id.SnmpV3Probe())
+            }
+            val identifier = DeviceIdentifier(enabledProbes)
             val orch = DiscoveryOrchestrator(OrchestratorConfig(maxParallel = 3), identify = { d, attempt ->
                 val prev = byKey[d.key]
                 val lookup = oui.lookup(d.mac)
