@@ -16,7 +16,9 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -57,6 +60,7 @@ import ps.mgtik.hotspot.ui.designsystem.MgtikStatus
 import ps.mgtik.hotspot.ui.designsystem.MgtikStatTile
 import ps.mgtik.hotspot.ui.theme.Dimens
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UmUsersScreen(
     onBack: () -> Unit,
@@ -73,11 +77,14 @@ fun UmUsersScreen(
     var editTarget by remember { mutableStateOf<UmUser?>(null) }
     var editPassword by rememberSaveable { mutableStateOf("") }
     var editComment by rememberSaveable { mutableStateOf("") }
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.um_users_title)) },
+                scrollBehavior = scrollBehavior,
                 navigationIcon = {
                     MgtikIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back), onBack)
                 },
@@ -191,7 +198,7 @@ fun UmUsersScreen(
             }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (state.loading) MgtikLinearProgress(Modifier.fillMaxWidth())
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(state.visibleUsers, key = { it.id.ifBlank { it.name } }) { user ->
                     MgtikCard {
                         Row(
