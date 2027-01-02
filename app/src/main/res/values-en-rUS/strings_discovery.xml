@@ -363,4 +363,6 @@
     <string name="nd_f_cameras">Cameras</string>
     <string name="nd_f_known_vendors">Known vendors</string>
     <string name="nd_f_unknown_vendors">Unknown vendors</string>
+    <string name="nd_kind_laptop">Laptop</string>
+    <string name="nd_f_laptops">Laptops</string>
 </resources>
