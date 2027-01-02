@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,6 +41,8 @@ import ps.mgtik.hotspot.domain.generation.MergedOutcome
 import ps.mgtik.hotspot.domain.generation.HotspotGenerationPlanner
 import ps.mgtik.hotspot.domain.generation.PasswordType
 import ps.mgtik.hotspot.domain.model.RouterConfig
+import ps.mgtik.hotspot.domain.model.LogSeverity
+import ps.mgtik.hotspot.domain.repository.IAuditRepository
 import ps.mgtik.hotspot.domain.usecase.FieldSpec
 import ps.mgtik.hotspot.domain.usecase.FormEditEngine
 import ps.mgtik.hotspot.domain.usecase.GetRouterConfigUseCase
@@ -259,7 +263,8 @@ class HotspotViewModel @Inject constructor(
     private val getRouterConfig: GetRouterConfigUseCase,
     private val favorites: GenerationFavoritesStore,
     private val recents: GenerationRecentsStore,
-    private val batchLog: BatchLogRecorder
+    private val batchLog: BatchLogRecorder,
+    private val auditRepository: IAuditRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HotspotUiState(genFavorites = favorites.list(), genRecents = recents.list()))
@@ -410,7 +415,7 @@ class HotspotViewModel @Inject constructor(
      */
     private fun <R> act(
         id: String, call: suspend (RouterConfig) -> AppResult<R>, onOk: (R) -> Msg, refresh: () -> Unit,
-        asForm: Boolean = false, specs: List<FieldSpec> = emptyList()
+        asForm: Boolean = false, specs: List<FieldSpec> = emptyList(), auditAction: String = "hotspot.operation"
     ) {
         if (_uiState.value.busyId != null) return
         _uiState.update {
@@ -419,7 +424,15 @@ class HotspotViewModel @Inject constructor(
         viewModelScope.launch {
             val cfg = config()
             val r: AppResult<R> = if (cfg == null) AppResult.Error(ApiError.routerNotConfigured())
-            else try { call(cfg) } catch (e: CancellationException) { throw e } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
+            else try { call(cfg) } catch (e: CancellationException) { _uiState.update { it.copy(busyId = null, formSave = if (asForm) FormSaveState.Idle else it.formSave) }; throw e } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
+            if (r is AppResult.Success || r is AppResult.Error) {
+                withContext(NonCancellable) {
+                    try {
+                        val severity = if (r is AppResult.Success) LogSeverity.INFO else LogSeverity.WARNING
+                        auditRepository.logAction(auditAction, if (r is AppResult.Success) "Hotspot router operation completed" else "Hotspot router operation failed", severity)
+                    } catch (_: Exception) { /* سجل التدقيق لا يغيّر نتيجة أمر الراوتر */ }
+                }
+            }
             _uiState.update { cur ->
                 when (r) {
                     is AppResult.Success -> onOk(r.data).let {
@@ -462,7 +475,7 @@ class HotspotViewModel @Inject constructor(
 
     fun setUserDisabled(user: HotspotUser, disabled: Boolean) =
         act(user.id, { source.setUserDisabled(it, user.id, disabled) },
-            { Msg(if (disabled) R.string.hotspot_msg_user_disabled else R.string.hotspot_msg_user_enabled) }, { loadUsers(force = true) })
+            { Msg(if (disabled) R.string.hotspot_msg_user_disabled else R.string.hotspot_msg_user_enabled) }, { loadUsers(force = true) }, auditAction = if (disabled) "hotspot.user.disable" else "hotspot.user.enable")
 
     /**
      * إجراء مباشر على مستخدم واحد: [disabled] (إن لم تكن null) يغيّر حالته أولاً، ثم تُنهى [sessions] (جلساته النشطة).
@@ -484,10 +497,10 @@ class HotspotViewModel @Inject constructor(
                 is AppResult.Error -> AppResult.Error(first.error)
                 is AppResult.Loading -> first
             }
-        }, { Msg(done) }, { loadUsers(force = true); loadSessions(force = true) })
+        }, { Msg(done) }, { loadUsers(force = true); loadSessions(force = true) }, auditAction = "hotspot.session.action")
 
     fun resetUserCounters(user: HotspotUser) =
-        act(user.id, { source.resetUserCounters(it, user.id) }, { Msg(R.string.hotspot_msg_counters_reset) }, { loadUsers(force = true) })
+        act(user.id, { source.resetUserCounters(it, user.id) }, { Msg(R.string.hotspot_msg_counters_reset) }, { loadUsers(force = true) }, auditAction = "hotspot.user.reset_counters")
 
     /** تعطيل/تفعيل كل مستخدمي Profile (RouterOS لا يعطّل الـ Profile نفسه). بطلب صريح ومؤكَّد فقط. */
     fun setProfileUsersDisabled(profile: HotspotUserProfile, disabled: Boolean) =
@@ -499,10 +512,10 @@ class HotspotViewModel @Inject constructor(
                     r.changed == 0 && r.unchanged == 0 -> Msg(R.string.hotspot_msg_profile_no_users)
                     else -> Msg(key, listOf(r.changed.toString(), r.unchanged.toString()))
                 }
-            }, { loadUsers(force = true) })
+            }, { loadUsers(force = true) }, auditAction = if (disabled) "hotspot.profile.users_disable" else "hotspot.profile.users_enable")
 
     fun removeUser(user: HotspotUser) =
-        act(user.id, { source.removeUser(it, user.id, user.name) }, { Msg(R.string.hotspot_msg_user_removed) }, { loadUsers(force = true) })
+        act(user.id, { source.removeUser(it, user.id, user.name) }, { Msg(R.string.hotspot_msg_user_removed) }, { loadUsers(force = true) }, auditAction = "hotspot.user.remove")
 
     /**
      * إنشاء مستخدم ([existing] = null) أو تعديل مستخدم موجود. التعديل يرسل الحقول المتغيّرة فقط (بقاعدة مسح صحيحة لكل نوع)؛
@@ -511,29 +524,29 @@ class HotspotViewModel @Inject constructor(
      */
     fun saveUser(existing: HotspotUser?, form: HotspotUserForm) {
         if (existing == null) act("new-user", { source.addUser(it, form.toAttrs(includeName = true)) },
-            { Msg(R.string.hotspot_msg_user_created) }, { loadUsers(force = true) }, asForm = true, specs = HotspotEditSpecs.USER)
+            { Msg(R.string.hotspot_msg_user_created) }, { loadUsers(force = true) }, asForm = true, specs = HotspotEditSpecs.USER, auditAction = "hotspot.user.create")
         else {
             val changed = FormEditEngine.payload(HotspotEditSpecs.USER, HotspotUserForm.from(existing).values(), form.values())
             if (changed.isEmpty()) return
             act(existing.id, { source.updateUser(it, existing.id, changed) },
-                { Msg(R.string.hotspot_msg_user_saved) }, { loadUsers(force = true) }, asForm = true, specs = HotspotEditSpecs.USER)
+                { Msg(R.string.hotspot_msg_user_saved) }, { loadUsers(force = true) }, asForm = true, specs = HotspotEditSpecs.USER, auditAction = "hotspot.user.update")
         }
     }
 
     /** إنشاء Profile ([existing] = null) أو تعديلها (المتغيّر فقط؛ بلا تغيير لا طلب). */
     fun saveProfile(existing: HotspotUserProfile?, form: HotspotProfileForm) {
         if (existing == null) act("new-profile", { source.addProfile(it, form.toAttrs(includeName = true)) },
-            { Msg(R.string.hotspot_msg_profile_created) }, { loadProfiles(force = true) }, asForm = true, specs = HotspotEditSpecs.PROFILE)
+            { Msg(R.string.hotspot_msg_profile_created) }, { loadProfiles(force = true) }, asForm = true, specs = HotspotEditSpecs.PROFILE, auditAction = "hotspot.profile.create")
         else {
             val changed = FormEditEngine.payload(HotspotEditSpecs.PROFILE, HotspotProfileForm.from(existing).values(), form.values())
             if (changed.isEmpty()) return
             act(existing.id, { source.updateProfile(it, existing.id, changed) },
-                { Msg(R.string.hotspot_msg_profile_saved) }, { loadProfiles(force = true) }, asForm = true, specs = HotspotEditSpecs.PROFILE)
+                { Msg(R.string.hotspot_msg_profile_saved) }, { loadProfiles(force = true) }, asForm = true, specs = HotspotEditSpecs.PROFILE, auditAction = "hotspot.profile.update")
         }
     }
 
     fun removeProfile(profile: HotspotUserProfile) =
-        act(profile.id, { source.removeProfile(it, profile.id) }, { Msg(R.string.hotspot_msg_profile_removed) }, { loadProfiles(force = true) })
+        act(profile.id, { source.removeProfile(it, profile.id) }, { Msg(R.string.hotspot_msg_profile_removed) }, { loadProfiles(force = true) }, auditAction = "hotspot.profile.remove")
 
     @Volatile private var cancelRequested = false
     private var roundStartMs = 0L
@@ -684,6 +697,15 @@ class HotspotViewModel @Inject constructor(
             val r: AppResult<HotspotBulkOpResult> = if (cfg == null) AppResult.Error(ApiError.routerNotConfigured())
             else try { call(cfg) { d, t -> _uiState.update { s -> s.copy(bulk = HotspotBulkProgress(d, t)) } } }
             catch (e: CancellationException) { throw e } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
+            if (r is AppResult.Success || r is AppResult.Error) {
+                withContext(NonCancellable) {
+                    try {
+                        val severity = if (r is AppResult.Success && r.data.complete) LogSeverity.INFO else LogSeverity.WARNING
+                        val detail = if (r is AppResult.Success) "Completed: ${r.data.done}; failed: ${r.data.failures.size}; not attempted: ${r.data.notAttempted}" else "Bulk Hotspot router operation failed"
+                        auditRepository.logAction("hotspot.bulk", detail, severity)
+                    } catch (_: Exception) { /* لا نُفشل العملية بسبب تعذّر تسجيلها */ }
+                }
+            }
             _uiState.update { s ->
                 when (r) {
                     is AppResult.Success -> {
