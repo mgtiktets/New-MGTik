@@ -144,8 +144,9 @@ class CleanupService @Inject constructor(
         } catch (e: ps.mgtik.hotspot.domain.dbbackup.DbBackupException) {
             return AppResult.Error(ApiError(ERR_SAFETY_BACKUP, "Safety backup failed; deletion cancelled: ${e.message}"))
         }
-        val start = audit.logAction(ACTION_START, "target=$target selected=${selected.size} filter=${filterDescription.take(400)}", LogSeverity.WARNING)
-        if (start is AppResult.Error) return AppResult.Error(start.error)
+        if (!writeAudit(ACTION_START, "target=$target selected=${selected.size} filter=${filterDescription.take(400)}", LogSeverity.WARNING)) {
+            return AppResult.Error(ApiError(ERR_AUDIT, "Cannot record cleanup start; deletion was not started"))
+        }
 
         // لا حذف دون سجل لكل عنصر
         val record = try {
@@ -226,22 +227,58 @@ class CleanupService @Inject constructor(
             val failed = batch.count { it.second.kind == OutcomeKind.FAILED || it.second.kind == OutcomeKind.UNVERIFIED }
             runCatching { records.appendRun(record, batch) }
             val names = deleted.take(AUDIT_NAMES).joinToString(",") { it.first.label }
-            audit.logAction(
+            writeAudit(
                 ACTION_BATCH,
                 "target=$target batch=$index deleted=${deleted.size} failed=$failed skipped=${batch.size - deleted.size - failed} names=$names",
-                if (failed > 0) LogSeverity.WARNING else LogSeverity.INFO
+                if (failed > 0) LogSeverity.WARNING else LogSeverity.INFO,
+                record
             )
             onProgress(done, total)
         }
         runCatching { records.appendRun(record, report.results.filter { it.second.kind == OutcomeKind.NOT_ATTEMPTED }) }
         history.finish(run, report)
-        audit.logAction(
+        writeAudit(
             ACTION_END,
             "target=$target selected=${report.selected} deleted=${report.deleted} failed=${report.failed} skipped=${report.skipped} " +
                 "notAttempted=${report.notAttempted} stop=${report.stopReason ?: "none"}",
-            if (report.failed > 0 || report.notAttempted > 0) LogSeverity.WARNING else LogSeverity.INFO
+            if (report.failed > 0 || report.notAttempted > 0) LogSeverity.WARNING else LogSeverity.INFO,
+            record
         )
         return AppResult.Success(report)
+    }
+
+    /**
+     * Treat only AppResult.Success as a confirmed audit write. Later audit gaps are
+     * recorded in the local run file without changing the verified router outcome.
+     */
+    private suspend fun writeAudit(
+        action: String,
+        detail: String,
+        severity: LogSeverity,
+        fallbackRecord: String? = null
+    ): Boolean {
+        val result = try {
+            audit.logAction(action, detail, severity)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+        val succeeded = result is AppResult.Success
+        if (!succeeded && fallbackRecord != null) {
+            runCatching {
+                records.appendEvent(
+                    fallbackRecord,
+                    action,
+                    when (result) {
+                        is AppResult.Error -> result.error.message
+                        is AppResult.Loading -> "audit repository returned Loading"
+                        else -> "audit repository threw an exception"
+                    }
+                )
+            }
+        }
+        return succeeded
     }
 
     /**
@@ -292,6 +329,7 @@ class CleanupService @Inject constructor(
         const val ERR_INVALID_TARGET = "ERR_UM_CLEANUP_INVALID_TARGET"
         const val ERR_NOT_CONFIRMED = "ERR_UM_CLEANUP_NOT_CONFIRMED"
         const val ERR_SAFETY_BACKUP = "ERR_UM_CLEANUP_SAFETY_BACKUP"
+        const val ERR_AUDIT = "ERR_UM_CLEANUP_AUDIT"
         const val ACTION_START = "UM_CLEANUP_START"
         const val ACTION_BATCH = "UM_CLEANUP_BATCH"
         const val ACTION_END = "UM_CLEANUP_END"
