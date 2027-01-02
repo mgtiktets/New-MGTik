@@ -749,6 +749,8 @@ class RouterStateManager internal constructor(
      * انقطاع مؤكَّد. يعيد true عند التعافي.
      */
     private suspend fun onPulseFailure(cfg: RouterConfig, error: ApiError): Boolean {
+        val initial = _status.value
+        if (initial.state != RouterConnectionState.CONNECTED || !cfg.sameEndpoint(initial.config)) return false
         connectionManager.setOperationGate(ApiError.routerOffline())
         qualityTracker.record(null)
         var lastError = error
@@ -765,12 +767,19 @@ class RouterStateManager internal constructor(
             if (configuring > 0) return true
             // لا نُسقط الاتصال تحت عملية جارية عليه (كان يقطعها بلا سبب)؛ الفحص نفسه يكشف الانقطاع الحقيقي
             if (!connectionManager.hasOperationInFlight()) connectionManager.reset()
-            when (val r = RouterProbe.info(connectionManager, cfg)) {
+            val r = RouterProbe.info(connectionManager, cfg)
+            val afterProbe = _status.value
+            if (afterProbe.state != RouterConnectionState.CONNECTED || !cfg.sameEndpoint(afterProbe.config)) {
+                return afterProbe.state == RouterConnectionState.CONFIGURING
+            }
+            when (r) {
                 is AppResult.Success -> { onSilentRecovery(r.data); return true }
                 is AppResult.Error -> { lastError = r.error; confirmed = failureWindow.onFailure(elapsedClock()) }
                 AppResult.Loading -> return true
             }
         }
+        val beforeOutage = _status.value
+        if (beforeOutage.state != RouterConnectionState.CONNECTED || !cfg.sameEndpoint(beforeOutage.config)) return false
         beginOutage(cfg, lastError, reason = null)
         return false
     }
