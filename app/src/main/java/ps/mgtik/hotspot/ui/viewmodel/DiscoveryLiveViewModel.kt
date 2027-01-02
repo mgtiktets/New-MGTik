@@ -103,9 +103,9 @@ class DiscoveryLiveViewModel @Inject constructor(
             Core(d, e.groupBy { it.deviceKey }, p.associateBy { it.deviceKey }, ev.groupBy { it.deviceKey })
         }
         val healthFlows = combine(source.sourceHealth, discovery.protocolHealth) { sources, protocols -> sources to protocols }
-        val base = combine(core, devicesDao.observeLastRun(id), router.status, runUi, discovery.state, healthFlows) { c, last, st, run, live, health ->
-            Triple(Triple(c, last, st), Triple(run, live, health))
-        }
+        val deviceBase = combine(core, devicesDao.observeLastRun(id), router.status) { c, last, st -> Triple(c, last, st) }
+        val runBase = combine(runUi, discovery.state, healthFlows) { run, live, health -> Triple(run, live, health) }
+        val base = combine(deviceBase, runBase) { coreState, runState -> coreState to runState }
         combine(base, ouiUpdateState) { baseState, ouiUpdate ->
             val (coreState, runState) = baseState
             val (run, live, health) = runState
