@@ -72,7 +72,7 @@ fun TopologyScreen(
     val observed = devices.filterNot { it.id == router.id }
     val neighbors = observed.filter { it.parentId == router.id && it.linkSource == Proto.NEIGHBOR }
     val neighborIds = neighbors.mapTo(mutableSetOf()) { it.id }
-    val learned = observed.filter { it.id !in neighborIds && it.attachmentPort != null }
+    val learned = observed.filter { it.attachmentPort != null }
     val unlinked = observed.filter { it.id !in neighborIds && it.attachmentPort == null }
     val infrastructure = observed.filter { it.kind in setOf(Kind.ACCESS_POINT, Kind.SWITCH, Kind.REPEATER, Kind.ROUTER) }
     val freshNeighbors = neighbors.count { it.linkAgeMin != null && it.linkAgeMin <= 5 }
@@ -139,7 +139,7 @@ fun TopologyScreen(
 
         SectionCard("أجهزة تعلّمها جدول Bridge Host") {
             Text(
-                "عنوان MAC شوهد على المنفذ الموضح. قد يكون خلف سويتش أو نقطة وصول؛ لذلك لا نرسمه كوصلة مباشرة إلى الراوتر أو إلى جهاز آخر.",
+                "عنوان MAC شوهد على المنفذ الموضح. قد يكون خلف سويتش أو نقطة وصول؛ لذلك لا نرسمه كوصلة مباشرة إلى الراوتر أو إلى جهاز آخر. قد يظهر الجهاز أيضاً في مجموعة الجيران إذا توفّر الدليلان معاً.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
