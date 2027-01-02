@@ -82,6 +82,8 @@ The current implementation is distributed across these layers:
 
 26. **Profile deletion rollback:** حذف Profile لم يعد يفصل روابطه ثم يحاول الحذف دون خطة استعادة. أصبح يحفظ روابط Profile وجداولها، ويتحقق من إزالة الروابط قبل حذف Profile، وإذا فشل الحذف وبقي Profile موجوداً يعيد الروابط والجداول ويتحقق منها. أضيف اختبار يحاكي فشل حذف Profile بعد إزالة الروابط؛ الاختبار لم يُشغّل.
 
+27. **Profile rename integrity:** إعادة تسمية Profile تحفظ لقطة الروابط وجداولها، تنشئ الروابط بالاسم الجديد، تتحقق منها قبل إزالة القديمة، وتحاول التراجع إلى الاسم والروابط السابقة عند فشل الخطوات. أضيف اختبار يؤكد بقاء جدول الرابط كما هو بعد إعادة التسمية؛ لم يُشغّل.
+
 ## Remaining risks and work
 
 - **Server-side pagination:** not available through the currently used RouterOS API adapters. Large user tables still require a full read for each fresh snapshot. Do not describe this as backend paging.
