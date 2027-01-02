@@ -35,13 +35,13 @@ class SystemNotifier @Inject constructor(
     fun show(
         eventId: String, title: String, message: String, targetType: String?, targetId: String?,
         level: NotificationLevel?, targetTab: String? = null, refId: String? = null
-    ) {
+    ): Boolean {
         try {
             val manager = NotificationManagerCompat.from(context)
-            if (!manager.areNotificationsEnabled()) return
+            if (!manager.areNotificationsEnabled()) return false
             val spec = NotificationChannels.of(level)
             ensureChannel(spec)
-            val launch = NotificationIntents.openNotification(context, targetType, targetId, targetTab, refId) ?: return
+            val launch = NotificationIntents.openNotification(context, targetType, targetId, targetTab, refId) ?: return false
             val notifyId = eventId.hashCode()
             val pending = PendingIntent.getActivity(
                 context, notifyId, launch,
@@ -58,10 +58,13 @@ class SystemNotifier @Inject constructor(
                 .setContentIntent(pending)
                 .build()
             manager.notify(notifyId, notification)
+            return true
         } catch (e: SecurityException) {
-            // الإذن سُحب أثناء العمل: يُتجاهل
+            // الإذن سُحب أثناء العمل: يبقى الحدث في الطابور لإعادة المحاولة
+            return false
         } catch (e: RuntimeException) {
             // أي عطل في النظام لا يجوز أن يفشّل العملية الأصلية
+            return false
         }
     }
 
