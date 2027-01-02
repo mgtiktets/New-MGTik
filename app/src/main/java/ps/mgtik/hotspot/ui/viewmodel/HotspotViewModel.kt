@@ -700,7 +700,7 @@ class HotspotViewModel @Inject constructor(
 
     private fun bulkRun(
         call: suspend (RouterConfig, (Int, Int) -> Unit) -> AppResult<HotspotBulkOpResult>, total: Int, refresh: () -> Unit,
-        report: ((HotspotBulkOpResult) -> HotspotBulkReport)? = null
+        report: ((HotspotBulkOpResult) -> HotspotBulkReport)? = null, auditAction: String = "hotspot.bulk"
     ) {
         if (_uiState.value.busyId != null || total == 0) return
         _uiState.update { it.copy(busyId = "bulk", bulk = HotspotBulkProgress(0, total), messageResId = null, messageText = null, bulkReport = null) }
@@ -714,7 +714,7 @@ class HotspotViewModel @Inject constructor(
                     try {
                         val severity = if (r is AppResult.Success && r.data.complete) LogSeverity.INFO else LogSeverity.WARNING
                         val detail = if (r is AppResult.Success) "Completed: ${r.data.done}; failed: ${r.data.failures.size}; not attempted: ${r.data.notAttempted}" else "Bulk Hotspot router operation failed"
-                        auditRepository.logAction("hotspot.bulk", detail, severity)
+                        auditRepository.logAction(auditAction, detail, severity)
                     } catch (_: Exception) { /* لا نُفشل العملية بسبب تعذّر تسجيلها */ }
                 }
             }
@@ -755,7 +755,14 @@ class HotspotViewModel @Inject constructor(
                 }
             },
             targets.size, refresh,
-            report = { o -> HotspotBulkReport(titleRes, targets, o.done, o.failures, o.notAttempted, o.abortReason, spec) }
+            report = { o -> HotspotBulkReport(titleRes, targets, o.done, o.failures, o.notAttempted, o.abortReason, spec) },
+            auditAction = when (spec) {
+                is BulkOpSpec.Disable -> if (spec.disabled) "hotspot.bulk.users.disable" else "hotspot.bulk.users.enable"
+                is BulkOpSpec.Profile -> "hotspot.bulk.users.profile"
+                BulkOpSpec.Remove -> "hotspot.bulk.users.remove"
+                BulkOpSpec.Disconnect -> "hotspot.bulk.sessions.disconnect"
+                is BulkOpSpec.PerUser -> "hotspot.bulk.users.update"
+            }
         )
     }
 
@@ -786,7 +793,7 @@ class HotspotViewModel @Inject constructor(
         runSpec(R.string.hui_op_disconnect, sessions.map { HotspotBulkTarget(it.id, it.user) }, BulkOpSpec.Disconnect)
 
     fun bulkRemoveProfiles(profiles: List<HotspotUserProfile>) =
-        bulkRun({ c, p -> source.bulkRemoveProfiles(c, profiles.map { HotspotBulkTarget(it.id, it.name) }, p) }, profiles.size, { loadProfiles(force = true) })
+        bulkRun({ c, p -> source.bulkRemoveProfiles(c, profiles.map { HotspotBulkTarget(it.id, it.name) }, p) }, profiles.size, { loadProfiles(force = true) }, auditAction = "hotspot.bulk.profiles.remove")
 
     fun bulkRemoveUsers(users: List<HotspotUser>) =
         runSpec(R.string.hui_op_remove, users.targets(), BulkOpSpec.Remove)
