@@ -169,7 +169,9 @@ class NetworkServicesSource @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: RouterCommandRejected) {
-                "تعذر الفحص"
+                "تعذر الفحص: رفض الراوتر الأمر"
+            } catch (e: UnsupportedOperationException) {
+                "غير مدعوم عبر وسيلة الاتصال الحالية"
             }
             when (service) {
                 NetworkServices.Service.DNS -> {
@@ -235,6 +237,8 @@ class NetworkServicesSource @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: RouterCommandRejected) {
+                null
+            } catch (e: UnsupportedOperationException) {
                 null
             }
             val radius = try {
