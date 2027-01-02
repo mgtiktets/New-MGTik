@@ -23,6 +23,14 @@ interface NotificationEventDao {
     @Query("SELECT * FROM notification_event WHERE admin_uid = :uid AND synced = 0 ORDER BY occurred_at ASC LIMIT :limit")
     suspend fun pendingSync(uid: String, limit: Int): List<NotificationEventEntity>
 
+    /** عناصر شريط النظام غير المسلّمة؛ تشمل الأحداث المنشورة قبل تسجيل الدخول. */
+    @Query("SELECT * FROM notification_event WHERE tray_pending = 1 ORDER BY occurred_at ASC LIMIT :limit")
+    suspend fun pendingTray(limit: Int): List<NotificationEventEntity>
+
+    /** لا يُغلق عنصر الطابور إلا بعد قبول Android لعملية notify. */
+    @Query("UPDATE notification_event SET tray_pending = 0 WHERE id = :id AND occurred_at = :timestamp AND tray_pending = 1")
+    suspend fun markTrayDelivered(id: String, timestamp: Long): Int
+
     /** يعلّم المزامنة فقط إن بقي الصف على التوقيت المرفوع (حدث مكرَّر تحدّث أثناء الرفع يبقى معلّقاً). */
     @Query("UPDATE notification_event SET synced = 1 WHERE id = :id AND admin_uid = :uid AND occurred_at = :timestamp")
     suspend fun markSynced(id: String, uid: String, timestamp: Long): Int
