@@ -22,6 +22,7 @@ import ps.mgtik.hotspot.data.hotspot.RestoreDraft
 import ps.mgtik.hotspot.data.local.dao.ArchiveBrowseDao
 import ps.mgtik.hotspot.data.local.dao.ProfileCount
 import ps.mgtik.hotspot.data.local.entity.HotspotArchiveEntity
+import ps.mgtik.hotspot.core.result.ApiError
 import ps.mgtik.hotspot.core.result.AppResult
 import ps.mgtik.hotspot.domain.usecase.GetRouterConfigUseCase
 import ps.mgtik.hotspot.ui.util.ErrorTranslator
@@ -123,17 +124,32 @@ class HotspotArchiveViewModel @Inject constructor(
         if (ui.value.busy || drafts.isEmpty()) return
         ui.update { it.copy(busy = true, progress = HotspotBulkProgress(0, drafts.size), failures = emptyList()) }
         viewModelScope.launch {
-            val cfg = getRouterConfig().first().takeIf { it.host.isNotBlank() }
-            if (cfg == null) {
-                ui.update { it.copy(busy = false, progress = null, messageResId = R.string.arch_no_router, messageArgs = emptyList()) }
-                return@launch
+            val result: AppResult<ps.mgtik.hotspot.data.hotspot.HotspotBulkOpResult> = try {
+                val cfg = getRouterConfig().first().takeIf { it.host.isNotBlank() }
+                    ?: run {
+                        ui.update { it.copy(busy = false, progress = null, messageResId = R.string.arch_no_router, messageArgs = emptyList()) }
+                        return@launch
+                    }
+                source.restoreUsers(
+                    cfg, drafts,
+                    // لا نبتلع إلغاء Coroutine؛ وفشل تحديث سجل الأرشيف لا يلغي استرجاع الراوتر الناجح.
+                    onRestored = { id ->
+                        try {
+                            dao.markRestored(id, System.currentTimeMillis())
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            Unit
+                        }
+                    },
+                    onProgress = { done, total -> ui.update { it.copy(progress = HotspotBulkProgress(done, total)) } }
+                )
+            } catch (e: CancellationException) {
+                ui.update { it.copy(busy = false, progress = null) }
+                throw e
+            } catch (e: Exception) {
+                AppResult.Error(ApiError.mapThrowable(e))
             }
-            val result = source.restoreUsers(
-                cfg, drafts,
-                // فشل تعليم السجل لا يلغي استرجاعاً تم على الراوتر
-                onRestored = { id -> runCatching { dao.markRestored(id, System.currentTimeMillis()) } },
-                onProgress = { done, total -> ui.update { it.copy(progress = HotspotBulkProgress(done, total)) } }
-            )
             ui.update {
                 when (result) {
                     is AppResult.Success -> it.copy(
