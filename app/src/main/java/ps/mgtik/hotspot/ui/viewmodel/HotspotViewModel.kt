@@ -436,7 +436,11 @@ class HotspotViewModel @Inject constructor(
         viewModelScope.launch {
             val cfg = config()
             val r: AppResult<R> = if (cfg == null) AppResult.Error(ApiError.routerNotConfigured())
-            else try { call(cfg) } catch (e: CancellationException) { _uiState.update { it.copy(busyId = null, formSave = if (asForm) FormSaveState.Idle else it.formSave) }; throw e } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
+            else try { call(cfg) } catch (e: CancellationException) {
+                _uiState.update { it.copy(busyId = null, formSave = if (asForm) FormSaveState.Idle else it.formSave) }
+                refresh()
+                throw e
+            } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
             if (r is AppResult.Success || r is AppResult.Error) {
                 withContext(NonCancellable) {
                     try {
@@ -615,7 +619,11 @@ class HotspotViewModel @Inject constructor(
                 ) { done, total ->
                     _uiState.update { s -> s.copy(genRun = s.genRun?.copy(done = done, total = total)) }
                 }
-            } catch (e: CancellationException) { _uiState.update { it.copy(busyId = null, genRun = it.genRun?.copy(running = false, cancelling = false, errorText = "Operation cancelled")) }; throw e } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
+            } catch (e: CancellationException) {
+                _uiState.update { it.copy(busyId = null, genRun = it.genRun?.copy(running = false, cancelling = false, errorText = "Operation cancelled")) }
+                loadUsers(force = true)
+                throw e
+            } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
             if (cfg != null && (r is AppResult.Success || r is AppResult.Error)) withContext(NonCancellable) {
                 try {
                     if (r is AppResult.Success) auditRepository.logAction(if (kind == BatchLogRecorder.KIND_CREATE_FORM) "hotspot.user.create_batch" else "hotspot.generation", "Created: ${r.data.added.size}; failed: ${r.data.failures.size}; not attempted: ${r.data.notAttempted.size}", if (r.data.failures.isEmpty() && r.data.notAttempted.isEmpty()) LogSeverity.INFO else LogSeverity.WARNING)
@@ -674,7 +682,11 @@ class HotspotViewModel @Inject constructor(
                     onItem = { i, ok, reason -> run.batchId?.let { id -> batchLog.item(id, target[i].index, ok, reason) }; countItem(ok) },
                     shouldStop = { cancelRequested }
                 ) { done, total -> _uiState.update { s -> s.copy(genRun = s.genRun?.copy(done = done, total = total)) } }
-            } catch (e: CancellationException) { _uiState.update { it.copy(busyId = null, genRun = it.genRun?.copy(running = false, cancelling = false, errorText = "Operation cancelled")) }; throw e } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
+            } catch (e: CancellationException) {
+                _uiState.update { it.copy(busyId = null, genRun = it.genRun?.copy(running = false, cancelling = false, errorText = "Operation cancelled")) }
+                loadUsers(force = true)
+                throw e
+            } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
             if (cfg != null && (r is AppResult.Success || r is AppResult.Error)) withContext(NonCancellable) {
                 try {
                     if (r is AppResult.Success) auditRepository.logAction("hotspot.generation.retry", "Retried: ${rows.size}; added: ${r.data.added.size}; failed: ${r.data.failures.size}", if (r.data.failures.isEmpty() && r.data.notAttempted.isEmpty()) LogSeverity.INFO else LogSeverity.WARNING)
@@ -720,7 +732,11 @@ class HotspotViewModel @Inject constructor(
             val cfg = config()
             val r: AppResult<HotspotBulkOpResult> = if (cfg == null) AppResult.Error(ApiError.routerNotConfigured())
             else try { call(cfg) { d, t -> _uiState.update { s -> s.copy(bulk = HotspotBulkProgress(d, t)) } } }
-            catch (e: CancellationException) { _uiState.update { it.copy(busyId = null, bulk = null) }; throw e } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
+            catch (e: CancellationException) {
+                _uiState.update { it.copy(busyId = null, bulk = null) }
+                refresh()
+                throw e
+            } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
             if (r is AppResult.Success || r is AppResult.Error) {
                 withContext(NonCancellable) {
                     try {
