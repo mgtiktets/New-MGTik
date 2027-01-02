@@ -140,6 +140,7 @@ fun BroadbandScreen(
     onOpenSubscription: (String) -> Unit = {},
     /** بيع اشتراك (بفاتورة) لحساب موجود: اسم المستخدم، من User Manager؟، اسم المشترك، الهاتف. */
     onSellSubscription: (String, Boolean, String, String) -> Unit = { _, _, _, _ -> },
+    onOpenPackages: () -> Unit = {},
     viewModel: BroadbandViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -365,6 +366,7 @@ private fun Notices(data: BroadbandData, state: BroadbandState) {
             "اعتماد ${readiness.feature.title}: ${readiness.detail}. راجع مركز خدمات والحزم قبل تشغيل وظائف هذا المركز.",
             color = MaterialTheme.colorScheme.error
         )
+        if (!readiness.ready) TextButton(onClick = onOpenPackages) { Text("فتح مركز خدمات والحزم") }
     }
     if (data.expiryErrors.isNotEmpty())
         Text("تعذر إنهاء ${data.expiryErrors.size} اشتراك تلقائياً: ${data.expiryErrors.take(3).joinToString()}",
