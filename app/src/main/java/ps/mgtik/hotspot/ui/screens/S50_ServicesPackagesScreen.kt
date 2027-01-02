@@ -113,7 +113,7 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
                         if (cursor.moveToFirst()) cursor.getString(0) else null
                     }
                 } ?: "package.npk"
-                val safeName = displayName.substringAfterLast('/').take(120)
+                val safeName = displayName.substringAfterLast('/').replace(Regex("[^A-Za-z0-9._-]"), "_").take(120)
                 val target = File(context.cacheDir, safeName)
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)?.use { input -> target.outputStream().use { output -> input.copyTo(output) } }
