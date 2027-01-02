@@ -413,6 +413,54 @@ object UmCheckKeys {
  * لقطة حالة User Manager من الراوتر (قراءة فقط).
  * [enabled]/[useProfiles] لـ v7 فقط (null على v6)، و[dbSizeBytes] إن أعاده الراوتر رقماً.
  */
+enum class UmEvidenceState { VERIFIED, MISSING, NOT_CONFIGURED, NOT_READABLE, UNKNOWN }
+enum class UmAuthenticationEvidence { NOT_TESTED }
+
+/**
+ * أدلة إعداد RADIUS فقط. لا تمثل VERIFIED هنا نجاح مصادقة فعلية؛
+ * ذلك يحتاج تبادل Access-Request/Accept/Reject موثقاً مع بيانات اختبار مخصصة.
+ */
+data class UmRadiusDiagnostics(
+    val routerRadiusEntry: UmEvidenceState = UmEvidenceState.UNKNOWN,
+    val sharedSecret: UmEvidenceState = UmEvidenceState.UNKNOWN,
+    val hotspotProfiles: UmEvidenceState = UmEvidenceState.UNKNOWN,
+    val authentication: UmAuthenticationEvidence = UmAuthenticationEvidence.NOT_TESTED
+) {
+    val configurationReady: Boolean
+        get() = routerRadiusEntry == UmEvidenceState.VERIFIED &&
+            sharedSecret == UmEvidenceState.VERIFIED &&
+            hotspotProfiles == UmEvidenceState.VERIFIED
+
+    companion object {
+        fun from(
+            radiusTableReadable: Boolean,
+            radiusEntryFound: Boolean,
+            nasSecretKnown: Boolean,
+            radiusSecretMatches: Boolean,
+            hotspotProfilesReadable: Boolean,
+            hotspotProfileCount: Int,
+            profilesAllUseRadius: Boolean
+        ) = UmRadiusDiagnostics(
+            routerRadiusEntry = when {
+                !radiusTableReadable -> UmEvidenceState.NOT_READABLE
+                radiusEntryFound -> UmEvidenceState.VERIFIED
+                else -> UmEvidenceState.MISSING
+            },
+            sharedSecret = when {
+                !radiusTableReadable || !radiusEntryFound || !nasSecretKnown -> UmEvidenceState.UNKNOWN
+                radiusSecretMatches -> UmEvidenceState.VERIFIED
+                else -> UmEvidenceState.MISSING
+            },
+            hotspotProfiles = when {
+                !hotspotProfilesReadable -> UmEvidenceState.NOT_READABLE
+                hotspotProfileCount == 0 -> UmEvidenceState.NOT_CONFIGURED
+                profilesAllUseRadius -> UmEvidenceState.VERIFIED
+                else -> UmEvidenceState.MISSING
+            }
+        )
+    }
+}
+
 data class UmStatus(
     val generation: UmGeneration,
     val routerOsVersion: String,
@@ -423,7 +471,8 @@ data class UmStatus(
     val dbSizeBytes: Long?,
     val userCount: Int,
     val packageCount: Int,
-    val checks: List<UmCheck>
+    val checks: List<UmCheck>,
+    val radiusDiagnostics: UmRadiusDiagnostics = UmRadiusDiagnostics()
 ) {
     /** فحوص التشغيل/CRUD وحدها (انظر [UmCheckKeys.READINESS]). */
     val readinessChecks: List<UmCheck> get() = checks.filter { it.key in UmCheckKeys.READINESS }
