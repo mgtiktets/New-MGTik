@@ -125,7 +125,7 @@ object DefaultRules {
         // ── Laptop/workstation: require both an explicit client label and workstation service ──
         ClassRule("laptop-dhcp-mdns", DeviceKind.LAPTOP, 0.78, listOf(
             c(Field.HOSTNAME, Op.REGEX, "^(laptop|notebook|macbook|thinkpad|latitude|elitebook|pavilion|ideapad|vivobook|zenbook)", EvSource.DHCP),
-            c(Field.SERVICES, Op.REGEX, "_(workstation|smb|afpovertcp)\\\\._tcp", EvSource.MDNS)
+            c(Field.SERVICES, Op.REGEX, "_(workstation|smb|afpovertcp)\\._tcp", EvSource.MDNS)
         ), "DHCP laptop label corroborated by workstation mDNS service"),
         ClassRule("laptop-neighbor-platform", DeviceKind.LAPTOP, 0.62, listOf(
             c(Field.HOSTNAME, Op.REGEX, "^(macbook|thinkpad|latitude|elitebook|ideapad|vivobook|zenbook)", EvSource.NEIGHBOR),
