@@ -127,6 +127,7 @@
     <string name="nd_summary_title">ملخص الشبكة</string>
     <string name="nd_stat_total">إجمالي المكتشفة</string>
     <string name="nd_stat_online">متصلة الآن</string>
+    <string name="nd_stat_ap">نقاط الوصول</string>
     <string name="nd_stat_unknown">غير معروفة</string>
     <string name="nd_stat_vendor">شركتها معروفة</string>
     <string name="nd_stat_new">جديدة</string>
