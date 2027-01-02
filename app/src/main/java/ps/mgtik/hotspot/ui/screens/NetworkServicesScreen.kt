@@ -184,6 +184,18 @@ fun NetworkServicesScreen(
                             color = MaterialTheme.colorScheme.error)
                     } }
                     NetSwitchRow("تنبيهات دورية", "فحص في الخلفية كل ≈15 دقيقة وإشعار عند ظهور مشكلة", state.monitoring, viewModel::setMonitoring)
+                    data?.packageReadiness?.forEach { readiness ->
+                        val stateText = when (readiness.state) {
+                            ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.READY -> "جاهزة"
+                            ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.DISABLED -> "الحزمة معطّلة"
+                            ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.PENDING_REBOOT -> "بانتظار إعادة التشغيل"
+                            ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.AVAILABLE_NOT_INSTALLED -> "متاحة وغير مثبتة"
+                            ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.MISSING -> "الحزمة غير موجودة"
+                            ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.UNKNOWN -> "الحالة غير معروفة"
+                        }
+                        Text("اعتماد ${readiness.feature.title}: $stateText · ${readiness.detail}", style = MaterialTheme.typography.bodySmall,
+                            color = if (readiness.ready) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
+                    }
                     state.log.take(3).forEach {
                         Text("${status(it)} ${it.title}", style = MaterialTheme.typography.labelSmall, maxLines = 1)
                     }
