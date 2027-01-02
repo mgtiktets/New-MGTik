@@ -54,7 +54,8 @@ class NetworkServicesSource @Inject constructor(
     private suspend fun readAll(api: RouterApi): NetServicesData {
         val missing = HashSet<String>()
         val tables = HashMap<String, List<Row>>()
-        for (path in NetworkServices.PATHS + EXTRA) {
+        // إزالة التكرار تمنع طلب /interface مرتين في كل تحديث.
+        for (path in (NetworkServices.PATHS + EXTRA).distinct()) {
             try {
                 tables[path] = rows(api, path)
             } catch (e: RouterCommandRejected) {
@@ -77,13 +78,24 @@ class NetworkServicesSource @Inject constructor(
         return NetServicesData(NetworkServices.analyze(tables, missing), tables, management, version, routerId, RouterFeatureDependencies.evaluateAll(packages, version))
     }
 
-    /** السر لا يغادر طبقة القراءة. */
-    private suspend fun rows(api: RouterApi, path: String): List<Row> = api.print(path).map { json ->
-        val row = json.toRow()
-        val safe = row - "secret" - "password" - "mac-auth-password"
-        if (path == NetworkServices.RADIUS)
-            safe + (NetworkServices.HAS_SECRET to (!row["secret"].isNullOrEmpty()).toString())
-        else safe
+    /**
+     * لا نطلب أسرار RADIUS أصلاً؛ بقية الحقول الحساسة تُحذف احتياطياً قبل إرجاع الصفوف.
+     * عدم قراءة secret يعني أن وجوده غير متحقق، وليس أنه مفقود.
+     */
+    private suspend fun rows(api: RouterApi, path: String): List<Row> {
+        val props = when (path) {
+            NetworkServices.RADIUS -> listOf(".id", "service", "address", "disabled", "timeout",
+                "authentication-port", "accounting-port", "src-address", "comment")
+            "/user/active" -> listOf(".id", "name", "address", "via")
+            else -> emptyList()
+        }
+        return api.print(path, props = props).map { json ->
+            val row = json.toRow()
+            val safe = row - "secret" - "password" - "mac-auth-password"
+            if (path == NetworkServices.RADIUS)
+                safe + (NetworkServices.HAS_SECRET to "unknown")
+            else safe
+        }
     }
 
     /**
@@ -224,7 +236,7 @@ class NetworkServicesSource @Inject constructor(
                 null
             }
             val radius = try {
-                api.print(NetworkServices.RADIUS).map { it.toRow() }.filter { it["disabled"] != "true" }.mapNotNull { r ->
+                api.print(NetworkServices.RADIUS, props = listOf(".id", "service", "address", "disabled")).map { it.toRow() }.filter { it["disabled"] != "true" }.mapNotNull { r ->
                     val id = r[".id"] ?: return@mapNotNull null
                     val m = api.raw("/radius/monitor", mapOf(".id" to id, "once" to "")).firstOrNull()?.toRow() ?: return@mapNotNull null
                     fun n(k: String) = m[k]?.toLongOrNull() ?: 0L
