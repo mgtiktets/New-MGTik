@@ -159,6 +159,8 @@ object DiscoveryLiveMapper {
             hostname = d.dhcpHostname ?: d.neighborIdentity, iface = neighborInterface ?: d.port ?: d.l3Interface ?: "—",
             vendorRegistered = registeredVendor, vendorActual = d.vendor, model = d.model, kind = kindUi,
             vendorConf = conf(d.vendorLevel), modelConf = conf(d.modelLevel), kindConf = if (userKind != null) Conf.CONFIRMED else conf(d.kindLevel),
+            vendorConfidenceScore = assessment.vendor.score, modelConfidenceScore = assessment.model.score,
+            kindConfidenceScore = if (userKind != null) 1.0 else assessment.kind.score,
             conn = conn, ident = identState(d, probes), firstSeenMin = ageMin(now, d.firstSeen), lastSeenMin = ageMin(now, d.lastSeen),
             isNew = now - d.firstSeen < 24L * 3_600_000 && d.firstSeen > 0,
             reasons = reasons.distinct(), missing = missing, next = next, evidence = evidence, attempts = attempts, history = history,
