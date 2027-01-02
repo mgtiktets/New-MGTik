@@ -69,6 +69,26 @@ class NotificationPublisherImpl @Inject constructor(
         if (trayPending) deliverPendingTray()
     }
 
+    override suspend fun recoverPendingTray() {
+        deliverPendingTray()
+    }
+
+    private suspend fun deliverPendingTray() {
+        repository.pendingTrayNotifications().forEach { notification ->
+            val delivered = systemNotifier.show(
+                notification.id,
+                notification.title,
+                notification.message,
+                notification.targetType,
+                notification.targetId,
+                notification.level,
+                notification.targetTab,
+                notification.refId
+            )
+            if (delivered) repository.markTrayDelivered(notification.id, notification.timestamp)
+        }
+    }
+
     override suspend fun paymentRecorded(paymentId: String, invoiceId: String, amountMinor: Long) {
         if (!prefs.notifyBilling.value) return // إعداد المستخدم: إشعارات الفواتير والمدفوعات
         val amount = ps.mgtik.hotspot.core.util.formatMinor(amountMinor)
