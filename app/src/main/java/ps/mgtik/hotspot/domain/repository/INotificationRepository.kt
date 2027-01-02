@@ -18,7 +18,7 @@ interface INotificationRepository {
     /** يحذف المقروء غير الحرج فقط (محلياً وسحابياً). */
     suspend fun clearReadNotifications(): AppResult<Unit>
 
-    /** يكتب محلياً أولاً (لا يضيع الحدث دون شبكة/جلسة) ثم يحاول الرفع؛ النجاح = حُفظ محلياً. */
+    /** يكتب محلياً أولاً مع حالة تسليم الشريط الاختيارية، ثم يحاول الرفع؛ النجاح = حُفظ محلياً. */
     suspend fun addNotification(notification: MgtikNotification, trayPending: Boolean = false): AppResult<Unit>
 
     /** يرفع الأحداث المحلية غير المزامَنة إلى Firestore ويطبّق سياسة الاحتفاظ؛ آمن للاستدعاء المتكرر ولا يرمي. */
