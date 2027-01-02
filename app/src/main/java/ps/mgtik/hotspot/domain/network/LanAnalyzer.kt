@@ -11,7 +11,9 @@ data class LanRaw(
     val hotspotActive: List<Row> = emptyList(),
     val hotspotCookies: List<Row> = emptyList(),
     /** واجهات جهة المزود (WAN وحاملة PPPoE): ما يُرى عليها فقط ليس جهاز LAN. */
-    val wanInterfaces: Set<String> = emptySet()
+    val wanInterfaces: Set<String> = emptySet(),
+    /** جداول رفض الراوتر قراءتها؛ غيابها لا يعني أنها فارغة. */
+    val unavailableSources: Set<String> = emptySet()
 )
 
 /** عقد DHCP المرتبط بالجهاز. [blocked] = block-access على العقد. */
@@ -39,7 +41,9 @@ data class LanSnapshot(
     val conflicts: List<String>,
     val dnsServers: List<String>,
     /** عناوين MAC استُبعدت لأنها على جهة المزود. */
-    val wanMacs: Set<String> = emptySet()
+    val wanMacs: Set<String> = emptySet(),
+    /** مصادر لم تُقرأ بسبب رفض/عدم دعم الأمر. */
+    val unavailableSources: Set<String> = emptySet()
 )
 
 object LanAnalyzer {
@@ -90,7 +94,7 @@ object LanAnalyzer {
         val dns = (raw.dns.text("servers").split(',') + raw.dns.text("dynamic-servers").split(',')).filter { it.isNotBlank() }.distinct()
         val wanSide = seenArp.filter { it.text("interface") in raw.wanInterfaces } + allHosts.filter { port(it) in raw.wanInterfaces }
         val wanMacs = wanSide.map { mac(it) }.toSet() - devices.map { it.mac }.toSet()
-        return LanSnapshot(devices, pools, conflicts, dns, wanMacs)
+        return LanSnapshot(devices, pools, conflicts, dns, wanMacs, raw.unavailableSources)
     }
 
     fun rangeSize(ranges: String): Long = ranges.split(',').sumOf { range ->
