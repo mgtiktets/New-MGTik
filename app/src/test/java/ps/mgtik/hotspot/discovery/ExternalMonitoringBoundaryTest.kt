@@ -80,4 +80,16 @@ class ExternalMonitoringBoundaryTest {
         assertTrue(facts.any { it.field == Field.MODEL && it.value == "hAP" })
         assertFalse(facts.any { it.status == FactStatus.DIRECT })
     }
+
+    @Test fun `trust level must match the authenticated transport`() {
+        val spoofed = observation().copy(transport = MonitoringTransport.OPERATOR_IMPORT)
+        val result = ExternalMonitoringBoundary.validate(spoofed, now)
+        assertEquals(ObservationRejection.UNTRUSTED, (result as ObservationValidation.Rejected).reason)
+    }
+
+    @Test fun `future receive timestamp is rejected`() {
+        val future = observation().copy(receivedAtMillis = now + 5 * 60_000L)
+        val result = ExternalMonitoringBoundary.validate(future, now)
+        assertEquals(ObservationRejection.INVALID_TIME, (result as ObservationValidation.Rejected).reason)
+    }
 }
