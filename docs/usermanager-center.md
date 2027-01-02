@@ -80,6 +80,8 @@ The current implementation is distributed across these layers:
 
 25. **Bulk Profile↔Limitation update rollback:** `setProfileLimitations` now snapshots the complete existing link rows (including schedules), applies additions/removals, and verifies the resulting set. If a step fails, it attempts to restore the original links and schedules, verifies the restored snapshot, and preserves the original operation error while attaching any rollback failure. Restoration runs in `NonCancellable` so cancellation does not immediately prevent cleanup. A fake-router regression test covers a removal failure after a new link was added; it has not been executed.
 
+26. **Profile deletion rollback:** حذف Profile لم يعد يفصل روابطه ثم يحاول الحذف دون خطة استعادة. أصبح يحفظ روابط Profile وجداولها، ويتحقق من إزالة الروابط قبل حذف Profile، وإذا فشل الحذف وبقي Profile موجوداً يعيد الروابط والجداول ويتحقق منها. أضيف اختبار يحاكي فشل حذف Profile بعد إزالة الروابط؛ الاختبار لم يُشغّل.
+
 ## Remaining risks and work
 
 - **Server-side pagination:** not available through the currently used RouterOS API adapters. Large user tables still require a full read for each fresh snapshot. Do not describe this as backend paging.
