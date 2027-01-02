@@ -114,7 +114,7 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
                     }
                 } ?: "package.npk"
                 val safeName = displayName.substringAfterLast('/').take(120)
-                val target = File(context.cacheDir, "manual-package-$safeName")
+                val target = File(context.cacheDir, safeName)
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)?.use { input -> target.outputStream().use { output -> input.copyTo(output) } }
                         ?: throw IllegalStateException("تعذر قراءة الملف المحدد")
