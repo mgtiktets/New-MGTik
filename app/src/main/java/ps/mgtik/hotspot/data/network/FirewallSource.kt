@@ -182,9 +182,30 @@ class FirewallSource @Inject constructor(private val manager: RouterConnectionMa
     }
 
     private suspend fun armGuard(api: RouterApi, tag: String, event: String) {
+        // Use the router's own clock and a one-shot scheduler deadline. This keeps the watchdog
+        // independent from Android time, app lifetime, and periodic scheduler drift.
+        val clock = api.rows("/system/clock").firstOrNull()
+            ?: error("ساعة الراوتر غير متاحة؛ لم يتم تنفيذ التغيير")
+        val date = clock["date"] ?: error("تاريخ الراوتر غير متاح؛ لم يتم تنفيذ التغيير")
+        val time = clock["time"] ?: error("وقت الراوتر غير متاح؛ لم يتم تنفيذ التغيير")
+        val deadline = java.util.Calendar.getInstance(
+            java.util.TimeZone.getTimeZone("UTC"), java.util.Locale.US
+        ).apply {
+            this.time = parseRouterDateTime(date, time)
+            add(java.util.Calendar.MINUTE, 5)
+        }
+        val startDate = java.text.SimpleDateFormat("MMM/dd/yyyy", java.util.Locale.US).apply {
+            isLenient = false
+            timeZone = java.util.TimeZone.getTimeZone("UTC")
+        }.format(deadline.time)
+        val startTime = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).apply {
+            timeZone = java.util.TimeZone.getTimeZone("UTC")
+        }.format(deadline.time)
         api.add(GUARD, mapOf(
             "name" to tag,
-            "interval" to "00:05:00",
+            "start-date" to startDate,
+            "start-time" to startTime,
+            "interval" to "00:00:00",
             "on-event" to event,
             "policy" to "read,write,policy,test",
             "disabled" to false
@@ -192,6 +213,19 @@ class FirewallSource @Inject constructor(private val manager: RouterConnectionMa
         check(api.rows(GUARD).any { it["name"] == tag && it["disabled"] != "true" }) {
             "لم يتم حفظ حارس الاستعادة على الراوتر؛ أُلغيت العملية"
         }
+    }
+
+    private fun parseRouterDateTime(date: String, time: String): java.util.Date {
+        for (pattern in listOf("MMM/dd/yyyy HH:mm:ss", "yyyy-MM-dd HH:mm:ss")) {
+            val parsed = runCatching {
+                java.text.SimpleDateFormat(pattern, java.util.Locale.US).apply {
+                    isLenient = false
+                    timeZone = java.util.TimeZone.getTimeZone("UTC")
+                }.parse("$date $time")
+            }.getOrNull()
+            if (parsed != null) return parsed
+        }
+        error("تنسيق ساعة الراوتر غير مدعوم: $date $time")
     }
 
     private suspend fun RouterApi.drop(tag: String) {
