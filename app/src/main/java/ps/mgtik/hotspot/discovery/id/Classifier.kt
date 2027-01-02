@@ -129,7 +129,7 @@ object DefaultRules {
         ), "DHCP laptop label corroborated by workstation mDNS service"),
         ClassRule("laptop-neighbor-platform", DeviceKind.LAPTOP, 0.62, listOf(
             c(Field.HOSTNAME, Op.REGEX, "^(macbook|thinkpad|latitude|elitebook|ideapad|vivobook|zenbook)", EvSource.NEIGHBOR),
-            c(Field.SERVICES, Op.REGEX, "_(workstation|smb)\\\\._tcp", EvSource.MDNS)
+            c(Field.SERVICES, Op.REGEX, "_(workstation|smb)\\._tcp", EvSource.MDNS)
         )),
         // A declared WLAN AP capability is stronger than an OUI/vendor or generic web title.
         ClassRule("snmp-wireless-ap", DeviceKind.ACCESS_POINT, 0.78, listOf(c(Field.FIRMWARE, Op.REGEX, "wireless access point|wlan controller|wireless bridge", EvSource.SNMP)))
