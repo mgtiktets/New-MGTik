@@ -38,7 +38,8 @@ data class DeploymentState(
     val error: String? = null,
     /** مضيف الراوتر الذي تخصّه هذه الحالة. */
     val host: String? = null,
-    val installVersion: String? = null
+    val installVersion: String? = null,
+    val catalogRequest: CatalogRequest? = null
 )
 
 /**
@@ -102,10 +103,11 @@ class DeploymentController @Inject constructor(
             _state.update { it.copy(error = "version=${inventory.system?.version} arch=${inventory.system?.architecture}") }
             return@launch
         }
+        _state.update { it.copy(catalogRequest = request) }
         refreshFiles(engine, session)
         _state.update { it.copy(step = DeployStep.DOWNLOAD) }
         val archive = source.fetch(request) { done, total -> _state.update { it.copy(done = done, total = total) } }
-        _state.update { it.copy(catalog = archive, installed = installed, freeBytes = inventory.system?.freeStorageBytes) }
+        _state.update { it.copy(catalog = archive, catalogRequest = request, installed = installed, freeBytes = inventory.system?.freeStorageBytes) }
     }
 
     fun transfer(config: RouterConfig, selected: List<CatalogPackage>, allowEnableFtp: Boolean) = launch(config) { engine, session ->
