@@ -358,4 +358,9 @@
     <string name="nd_active_scan_empty">The scan returned no responding addresses in this run; this does not prove the network is empty.</string>
     <string name="nd_active_scan_failed">Scan failed: %s</string>
     <string name="nd_active_scan_cancelled">Scan cancelled. The router command may take until its bounded duration expires to stop.</string>
+    <string name="nd_f_smartphones">Phones and mobile devices</string>
+    <string name="nd_f_computers">Computers and laptops</string>
+    <string name="nd_f_cameras">Cameras</string>
+    <string name="nd_f_known_vendors">Known vendors</string>
+    <string name="nd_f_unknown_vendors">Unknown vendors</string>
 </resources>
