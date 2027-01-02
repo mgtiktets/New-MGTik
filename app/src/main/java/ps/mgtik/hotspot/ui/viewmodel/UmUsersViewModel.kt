@@ -209,7 +209,10 @@ class UmUsersViewModel @Inject constructor(
     /** استكمال نافذة المستخدمين من اللقطة نفسها؛ لا يعيد تنزيل الجدول من الراوتر لكل صفحة. */
     fun loadNextPage() {
         val token = _state.value.nextPage ?: return
-        val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: return
+        val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: run {
+            _state.value = _state.value.copy(error = "Router is not configured")
+            return
+        }
         if (_state.value.loading) return
         viewModelScope.launch {
             _state.value = _state.value.copy(loading = true, error = null)
@@ -252,7 +255,10 @@ class UmUsersViewModel @Inject constructor(
 
     private fun loadAllPagesForFiltering() {
         if (_state.value.loading || _state.value.nextPage == null || !needsAllPagesForFiltering()) return
-        val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: return
+        val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: run {
+            _state.value = _state.value.copy(error = "Router is not configured")
+            return
+        }
         viewModelScope.launch {
             _state.value = _state.value.copy(loading = true, error = null)
             try {
@@ -284,7 +290,10 @@ class UmUsersViewModel @Inject constructor(
     }
 
     fun setDisabled(user: UmUser, disabled: Boolean) {
-        val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: return
+        val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: run {
+            _state.value = _state.value.copy(error = "Router is not configured")
+            return
+        }
         if (_state.value.saving) return
         viewModelScope.launch {
             _state.value = _state.value.copy(saving = true, error = null, notice = null)
@@ -317,7 +326,10 @@ class UmUsersViewModel @Inject constructor(
     }
 
     fun updateDetails(user: UmUser, password: String, comment: String) {
-        val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: return
+        val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: run {
+            _state.value = _state.value.copy(error = "Router is not configured")
+            return
+        }
         if (_state.value.saving) return
         viewModelScope.launch {
             _state.value = _state.value.copy(saving = true, error = null, notice = null)
@@ -369,7 +381,10 @@ class UmUsersViewModel @Inject constructor(
     }
 
     fun create(username: String, password: String, profileName: String, comment: String) {
-        val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: return
+        val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: run {
+            _state.value = _state.value.copy(error = "Router is not configured")
+            return
+        }
         val name = username.trim()
         if (name.isBlank() || password.isBlank() || profileName.isBlank()) {
             _state.value = _state.value.copy(error = "Username, password and profile are required")
