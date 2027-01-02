@@ -59,7 +59,7 @@ fun TopologyScreen(
     }
 
     val router = devices.firstOrNull { it.kind == Kind.ROUTER }
-    if (state == ScreenState.EMPTY || router == null) {
+    if (router == null) {
         MgtikEmptyStateWithAction(
             Icons.Default.DeviceUnknown,
             stringResource(R.string.nd_topo_empty),
@@ -115,8 +115,8 @@ fun TopologyScreen(
 
         SectionCard("جيران أعلنوا عن أنفسهم") {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                SummaryMetric("حديثة ≤ 5 د", freshNeighbors.toString(), Modifier.weight(1f))
-                SummaryMetric("أقدم / غير مؤرخ", staleNeighbors.toString(), Modifier.weight(1f))
+                SummaryMetric("آخر قراءة ≤ 5 د", freshNeighbors.toString(), Modifier.weight(1f))
+                SummaryMetric("قراءة أقدم", staleNeighbors.toString(), Modifier.weight(1f))
             }
             Text(
                 "هذه سجلات Neighbor Discovery المستلمة على واجهات الراوتر. الإعلان يثبت وجود جار ضمن نطاق البروتوكول، لكنه لا يثبت اتصالاً كابلياً مباشراً.",
@@ -132,7 +132,7 @@ fun TopologyScreen(
                         Text(iface, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text("· ${rows.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    rows.forEach { DeviceEvidenceCard(it, "Neighbor Discovery · ${it.linkAgeMin?.let { age -> "قبل ${age} د" } ?: "وقت الرصد غير متاح"}") { onOpenDevice(it.id) } }
+                    rows.forEach { DeviceEvidenceCard(it, "Neighbor Discovery · ${it.linkAgeMin?.let { age -> "آخر قراءة قبل ${age} د" } ?: "وقت الرصد غير متاح"}") { onOpenDevice(it.id) } }
                 }
             }
         }
