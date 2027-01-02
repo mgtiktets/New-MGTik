@@ -19,6 +19,7 @@ import ps.mgtik.hotspot.data.servicespackages.ChangeResult
 import ps.mgtik.hotspot.data.servicespackages.DeploymentController
 import ps.mgtik.hotspot.data.servicespackages.DeploymentState
 import ps.mgtik.hotspot.data.servicespackages.PackageAction
+import ps.mgtik.hotspot.data.servicespackages.PackageActionResult
 import ps.mgtik.hotspot.data.servicespackages.ServicesPackagesRepository
 import ps.mgtik.hotspot.domain.model.RouterConfig
 import ps.mgtik.hotspot.domain.servicespackages.Advisor
@@ -28,6 +29,7 @@ import ps.mgtik.hotspot.domain.servicespackages.Finding
 import ps.mgtik.hotspot.domain.servicespackages.Inventory
 import ps.mgtik.hotspot.domain.servicespackages.ServiceChange
 import ps.mgtik.hotspot.domain.servicespackages.ServiceRules
+import ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies
 import ps.mgtik.hotspot.domain.servicespackages.UpdateInfo
 import ps.mgtik.hotspot.domain.usecase.GetRouterConfigUseCase
 import ps.mgtik.hotspot.ops.core.OpsEvent
@@ -143,26 +145,53 @@ class ServicesPackagesViewModel @Inject constructor(
         }
     }
 
-    /** يرسل أمراً مجدولاً للحزمة ثم يعيد قراءة الحالة من الراوتر. */
-    fun managePackage(name: String, action: PackageAction) {
+    /** لا يعتمد التنفيذ على لقطة قديمة؛ المحرك يعيد التحقق ثم يقرأ نتيجة الأمر مستقلاً. */
+    fun managePackage(
+        name: String,
+        action: PackageAction,
+        confirmedAssessment: RouterFeatureDependencies.ChangeAssessment
+    ) {
         if (_state.value.busy || deployments.state.value.busy) return
         _state.update { it.copy(applying = true, packageNotice = null, lastResult = null) }
         viewModelScope.launch {
             val config = config() ?: return@launch
             if (config.host != snapshotHost) {
-                _state.update { it.copy(applying = false) }
+                _state.update { it.copy(applying = false, packageNotice = "تغيّر الراوتر المحدد؛ حدّث البيانات وراجع التأكيد قبل المحاولة.") }
                 refresh()
                 return@launch
             }
-            when (val result = repository.managePackage(config, name, action)) {
-                is AppResult.Success -> {
-                    val item = result.data.firstOrNull { it.name == name }
-                    val detail = item?.scheduled?.let { " · $it" } ?: " · أُعيدت قراءة الحالة من الراوتر"
-                    _state.update { it.copy(applying = false, packageNotice = "$name: تم جدولة ${action.routerCommand}$detail", loading = true) }
+            when (val result = repository.managePackage(config, name, action, confirmedAssessment)) {
+                is PackageActionResult.Verified -> {
+                    val item = result.packages.firstOrNull { it.name.equals(name, ignoreCase = true) }
+                    val detail = item?.scheduled?.let { " · $it" } ?: ""
+                    _state.update {
+                        it.copy(applying = false, packageNotice = "أكد الراوتر تنفيذ ${action.routerCommand} للحزمة $name$detail", loading = true)
+                    }
                     load(config)
                 }
-                is AppResult.Error -> _state.update { it.copy(applying = false, errorResId = ErrorTranslator.resIdOf(result.error)) }
-                is AppResult.Loading -> _state.update { it.copy(applying = false) }
+                is PackageActionResult.Rejected -> {
+                    _state.update { it.copy(applying = false, packageNotice = "رفض RouterOS الأمر: ${result.message}", loading = true) }
+                    load(config)
+                }
+                is PackageActionResult.NotApplied -> {
+                    _state.update { it.copy(applying = false, packageNotice = "لم يؤكد RouterOS تطبيق الإجراء على $name. لم تُسجّل العملية كنجاح.", loading = true) }
+                    load(config)
+                }
+                is PackageActionResult.Unknown -> {
+                    _state.update {
+                        it.copy(
+                            applying = false,
+                            packageNotice = "أُرسل الأمر إلى الراوتر، لكن تعذرت قراءة النتيجة. الحالة غير مؤكدة؛ لا تكرر الأمر قبل تحديث الحالة والتحقق منها.",
+                            loading = true
+                        )
+                    }
+                    load(config)
+                }
+                is PackageActionResult.Failed -> {
+                    _state.update {
+                        it.copy(applying = false, packageNotice = "لم يُرسل الأمر أو لم يجتز الفحص المسبق: ${result.error.message}")
+                    }
+                }
             }
         }
     }
