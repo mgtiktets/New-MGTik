@@ -54,14 +54,43 @@ class QueueCenterViewModel @Inject constructor(private val source: QueueSource, 
         if (busy) return
         busy = true
         viewModelScope.launch {
-            val done = action?.invoke()
-            message = if (done is AppResult.Error) "فشل التنفيذ: ${done.error.message}" else ""
-            when (val r = source.read(router.status.value.config)) {
-                is AppResult.Success -> { data = r.data; readAt = System.currentTimeMillis() }
-                is AppResult.Error -> { data = null; message += "\nتعذرت القراءة: ${r.error.message}" }
-                else -> Unit
+            try {
+                var operationError = ""
+                if (action != null) {
+                    val done = try {
+                        action.invoke()
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        operationError = "فشل التنفيذ: ${error.message ?: "خطأ غير معروف"}"
+                        null
+                    }
+                    if (done is AppResult.Error) operationError = "فشل التنفيذ: ${done.error.message}"
+                }
+
+                try {
+                    when (val result = source.read(router.status.value.config)) {
+                        is AppResult.Success -> {
+                            data = result.data
+                            readAt = System.currentTimeMillis()
+                        }
+                        is AppResult.Error -> {
+                            // Keep the last successful snapshot visible, but explicitly mark it as stale.
+                            operationError = listOf(operationError, "تعذرت القراءة من الراوتر: ${result.error.message}")
+                                .filter { it.isNotBlank() }.joinToString("\n")
+                        }
+                        else -> Unit
+                    }
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    operationError = listOf(operationError, "تعذرت القراءة من الراوتر: ${error.message ?: "خطأ غير معروف"}")
+                        .filter { it.isNotBlank() }.joinToString("\n")
+                }
+                message = operationError
+            } finally {
+                busy = false
             }
-            busy = false
         }
     }
 
