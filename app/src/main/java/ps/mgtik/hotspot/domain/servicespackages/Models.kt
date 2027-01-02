@@ -93,5 +93,5 @@ data class Inventory(
 ) {
     /** حالة الحزم التي تعتمد عليها مراكز التطبيق؛ null لا يتحول إلى «مفقود». */
     val featureReadiness: List<RouterFeatureDependencies.Readiness>
-        get() = RouterFeatureDependencies.evaluateAll(packages)
+        get() = RouterFeatureDependencies.evaluateAll(packages, system?.version)
 }
