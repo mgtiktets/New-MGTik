@@ -11,7 +11,7 @@ The Speed & Queues Center is the operational owner for RouterOS queue configurat
 | Presentation | `QueueCenterScreen.kt`, `QueueCenterPages.kt`, `QueueCenterQueues.kt` | Center dashboard, pages, queue lists, edits, bulk actions and comparison |
 | Policy UI | `QueuePlanSection.kt`, `UnifiedSpeedSection.kt` | Queue plan preview, profile linking and shared caps |
 | Data access | `data/network/QueueSource.kt` | RouterOS reads/writes, rollback, audit records |
-| Domain | `QueueDiagnostics.kt` | Static checks for invalid, duplicate, shadowed, FastTrack, PCQ and packet-mark conditions |
+| Domain | `QueueDiagnostics.kt` | Static checks for invalid, duplicate, shadowed, FastTrack, PCQ, packet-mark provenance and Queue Tree counters |
 | Domain | `QueueMetrics.kt` | Rate parsing, utilization, queue totals and top consumers |
 | Domain | `QueueTemplates.kt` | Simple, PCQ, service hierarchy, QoS and congestion templates |
 | Domain | `SpeedSources.kt` | Active Hotspot/PPPoE subscriber-to-queue source analysis |
@@ -68,6 +68,9 @@ Router operations go through `RouterConnectionManager`. Queue mutations are reco
 
 - Subscriber speed-source matching now handles comma-separated targets, whitespace, host targets without a CIDR suffix, IPv4 CIDR ranges, and RouterOS `true/yes` flags. The subscriber view displays matched direct queues and broader group queues as evidence; a RADIUS session marker is no longer presented as proof that the account is specifically managed by User Manager.
 - Queue metrics and diagnostics normalize RouterOS boolean flag values and trim queue target entries before matching.
+
+- Read-only QoS diagnostics now compare active `mark-packet` rules with Queue Tree packet marks, flag a mark reused across different Mangle chains as a direction-review warning, and report Queue Tree entries whose RouterOS byte and packet counters are both explicitly zero. Missing counters are treated as unknown, not as zero.
+- These findings are review signals only: shared packet marks across chains can be intentional, and zero counters are only a snapshot. The analyzer does not infer upload/download correctness from interface names and does not modify Mangle, FastTrack, or Queue Tree configuration.
 
 - Unified-profile and shared-cap rollback now re-check current parent relationships before detaching children. They refuse to overwrite a profile/queue that has since been moved elsewhere, detach only rows still owned by the policy being removed, and retain a parent/type resource while other objects still reference it. Partial unified-profile linking failure attempts identity-checked cleanup of the selected profiles.
 
