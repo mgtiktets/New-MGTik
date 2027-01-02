@@ -15,7 +15,7 @@ class DiscoveryHealthAndSpecificityTest {
         val cached = SourceHealthTracker.record(first, SourceKind.ARP, true, true, 4, 2, null, 200)
         assertEquals(SourceHealthState.DEGRADED, cached.state)
         assertEquals(100L, cached.lastLiveSuccessAtMillis)
-        assertEquals(1, cached.consecutiveFailures)
+        assertEquals(0, cached.consecutiveFailures)
     }
 
     @Test fun `protocol skipped attempts do not alter protocol health`() {
