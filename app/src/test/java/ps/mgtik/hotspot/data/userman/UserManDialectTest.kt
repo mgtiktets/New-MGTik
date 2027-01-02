@@ -340,7 +340,26 @@ class UserManDialectTest {
         assertTrue(d.renamePackage(api, "gold-1m", "gold-2m"))
         val links = api.tables["/user-manager/profile-limitation"]!!
         assertTrue(links.any { it["profile"] == "gold-2m" && it["limitation"] == "mgtik-gold-2m" })
+        assertFalse("لا تبقى روابط بالاسم القديم", links.any { it["profile"] == "gold-1m" })
         assertTrue(d.listPackages(api).single().limitationLinked)
+    }
+
+    @Test
+    fun `package rename keeps a shared limitation and other profile link intact`() = runBlocking {
+        val api = FakeRouterApi(); val d = UserManV7Dialect()
+        d.upsertPackage(api, spec)
+        d.createProfile(api, UmProfileSpec(name = "silver-profile"))
+        d.linkLimitation(api, "silver-profile", "mgtik-gold-1m")
+
+        assertTrue(d.renamePackage(api, "gold-1m", "gold-2m"))
+
+        val limitations = api.tables["/user-manager/limitation"]!!
+        assertTrue(limitations.any { it["name"] == "mgtik-gold-1m" })
+        assertFalse(limitations.any { it["name"] == "mgtik-gold-2m" })
+        val links = api.tables["/user-manager/profile-limitation"]!!
+        assertTrue(links.any { it["profile"] == "gold-2m" && it["limitation"] == "mgtik-gold-1m" })
+        assertTrue(links.any { it["profile"] == "silver-profile" && it["limitation"] == "mgtik-gold-1m" })
+        assertFalse(links.any { it["profile"] == "gold-1m" })
     }
 
     @Test
