@@ -65,8 +65,9 @@ class AuthViewModel @Inject constructor(
             _uiState.update { it.copy(errorMessage = ps.mgtik.hotspot.core.result.ApiError.CODE_NETWORK_UNAVAILABLE) }
             return
         }
+        // حجز العملية قبل إطلاق coroutine يمنع ضغطتين سريعتين من بدء طلبَي مصادقة.
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             handleAuthResult(guard { signInUseCase(credentials) })
         }
     }
@@ -108,8 +109,9 @@ class AuthViewModel @Inject constructor(
     /** إرسال رسالة استعادة كلمة المرور إلى البريد (من شاشة الدخول). */
     fun resetPassword(email: String) {
         if (_uiState.value.isPasswordActionLoading) return
+        // حجز متزامن قبل الإطلاق لمنع إرسال رسائل استعادة متكررة بالضغط السريع.
+        _uiState.update { it.copy(isPasswordActionLoading = true, passwordNoticeResId = null, passwordErrorResId = null) }
         viewModelScope.launch {
-            _uiState.update { it.copy(isPasswordActionLoading = true, passwordNoticeResId = null, passwordErrorResId = null) }
             val res = guard { resetPasswordUseCase(email.trim()) }
             _uiState.update {
                 if (res is AppResult.Error) it.copy(isPasswordActionLoading = false, passwordErrorResId = ErrorTranslator.resIdOf(res.error))
@@ -122,8 +124,9 @@ class AuthViewModel @Inject constructor(
     fun changePassword(currentPassword: String, newPassword: String) {
         if (_uiState.value.isPasswordActionLoading) return
         val email = _uiState.value.session.user?.email.orEmpty()
+        // إعادة المصادقة وتغيير كلمة المرور عملية واحدة؛ احجزها قبل إطلاق coroutine.
+        _uiState.update { it.copy(isPasswordActionLoading = true, passwordNoticeResId = null, passwordErrorResId = null) }
         viewModelScope.launch {
-            _uiState.update { it.copy(isPasswordActionLoading = true, passwordNoticeResId = null, passwordErrorResId = null) }
             val reauth = guard { reAuthenticateUseCase(AuthCredentials(email, currentPassword)) }
             val res = if (reauth is AppResult.Error) reauth else guard { changePasswordUseCase(newPassword) }
             _uiState.update {
