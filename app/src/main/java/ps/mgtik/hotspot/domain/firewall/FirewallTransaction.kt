@@ -22,7 +22,7 @@ object FirewallTransaction {
         val path = "/ip firewall $table"
         val selector = "[$path find where .id=${quote(id)}]"
         return ":local item $selector; " +
-            ":if ([:len \\$item] > 0) do={ $path set \\$item $attributes } " +
+            ":if ([:len \$item] > 0) do={ $path set \$item $attributes } " +
             "else={ $path add $attributes }; " +
             "/system scheduler remove [find where name=${quote(schedulerName)}]"
     }
