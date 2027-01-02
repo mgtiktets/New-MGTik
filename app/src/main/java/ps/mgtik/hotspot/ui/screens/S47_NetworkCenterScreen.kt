@@ -1,6 +1,12 @@
 package ps.mgtik.hotspot.ui.screens
 
 import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
+import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
+import ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip
+import ps.mgtik.hotspot.ui.designsystem.MgtikDropdownMenu
+import ps.mgtik.hotspot.ui.designsystem.MgtikDropdownMenuItem
 
 import ps.mgtik.hotspot.domain.network.SpeedTestMath
 import androidx.compose.material3.FilledTonalButton
@@ -35,7 +41,6 @@ import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.SettingsEthernet
 import ps.mgtik.hotspot.domain.network.NetHistory
 import ps.mgtik.hotspot.domain.network.HistoryFilter
-import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.filled.Settings
@@ -52,20 +57,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -221,7 +221,7 @@ fun S47_NetworkCenterScreen(
                 )
             }
             data.error?.let { Text(it, Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.error) }
-            if (snapshot == null && !data.loading) TextButton(onClick = viewModel::refresh) { Text(stringResource(R.string.net_retry)) }
+            if (snapshot == null && !data.loading) MgtikButton(text = stringResource(R.string.net_retry), onClick = viewModel::refresh, style = MgtikButtonStyle.Text)
             LazyColumn(state = lists[tab], contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // فحص السرعة متاح حتى قبل وصول لقطة الراوتر (يعرض سبب التعذر)
                 if (tab == 6) item(key = "checks") {
@@ -241,7 +241,7 @@ fun S47_NetworkCenterScreen(
                             FindingCard(finding, !state.busy && !data.stale, viewModel::request) { onOpenServices("HOTSPOT") }
                             // أخطاء المنافذ وتذبذبها تُعالج في مركز السويتشات
                             if (finding.code == FindingCode.ERRORS || finding.code == FindingCode.FLAPPING) {
-                                TextButton(onClick = onOpenSwitching) { Text(stringResource(R.string.ctr_open_switching)) }
+                                MgtikButton(text = stringResource(R.string.ctr_open_switching), onClick = onOpenSwitching, style = MgtikButtonStyle.Text)
                             }
                         }
                     }
@@ -285,21 +285,21 @@ fun S47_NetworkCenterScreen(
                             !state.busy && !data.stale, viewModel::setRole, viewModel::request, onOpenSwitching) { onOpenServices("HOTSPOT") }
                     }
                     2 -> {
-                        item { OutlinedButton(onClick = onOpenHotspot) { Text(stringResource(R.string.net_open_hotspot)) } }
+                        item { MgtikButton(text = stringResource(R.string.net_open_hotspot), onClick = onOpenHotspot, style = MgtikButtonStyle.Secondary) }
                         hotspotItems(snapshot, !state.busy && !data.stale, viewModel::request) { onOpenServices("HOTSPOT") }
                     }
                     3 -> {
-                        item { OutlinedButton(onClick = onOpenActiveUsers) { Text(stringResource(R.string.net_open_active)) } }
+                        item { MgtikButton(text = stringResource(R.string.net_open_active), onClick = onOpenActiveUsers, style = MgtikButtonStyle.Secondary) }
                         lanItems(data.lan, devices, data.lanStale, lanQuery, { lanQuery = it }, lanFilter, { lanFilter = it },
                         !state.busy && !data.stale, viewModel::request, { renaming = it }, viewModel::forget,
                             onOpenHotspotUser, onOpenDeviceLogs) { onOpenServices("DHCP") }
                     }
                     4 -> {
-                        item { OutlinedButton(onClick = onOpenLogs) { Text(stringResource(R.string.net_open_logs)) } }
+                        item { MgtikButton(text = stringResource(R.string.net_open_logs), onClick = onOpenLogs, style = MgtikButtonStyle.Secondary) }
                         item {
                             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 HistoryFilter.entries.forEach { f ->
-                                    FilterChip(selected = f == historyFilter, onClick = { historyFilter = f }, label = { Text(stringResource(historyFilterText(f))) })
+                                    MgtikFilterChip(selected = f == historyFilter, onClick = { historyFilter = f }, label = stringResource(historyFilterText(f)))
                                 }
                             }
                         }
@@ -319,19 +319,19 @@ fun S47_NetworkCenterScreen(
     renaming?.let { entry -> RenameDeviceDialog(entry, onDismiss = { renaming = null }) { viewModel.rename(entry.device.mac, it); renaming = null } }
 
     state.confirm?.let { action ->
-        AlertDialog(
+        MgtikAlertDialog(
             onDismissRequest = viewModel::dismiss,
             title = { Text(stringResource(R.string.net_confirm_title)) },
             text = { Text(confirmText(action, data.monitor.last, data.monitor.wanStates)) },
-            confirmButton = { TextButton(onClick = viewModel::confirm) { Text(stringResource(R.string.net_apply)) } },
-            dismissButton = { TextButton(onClick = viewModel::dismiss) { Text(stringResource(R.string.net_cancel)) } }
+            confirmButton = { MgtikButton(text = stringResource(R.string.net_apply), onClick = viewModel::confirm, style = MgtikButtonStyle.Text) },
+            dismissButton = { MgtikButton(text = stringResource(R.string.net_cancel), onClick = viewModel::dismiss, style = MgtikButtonStyle.Text) }
         )
     }
     state.message?.let { message ->
         AlertDialog(
             onDismissRequest = viewModel::dismiss,
             text = { Text(stringResource(message)) },
-            confirmButton = { TextButton(onClick = viewModel::dismiss) { Text(stringResource(R.string.net_ok)) } }
+            confirmButton = { MgtikButton(text = stringResource(R.string.net_ok), onClick = viewModel::dismiss, style = MgtikButtonStyle.Text) }
         )
     }
 }
@@ -365,7 +365,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.hotspotItems(
         val wans = (WanPlanner.balancedWans(snapshot, server.iface) + excluded).distinct()
         NetCard("${server.name} · ${server.iface}") {
             Text(stringResource(if (server.disabled) R.string.net_if_disabled else R.string.net_if_up))
-            TextButton(onClick = onManageServer) { Text(stringResource(R.string.net_manage_server)) }
+            MgtikButton(text = stringResource(R.string.net_manage_server), onClick = onManageServer, style = MgtikButtonStyle.Text)
             if (wans.isEmpty()) Text(stringResource(R.string.net_refuse_no_balancer))
             else Text(stringResource(R.string.net_wans_for_users), style = MaterialTheme.typography.titleSmall)
             wans.forEach { wan ->
@@ -385,30 +385,24 @@ private fun InterfaceCard(
     var menu by remember { mutableStateOf(false) }
     NetCard("${iface.name} · ${iface.type}") {
         Text(stringResource(if (iface.disabled) R.string.net_if_disabled else if (iface.running) R.string.net_if_up else R.string.net_if_down))
-        TextButton(onClick = { menu = true }) {
-            Text(stringResource(roleText(iface.role)) + if (iface.evidence.isEmpty()) "" else " (${iface.evidence.joinToString { it.name.lowercase() }})")
-        }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(text = { Text(stringResource(R.string.net_role_auto)) }, onClick = { menu = false; onRole(iface.name, null) })
+        MgtikButton(text = stringResource(roleText(iface.role)) + if (iface.evidence.isEmpty()) "" else " (${iface.evidence.joinToString { it.name.lowercase() }})", onClick = { menu = true }, style = MgtikButtonStyle.Text)
+        MgtikDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            MgtikDropdownMenuItem(text = { Text(stringResource(R.string.net_role_auto)) }, onClick = { menu = false; onRole(iface.name, null) })
             listOf(IfRole.WAN, IfRole.LAN).forEach { role ->
-                DropdownMenuItem(text = { Text(stringResource(roleText(role))) }, onClick = { menu = false; onRole(iface.name, role) })
+                MgtikDropdownMenuItem(text = { Text(stringResource(roleText(role))) }, onClick = { menu = false; onRole(iface.name, role) })
             }
         }
         iface.address?.let { Text(it) }
         iface.bridge?.let { Text(stringResource(R.string.net_in_bridge, it)) }
         rateText?.let { Text(it) }
         if (iface.name in snapshot.managementInterfaces) Text(stringResource(R.string.net_mgmt_path), color = MaterialTheme.colorScheme.primary)
-        if (iface.hotspots.isNotEmpty()) TextButton(onClick = onManageServer) {
-            Text("Hotspot ${iface.hotspots.joinToString { it.name }} · " + stringResource(R.string.net_manage_server))
-        }
+        if (iface.hotspots.isNotEmpty()) MgtikButton(text = "Hotspot ${iface.hotspots.joinToString { it.name }} · " + stringResource(R.string.net_manage_server), onClick = onManageServer, style = MgtikButtonStyle.Text)
         // منافذ Ethernet يملكها مركز السويتشات (تعطيل بتراجع تلقائي، وعدادات الأخطاء). هنا الواجهات المنطقية فقط.
         if (iface.type == "ether") {
             TextButton(onClick = onOpenSwitching) { Text(stringResource(R.string.ctr_open_switching)) }
         } else {
             Text(stringResource(R.string.net_counters, iface.errors, iface.drops, iface.linkDowns))
-            OutlinedButton(enabled = enabled, onClick = { onAction(NetAction.SetInterface(iface, !iface.disabled)) }) {
-                Text(stringResource(if (iface.disabled) R.string.net_if_enable else R.string.net_if_disable))
-            }
+            MgtikButton(text = stringResource(if (iface.disabled) R.string.net_if_enable else R.string.net_if_disable), enabled = enabled, onClick = { onAction(NetAction.SetInterface(iface, !iface.disabled)) }, style = MgtikButtonStyle.Secondary)
         }
     }
 }
@@ -501,10 +495,8 @@ private fun FindingCard(finding: Finding, enabled: Boolean, onAction: (NetAction
     SectionCard(text, status = stringResource(title), tone = tone, accent = true) {
         finding.fix?.let { fix ->
             when (fix) {
-                is Fix.SetExcluded -> OutlinedButton(enabled = enabled, onClick = {
-                    onAction(NetAction.SetExcluded(fix.hotspotIface, fix.excluded))
-                }) { Text(stringResource(R.string.net_fix)) }
-                is Fix.EnableHotspot -> OutlinedButton(onClick = onManageServer) { Text(stringResource(R.string.net_manage_server)) }
+                is Fix.SetExcluded -> MgtikButton(text = stringResource(R.string.net_fix), enabled = enabled, onClick = { onAction(NetAction.SetExcluded(fix.hotspotIface, fix.excluded)) }, style = MgtikButtonStyle.Secondary)
+                is Fix.EnableHotspot -> MgtikButton(text = stringResource(R.string.net_manage_server), onClick = onManageServer, style = MgtikButtonStyle.Secondary)
             }
         }
     }
