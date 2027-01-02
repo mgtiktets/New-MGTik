@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -65,7 +66,7 @@ fun DiscoveryHomeScreen(
     interfaces: List<String>,
     run: LiveRunUi,
     activeScan: ActiveScanUi,
-    onStart: (DiscoveryMode, String, String) -> Unit,
+    onStart: (DiscoveryMode, String, String, ps.mgtik.hotspot.discovery.id.SnmpV3Credentials?) -> Unit,
     onCancel: () -> Unit,
     onStartActiveScan: (String) -> Unit,
     onCancelActiveScan: () -> Unit,
@@ -88,11 +89,18 @@ fun DiscoveryHomeScreen(
 @Composable
 private fun HomeContent(
     state: ScreenState, devices: List<DeviceUi>, interfaces: List<String>, run: LiveRunUi, activeScan: ActiveScanUi,
-    onStart: (DiscoveryMode, String, String) -> Unit, onCancel: () -> Unit, onStartActiveScan: (String) -> Unit, onCancelActiveScan: () -> Unit, onOpenExplorer: (QuickFilter) -> Unit, onOpenDevice: (String) -> Unit, sourceHealth: Map<SourceKind, SourceHealth>, modifier: Modifier
+    onStart: (DiscoveryMode, String, String, ps.mgtik.hotspot.discovery.id.SnmpV3Credentials?) -> Unit, onCancel: () -> Unit, onStartActiveScan: (String) -> Unit, onCancelActiveScan: () -> Unit, onOpenExplorer: (QuickFilter) -> Unit, onOpenDevice: (String) -> Unit, sourceHealth: Map<SourceKind, SourceHealth>, modifier: Modifier
 ) {
     var mode by rememberSaveable { mutableStateOf(DiscoveryMode.FULL) }
     var range by rememberSaveable { mutableStateOf("") }
     var iface by rememberSaveable { mutableStateOf("") }
+    var snmpV3Expanded by remember { mutableStateOf(false) }
+    var snmpV3User by remember { mutableStateOf("") }
+    var snmpV3Auth by remember { mutableStateOf("") }
+    var snmpV3Privacy by remember { mutableStateOf("") }
+    val v3Any = snmpV3User.isNotBlank() || snmpV3Auth.isNotBlank() || snmpV3Privacy.isNotBlank()
+    val v3Credentials = if (snmpV3Expanded && v3Any) ps.mgtik.hotspot.discovery.id.SnmpV3Credentials(snmpV3User.trim(), snmpV3Auth, snmpV3Privacy) else null
+    val v3Valid = !v3Any || v3Credentials?.valid == true
     // Router interfaces may arrive after the screen is first composed.
     LaunchedEffect(interfaces) {
         if (iface !in interfaces) iface = interfaces.firstOrNull().orEmpty()
@@ -152,6 +160,21 @@ private fun HomeContent(
             if (mode == DiscoveryMode.RANGE) {
                 MgtikTextField(range, { range = it }, stringResource(R.string.nd_range_label), error = if (!rangeOk) stringResource(R.string.nd_range_invalid) else null, hint = if (rangeOk) stringResource(R.string.nd_range_help) else null)
             }
+            MgtikButton(
+                text = if (snmpV3Expanded) "إخفاء إعداد SNMPv3" else "إعداد SNMPv3 الآمن (اختياري)",
+                onClick = { snmpV3Expanded = !snmpV3Expanded },
+                modifier = Modifier.fillMaxWidth(),
+                style = MgtikButtonStyle.Secondary
+            )
+            if (snmpV3Expanded) {
+                Text("مصادقة HMAC-SHA-256 وتشفير AES-128. بيانات الاعتماد مؤقتة لهذه الجولة ولا تُحفظ في الإعدادات أو السجل.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedTextField(snmpV3User, { snmpV3User = it }, label = { Text("SNMPv3 Security Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(snmpV3Auth, { snmpV3Auth = it }, label = { Text("Authentication passphrase (8+ characters)") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(snmpV3Privacy, { snmpV3Privacy = it }, label = { Text("Privacy passphrase (8+ characters)") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                if (v3Any && !v3Valid) Text("أدخل اسم مستخدم وكلمتي مرور بطول 8 أحرف على الأقل، أو اترك الحقول كلها فارغة.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
             if (mode == DiscoveryMode.INTERFACE) {
                 if (interfaces.isEmpty()) {
                     Text(stringResource(R.string.nd_mode_iface_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -166,7 +189,7 @@ private fun HomeContent(
             } else if (activeScan.status == ActiveScanStatus.RUNNING) {
                 Text(stringResource(R.string.nd_active_scan_running), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-                MgtikButton(text = stringResource(R.string.nd_start), icon = Icons.Default.Search, onClick = { onStart(mode, range.trim(), iface) }, enabled = !offline && rangeOk && ifaceOk, modifier = Modifier.fillMaxWidth())
+                MgtikButton(text = stringResource(R.string.nd_start), icon = Icons.Default.Search, onClick = { onStart(mode, range.trim(), iface, v3Credentials) }, enabled = !offline && rangeOk && ifaceOk && v3Valid, modifier = Modifier.fillMaxWidth())
                 if (offline) Text(stringResource(R.string.nd_start_disabled_offline), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
