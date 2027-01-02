@@ -16,7 +16,7 @@ object NetworkServices {
 
     enum class RuntimeState { HAS_ACTIVE_SESSIONS, CONFIGURED_IDLE, STOPPED, NOT_CONFIGURED, UNKNOWN }
 
-    data class Status(val service: Service, val state: State, val enabled: Int, val total: Int, val activeSessions: Int?) {
+    data class Status(val service: Service, val state: State, val enabled: Int, val total: Int, val activeSessions: Int?, val boundLeases: Int? = null) {
         /**
          * دليل التشغيل الفعلي منفصل عن سلامة الإعداد:
          * جلسة موجبة تثبت وجود نشاط، والصفر يعني لا توجد جلسات مرصودة لا أن الخدمة معطلة.
@@ -317,10 +317,11 @@ object NetworkServices {
             val sessions = when (service) {
                 Service.PPPOE -> count(PPP_ACTIVE) { it.text("service") == "pppoe" }
                 Service.HOTSPOT -> count(HOTSPOT_ACTIVE)
-                Service.DHCP -> count(DHCP_LEASE) { it.text("status") == "bound" }
+                Service.DHCP -> null // عقد DHCP المرتبطة ليست دليلاً على حضور الجهاز أو وجود جلسة نشطة.
                 else -> null
             }
-            return Status(service, state, enabled, list.size, sessions)
+            val boundLeases = if (service == Service.DHCP) count(DHCP_LEASE) { it.text("status") == "bound" } else null
+            return Status(service, state, enabled, list.size, sessions, boundLeases)
         }
 
         /** NTP Client إعداد مفرد: التفعيل في enabled لا disabled. */
