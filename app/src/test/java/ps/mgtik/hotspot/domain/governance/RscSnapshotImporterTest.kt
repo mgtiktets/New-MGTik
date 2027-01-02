@@ -45,6 +45,16 @@ class RscSnapshotImporterTest {
     }
 
     @Test
+    fun preservesExplicitlyEmptySections() {
+        val snapshot = importer.parse(
+            "/ip firewall filter",
+            "router-serial",
+            "7.16"
+        )
+        assertEquals(emptyList<Any>(), snapshot.sections.getValue(SectionId.FIREWALL_FILTER).items)
+    }
+
+    @Test
     fun unsupportedSectionsAreNotInvented() {
         val snapshot = importer.parse(
             "/ip address\nadd address=192.0.2.1/24 interface=bridge",
