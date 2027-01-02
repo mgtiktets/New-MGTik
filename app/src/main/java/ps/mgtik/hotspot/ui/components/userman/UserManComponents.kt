@@ -51,6 +51,7 @@ import ps.mgtik.hotspot.data.userman.UmCheck
 import ps.mgtik.hotspot.data.userman.UmCheckKeys
 import ps.mgtik.hotspot.data.userman.UmGeneration
 import ps.mgtik.hotspot.data.userman.UmEvidenceState
+import ps.mgtik.hotspot.data.userman.UmRadiusMonitorState
 import ps.mgtik.hotspot.data.userman.UmStatus
 import ps.mgtik.hotspot.data.userman.UmStep
 import ps.mgtik.hotspot.ui.theme.Dimens
@@ -153,6 +154,20 @@ fun UserManStatusSummary(status: UmStatus, checkedAtMillis: Long) {
     Text("ملفات Hotspot تستخدم RADIUS: ${evidenceLabel(radius.hotspotProfiles)}", style = MaterialTheme.typography.bodySmall)
     Text("المصادقة الفعلية: لم تُختبر؛ لا يوجد إثبات Access-Accept/Reject.", style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+    val runtime = radius.runtime
+    Text("عدادات RADIUS التشغيلية", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+    when (runtime.state) {
+        UmRadiusMonitorState.AVAILABLE -> {
+            Text("الطلبات: ${runtime.requests ?: "—"}  ·  قبول: ${runtime.accepts ?: "—"}  ·  رفض: ${runtime.rejects ?: "—"}", style = MaterialTheme.typography.bodySmall)
+            Text("إعادات الإرسال: ${runtime.resends ?: "—"}  ·  مهلات: ${runtime.timeouts ?: "—"}  ·  ردود غير صالحة: ${runtime.badReplies ?: "—"}", style = MaterialTheme.typography.bodySmall)
+            Text("طلبات معلّقة: ${runtime.pending ?: "—"}  ·  زمن آخر طلب: ${runtime.lastRequestRtt ?: "—"}", style = MaterialTheme.typography.bodySmall)
+            if (runtime.hasFailures) Text("توجد مؤشرات فشل/إعادة إرسال ضمن العدادات التراكمية؛ راقب تغيرها بين قراءتين.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+        }
+        UmRadiusMonitorState.NO_MATCHING_CLIENT -> Text("لا يوجد عميل RADIUS مطابق لهذا الإعداد.", style = MaterialTheme.typography.bodySmall)
+        UmRadiusMonitorState.UNSUPPORTED -> Text("أمر مراقبة RADIUS غير مدعوم عبر وسيلة الاتصال الحالية أو رفضه الراوتر.", style = MaterialTheme.typography.bodySmall)
+        UmRadiusMonitorState.NO_DATA -> Text("لم تتوفر عدادات قابلة للقراءة.", style = MaterialTheme.typography.bodySmall)
+    }
     if (status.packageInstalled) {
         Text(stringResource(R.string.um_counts_fmt, status.userCount, status.packageCount), style = MaterialTheme.typography.bodySmall)
         status.dbSizeBytes?.let {
