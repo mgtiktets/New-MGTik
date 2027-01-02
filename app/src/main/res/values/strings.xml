@@ -3397,4 +3397,24 @@
     <string name="um_home_no_counters">لا توجد عدادات</string>
     <string name="um_home_package_readiness">جاهزية حزمة User Manager: %1$s</string>
     <string name="um_home_manage_package">إدارة حزمة الراوتر</string>
+
+    <string name="um_evidence_verified">مؤكد من الإعدادات</string>
+    <string name="um_evidence_missing">غير مطابق أو غير موجود</string>
+    <string name="um_evidence_not_configured">غير مهيأ</string>
+    <string name="um_evidence_not_readable">تعذرت القراءة</string>
+    <string name="um_evidence_unknown">غير معروف</string>
+    <string name="um_radius_diagnostics_title">تشخيص RADIUS (الإعدادات فقط)</string>
+    <string name="um_radius_router_entry">إدخال RADIUS على الراوتر: %1$s</string>
+    <string name="um_radius_secret_match">تطابق السر المشترك: %1$s</string>
+    <string name="um_radius_hotspot_profiles">ملفات Hotspot تستخدم RADIUS: %1$s</string>
+    <string name="um_radius_auth_not_tested">المصادقة الفعلية لم تُختبر؛ لا يوجد إثبات قبول أو رفض.</string>
+    <string name="um_radius_runtime_title">عدادات RADIUS التشغيلية</string>
+    <string name="um_radius_request_stats">الطلبات: %1$s · القبول: %2$s · الرفض: %3$s</string>
+    <string name="um_radius_error_stats">إعادات الإرسال: %1$s · المهلات: %2$s · الردود غير الصالحة: %3$s</string>
+    <string name="um_radius_pending_stats">طلبات معلّقة: %1$s · زمن آخر طلب: %2$s</string>
+    <string name="um_radius_failures_hint">توجد مؤشرات فشل أو إعادة إرسال ضمن العدادات التراكمية؛ راقب تغيرها بين قراءتين.</string>
+    <string name="um_radius_no_matching_client">لا يوجد عميل RADIUS مطابق لهذا الإعداد.</string>
+    <string name="um_radius_unsupported">أمر مراقبة RADIUS غير مدعوم عبر وسيلة الاتصال الحالية أو رفضه الراوتر.</string>
+    <string name="um_radius_no_data">لم تتوفر عدادات قابلة للقراءة.</string>
+    <string name="um_orphans_more">…</string>
 </resources>
