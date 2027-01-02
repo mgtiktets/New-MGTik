@@ -117,10 +117,14 @@ fun RouterStatusBanner(
                     TextButton(onClick = onOpenDiagnostics) { Text(stringResource(R.string.conn_action_details)) }
                 }
                 if (failed || status.state == RouterConnectionState.NOT_CONFIGURED) {
-                    if (failed) {
-                        TextButton(onClick = onRetry) { Text(stringResource(R.string.router_action_retry_connection)) }
-                    }
                     TextButton(onClick = onConfigure) { Text(stringResource(R.string.router_action_configure)) }
+                }
+                IconButton(onClick = onRetry, enabled = !status.isBusy) {
+                    Icon(
+                        imageVector = Icons.Default.Sync,
+                        contentDescription = stringResource(R.string.net_refresh),
+                        tint = look.content
+                    )
                 }
             }
             if (status.isCloudConfigUnavailable) {
