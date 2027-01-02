@@ -104,9 +104,6 @@ data class DeviceUi(
     val vendorConf: Conf,
     val modelConf: Conf,
     val kindConf: Conf,
-    val vendorConfidenceScore: Double = 0.0,
-    val modelConfidenceScore: Double = 0.0,
-    val kindConfidenceScore: Double = 0.0,
     val conn: ConnState,
     val ident: IdentState,
     val firstSeenMin: Int,
@@ -129,7 +126,10 @@ data class DeviceUi(
     val attachmentSource: Proto? = null,
     val linkDetail: String? = null,
     val linkAgeMin: Int? = null,
-    val topologyEvidence: List<TopologyEvidenceUi> = emptyList()
+    val topologyEvidence: List<TopologyEvidenceUi> = emptyList(),
+    val vendorConfidenceScore: Double = 0.0,
+    val modelConfidenceScore: Double = 0.0,
+    val kindConfidenceScore: Double = 0.0
 ) {
     val displayName: String get() = name ?: hostname ?: model ?: ip ?: mac ?: id
     /** أعلى ثقة بين الحقول: للعرض المختصر فقط، لا تُستعمل لتأكيد حقل آخر. */
