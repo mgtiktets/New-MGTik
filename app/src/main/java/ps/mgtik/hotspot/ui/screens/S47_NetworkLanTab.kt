@@ -15,11 +15,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +38,7 @@ import ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip
 import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
 import ps.mgtik.hotspot.ui.designsystem.MgtikButton
 import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
+import ps.mgtik.hotspot.ui.designsystem.MgtikAlertDialog
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -99,22 +98,16 @@ internal fun LazyListScope.lanItems(
             entry.firstSeenMs?.let { Text(stringResource(R.string.net_lan_first_seen, date(it)), style = MaterialTheme.typography.bodySmall) }
             if (device.randomMac) Text(stringResource(R.string.net_random_mac), style = MaterialTheme.typography.bodySmall)
             Row(Modifier.horizontalScroll(rememberScrollState())) {
-                device.hotspotUser?.let { user -> TextButton(onClick = { onOpenHotspotUser(user) }) { Text(stringResource(R.string.net_open_user, user)) } }
-                device.ip?.let { ip -> TextButton(onClick = { onOpenDeviceLogs(ip) }) { Text(stringResource(R.string.net_device_logs)) } }
-                if (device.hasCookie) TextButton(enabled = enabled, onClick = { onAction(NetAction.ForgetLogin(entry)) }) {
-                    Text(stringResource(R.string.net_forget_login))
-                }
-                TextButton(onClick = { onRename(entry) }) { Text(stringResource(R.string.net_lan_rename)) }
+                device.hotspotUser?.let { user -> MgtikButton(text = stringResource(R.string.net_open_user, user), onClick = { onOpenHotspotUser(user) }, style = MgtikButtonStyle.Text) }
+                device.ip?.let { ip -> MgtikButton(text = stringResource(R.string.net_device_logs), onClick = { onOpenDeviceLogs(ip) }, style = MgtikButtonStyle.Text) }
+                if (device.hasCookie) MgtikButton(text = stringResource(R.string.net_forget_login), enabled = enabled, onClick = { onAction(NetAction.ForgetLogin(entry)) }, style = MgtikButtonStyle.Text)
+                MgtikButton(text = stringResource(R.string.net_lan_rename), onClick = { onRename(entry) }, style = MgtikButtonStyle.Text)
                 device.lease?.let { lease ->
-                    if (lease.dynamic) TextButton(onClick = onReserveAddress) {
-                        Text(stringResource(R.string.net_lan_static_services))
-                    }
+                    if (lease.dynamic) MgtikButton(text = stringResource(R.string.net_lan_static_services), onClick = onReserveAddress, style = MgtikButtonStyle.Text)
                     val op = if (lease.blocked) LeaseOp.UNBLOCK else LeaseOp.BLOCK
-                    TextButton(enabled = enabled, onClick = { onAction(NetAction.Lease(entry, op)) }) {
-                        Text(stringResource(if (lease.blocked) R.string.net_lan_unblock else R.string.net_lan_block))
-                    }
+                    MgtikButton(text = stringResource(if (lease.blocked) R.string.net_lan_unblock else R.string.net_lan_block), enabled = enabled, onClick = { onAction(NetAction.Lease(entry, op)) }, style = MgtikButtonStyle.Text)
                 }
-                if (!entry.onRouter) TextButton(onClick = { onForget(device.mac) }) { Text(stringResource(R.string.net_lan_forget)) }
+                if (!entry.onRouter) MgtikButton(text = stringResource(R.string.net_lan_forget), onClick = { onForget(device.mac) }, style = MgtikButtonStyle.Text)
             }
         }
     }
@@ -124,7 +117,7 @@ internal fun LazyListScope.lanItems(
 @Composable
 internal fun RenameDeviceDialog(entry: LanEntry, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var name by remember { mutableStateOf(entry.alias.orEmpty()) }
-    AlertDialog(
+    MgtikAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.net_lan_rename)) },
         text = { MgtikTextField(value = name, onValueChange = { name = it.take(40) }, label = stringResource(R.string.net_lan_rename), hint = stringResource(R.string.net_lan_rename_note)) },
