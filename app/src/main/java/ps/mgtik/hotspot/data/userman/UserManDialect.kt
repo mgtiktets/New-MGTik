@@ -1207,8 +1207,8 @@ internal abstract class BaseDialect : UserManDialect {
         val e = inspectEngine(api, cfg)
         val checks = e.checks.toMutableList()
 
-        val radiusRows = lenient { api.print("/radius") }.orEmpty()
-        val radiusEntry = radiusRows.firstOrNull { it.isHotspotRadius() && addressMatches(it.string("address"), cfg.radiusAddress) && !it.isTrue("disabled") }
+        val radiusRows = lenient { api.print("/radius") }
+        val radiusEntry = radiusRows.orEmpty().firstOrNull { it.isHotspotRadius() && addressMatches(it.string("address"), cfg.radiusAddress) && !it.isTrue("disabled") }
         checks += UmCheck(UmCheckKeys.RADIUS, radiusEntry != null, "hotspot radius entry for ${cfg.radiusAddress}")
 
         val radiusSecret = radiusEntry?.string("secret")
@@ -1234,7 +1234,16 @@ internal abstract class BaseDialect : UserManDialect {
         return UmStatus(
             generation = generation, routerOsVersion = routerOsVersion, packageInstalled = e.installed,
             enabled = e.enabled, useProfiles = e.useProfiles, dbPath = e.dbPath, dbSizeBytes = e.dbSizeBytes,
-            userCount = users, packageCount = packages, checks = checks
+            userCount = users, packageCount = packages, checks = checks,
+            radiusDiagnostics = UmRadiusDiagnostics.from(
+                radiusTableReadable = radiusRows != null,
+                radiusEntryFound = radiusEntry != null,
+                nasSecretKnown = e.nasSecret != null,
+                radiusSecretMatches = secretOk,
+                hotspotProfilesReadable = hp != null,
+                hotspotProfileCount = hp?.size ?: 0,
+                profilesAllUseRadius = !hp.isNullOrEmpty() && hp.all { it.isTrue("use-radius") }
+            )
         )
     }
 
