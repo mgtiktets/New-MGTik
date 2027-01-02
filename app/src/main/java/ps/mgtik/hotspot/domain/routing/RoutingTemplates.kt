@@ -66,8 +66,10 @@ object RoutingTemplates {
                 require(validCidr(first)) { "أدخل شبكة صحيحة بصيغة IPv4/CIDR" }
                 require(validGateway(second)) { "عنوان البوابة أو اسم الواجهة غير صالح" }
             }
-            Template.POLICY_DEVICE ->
+            Template.POLICY_DEVICE -> {
                 require(validIpv4(first)) { "أدخل عنوان IPv4 صحيحًا للجهاز" }
+                require(validGateway(second)) { "عنوان البوابة أو اسم الواجهة غير صالح" }
+            }
         }
 
         val out = mutableListOf<Item>()
