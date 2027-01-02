@@ -242,15 +242,21 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
     pendingPackageAction?.let { pending ->
         val name = pending.first
         val action = pending.second
+        val consumers = RouterFeatureDependencies.consumers(name)
+        val impact = if (consumers.isEmpty()) {
+            "لم يُعرّف التطبيق ارتباطاً مباشراً لهذه الحزمة بمركز محدد؛ قد توجد تبعيات إضافية على الراوتر."
+        } else {
+            "المراكز المعتمدة عليها: ${consumers.joinToString("، ")}. تعطيلها أو إزالتها قد يوقف وظائف هذه المراكز بعد إعادة التشغيل."
+        }
         val verb = when (action) {
-            PackageAction.ENABLE -> "تفعيل / تنزيل"
+            PackageAction.ENABLE -> "تفعيل"
             PackageAction.DISABLE -> "تعطيل"
             PackageAction.UNINSTALL -> "إلغاء تثبيت"
             PackageAction.UNSCHEDULE -> "إلغاء الإجراء المجدول"
         }
         MgtikConfirmSheet(
             title = "$verb الحزمة $name",
-            body = "سيُرسل الأمر إلى RouterOS ويُجدول تطبيقه عند إعادة التشغيل. راجع اعتماد المراكز الأخرى على هذه الحزمة قبل المتابعة.",
+            body = "سيُرسل الأمر إلى RouterOS ويُجدول تطبيقه عند إعادة التشغيل.\\n$impact",
             confirmLabel = verb,
             destructive = action == PackageAction.DISABLE || action == PackageAction.UNINSTALL,
             onConfirm = { viewModel.managePackage(name, action); pendingPackageAction = null },
@@ -419,8 +425,10 @@ private fun LazyListScope.packagesTab(inv: Inventory, query: String, onQuery: (S
                     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
                         if (!p.scheduled.isNullOrBlank()) {
                             OutlinedButton(enabled = !busy, onClick = { vm.managePackage(p.name, PackageAction.UNSCHEDULE) }) { Text("إلغاء الجدولة") }
-                        } else if (p.disabled || p.availableOnly) {
-                            OutlinedButton(enabled = !busy, onClick = { pendingPackageAction = p.name to PackageAction.ENABLE }) { Text(if (p.availableOnly) "تنزيل وتفعيل" else "تفعيل") }
+                        } else if (p.availableOnly) {
+                            Muted("غير مثبتة: ارفع ملف NPK المطابق من قسم النشر ثم أعد تشغيل الراوتر.")
+                        } else if (p.disabled) {
+                            OutlinedButton(enabled = !busy, onClick = { pendingPackageAction = p.name to PackageAction.ENABLE }) { Text("تفعيل") }
                         } else {
                             OutlinedButton(enabled = !busy, onClick = { pendingPackageAction = p.name to PackageAction.DISABLE }) { Text("تعطيل") }
                         }
