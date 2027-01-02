@@ -576,21 +576,49 @@ internal abstract class BaseDialect : UserManDialect {
 
     override suspend fun renameLimitation(api: RouterApi, oldName: String, newName: String): Boolean {
         val id = api.idOf(umLimitationPath, "name", oldName) ?: return false
-        if (!oldName.equals(newName, ignoreCase = true) && api.idOf(umLimitationPath, "name", newName) != null) {
+        if (oldName.equals(newName, ignoreCase = true)) return true
+        if (api.idOf(umLimitationPath, "name", newName) != null) {
             throw RouterCommandRejected("failure: already have such entry (limitation $newName)")
         }
-        val before = api.print(umProfileLimitationPath, query = mapOf("limitation" to oldName), props = listOf(".id", "profile", "limitation"))
-            .mapNotNull { it.string("profile") }.distinct()
+        // اقرأ الروابط والجدولة كاملة قبل تغيير الاسم؛ لا نفقد نوافذ التشغيل عند إعادة إنشائها.
+        val before = api.print(umProfileLimitationPath, props = linkProps)
+            .mapNotNull { it.toLinkRow() }.filter { it.limitation == oldName }
         api.set(umLimitationPath, id, mapOf("name" to newName))
-        // الراوتر يحدّث المراجع عادةً؛ لا نفترض ذلك: نعيد ما فُقد من روابط بالاسم الجديد
-        before.forEach { if (newName !in linksOf(api, it)) api.add(umProfileLimitationPath, mapOf("profile" to it, "limitation" to newName)) }
-        return true
+        try {
+            val current = api.print(umProfileLimitationPath, props = linkProps).mapNotNull { it.toLinkRow() }
+            before.forEach { row ->
+                val exists = current.any { it.profile == row.profile && it.limitation == newName && it.schedule == row.schedule }
+                if (!exists) {
+                    val attrs = mapOf("profile" to row.profile, "limitation" to newName) +
+                        if (row.schedule.isAlwaysOn) emptyMap() else UmScheduleRules.attrs(row.schedule)
+                    api.add(umProfileLimitationPath, attrs)
+                }
+            }
+            val verified = api.print(umProfileLimitationPath, props = linkProps).mapNotNull { it.toLinkRow() }
+            val missing = before.filter { row ->
+                verified.none { it.profile == row.profile && it.limitation == newName && it.schedule == row.schedule }
+            }
+            if (missing.isNotEmpty()) throw RouterCommandRejected("limitation rename links could not be verified")
+            // لا نزيل الروابط القديمة إلا بعد التحقق من كل مرجع وجدول جديد.
+            verified.filter { it.limitation == oldName }.forEach { api.remove(umProfileLimitationPath, it.id) }
+            return true
+        } catch (error: Exception) {
+            // تراجع أفضل جهد: أعد الاسم الأصلي؛ لا نخفي الخطأ الأصلي.
+            runCatching {
+                val newId = api.idOf(umLimitationPath, "name", newName)
+                if (newId != null) api.set(umLimitationPath, newId, mapOf("name" to oldName))
+            }
+            throw error
+        }
     }
 
     override suspend fun removeLimitation(api: RouterApi, name: String): Boolean {
         val id = api.idOf(umLimitationPath, "name", name) ?: return false
-        api.print(umProfileLimitationPath, query = mapOf("limitation" to name), props = listOf(".id"))
-            .mapNotNull { it.string(".id") }.forEach { api.remove(umProfileLimitationPath, it) }
+        val references = api.print(umProfileLimitationPath, props = linkProps)
+            .mapNotNull { it.toLinkRow() }.filter { it.limitation == name }
+        if (references.isNotEmpty()) {
+            throw RouterCommandRejected("cannot delete limitation '$name': referenced by ${references.map { it.profile }.distinct().size} profile(s)")
+        }
         return api.remove(umLimitationPath, id)
     }
 
@@ -1462,8 +1490,10 @@ internal abstract class BaseDialect : UserManDialect {
             // حماية: لا نحذف إلا ما يحمل بادئة التطبيق مهما كان المُدخَل
             if (!name.startsWith(LIMITATION_PREFIX)) continue
             val id = api.idOf(umLimitationPath, "name", name) ?: continue
-            api.print(umProfileLimitationPath, query = mapOf("limitation" to name), props = listOf(".id"))
-                .mapNotNull { it.string(".id") }.forEach { api.remove(umProfileLimitationPath, it) }
+            // التنظيف يزيل البقايا غير المرتبطة فقط؛ لا يفصل روابط Profile تلقائياً.
+            val referenced = api.print(umProfileLimitationPath, props = linkProps)
+                .mapNotNull { it.toLinkRow() }.any { it.limitation == name }
+            if (referenced) continue
             if (api.remove(umLimitationPath, id)) removed++
         }
         return removed
