@@ -2825,6 +2825,7 @@
     <string name="net_pools">العناوين</string>
     <string name="net_devices_count">متصل %1$d · غير متصل %2$d</string>
     <string name="net_lan_partial_sources">قراءة LAN جزئية؛ لم تُقرأ المصادر: %1$s. لا تعتبرها دليلاً على عدم وجود أجهزة.</string>
+    <string name="net_lan_read_stale">تعذرت قراءة LAN الآن؛ المعروض آخر بيانات محفوظة وقد تكون قديمة. لم يتم اعتبارها حالة اتصال حالية.</string>
     <string name="net_online">متصل</string>
     <string name="net_offline">غير متصل</string>
     <string name="net_random_mac">عنوان MAC عشوائي</string>
