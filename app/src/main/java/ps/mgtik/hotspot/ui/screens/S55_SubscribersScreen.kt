@@ -35,7 +35,7 @@ private enum class SubscriberFilter(@StringRes val title: Int) {
     PENDING(R.string.subs_filter_pending)
 }
 
-/** المشتركون الشهريون: User Manager فقط، مع فلاتر الكل وقرب الانتهاء والديون والمعلّقة. */
+/** دليل موحد للمشتركين يجمع اشتراكات User Manager وPPPoE وHotspot بحسب رقم الهاتف الموثوق. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun S55_SubscribersScreen(
@@ -48,7 +48,7 @@ fun S55_SubscribersScreen(
     var filter by rememberSaveable { mutableStateOf(SubscriberFilter.ALL) }
     var query by rememberSaveable { mutableStateOf("") }
     val currency = LocalCurrencySymbol.current
-    val all = SubscriberDirectory.group(subscriptions.filter { it.source == AccountSource.USER_MANAGER }, Instant.now(), phoneKey)
+    val all = SubscriberDirectory.group(subscriptions, Instant.now(), phoneKey)
     val shown = all.filter { person ->
         val q = query.trim()
         (q.isEmpty() || person.name.contains(q, true) || person.phone.contains(q) ||
@@ -90,7 +90,7 @@ fun S55_SubscribersScreen(
                         person.subscriptions.forEach { s ->
                             HorizontalDivider(Modifier.padding(vertical = Dimens.SpaceXS))
                             Column(Modifier.fillMaxWidth().clickable { onOpenSubscription(s.id) }) {
-                                Text("${stringResource(R.string.module_um)} · ${s.customerUsername} · ${s.profileName}")
+                                Text("${stringResource(when (s.source) { AccountSource.USER_MANAGER -> R.string.module_um; AccountSource.PPP -> R.string.bb_title; AccountSource.HOTSPOT -> R.string.hotspot_title })} · ${s.customerUsername} · ${s.profileName}")
                                 Text(stringResource(subscriptionStatusRes(s.status)) + " · " + s.expiresAt.take(10) +
                                     (if (s.pendingOp != null) " · " + stringResource(R.string.subs_filter_pending) else ""),
                                     style = MaterialTheme.typography.bodySmall)
