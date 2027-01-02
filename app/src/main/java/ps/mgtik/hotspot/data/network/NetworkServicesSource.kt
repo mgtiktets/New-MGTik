@@ -71,7 +71,7 @@ class NetworkServicesSource @Inject constructor(
             missing += NetworkPlans.PPP_SECRET
         }
         val version = tables["/system/resource"]?.firstOrNull()?.get("version").orEmpty()
-        val packages = tables["/system/package"]?.let(InventoryParser::packages)
+        val packages = tables["/system/package"]?.let { InventoryParser.packages(it) }
         val routerId = tables["/system/routerboard"]?.firstOrNull()?.get("serial-number").orEmpty()
             .ifBlank { tables["/system/license"]?.firstOrNull()?.get("software-id").orEmpty() }
         return NetServicesData(NetworkServices.analyze(tables, missing), tables, management, version, routerId, RouterFeatureDependencies.evaluateAll(packages))
