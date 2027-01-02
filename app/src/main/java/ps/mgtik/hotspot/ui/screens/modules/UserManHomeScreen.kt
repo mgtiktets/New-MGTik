@@ -42,23 +42,34 @@ fun UserManHomeScreen(onOpen: (String) -> Unit, viewModel: UserManHomeViewModel 
     val radiusSnapshots by viewModel.radiusSnapshots.collectAsState()
     val radiusError by viewModel.radiusError.collectAsState()
     val radiusSummary = radiusSnapshots?.let { rows ->
-        if (rows.isEmpty()) "RADIUS: لا توجد خوادم مهيأة" else rows.joinToString("\n") { row ->
+        if (rows.isEmpty()) stringResource(R.string.um_home_radius_none) else rows.joinToString("\n") { row ->
             val stats = row.stats
-            "RADIUS ${row.address ?: row.id}: ${stats.requests?.let { "طلبات $it" } ?: "لا توجد عدادات"}, قبول ${stats.accepts ?: "—"}, رفض ${stats.rejects ?: "—"}, مهلات ${stats.timeouts ?: "—"}, ردود غير صالحة ${stats.badReplies ?: "—"}, تحديات ${row.challenges ?: "—"}, ردود المحاسبة ${row.accountingResponses ?: "—"}, ردود أخرى ${row.otherReplies ?: "—"}"
+            stringResource(
+                R.string.um_home_radius_stats,
+                row.address ?: row.id,
+                stats.requests?.toString() ?: stringResource(R.string.um_home_no_counters),
+                stats.accepts?.toString() ?: "—",
+                stats.rejects?.toString() ?: "—",
+                stats.timeouts?.toString() ?: "—",
+                stats.badReplies?.toString() ?: "—",
+                row.challenges?.toString() ?: "—",
+                row.accountingResponses?.toString() ?: "—",
+                row.otherReplies?.toString() ?: "—"
+            )
         }
-    } ?: radiusError?.let { "تعذرت قراءة عدادات RADIUS: $it" }
+    } ?: radiusError?.let { stringResource(R.string.um_home_radius_error, it) }
     CenterHomeScreen(
         title = R.string.module_um,
         onOpen = onOpen,
         banner = {
             CenterBanner(
-                stringResource(state.messageRes()) + packageReadiness?.let { "\nاعتماد حزمة user-manager: ${it.detail}" }.orEmpty() + radiusSummary?.let { "\n$it" }.orEmpty()
+                stringResource(state.messageRes()) + packageReadiness?.let { stringResource(R.string.um_home_package_readiness, it.detail) }.orEmpty() + radiusSummary?.let { "\n$it" }.orEmpty()
             ) {
                 Row {
                     MgtikButton(text = stringResource(R.string.module_um_rediscover), onClick = viewModel::rediscover, modifier = Modifier.weight(1f), enabled = state != UmAvailability.DISCOVERING, style = MgtikButtonStyle.Secondary)
                     MgtikButton(text = stringResource(R.string.net_refresh), onClick = viewModel::refreshCounts, modifier = Modifier.weight(1f), enabled = !loading, style = MgtikButtonStyle.Text)
                     MgtikButton(text = stringResource(R.string.module_um_setup), onClick = { onOpen(Screen.UserManSetup.route) }, modifier = Modifier.weight(1f), style = MgtikButtonStyle.Secondary)
-                    MgtikButton(text = "إدارة الحزمة", onClick = { onOpen(Screen.ServicesPackages.route) }, modifier = Modifier.weight(1f), style = MgtikButtonStyle.Text)
+                    MgtikButton(text = stringResource(R.string.um_home_manage_package), onClick = { onOpen(Screen.ServicesPackages.route) }, modifier = Modifier.weight(1f), style = MgtikButtonStyle.Text)
                 }
             }
         },
