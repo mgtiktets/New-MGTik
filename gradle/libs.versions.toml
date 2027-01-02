@@ -21,6 +21,7 @@ firebaseBom = "33.5.1"
 zxing = "3.5.3"
 work = "2.9.1"
 androidxHilt = "1.2.0"
+snmp4j = "2.8.19"
 crashlyticsPlugin = "3.0.2"
 
 [libraries]
@@ -61,6 +62,7 @@ ktor-serialization-json = { group = "io.ktor", name = "ktor-serialization-kotlin
 
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
+snmp4j = { group = "org.snmp4j", name = "snmp4j", version.ref = "snmp4j" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
