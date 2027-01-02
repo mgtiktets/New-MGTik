@@ -204,7 +204,7 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
         val ftpOff = state.inventory?.services?.any { it.kind == ServiceKind.FTP && it.disabled } == true
         MgtikConfirmSheet(
             title = "رفع الحزمة من الهاتف",
-            body = "سيتم التحقق من ترويسة NPK ومطابقة اسم الملف لإصدار الراوتر ومعماريته ثم رفعه. بعد ذلك يلزم تأكيد إعادة التشغيل. استخدم ملفاً رسمياً موثوقاً؛ لا يجري التطبيق تحقق SHA-256 لهذا الملف." + if (ftpOff) "\nسيُفعّل FTP مؤقتاً للنقل ثم يحاول التطبيق إعادته إلى حالته السابقة. FTP غير مشفّر؛ استخدمه على شبكة موثوقة فقط." else "",
+            body = "سيتم التحقق من ترويسة NPK ومطابقة اسم الملف لإصدار الراوتر ومعماريته ثم رفعه. بعد ذلك يلزم تأكيد إعادة التشغيل. استخدم ملفاً رسمياً موثوقاً؛ لا يجري التطبيق تحقق SHA-256 لهذا الملف. FTP غير مشفّر؛ استخدمه على شبكة موثوقة فقط." + if (ftpOff) "\nسيُفعّل FTP مؤقتاً للنقل ثم يحاول التطبيق إعادته إلى حالته السابقة. FTP غير مشفّر؛ استخدمه على شبكة موثوقة فقط." else "",
             summary = listOf("الملف" to (localPackageFile?.name ?: ""), "الحجم" to "${(localPackageFile?.length() ?: 0L) / 1024} KiB"),
             confirmLabel = "رفع الحزمة",
             onConfirm = { localPackageFile?.let { viewModel.uploadLocalPackage(it, allowEnableFtp = ftpOff) }; confirmLocalUpload = false },
