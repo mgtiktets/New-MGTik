@@ -50,6 +50,7 @@ import ps.mgtik.hotspot.data.userman.UmAction
 import ps.mgtik.hotspot.data.userman.UmCheck
 import ps.mgtik.hotspot.data.userman.UmCheckKeys
 import ps.mgtik.hotspot.data.userman.UmGeneration
+import ps.mgtik.hotspot.data.userman.UmEvidenceState
 import ps.mgtik.hotspot.data.userman.UmStatus
 import ps.mgtik.hotspot.data.userman.UmStep
 import ps.mgtik.hotspot.ui.theme.Dimens
@@ -138,6 +139,20 @@ fun UserManStatusSummary(status: UmStatus, checkedAtMillis: Long) {
         style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
         color = if (status.isReady) ok else MaterialTheme.colorScheme.error
     )
+    val radius = status.radiusDiagnostics
+    fun evidenceLabel(state: UmEvidenceState) = when (state) {
+        UmEvidenceState.VERIFIED -> "مؤكد من الإعدادات"
+        UmEvidenceState.MISSING -> "غير مطابق أو غير موجود"
+        UmEvidenceState.NOT_CONFIGURED -> "غير مهيأ"
+        UmEvidenceState.NOT_READABLE -> "تعذرت القراءة"
+        UmEvidenceState.UNKNOWN -> "غير معروف"
+    }
+    Text("تشخيص RADIUS (إعدادات فقط)", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+    Text("إدخال RADIUS على الراوتر: ${evidenceLabel(radius.routerRadiusEntry)}", style = MaterialTheme.typography.bodySmall)
+    Text("تطابق السر المشترك: ${evidenceLabel(radius.sharedSecret)}", style = MaterialTheme.typography.bodySmall)
+    Text("ملفات Hotspot تستخدم RADIUS: ${evidenceLabel(radius.hotspotProfiles)}", style = MaterialTheme.typography.bodySmall)
+    Text("المصادقة الفعلية: لم تُختبر؛ لا يوجد إثبات Access-Accept/Reject.", style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (status.packageInstalled) {
         Text(stringResource(R.string.um_counts_fmt, status.userCount, status.packageCount), style = MaterialTheme.typography.bodySmall)
         status.dbSizeBytes?.let {
