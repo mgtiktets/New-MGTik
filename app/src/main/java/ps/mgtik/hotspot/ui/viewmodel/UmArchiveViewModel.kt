@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -49,12 +50,15 @@ class UmArchiveViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val archived = withContext(Dispatchers.IO) { recordsStore.archivedUmUsers() }
-                _state.value = _state.value.copy(records = archived, loading = false)
+                _state.value = _state.value.copy(records = archived)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
-                    loading = false,
                     error = e.message ?: "Could not read the local User Manager archive"
                 )
+            } finally {
+                _state.value = _state.value.copy(loading = false)
             }
         }
     }
