@@ -18,6 +18,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.provider.OpenableColumns
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -104,6 +105,7 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
     var localPackageError by remember { mutableStateOf<String?>(null) }
     var confirmLocalUpload by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
     val localPackagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
@@ -177,7 +179,8 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
                     onReboot = { confirmReboot = true },
                     onCancel = viewModel::cancelDeployment,
                     onDelete = { deleting = it },
-                    onPickLocal = { localPackagePicker.launch(arrayOf("application/octet-stream", "application/x-binary", "*/*")) }
+                    onPickLocal = { localPackagePicker.launch(arrayOf("application/octet-stream", "application/x-binary", "*/*")) },
+                    onOpenOfficialUrl = { uriHandler.openUri(it) }
                 )
                 else state.inventory?.let { inv ->
                     item { Muted(stringResource(R.string.sp_read_at, time(inv.readAtMs))) }
