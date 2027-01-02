@@ -682,14 +682,60 @@ internal abstract class BaseDialect : UserManDialect {
 
     override suspend fun renameProfile(api: RouterApi, oldName: String, newName: String, syncNameForUsers: Boolean): Boolean {
         val id = api.idOf(umProfilePath, "name", oldName) ?: return false
-        if (!oldName.equals(newName, ignoreCase = true) && api.idOf(umProfilePath, "name", newName) != null) {
+        if (oldName.equals(newName, ignoreCase = true)) {
+            if (syncNameForUsers) api.set(umProfilePath, id, mapOf("name-for-users" to newName))
+            return true
+        }
+        if (api.idOf(umProfilePath, "name", newName) != null) {
             throw RouterCommandRejected("failure: already have such entry (profile $newName)")
         }
-        val before = linksOf(api, oldName)
+        val before = linkRows(api, oldName)
         api.set(umProfilePath, id, buildMap { put("name", newName); if (syncNameForUsers) put("name-for-users", newName) })
-        val after = linksOf(api, newName)
-        before.filter { it !in after }.forEach { api.add(umProfileLimitationPath, mapOf("profile" to newName, "limitation" to it)) }
-        return true
+        try {
+            val current = linkRows(api, newName)
+            before.forEach { row ->
+                if (current.none { it.limitation == row.limitation && it.schedule == row.schedule }) {
+                    val attrs = mapOf("profile" to newName, "limitation" to row.limitation) +
+                        (if (row.schedule.isAlwaysOn) emptyMap() else UmScheduleRules.attrs(row.schedule))
+                    api.add(umProfileLimitationPath, attrs)
+                }
+            }
+            val verified = linkRows(api, newName)
+            if (before.any { row -> verified.none { it.limitation == row.limitation && it.schedule == row.schedule } }) {
+                throw RouterCommandRejected("cannot verify profile links after rename")
+            }
+            // Remove stale old-name links only after the replacement set is verified.
+            linkRows(api, oldName).forEach { api.remove(umProfileLimitationPath, it.id) }
+            if (linkRows(api, oldName).isNotEmpty()) throw RouterCommandRejected("old profile links remain after rename")
+            return true
+        } catch (failure: Throwable) {
+            try {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                    val currentNew = linkRows(api, newName)
+                    currentNew.forEach { api.remove(umProfileLimitationPath, it.id) }
+                    val currentOld = linkRows(api, oldName)
+                    before.forEach { row ->
+                        if (currentOld.none { it.limitation == row.limitation && it.schedule == row.schedule }) {
+                            val attrs = mapOf("profile" to oldName, "limitation" to row.limitation) +
+                                (if (row.schedule.isAlwaysOn) emptyMap() else UmScheduleRules.attrs(row.schedule))
+                            api.add(umProfileLimitationPath, attrs)
+                        }
+                    }
+                    val renamedId = api.idOf(umProfilePath, "name", newName)
+                    if (renamedId != null) {
+                        val attrs = buildMap { put("name", oldName); if (syncNameForUsers) put("name-for-users", oldName) }
+                        api.set(umProfilePath, renamedId, attrs)
+                    }
+                    val restored = linkRows(api, oldName)
+                    if (before.any { row -> restored.none { it.limitation == row.limitation && it.schedule == row.schedule } }) {
+                        throw RouterCommandRejected("profile rename rollback could not be verified")
+                    }
+                }
+            } catch (rollbackFailure: Throwable) {
+                if (rollbackFailure !== failure) failure.addSuppressed(rollbackFailure)
+            }
+            throw failure
+        }
     }
 
     override suspend fun removeProfile(api: RouterApi, name: String): Boolean {
