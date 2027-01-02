@@ -103,6 +103,13 @@ interface NetDeviceDao {
     @Query("SELECT EXISTS(SELECT 1 FROM nd_event WHERE device_key = :key AND type = :type AND field = :field)")
     suspend fun hasEvent(key: String, type: String, field: String): Boolean
 
+    /** يمنع إعادة كتابة انتقال الحدث نفسه بعد استئناف عملية المراقبة. */
+    @Query("SELECT EXISTS(SELECT 1 FROM nd_event WHERE device_key = :key AND type = :type AND from_value IS :fromValue AND to_value IS :toValue AND at >= :since)")
+    suspend fun hasRecentTransition(key: String, type: String, fromValue: String?, toValue: String?, since: Long): Boolean
+
+    @Query("SELECT EXISTS(SELECT 1 FROM nd_event WHERE device_key = :key AND type = :type AND at >= :since)")
+    suspend fun hasRecentEvent(key: String, type: String, since: Long): Boolean
+
     @Insert
     suspend fun insertEvents(items: List<NetEventEntity>)
 
