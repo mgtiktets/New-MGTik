@@ -287,16 +287,24 @@ class UmUsersViewModel @Inject constructor(
         if (_state.value.saving) return
         viewModelScope.launch {
             _state.value = _state.value.copy(saving = true, error = null, notice = null)
-            when (val result = userMan.enforceDisabledState(config, user.name, disabled)) {
-                is AppResult.Success -> {
-                    if (result.data) {
-                        _state.value = _state.value.copy(users = _state.value.users.map { if (it.name.equals(user.name, true)) it.copy(disabled = disabled) else it })
-                        audit.logAction(if (disabled) "UM_USER_DISABLED" else "UM_USER_ENABLED", "User Manager account ${user.name}", LogSeverity.INFO)
+            try {
+                when (val result = userMan.enforceDisabledState(config, user.name, disabled)) {
+                    is AppResult.Success -> {
+                        if (result.data) {
+                            _state.value = _state.value.copy(users = _state.value.users.map { if (it.name.equals(user.name, true)) it.copy(disabled = disabled) else it })
+                            audit.logAction(if (disabled) "UM_USER_DISABLED" else "UM_USER_ENABLED", "User Manager account ${user.name}", LogSeverity.INFO)
+                        }
+                        _state.value = _state.value.copy(notice = if (result.data) "Updated on RouterOS" else "User no longer exists on RouterOS")
                     }
-                    _state.value = _state.value.copy(saving = false, notice = if (result.data) "Updated on RouterOS" else "User no longer exists on RouterOS")
+                    is AppResult.Error -> _state.value = _state.value.copy(error = result.error.message)
+                    is AppResult.Loading -> Unit
                 }
-                is AppResult.Error -> _state.value = _state.value.copy(saving = false, error = result.error.message)
-                is AppResult.Loading -> _state.value = _state.value.copy(saving = false)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.message ?: "User Manager update failed")
+            } finally {
+                _state.value = _state.value.copy(saving = false)
             }
         }
     }
@@ -306,28 +314,35 @@ class UmUsersViewModel @Inject constructor(
         if (_state.value.saving) return
         viewModelScope.launch {
             _state.value = _state.value.copy(saving = true, error = null, notice = null)
-            when (val result = userMan.updateUserDetails(
-                config = config,
-                name = user.name,
-                password = password.takeIf { it.isNotBlank() },
-                comment = comment
-            )) {
-                is AppResult.Success -> {
-                    if (result.data) {
-                        _state.value = _state.value.copy(
-                            users = _state.value.users.map {
-                                if (it.name.equals(user.name, true)) it.copy(comment = comment) else it
-                            },
-                            saving = false,
-                            notice = "User details updated on RouterOS"
-                        )
-                        audit.logAction("UM_USER_DETAILS_UPDATED", "User Manager account ${user.name}", LogSeverity.INFO)
-                    } else {
-                        _state.value = _state.value.copy(saving = false, error = "User details could not be verified on RouterOS")
+            try {
+                when (val result = userMan.updateUserDetails(
+                    config = config,
+                    name = user.name,
+                    password = password.takeIf { it.isNotBlank() },
+                    comment = comment
+                )) {
+                    is AppResult.Success -> {
+                        if (result.data) {
+                            _state.value = _state.value.copy(
+                                users = _state.value.users.map {
+                                    if (it.name.equals(user.name, true)) it.copy(comment = comment) else it
+                                },
+                                notice = "User details updated on RouterOS"
+                            )
+                            audit.logAction("UM_USER_DETAILS_UPDATED", "User Manager account ${user.name}", LogSeverity.INFO)
+                        } else {
+                            _state.value = _state.value.copy(error = "User details could not be verified on RouterOS")
+                        }
                     }
+                    is AppResult.Error -> _state.value = _state.value.copy(error = result.error.message)
+                    is AppResult.Loading -> Unit
                 }
-                is AppResult.Error -> _state.value = _state.value.copy(saving = false, error = result.error.message)
-                is AppResult.Loading -> _state.value = _state.value.copy(saving = false)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.message ?: "User Manager details update failed")
+            } finally {
+                _state.value = _state.value.copy(saving = false)
             }
         }
     }
@@ -342,20 +357,28 @@ class UmUsersViewModel @Inject constructor(
         if (_state.value.saving) return
         viewModelScope.launch {
             _state.value = _state.value.copy(saving = true, error = null, notice = null)
-            when (val result = userMan.createUser(
-                config = config,
-                name = name,
-                password = password,
-                comment = comment.trim(),
-                packageName = profileName,
-                disabled = false
-            )) {
-                is AppResult.Success -> {
-                    _state.value = _state.value.copy(saving = false, notice = "Account created directly on User Manager")
-                    refresh()
+            try {
+                when (val result = userMan.createUser(
+                    config = config,
+                    name = name,
+                    password = password,
+                    comment = comment.trim(),
+                    packageName = profileName,
+                    disabled = false
+                )) {
+                    is AppResult.Success -> {
+                        _state.value = _state.value.copy(notice = "Account created directly on User Manager")
+                        refresh()
+                    }
+                    is AppResult.Error -> _state.value = _state.value.copy(error = result.error.message)
+                    is AppResult.Loading -> Unit
                 }
-                is AppResult.Error -> _state.value = _state.value.copy(saving = false, error = result.error.message)
-                is AppResult.Loading -> _state.value = _state.value.copy(saving = false)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.message ?: "User Manager account creation failed")
+            } finally {
+                _state.value = _state.value.copy(saving = false)
             }
         }
     }
