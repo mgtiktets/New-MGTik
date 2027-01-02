@@ -60,6 +60,7 @@ class DeploymentController @Inject constructor(
         engine = repository.engine,
         uploader = { port, file, progress ->
             val context = currentCoroutineContext()
+            uploadAttempted = true
             runInterruptible(Dispatchers.IO) {
                 FtpClient(config.host, port).use { ftp ->
                     ftp.login(config.username, config.password)
@@ -148,6 +149,7 @@ class DeploymentController @Inject constructor(
 
         var ftpEnabledByUs = false
         var uploaded = false
+        var uploadAttempted = false
         try {
             var ftp = inventory.services?.firstOrNull { it.kind == ServiceKind.FTP }
                 ?: throw IllegalStateException("خدمة FTP غير متاحة")
@@ -162,6 +164,9 @@ class DeploymentController @Inject constructor(
                     ?: throw IllegalStateException("تعذر تفعيل FTP مؤقتاً")
             }
             val port = requireNotNull(ftp.port) { "منفذ FTP غير معروف" }
+            val existingFiles = engine.routerFiles(session)
+            val existingNames = (existingFiles as? AppResult.Success)?.data ?: throw IllegalStateException("تعذر فحص ملفات الراوتر قبل الرفع")
+            require(file.name !in existingNames) { "يوجد ملف بالاسم نفسه على الراوتر؛ احذفه أو غيّر اسم الملف أولاً" }
             _state.update { it.copy(step = DeployStep.TRANSFER, done = 0, total = file.length()) }
             val context = currentCoroutineContext()
             runInterruptible(Dispatchers.IO) {
@@ -184,7 +189,7 @@ class DeploymentController @Inject constructor(
                 )
             }
         } catch (e: Exception) {
-            if (uploaded) engine.removeFile(session, file.name)
+            if (uploadAttempted) engine.removeFile(session, file.name)
             throw e
         } finally {
             if (ftpEnabledByUs) {
@@ -193,7 +198,7 @@ class DeploymentController @Inject constructor(
                     session, ServiceChange("ftp", disabled = true), ChangeWarning.entries.toSet()
                 )
                 if (restored !is ChangeResult.Verified) {
-                    _state.update { it.copy(error = "تم رفع الملف، لكن تعذّر إعادة FTP إلى حالته المعطّلة") }
+                    _state.update { s -> s.copy(error = "تم رفع الملف، لكن تعذّر إعادة FTP إلى حالته المعطّلة", stage = (s.stage as? StageResult.Staged)?.copy(ftpLeftEnabled = true)) }
                 }
             }
         }
