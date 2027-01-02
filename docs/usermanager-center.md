@@ -80,7 +80,7 @@ The current implementation is distributed across these layers:
 
 25. **Bulk Profile↔Limitation update rollback:** `setProfileLimitations` now snapshots the complete existing link rows (including schedules), applies additions/removals, and verifies the resulting set. If a step fails, it attempts to restore the original links and schedules, verifies the restored snapshot, and preserves the original operation error while attaching any rollback failure. Restoration runs in `NonCancellable` so cancellation does not immediately prevent cleanup. A fake-router regression test covers a removal failure after a new link was added; it has not been executed.
 
-26. **Profile deletion rollback:** حذف Profile لم يعد يفصل روابطه ثم يحاول الحذف دون خطة استعادة. أصبح يحفظ روابط Profile وجداولها، ويتحقق من إزالة الروابط قبل حذف Profile، وإذا فشل الحذف وبقي Profile موجوداً يعيد الروابط والجداول ويتحقق منها. أضيف اختبار يحاكي فشل حذف Profile بعد إزالة الروابط؛ الاختبار لم يُشغّل.
+26. **Profile deletion guard and rollback:** الحذف المباشر لـ Profile يرفض الآن التنفيذ إذا كان هناك مستخدمون مسندون إليه، كما يحفظ روابطه وجداولها ويتحقق من إزالة الروابط قبل حذف Profile. إذا فشل الحذف وبقي Profile موجوداً يعيد الروابط والجداول ويتحقق منها. أضيف اختبار يحاكي فشل حذف Profile بعد إزالة الروابط؛ الاختبار لم يُشغّل.
 
 27. **Profile rename integrity:** إعادة تسمية Profile تحفظ لقطة الروابط وجداولها، تنشئ الروابط بالاسم الجديد، تتحقق منها قبل إزالة القديمة، وتحاول التراجع إلى الاسم والروابط السابقة عند فشل الخطوات. أضيف اختبار يؤكد بقاء جدول الرابط كما هو بعد إعادة التسمية؛ لم يُشغّل.
 
