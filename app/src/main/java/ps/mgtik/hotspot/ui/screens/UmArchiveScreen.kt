@@ -85,6 +85,7 @@ fun UmArchiveScreen(
             )
             if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            state.errorResId?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
             if (state.visibleRecords.isEmpty() && !state.loading) {
                 Text(stringResource(R.string.um_archive_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
