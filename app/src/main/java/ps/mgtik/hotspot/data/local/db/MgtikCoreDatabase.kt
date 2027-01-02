@@ -99,7 +99,7 @@ import ps.mgtik.hotspot.data.local.entity.HotspotArchiveEntity
         SwitchPortDocEntity::class, SwitchPortDocHistoryEntity::class, SwitchEventEntity::class, SwitchMacEntity::class,
         ps.mgtik.hotspot.data.local.entity.RouterScriptEntity::class, ps.mgtik.hotspot.data.local.entity.RouterScriptHistoryEntity::class
     ],
-    version = 9, exportSchema = true
+    version = 10, exportSchema = true
 )
 abstract class MgtikCoreDatabase : RoomDatabase() {
     abstract fun hotspotArchiveDao(): HotspotArchiveDao
@@ -133,7 +133,7 @@ abstract class MgtikCoreDatabase : RoomDatabase() {
         /** تُفعَّل المفاتيح الأجنبية افتراضياً في Room؛ لا حاجة لـ PRAGMA يدوي. */
         fun create(context: Context): MgtikCoreDatabase =
             Room.databaseBuilder(context.applicationContext, MgtikCoreDatabase::class.java, DATABASE_NAME)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
                 // أدلة الإنشاء تُنقل عند كل فتح، قبل أن تحذف قاعدة تنظيف الدفعات مصدرها
                 .addCallback(object : RoomDatabase.Callback() {
                     override fun onOpen(db: SupportSQLiteDatabase) {
@@ -145,6 +145,13 @@ abstract class MgtikCoreDatabase : RoomDatabase() {
                     }
                 })
                 .build()
+
+        /** 9→10: طابور تسليم إشعارات شريط Android؛ الصفوف القديمة لا تُعاد لأن العمود يبدأ false. */
+        val MIGRATION_9_10: Migration = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `notification_event` ADD COLUMN `tray_pending` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
 
         /** 8→9: مكتبة سكربتات الراوتر المحلية. إضافة جداول فقط. */
         val MIGRATION_8_9: Migration = object : Migration(8, 9) {
