@@ -3369,4 +3369,10 @@
     <string name="sw_bridge_vlan_title">Bridge, VLAN and PVID wizard</string>
     <string name="sw_bridge_vlan_desc">Create a new bridge with access and trunk ports, PVID, preview and protected automatic rollback.</string>
     <string name="center_um_maintenance_desc">Safely manage User Manager cleanup, records and maintenance tasks.</string>
+    <string name="um_home_radius_none">RADIUS: no configured servers</string>
+    <string name="um_home_radius_stats">RADIUS %1$s: requests %2$s, accepts %3$s, rejects %4$s, timeouts %5$s, invalid replies %6$s, challenges %7$s, accounting replies %8$s, other replies %9$s</string>
+    <string name="um_home_radius_error">Could not read RADIUS counters: %1$s</string>
+    <string name="um_home_no_counters">No counters</string>
+    <string name="um_home_package_readiness">User Manager package readiness: %1$s</string>
+    <string name="um_home_manage_package">Manage router package</string>
 </resources>
