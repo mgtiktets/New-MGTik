@@ -149,6 +149,57 @@ class UserManDialectTest {
     }
 
     @Test
+    fun `v7 package deletion is blocked while a user has an assignment`() = runBlocking {
+        val api = FakeRouterApi(); val d = UserManV7Dialect()
+        api.tables["/user-manager/user"] = mutableListOf(
+            mutableMapOf(".id" to "*u1", "name" to "u1")
+        )
+        api.tables["/user-manager/profile"] = mutableListOf(
+            mutableMapOf(".id" to "*p1", "name" to "gold-1m")
+        )
+        api.tables["/user-manager/limitation"] = mutableListOf(
+            mutableMapOf(".id" to "*l1", "name" to "mgtik-gold-1m")
+        )
+        api.tables["/user-manager/profile-limitation"] = mutableListOf(
+            mutableMapOf(".id" to "*link", "profile" to "gold-1m", "limitation" to "mgtik-gold-1m")
+        )
+        api.tables["/user-manager/user-profile"] = mutableListOf(
+            mutableMapOf(".id" to "*a1", "user" to "u1", "profile" to "gold-1m", "state" to "running")
+        )
+
+        val error = try { d.deletePackage(api, "gold-1m"); null } catch (e: RouterCommandRejected) { e }
+
+        assertNotNull("يجب منع حذف باقة ما زالت مسندة لمستخدم", error)
+        assertEquals(1, api.tables["/user-manager/profile"]!!.size)
+        assertEquals(1, api.tables["/user-manager/limitation"]!!.size)
+        assertEquals(1, api.tables["/user-manager/profile-limitation"]!!.size)
+    }
+
+    @Test
+    fun `v6 package deletion is blocked while a user has an actual profile`() = runBlocking {
+        val api = FakeRouterApi(); val d = UserManV6Dialect()
+        api.tables["/tool/user-manager/user"] = mutableListOf(
+            mutableMapOf(".id" to "*u1", "username" to "u1", "actual-profile" to "gold-1m")
+        )
+        api.tables["/tool/user-manager/profile"] = mutableListOf(
+            mutableMapOf(".id" to "*p1", "name" to "gold-1m")
+        )
+        api.tables["/tool/user-manager/profile/limitation"] = mutableListOf(
+            mutableMapOf(".id" to "*l1", "name" to "mgtik-gold-1m")
+        )
+        api.tables["/tool/user-manager/profile/profile-limitation"] = mutableListOf(
+            mutableMapOf(".id" to "*link", "profile" to "gold-1m", "limitation" to "mgtik-gold-1m")
+        )
+
+        val error = try { d.deletePackage(api, "gold-1m"); null } catch (e: RouterCommandRejected) { e }
+
+        assertNotNull("يجب منع حذف باقة v6 ما زالت مسندة لمستخدم", error)
+        assertEquals(1, api.tables["/tool/user-manager/profile"]!!.size)
+        assertEquals(1, api.tables["/tool/user-manager/profile/limitation"]!!.size)
+        assertEquals(1, api.tables["/tool/user-manager/profile/profile-limitation"]!!.size)
+    }
+
+    @Test
     fun `v6 limitation uses legacy treshold spelling while v7 uses threshold`() = runBlocking {
         val burst = UmBurstDir(rateKbps = 2048, thresholdKbps = 1024, timeSeconds = 10)
         val v6Api = FakeRouterApi()
