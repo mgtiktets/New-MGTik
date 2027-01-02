@@ -65,6 +65,10 @@ Router operations go through `RouterConnectionManager`. Queue mutations are reco
 - Added undo behavior for an individual queue enable/disable operation.
 - Hardened the quality-measurement busy lifecycle so measurement exceptions do not leave its UI stuck.
 
+
+- Subscriber speed-source matching now handles comma-separated targets, whitespace, host targets without a CIDR suffix, IPv4 CIDR ranges, and RouterOS `true/yes` flags. The subscriber view displays matched direct queues and broader group queues as evidence; a RADIUS session marker is no longer presented as proof that the account is specifically managed by User Manager.
+- Queue metrics and diagnostics normalize RouterOS boolean flag values and trim queue target entries before matching.
+
 ## Validation status
 
 The changes above were applied directly to `main`. Automated tests and Android builds have not been run in this work session; production readiness is therefore not certified.
