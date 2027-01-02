@@ -365,4 +365,5 @@
     <string name="nd_f_unknown_vendors">شركات غير معروفة</string>
     <string name="nd_kind_laptop">لابتوب</string>
     <string name="nd_f_laptops">اللابتوبات</string>
+    <string name="nd_hist_external">حدث مراقبة خارجي</string>
 </resources>
