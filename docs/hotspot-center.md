@@ -1,0 +1,179 @@
+# مركز Hotspot
+
+> مرجع الوحدة. الكود الفعلي هو المرجع عند التعارض؛ هذا الملف يصف المسارات والسلوك الذي تمت مراجعته، ويُحدّث مع تغيّر التنفيذ.
+
+## حدود المركز والتنقل
+
+- الصفحة الرئيسية: `ui/screens/modules/HotspotHomeScreen.kt`.
+- مصدر عناصر الصفحة الرئيسية: `ui/navigation/NavigationCatalog.kt` ضمن `NavigationCatalog.hotspot`.
+- مركز الإدارة الأساسي: `ui/screens/S42_HotspotScreen.kt`، ويحتوي تبويبات Users وProfiles وGeneration وArchive.
+- الجلسات النشطة تفتح شاشة `Screen.ActiveUsers` مع النطاق `HOTSPOT`؛ ليست قائمة الجلسات داخل S42.
+- بطاقات الإعلانات وحظر الأجهزة والتطبيقات المسموحة ومكافحة المشاركة تفتح مراكز مستقلة؛ هي تكاملات مجاورة وليست CRUD داخل مركز Hotspot.
+- Hotspot المحلي منفصل عن User Manager. لا تخلط `HotspotSource` مع `UserManSource`.
+
+## مسار البيانات
+
+```text
+HotspotHomeScreen / NavigationCatalog
+        |
+        v
+S42_HotspotScreen
+  | Users / Profiles / Generation
+  v
+HotspotViewModel
+        |
+        v
+HotspotSource ----------------------> RouterConnectionManager
+  |                                    |
+  |                                    v
+  |                               RouterApi (REST / Binary)
+  |
+  +--> HotspotArchiver --> HotspotArchiveDao --> Room
+  +--> BatchLogRecorder --> BatchLogDao --> Room
+  +--> GenerationFavoritesStore / GenerationRecentsStore
+
+ArchiveTab --> HotspotArchiveViewModel --> ArchiveBrowseDao / HotspotSource
+Sessions --> ActiveUsers / LiveSessions integration
+Allowed apps --> HotspotAllowedAppsViewModel --> HotspotAllowedAppsRouter
+                                      --> RouterConnectionManager
+                                      --> domain/hotspot/HotspotAllowedApps
+```
+
+## شجرة الملفات الحالية (المسارات الفعلية)
+
+```text
+app/src/main/java/ps/mgtik/hotspot/
+├── core/network/
+│   ├── RouterApi.kt
+│   ├── RouterConnectionManager.kt
+│   ├── RouterCallObserver.kt
+│   ├── RouterPaging.kt
+│   ├── RestRouterApi.kt
+│   └── BinaryRouterApi.kt
+├── data/
+│   ├── hotspot/
+│   │   ├── HotspotSource.kt
+│   │   ├── HotspotArchive.kt
+│   │   ├── HotspotAllowedAppsRouter.kt
+│   │   ├── HotspotUserStats.kt
+│   │   ├── RestoreDraft.kt
+│   │   ├── BatchLogRecorder.kt
+│   │   ├── GenerationFavoritesStore.kt
+│   │   └── GenerationRecentsStore.kt
+│   ├── local/dao/
+│   │   ├── HotspotArchiveDao.kt
+│   │   ├── ArchiveBrowseDao.kt
+│   │   ├── BatchLogDao.kt
+│   │   └── RouterUserSnapshotDao.kt
+│   └── local/entity/
+│       ├── HotspotArchiveEntity.kt
+│       ├── BatchLogEntities.kt
+│       ├── BatchSagaEntity.kt
+│       └── RouterUserSnapshotEntity.kt
+├── domain/
+│   ├── hotspot/HotspotAllowedApps.kt
+│   ├── generation/...
+│   └── usecase/
+│       ├── HotspotEditSpecs.kt
+│       ├── HotspotInsights.kt
+│       ├── HotspotProfileRules.kt
+│       ├── HotspotUserCopyText.kt
+│       ├── LiveSessionRules.kt
+│       ├── ProfileDetailRules.kt
+│       ├── ProfileFieldRules.kt
+│       ├── ProfileInputValidator.kt
+│       ├── ProfileUseCases.kt
+│       ├── RouterProfileImport.kt
+│       ├── SessionAccounting.kt
+│       ├── SingleUserRules.kt
+│       ├── UserAccessRules.kt
+│       ├── UserActivityEngine.kt
+│       ├── UserAuditFilter.kt
+│       ├── UserBulkRules.kt
+│       ├── UserDetailRules.kt
+│       ├── UserEditRules.kt
+│       ├── UserListRules.kt
+│       ├── UserManagementUseCases.kt
+│       ├── UserOperationsFlow.kt
+│       ├── UserPackageCardRules.kt
+│       ├── UserRenewRules.kt
+│       └── UserStatusSystem.kt
+└── ui/
+    ├── screens/
+    │   ├── modules/HotspotHomeScreen.kt
+    │   ├── S42_HotspotScreen.kt
+    │   ├── S42_HotspotUi.kt
+    │   ├── S42_HotspotOps.kt
+    │   ├── S42_HotspotBulk.kt
+    │   ├── S42_HotspotGenerationTab.kt
+    │   ├── S42_HotspotArchiveTab.kt
+    │   ├── S42_HotspotResults.kt
+    │   └── S42_HotspotUserCreate.kt
+    └── viewmodel/
+        ├── HotspotViewModel.kt
+        ├── HotspotArchiveViewModel.kt
+        ├── HotspotAllowedAppsViewModel.kt
+        ├── UserCreateViewModel.kt
+        └── LiveSessionsViewModel.kt
+```
+
+## الهيكلية المقترحة (لم تُنفّذ عمليات نقل بعد)
+
+```text
+ui/
+└── hotspot/
+    ├── home/HotspotHomeScreen.kt
+    ├── screen/HotspotScreen.kt
+    ├── users/{UsersTab,UserForm,UserDetails}.kt
+    ├── profiles/{ProfilesTab,ProfileForm,ProfileDetails}.kt
+    ├── generation/{GenerationTab,GenerationResults}.kt
+    ├── archive/ArchiveTab.kt
+    ├── components/{HotspotKpi,HotspotList,HotspotBulkSheets}.kt
+    └── viewmodel/{HotspotViewModel,HotspotArchiveViewModel}.kt
+
+domain/
+└── hotspot/
+    ├── model/
+    ├── rules/
+    ├── usecase/
+    └── repository/
+
+data/
+└── hotspot/
+    ├── router/{HotspotRouterDataSource,HotspotMappers}.kt
+    ├── archive/{HotspotArchiver,HotspotArchiveStore}.kt
+    ├── generation/{BatchLogRecorder,GenerationPreferences}.kt
+    └── allowedapps/HotspotAllowedAppsRouter.kt
+```
+
+النقل مؤجل حتى اكتمال جرد المراجع والاعتماديات الدائرية واختبارات الاستيراد. لا يجوز نقل ملفات `domain/usecase` المشتركة أو جلسات ActiveUsers إلى الوحدة لمجرد أن Hotspot يستعملها.
+
+## الوظائف التي ثبت وجود مسارات فعلية لها
+
+- قراءة مستخدمي Hotspot وProfiles والجلسات والخوادم من RouterOS.
+- إضافة وتعديل وتفعيل وتعطيل وتصفير عدادات المستخدم.
+- حذف المستخدم بعد حفظ نسخة محلية؛ أرشفة معلّقة عند غموض نتيجة الاتصال.
+- إنشاء وتعديل وحذف Profiles.
+- تغيير Profile وحدود/تعليقات/تمديد مجموعة مستخدمين، وتعطيل/تفعيل مستخدمي Profile.
+- فصل جلسة أو مجموعة جلسات نشطة.
+- توليد بيانات اعتماد ومعاينتها قبل التنفيذ، تنفيذها تدريجياً، تسجيل عناصر الدفعة وإعادة محاولة غير المكتمل.
+- أرشيف محلي، بحث وفلاتر وتحديد متعدد ونسخ واسترجاع وحذف نهائي للأرشيف.
+- تكامل مستقل للتطبيقات المسموحة مرتبط بـ Hotspot profiles.
+
+## قيود وملاحظات مثبتة أثناء المراجعة
+
+1. `HotspotSource.listUsers/listProfiles/listSessions` تستعمل `api.print` المباشر. دعم paging يجب تأكيده من `RouterApi.print` لكل ناقل قبل وصف القراءة بأنها آمنة للأعداد الكبيرة؛ لا تفترض أن كل قوائم المركز paginated.
+2. سجل الدفعات يغطي التوليد. لم يظهر في مسار `HotspotViewModel.act` تسجيل تدقيق واضح لكل تعديل/تفعيل/تعطيل/حذف فردي. مراقبة RouterApi في `RouterCallObserver` تسجل نداءات تشغيلية، لكنها لا تثبت وحدها هوية المستخدم البشري ولا تمثل سجل تدقيق أعمال.
+3. استرجاع الأرشيف يعيد إنشاء المستخدم ولا يعيد عدادات الاستهلاك، وهذا موضح في `HotspotSource.restoreUsers`.
+4. «تعطيل Profile» ليس خاصية RouterOS لهذا المسار؛ التنفيذ يعطل مستخدمي ذلك الـ Profile. الجلسات النشطة لا تنتهي بهذا الإجراء إلا إذا فُصلت صراحة.
+5. الجلسة النشطة لا توفر وقت بدء موثوقاً أو Profile ضمن الصف المقروء في `/ip/hotspot/active`؛ لا ينبغي اختلاق هاتين القيمتين.
+6. لا توجد وثيقة وحدة Hotspot سابقة في `docs/`; هذا الملف هو نقطة البداية، وليس إعلان اكتمال التدقيق.
+
+## سجل التعديلات في هذه المراجعة
+
+- حذف المستخدمين جماعياً: أصبح كل عنصر يُقرأ مجدداً بالاسم والمعرّف مباشرة قبل أرشفته وحذفه بدلاً من استعمال لقطة قديمة مأخوذة قبل الدفعة.
+- أرشيف Hotspot: معالجة استثناءات تحميل معلومات الراوتر، وعدم ابتلاع `CancellationException` عند تعليم سجل مستعاد، وضمان تحرير حالة الانشغال عند الإلغاء أو الخطأ.
+
+## التحقق
+
+لم يتم تشغيل Build أو Tests أو CI أو GitHub Actions. وجود اختبارات مصدرية في `app/src/test/java/ps/mgtik/hotspot/data/hotspot/` لا يعني أنها نُفذت في هذه المراجعة.
