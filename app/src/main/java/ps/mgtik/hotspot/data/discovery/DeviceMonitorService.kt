@@ -66,7 +66,7 @@ class DeviceMonitorService @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var loop: Job? = null
     private val tickLock = Mutex()
-    @Volatile private var gapPending = false
+    @Volatile private var gapPending = true
     private val intervalMs: Long get() = settings.current.monitorIntervalSec * 1000L
     private val prober = PortProbe()
 
@@ -169,12 +169,18 @@ class DeviceMonitorService @Inject constructor(
         // تغيّر IP: الهوية ثابتة (MAC)، يُحدَّث العنوان ويُسجَّل حدث
         if (prev?.lastIp != null && now.lastIp != null && prev.lastIp != now.lastIp && now.state == PresenceState.ONLINE) {
             devices.device(r.deviceKey)?.let { devices.upsertDevices(listOf(it.copy(primaryIp = now.lastIp, lastSeen = at, updatedAt = at))) }
-            devices.insertEvents(listOf(NetEventEntity(routerId = routerId, deviceKey = r.deviceKey, type = "IP_CHANGED", field = null, fromValue = prev.lastIp, toValue = now.lastIp, at = at)))
+            if (!devices.hasRecentTransition(r.deviceKey, "IP_CHANGED", prev.lastIp, now.lastIp, at - TRANSITION_DEDUP_WINDOW_MS)) {
+                devices.insertEvents(listOf(NetEventEntity(routerId = routerId, deviceKey = r.deviceKey, type = "IP_CHANGED", field = null, fromValue = prev.lastIp, toValue = now.lastIp, at = at)))
+            }
         }
         for (e in events) when (e) {
-            is PresenceEvent.WentOffline -> registry.insertOutage(NetOutageEntity(deviceKey = r.deviceKey, routerId = routerId, startedAt = e.since, detectedAt = e.detectedAt, endedAt = null, lastIp = e.lastIp, alerted = alerts.any { it is Alert.DeviceOffline }))
+            is PresenceEvent.WentOffline -> if (registry.openOutage(r.deviceKey) == null) {
+                registry.insertOutage(NetOutageEntity(deviceKey = r.deviceKey, routerId = routerId, startedAt = e.since, detectedAt = e.detectedAt, endedAt = null, lastIp = e.lastIp, alerted = alerts.any { it is Alert.DeviceOffline }))
+            }
             is PresenceEvent.CameBack -> registry.openOutage(r.deviceKey)?.let { registry.updateOutage(it.copy(endedAt = e.backAt)) }
-            is PresenceEvent.BecameUnstable -> devices.insertEvents(listOf(NetEventEntity(routerId = routerId, deviceKey = r.deviceKey, type = "BECAME_UNSTABLE", field = null, fromValue = null, toValue = e.transitions.toString(), at = at)))
+            is PresenceEvent.BecameUnstable -> if (!devices.hasRecentEvent(r.deviceKey, "BECAME_UNSTABLE", at - UNSTABLE_EVENT_DEDUP_WINDOW_MS)) {
+                devices.insertEvents(listOf(NetEventEntity(routerId = routerId, deviceKey = r.deviceKey, type = "BECAME_UNSTABLE", field = null, fromValue = null, toValue = e.transitions.toString(), at = at)))
+            }
         }
         for (a in alerts) reporter.log(when (a) {
             is Alert.DeviceOffline -> DiscoveryOpsEvents.offline(at, r.deviceKey, a.lastSeenAt, a.lastIp)
@@ -194,7 +200,7 @@ class DeviceMonitorService @Inject constructor(
                 title = context.getString(R.string.nd_notif_back_title, name),
                 message = context.getString(R.string.nd_notif_back_msg, a.ip ?: "—", dur(a.outageMs)),
                 level = NotificationLevel.SUCCESS, source = NotificationSource.ROUTEROS,
-                targetType = ps.mgtik.hotspot.domain.model.NotificationTarget.NETWORK_DEVICE, targetId = r.deviceKey, dedupKey = "netdev:back:${r.deviceKey}:$at"
+                targetType = ps.mgtik.hotspot.domain.model.NotificationTarget.NETWORK_DEVICE, targetId = r.deviceKey, dedupKey = "netdev:back:${r.deviceKey}:${at - a.outageMs}"
             )
             is Alert.DeviceUnstable -> AppEvent(
                 title = context.getString(R.string.nd_notif_unstable_title, name),
@@ -207,6 +213,8 @@ class DeviceMonitorService @Inject constructor(
 
     companion object {
         const val IDLE_INTERVAL_MS = 5 * 60_000L
+        private const val TRANSITION_DEDUP_WINDOW_MS = 10 * 60_000L
+        private const val UNSTABLE_EVENT_DEDUP_WINDOW_MS = 30 * 60_000L
         const val OUTAGE_RETENTION_MS = 180L * 24 * 3_600_000
     }
 }
