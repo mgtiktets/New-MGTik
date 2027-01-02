@@ -66,6 +66,7 @@ The current implementation is distributed across these layers:
 13. **Component operations audit/cancellation:** profile/limitation create/edit/clone/rename/delete/import/restore already record operation actions through the component service. The service now checks the audit repository result for component operations and imports, and writes a best-effort audit-failure marker to the component operation log instead of allowing a failed audit result to turn a successful router write into an exception. Refresh, operations and restore also release busy/loading state in `finally`, while preserving cancellation propagation. Restore exceptions are converted into the existing localized component error state.
 14. **Generation and archive cancellation:** local generation always releases its submitting state, profile refresh always releases loading, and local archive reads now rethrow cancellation while clearing loading in `finally`.
 15. **Cleanup audit outcomes:** cleanup now treats only `AppResult.Success` as a confirmed audit write. A failed start audit blocks deletion/clearing; failed batch/end audit writes for both per-item cleanup and whole-router-log clearing are recorded as `AUDIT_WARNING` entries in the local cleanup run record without changing verified router outcomes. The fallback local marker is best-effort.
+16. **Renewal audit outcome:** direct User Manager renewal no longer treats an uninspected audit call as success. It checks the returned `AppResult`; if the router renewal succeeds but the final audit write fails, the local operation state is marked `SUCCESS_AUDIT_FAILED` while the router result remains successful.
 
 ## Remaining risks and work
 
@@ -75,7 +76,7 @@ The current implementation is distributed across these layers:
 - **Lifecycle coverage:** cancellation cleanup is now implemented across user list, setup/maintenance, component management, local generation and local archive reads. Dedicated coroutine/ViewModel tests for cancellation and concurrent-filter paths are still needed; the new pure filtering tests are not a substitute for those integration tests.
 - **Router compatibility:** run controlled validation on supported v6 and v7 versions, including permissions, missing package, customer configuration, profile/limitation relationships, session history, RADIUS and interrupted writes.
 - **Cross-center ownership:** User Manager users are distinct from local subscriber records and Hotspot users. Navigation intentionally exposes related subscriber, session, usage, package and archive services; integrations must preserve source ownership and must not silently treat these records as interchangeable.
-- **Audit coverage:** user create, enable/disable, bulk enable/disable and detail-update success/failure paths emit explicit action identifiers and separate audit-write failures from RouterOS results. Component create/edit/clone/rename/delete/import/restore paths also record actions and preserve a fallback operation-log marker if the audit repository rejects a write. Per-item cleanup and whole-router-log clearing now block on a failed start audit and record best-effort local markers for failed batch/end audit writes. Generation, renewal and archive restore still need an end-to-end actor/target/outcome matrix review.
+- **Audit coverage:** user create, enable/disable, bulk enable/disable and detail-update success/failure paths emit explicit action identifiers and separate audit-write failures from RouterOS results. Component create/edit/clone/rename/delete/import/restore paths also record actions and preserve a fallback operation-log marker if the audit repository rejects a write. Per-item cleanup and whole-router-log clearing now block on a failed start audit and record best-effort local markers for failed batch/end audit writes. Direct renewal now records a local audit-failure outcome. Generation and archive restore still need an end-to-end actor/target/outcome matrix review; queued renewals and the cloud-managed renewal path need broader integration coverage.
 
 ## Tests
 
@@ -83,6 +84,7 @@ The repository already contains 31 focused User Manager data tests and 16 relate
 
 - `ui/viewmodel/UmUsersFilteringTest.kt`: confirms when full-snapshot loading is required for text/status/profile/subscription filters.
 - `ui/viewmodel/UmUsersUiStateTest.kt`: covers case-insensitive username/comment/profile search, combined status/profile filters, subscription aggregation filtering and behavior when subscription data is unavailable.
+- `data/cleanup/CleanupDataTest.kt`: covers visibility of local audit-warning markers in cleanup run history.
 
 The maintenance RADIUS diagnostics and user-list ViewModel now use matching Arabic and English string resources. The list checkbox is routed through the shared MGTik design-system component.
 
