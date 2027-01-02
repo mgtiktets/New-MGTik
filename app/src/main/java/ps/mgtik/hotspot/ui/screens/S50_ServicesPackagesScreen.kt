@@ -353,6 +353,22 @@ private fun LazyListScope.packagesTab(inv: Inventory, query: String, onQuery: (S
                 Line(R.string.sp_version, p.version)
                 p.buildTime?.let { Line(R.string.sp_build_time, it) }
                 p.scheduled?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                if (!p.name.equals("routeros", ignoreCase = true)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceXS)) {
+                        if (!p.scheduled.isNullOrBlank()) {
+                            OutlinedButton(enabled = !busy, onClick = { vm.managePackage(p.name, PackageAction.UNSCHEDULE) }) { Text("إلغاء الجدولة") }
+                        } else if (p.disabled || p.availableOnly) {
+                            OutlinedButton(enabled = !busy, onClick = { pendingPackageAction = p.name to PackageAction.ENABLE }) { Text(if (p.availableOnly) "تنزيل وتفعيل" else "تفعيل") }
+                        } else {
+                            OutlinedButton(enabled = !busy, onClick = { pendingPackageAction = p.name to PackageAction.DISABLE }) { Text("تعطيل") }
+                        }
+                        if (!p.availableOnly) {
+                            OutlinedButton(enabled = !busy && p.scheduled.isNullOrBlank(), onClick = { pendingPackageAction = p.name to PackageAction.UNINSTALL }) { Text("إلغاء تثبيت") }
+                        }
+                    }
+                } else {
+                    Muted("حزمة النظام الأساسية محمية من إجراءات التعطيل والإزالة.")
+                }
             }
         }
     }
