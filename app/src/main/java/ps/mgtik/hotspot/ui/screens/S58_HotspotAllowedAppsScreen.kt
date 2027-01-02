@@ -160,7 +160,7 @@ fun S58_HotspotAllowedAppsScreen(
             item {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.hsapps_review_execute),, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.hsapps_review_execute), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(
                             stringResource(R.string.hsapps_local_only),
                             style = MaterialTheme.typography.bodySmall,
@@ -201,7 +201,7 @@ fun S58_HotspotAllowedAppsScreen(
                             if (plan.commands.isEmpty() && plan.isValid) {
                                 Text(stringResource(R.string.hsapps_no_changes))
                             }
-                            Text(stringResource(R.string.hsapps_commands_after_approval),, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.hsapps_commands_after_approval), fontWeight = FontWeight.SemiBold)
                             if (plan.commands.isEmpty()) {
                                 Text("—", color = MaterialTheme.colorScheme.onSurfaceVariant)
                             } else {
@@ -237,7 +237,7 @@ fun S58_HotspotAllowedAppsScreen(
         MgtikAlertDialog(
             onDismissRequest = { confirmApply = false },
             title = { Text(stringResource(R.string.hsapps_confirm_apply)) },
-            text = { stringResource(R.string.hsapps_apply_body) },
+            text = { Text(stringResource(R.string.hsapps_apply_body)) },
             confirmButton = {
                 TextButton(onClick = { confirmApply = false; viewModel.applyPreview() }) { Text(stringResource(R.string.hsapps_yes_apply)) }
             },
@@ -248,11 +248,11 @@ fun S58_HotspotAllowedAppsScreen(
         MgtikAlertDialog(
             onDismissRequest = { confirmRollback = false },
             title = { Text(stringResource(R.string.hsapps_confirm_rollback)) },
-            text = { stringResource(R.string.hsapps_rollback_body) },
+            text = { Text(stringResource(R.string.hsapps_rollback_body)) },
             confirmButton = {
                 TextButton(onClick = { confirmRollback = false; viewModel.rollback() }) { Text(stringResource(R.string.hsapps_rollback_action)) }
             },
-            dismissButton = { TextButton(onClick = { confirmRollback = false }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { confirmRollback = false }) { Text(stringResource(R.string.hsapps_cancel)) } }
         )
     }
 }
