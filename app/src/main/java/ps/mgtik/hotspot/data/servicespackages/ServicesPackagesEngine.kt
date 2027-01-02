@@ -98,6 +98,7 @@ class ServicesPackagesEngine(
         val id = OpsCorrelation.newId()
         val started = clock()
         var sent = false
+        return try {
         val write = session.run { api ->
             require(packageName.matches(Regex("[A-Za-z0-9._-]{1,80}"))) { "Invalid package name" }
             require(!packageName.equals("routeros", ignoreCase = true)) { "The core routeros package is protected" }
@@ -180,7 +181,11 @@ class ServicesPackagesEngine(
             }
         }
         logPackageAction(id, started, packageName, action, result)
-        return result
+        result
+        } catch (e: CancellationException) {
+            if (sent) logPackageAction(id, started, packageName, action, PackageActionResult.Unknown(ApiError.unknownError("cancelled after package command")))
+            throw e
+        }
     }
 
     private fun logPackageAction(
