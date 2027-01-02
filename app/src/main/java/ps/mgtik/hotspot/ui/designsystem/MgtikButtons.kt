@@ -145,8 +145,7 @@ fun MgtikExtendedActionButton(
     text: String,
     onClick: () -> Unit,
     icon: ImageVector,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    modifier: Modifier = Modifier
 ) {
     ExtendedFloatingActionButton(
         onClick = onClick,
