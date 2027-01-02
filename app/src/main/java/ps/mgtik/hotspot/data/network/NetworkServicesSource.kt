@@ -241,6 +241,7 @@ class NetworkServicesSource @Inject constructor(
             } catch (e: UnsupportedOperationException) {
                 null
             }
+            var radiusAvailable = true
             val radius = try {
                 api.print(NetworkServices.RADIUS, props = listOf(".id", "service", "address", "disabled")).map { it.toRow() }.filter { it["disabled"] != "true" }.mapNotNull { r ->
                     val id = r[".id"] ?: return@mapNotNull null
@@ -249,13 +250,15 @@ class NetworkServicesSource @Inject constructor(
                     RadiusCounters(r["address"].orEmpty(), n("requests"), n("rejects"), n("timeouts"))
                 }
             } catch (e: RouterCommandRejected) {
+                radiusAvailable = false
                 emptyList()
             } catch (e: UnsupportedOperationException) {
+                radiusAvailable = false
                 emptyList()
             }
-            HealthSample(dnsResolves = null, radius = radius, icmpReachable = icmp)
+            HealthSample(dnsResolves = null, radius = radius, icmpReachable = icmp, radiusAvailable = radiusAvailable)
         }
-        return (result as? AppResult.Success)?.data ?: HealthSample()
+        return (result as? AppResult.Success)?.data ?: HealthSample(radiusAvailable = false)
     }
 
     suspend fun flushDnsCache(config: RouterConfig): Boolean {
