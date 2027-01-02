@@ -113,7 +113,7 @@ fun SmartDiscoveryScreen(onBack: () -> Unit, initialDeviceKey: String? = null, o
                         DiscoveryTab.HOME -> DiscoveryHomeScreen(
                             live.state, devices, live.interfaces, live.run, activeScan = activeScan, onStart = vm::start, onCancel = vm::cancel,
                             onStartActiveScan = vm::startActiveScan, onCancelActiveScan = vm::cancel,
-                            onOpenExplorer = { explorerFilter = it; tab = 2 }, onOpenDevice = { openDeviceId = it }, sourceHealth = live.sourceHealth, onRetry = vm::retryLoad
+                            onOpenExplorer = { explorerFilter = it; tab = 2 }, onOpenDevice = { openDeviceId = it }, sourceHealth = live.sourceHealth, protocolHealth = live.protocolHealth, onRetry = vm::retryLoad
                         )
                         DiscoveryTab.DEVICES -> DeviceExplorerScreen(live.state, devices, explorerFilter, onOpenDevice = { openDeviceId = it }, onRetry = vm::retryLoad)
                         DiscoveryTab.VENDORS -> MacVendorScreen(
