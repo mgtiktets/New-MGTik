@@ -167,11 +167,14 @@ class FirewallSource @Inject constructor(private val manager: RouterConnectionMa
                     this.time = parseRouterDateTime(date, time)
                     add(java.util.Calendar.SECOND, 5)
                 }
+                val retryDate = java.text.SimpleDateFormat("MMM/dd/yyyy", java.util.Locale.US).apply {
+                    timeZone = java.util.TimeZone.getTimeZone("UTC")
+                }.format(retryAt.time).lowercase(java.util.Locale.US)
                 val retryTime = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).apply {
                     timeZone = java.util.TimeZone.getTimeZone("UTC")
                 }.format(retryAt.time)
                 api.set(GUARD, id, mapOf(
-                    "start-date" to date,
+                    "start-date" to retryDate,
                     "start-time" to retryTime,
                     "interval" to "10s"
                 ))
