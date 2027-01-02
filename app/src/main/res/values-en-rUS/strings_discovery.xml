@@ -365,4 +365,5 @@
     <string name="nd_f_unknown_vendors">Unknown vendors</string>
     <string name="nd_kind_laptop">Laptop</string>
     <string name="nd_f_laptops">Laptops</string>
+    <string name="nd_hist_external">External monitoring event</string>
 </resources>
