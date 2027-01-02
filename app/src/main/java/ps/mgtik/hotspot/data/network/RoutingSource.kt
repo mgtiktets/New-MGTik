@@ -130,7 +130,12 @@ class RoutingSource @Inject constructor(private val manager: RouterConnectionMan
             val added = owned.flatMap { api.rows(it) }.count { it["comment"].orEmpty().startsWith("$tag:") }
             check(added == plan.size) { "لم يطابق عدد المسارات المضافة الخطة؛ سيبدأ التراجع" }
         } catch (e: Exception) {
-            withContext(NonCancellable) { api.drop(tag, version, tableName) }
+            // Preserve the original apply failure; a rollback failure is attached for diagnosis.
+            try {
+                withContext(NonCancellable) { api.drop(tag, version, tableName) }
+            } catch (rollbackFailure: Exception) {
+                e.addSuppressed(rollbackFailure)
+            }
             throw e
         }
     }
