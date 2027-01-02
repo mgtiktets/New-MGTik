@@ -687,7 +687,8 @@ internal abstract class BaseDialect : UserManDialect {
                 throw RouterCommandRejected("old profile-limitation links remain after package rename")
             }
         } catch (e: Throwable) {
-            // استعادة أفضل جهد: الروابط الجديدة تُزال، والاسماء والعلاقات تعاد إلى حالتها السابقة.
+            // استعادة أفضل جهد: نعكس إسنادات المستخدمين أولاً ثم نعيد الروابط والأسماء.
+            try { migratePackageAssignments(api, newName, oldName) } catch (_: Exception) { }
             try {
                 api.print(umProfileLimitationPath, query = mapOf("profile" to newName), props = listOf(".id"))
                     .mapNotNull { it.string(".id") }.forEach { api.remove(umProfileLimitationPath, it) }
