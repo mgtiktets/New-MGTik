@@ -3395,4 +3395,25 @@
     <string name="um_radius_unsupported">RADIUS monitoring is unsupported by the current connection method or was rejected by the router.</string>
     <string name="um_radius_no_data">No readable counters are available.</string>
     <string name="um_orphans_more">…</string>
+
+    <string name="um_error_router_required">The router is not configured or connected.</string>
+    <string name="um_error_credentials_required">Username, password, and package are required.</string>
+    <string name="um_error_refresh_failed">Could not refresh User Manager users: %1$s</string>
+    <string name="um_error_next_page_failed">Could not load the next User Manager page: %1$s</string>
+    <string name="um_error_filter_failed">Could not complete User Manager filtering: %1$s</string>
+    <string name="um_error_bulk_failed">User Manager bulk operation failed: %1$s</string>
+    <string name="um_error_bulk_user_missing">%1$s: account no longer exists.</string>
+    <string name="um_error_bulk_incomplete">%1$s: operation did not complete.</string>
+    <string name="um_error_bulk_audit">%1$s: router updated, but audit logging failed: %2$s</string>
+    <string name="um_notice_bulk_cancelled">Updated %1$d of %2$d accounts before cancellation.</string>
+    <string name="um_notice_bulk_updated">Updated %1$d of %2$d accounts directly on User Manager.</string>
+    <string name="um_error_audit_after_router">RouterOS was updated, but audit logging failed: %1$s</string>
+    <string name="um_notice_router_updated">Updated on RouterOS.</string>
+    <string name="um_notice_router_user_missing">User no longer exists on RouterOS.</string>
+    <string name="um_error_router_update_failed">User Manager update failed: %1$s</string>
+    <string name="um_notice_user_details_updated">User details updated on RouterOS.</string>
+    <string name="um_error_user_details_unverified">User details could not be verified on RouterOS.</string>
+    <string name="um_error_user_details_failed">User Manager details update failed: %1$s</string>
+    <string name="um_notice_account_created">Account created directly on User Manager.</string>
+    <string name="um_error_account_create_failed">User Manager account creation failed: %1$s</string>
 </resources>
