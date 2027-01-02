@@ -68,15 +68,23 @@ object NetworkEnvironmentSimulator {
 
         val infrastructure = scale.infrastructureCount
         val clients = scale.clientCount
+        val deviceTotal = infrastructure + clients
         val subnetThird = when (scale) {
             EnvironmentScale.SMALL -> 88
             EnvironmentScale.MEDIUM -> 90
             EnvironmentScale.LARGE -> 92
         }
 
+        fun address(index: Int): String {
+            val zeroBased = (index - 1).coerceAtLeast(0)
+            val segment = zeroBased / 200
+            val host = zeroBased % 200 + 2
+            return "10.$subnetThird.$segment.$host"
+        }
+
         for (index in 1..infrastructure) {
             val mac = mac(index, infrastructure = true, seed = seed)
-            val ip = "10.$subnetThird.0.${index + 1}"
+            val ip = address(index)
             val kind = when (index % 3) {
                 0 -> "switch"
                 1 -> "access-point"
@@ -87,7 +95,7 @@ object NetworkEnvironmentSimulator {
                 extra = mapOf("platform" to "simulated", "board" to kind, "interface-name" to "uplink-$index",
                     "discovered-by" to if (index % 2 == 0) "lldp" else "mndp", "system-caps" to kind)))
             add(RawRecord(SourceKind.BRIDGE_HOST, mac, null, uplink,
-                extra = mapOf("bridge" to "bridge-core", "vid" to vlan(index), "dynamic" to "true")))
+                extra = mapOf("bridge" to "bridge-core", "vid" to vlan(index).toString(), "dynamic" to "true")))
             add(RawRecord(SourceKind.ARP, mac, ip, "vlan${vlan(index)}", active = true,
                 extra = mapOf("dynamic" to "true")))
         }
@@ -116,7 +124,7 @@ object NetworkEnvironmentSimulator {
         if (fault == EnvironmentFault.IP_CONFLICT && clients >= 2) {
             val first = mac(infrastructure + 1, false, seed)
             val second = mac(infrastructure + 2, false, seed)
-            val conflictedIp = "10.$subnetThird.0.${infrastructure + 2}"
+            val conflictedIp = address(infrastructure + 2)
             add(RawRecord(SourceKind.ARP, first, conflictedIp, "vlan10", active = true))
             add(RawRecord(SourceKind.ARP, second, conflictedIp, "vlan10", active = true))
         }
