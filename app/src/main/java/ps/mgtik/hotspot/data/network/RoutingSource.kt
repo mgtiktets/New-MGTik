@@ -183,7 +183,7 @@ class RoutingSource @Inject constructor(private val manager: RouterConnectionMan
         }
         rows(SCHEDULER).filter { it["name"] == tag }.forEach { row ->
             val id = row[".id"] ?: return@forEach
-            command("$SCHEDULER/remove", mapOf(".id" to id))
+            remove(SCHEDULER, id)
         }
     }
 }
