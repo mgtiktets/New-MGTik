@@ -78,6 +78,8 @@ The current implementation is distributed across these layers:
 
 24. **Shared Limitation write guard:** direct `updateLimitation` and package-managed writes now refuse to change a Limitation that is also linked to another Profile. The error identifies the shared-reference condition instead of silently changing every consumer. A regression test confirms a rejected edit leaves the router value untouched; to customize one consumer, create a separate Limitation and relink that Profile.
 
+25. **Bulk Profile↔Limitation update rollback:** `setProfileLimitations` now snapshots the complete existing link rows (including schedules), applies additions/removals, and verifies the resulting set. If a step fails, it attempts to restore the original links and schedules, verifies the restored snapshot, and preserves the original operation error while attaching any rollback failure. Restoration runs in `NonCancellable` so cancellation does not immediately prevent cleanup. A fake-router regression test covers a removal failure after a new link was added; it has not been executed.
+
 ## Remaining risks and work
 
 - **Server-side pagination:** not available through the currently used RouterOS API adapters. Large user tables still require a full read for each fresh snapshot. Do not describe this as backend paging.
