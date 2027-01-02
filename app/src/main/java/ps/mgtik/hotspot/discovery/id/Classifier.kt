@@ -1,6 +1,6 @@
 package ps.mgtik.hotspot.discovery.id
 
-enum class DeviceKind { ROUTER, ACCESS_POINT, REPEATER, SWITCH, CAMERA, SMARTPHONE, COMPUTER, PRINTER, IOT, NETWORK_CONTROLLER, UNKNOWN }
+enum class DeviceKind { ROUTER, ACCESS_POINT, REPEATER, SWITCH, CAMERA, SMARTPHONE, LAPTOP, COMPUTER, PRINTER, IOT, NETWORK_CONTROLLER, UNKNOWN }
 
 enum class Op { CONTAINS, EQUALS, REGEX, PRESENT }
 
@@ -117,6 +117,21 @@ object DefaultRules {
         ClassRule("dhcp-name-phone", DeviceKind.SMARTPHONE, 0.45, listOf(c(Field.HOSTNAME, Op.REGEX, "^(android-|galaxy|iphone|pixel|sm-[a-z]\\d|oneplus|redmi|huawei|moto)", EvSource.DHCP))),
         ClassRule("dhcp-name-pc", DeviceKind.COMPUTER, 0.45, listOf(c(Field.HOSTNAME, Op.REGEX, "^(desktop-|laptop-|macbook|imac)|-pc$", EvSource.DHCP))),
         ClassRule("dhcp-name-printer", DeviceKind.PRINTER, 0.40, listOf(c(Field.HOSTNAME, Op.REGEX, "^(brn[0-9a-f]{6}|npi[0-9a-f]{6}|epson[0-9a-f]{4,6})", EvSource.DHCP))),
-        ClassRule("dhcp-name-iot", DeviceKind.IOT, 0.40, listOf(c(Field.HOSTNAME, Op.REGEX, "^(esp[-_]|tasmota|shelly|tapo|wiz_)", EvSource.DHCP)))
+        ClassRule("dhcp-name-iot", DeviceKind.IOT, 0.40, listOf(c(Field.HOSTNAME, Op.REGEX, "^(esp[-_]|tasmota|shelly|tapo|wiz_)", EvSource.DHCP))),
+        // ── Higher-specificity camera evidence ──
+        ClassRule("mdns-onvif-camera", DeviceKind.CAMERA, 0.88, listOf(c(Field.SERVICES, Op.CONTAINS, "_onvif._tcp", EvSource.MDNS)), "ONVIF service advertisement"),
+        ClassRule("snmp-camera-product", DeviceKind.CAMERA, 0.78, listOf(c(Field.FIRMWARE, Op.REGEX, "axis|hikvision|dahua|uniview|hanwha|avigilon|vivotek|reolink", EvSource.SNMP)), "SNMP system description identifies a camera platform"),
+        ClassRule("http-camera-specific", DeviceKind.CAMERA, 0.72, listOf(c(Field.SERVICES, Op.REGEX, "http-title=.*(ip camera|network camera|camera web interface|nvr login|dvr login)", EvSource.HTTP))),
+        // ── Laptop/workstation: require both an explicit client label and workstation service ──
+        ClassRule("laptop-dhcp-mdns", DeviceKind.LAPTOP, 0.78, listOf(
+            c(Field.HOSTNAME, Op.REGEX, "^(laptop|notebook|macbook|thinkpad|latitude|elitebook|pavilion|ideapad|vivobook|zenbook)", EvSource.DHCP),
+            c(Field.SERVICES, Op.REGEX, "_(workstation|smb|afpovertcp)\\\\._tcp", EvSource.MDNS)
+        ), "DHCP laptop label corroborated by workstation mDNS service"),
+        ClassRule("laptop-neighbor-platform", DeviceKind.LAPTOP, 0.62, listOf(
+            c(Field.HOSTNAME, Op.REGEX, "^(macbook|thinkpad|latitude|elitebook|ideapad|vivobook|zenbook)", EvSource.NEIGHBOR),
+            c(Field.SERVICES, Op.REGEX, "_(workstation|smb)\\\\._tcp", EvSource.MDNS)
+        )),
+        // A declared WLAN AP capability is stronger than an OUI/vendor or generic web title.
+        ClassRule("snmp-wireless-ap", DeviceKind.ACCESS_POINT, 0.78, listOf(c(Field.FIRMWARE, Op.REGEX, "wireless access point|wlan controller|wireless bridge", EvSource.SNMP)))
     ))
 }
