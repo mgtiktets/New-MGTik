@@ -188,60 +188,65 @@ class NetworkCenterViewModel @Inject constructor(
     fun confirm() {
         val action = _state.value.confirm ?: return
         val host = _state.value.confirmHost
-        _state.update { it.copy(confirm = null, busy = true) }
+        _state.update { it.copy(confirm = null, busy = true, message = null) }
         viewModelScope.launch {
-            // قراءة حديثة قبل التنفيذ: لا نطبّق خطة على إعدادات تغيّرت منذ العرض
-            engine.cycle(force = true)
-            if (router.status.value.config.host != host) {
-                _state.update { it.copy(busy = false, message = R.string.net_router_changed) }
-                return@launch
-            }
-            val refusal = check(action)
-            val snapshot = engine.state.value.monitor.last
-            if (refusal != null || snapshot == null) {
-                _state.update { it.copy(busy = false, message = refusal ?: R.string.net_no_data) }
-                return@launch
-            }
-            val config = router.status.value.config
-            if (action is NetAction.Lease) {
-                val outcome = source.leaseAction(config, action.entry.device.mac, action.op)
-                val refused = (outcome as? AppResult.Success)?.data
-                if (outcome is AppResult.Success && refused == null) engine.recordLanAction(action.entry.title, action.op.name)
+            try {
+                // Read fresh state before applying an action prepared against an earlier snapshot.
+                engine.cycle(force = true)
+                if (router.status.value.config.host != host) {
+                    _state.update { it.copy(message = R.string.net_router_changed) }
+                    return@launch
+                }
+                val refusal = check(action)
+                val snapshot = engine.state.value.monitor.last
+                if (refusal != null || snapshot == null) {
+                    _state.update { it.copy(message = refusal ?: R.string.net_no_data) }
+                    return@launch
+                }
+                val config = router.status.value.config
+                if (action is NetAction.Lease) {
+                    val outcome = source.leaseAction(config, action.entry.device.mac, action.op)
+                    val refused = (outcome as? AppResult.Success)?.data
+                    if (outcome is AppResult.Success && refused == null) engine.recordLanAction(action.entry.title, action.op.name)
+                    engine.cycle(force = true)
+                    _state.update {
+                        it.copy(message = when {
+                            refused != null -> leaseRefusalText(refused)
+                            outcome is AppResult.Success -> R.string.net_done
+                            else -> R.string.net_failed
+                        })
+                    }
+                    return@launch
+                }
+                var refused: WanPlanner.Refusal? = null
+                val success = when (action) {
+                    is NetAction.Lease -> false
+                    is NetAction.ForgetLogin -> (source.removeCookies(config, action.entry.device.mac) is AppResult.Success).also {
+                        if (it) engine.recordLanAction(action.entry.title, "COOKIE_REMOVED")
+                    }
+                    is NetAction.SetInterface -> {
+                        // Resolve the identifier by name from the latest router snapshot.
+                        val id = snapshot.interfaces.firstOrNull { it.name == action.iface.name }?.id
+                        id != null && source.setDisabled(config, "/interface", id, action.disable) is AppResult.Success
+                    }
+                    is NetAction.SetExcluded -> engine.applyExclusion(config, action.hotspotIface, action.excluded)
+                        .also { refused = it.first }.second
+                }
+                when (action) {
+                    is NetAction.SetInterface -> engine.recordOpsAction(action.iface.name, if (action.disable) "disable-interface" else "enable-interface", success)
+                    is NetAction.SetExcluded -> engine.recordOpsAction(action.hotspotIface, "wan-exclude=" + action.excluded.sorted().joinToString(","), success)
+                    else -> Unit
+                }
                 engine.cycle(force = true)
                 _state.update {
-                    it.copy(busy = false, message = when {
-                        refused != null -> leaseRefusalText(refused)
-                        outcome is AppResult.Success -> R.string.net_done
-                        else -> R.string.net_failed
-                    })
+                    it.copy(message = refused?.let(::refusalText) ?: if (success) R.string.net_done else R.string.net_failed)
                 }
-                return@launch
-            }
-            var refused: WanPlanner.Refusal? = null
-            val success = when (action) {
-                is NetAction.Lease -> false
-                is NetAction.ForgetLogin -> (source.removeCookies(config, action.entry.device.mac) is AppResult.Success).also {
-                    if (it) engine.recordLanAction(action.entry.title, "COOKIE_REMOVED")
-                }
-                is NetAction.SetInterface -> {
-                    // المعرّف من القراءة الأخيرة بالاسم، لا من القائمة التي ضغط عليها المشغل
-                    val id = snapshot.interfaces.firstOrNull { it.name == action.iface.name }?.id
-                    id != null && source.setDisabled(config, "/interface", id, action.disable) is AppResult.Success
-                }
-                is NetAction.SetExcluded -> engine.applyExclusion(config, action.hotspotIface, action.excluded)
-                    .also { refused = it.first }.second
-            }
-            when (action) {
-                is NetAction.SetInterface -> engine.recordOpsAction(action.iface.name, if (action.disable) "disable-interface" else "enable-interface", success)
-                is NetAction.SetExcluded -> engine.recordOpsAction(action.hotspotIface, "wan-exclude=" + action.excluded.sorted().joinToString(","), success)
-                else -> Unit
-            }
-            engine.cycle(force = true)
-            _state.update {
-                it.copy(
-                    busy = false,
-                    message = refused?.let(::refusalText) ?: if (success) R.string.net_done else R.string.net_failed
-                )
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _state.update { it.copy(message = R.string.net_failed) }
+            } finally {
+                _state.update { it.copy(busy = false) }
             }
         }
     }
