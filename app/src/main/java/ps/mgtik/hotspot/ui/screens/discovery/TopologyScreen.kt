@@ -77,6 +77,9 @@ fun TopologyScreen(
     val infrastructure = observed.filter { it.kind in setOf(Kind.ACCESS_POINT, Kind.SWITCH, Kind.REPEATER, Kind.ROUTER) }
     val freshNeighbors = neighbors.count { it.linkAgeMin != null && it.linkAgeMin <= 5 }
     val staleNeighbors = neighbors.size - freshNeighbors
+    val unknownInterface = stringResource(R.string.nd_topo_interface_unknown)
+    val unknownPort = stringResource(R.string.nd_topo_port_unknown)
+    val notAvailable = stringResource(R.string.nd_not_available)
 
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Dimens.ScreenHorizontalPadding),
@@ -141,13 +144,13 @@ fun TopologyScreen(
             if (neighbors.isEmpty()) {
                 EvidenceEmpty(stringResource(R.string.nd_topo_neighbor_empty), stringResource(R.string.nd_topo_neighbor_empty_hint))
             } else {
-                neighbors.groupBy { it.iface.ifBlank { stringResource(R.string.nd_topo_interface_unknown) } }.toSortedMap().forEach { (iface, rows) ->
+                neighbors.groupBy { it.iface.ifBlank { unknownInterface } }.toSortedMap().forEach { (iface, rows) ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                         Icon(Icons.Default.Lan, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                         Text(iface, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text("· ${rows.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    rows.forEach { DeviceEvidenceCard(it, stringResource(R.string.nd_topo_neighbor_evidence, it.linkAgeMin?.let { age -> stringResource(R.string.nd_age_min, age) } ?: stringResource(R.string.nd_not_available))) { onOpenDevice(it.id) } }
+                    rows.forEach { DeviceEvidenceCard(it, stringResource(R.string.nd_topo_neighbor_evidence, it.linkAgeMin?.let { age -> stringResource(R.string.nd_age_min, age) } ?: notAvailable)) { onOpenDevice(it.id) } }
                 }
             }
         }
@@ -161,7 +164,7 @@ fun TopologyScreen(
             if (learned.isEmpty()) {
                 EvidenceEmpty(stringResource(R.string.nd_topo_bridge_empty), stringResource(R.string.nd_topo_bridge_empty_hint))
             } else {
-                learned.groupBy { it.attachmentPort ?: stringResource(R.string.nd_topo_port_unknown) }.toSortedMap().forEach { (port, rows) ->
+                learned.groupBy { it.attachmentPort ?: unknownPort }.toSortedMap().forEach { (port, rows) ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                         Icon(Icons.Default.Lan, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp))
                         Text(port, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
