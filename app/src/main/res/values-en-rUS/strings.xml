@@ -3298,6 +3298,7 @@
     <string name="umc_err_invalid_target">The cleanup target is not valid for this operation.</string>
     <string name="umc_local_config_unavailable">No local User Manager settings yet. Connect once to migrate the previously saved settings, or enter the settings and save them locally.</string>
     <string name="um_users_title">User Manager users</string>
+    <string name="um_users_count">Showing %1$d of %2$d</string>
     <string name="um_archive_title">User Manager archive</string>
     <string name="um_archive_local_note">A local archive of User Manager accounts deleted from the router, whether created by the app or previously present. Passwords and secrets are not stored.</string>
     <string name="um_archive_export">Export archive</string>
