@@ -316,6 +316,6 @@ private fun AllowedAppEditor(
             }
         },
         confirmButton = { TextButton(onClick = { onSave(candidate) }, enabled = valid) { Text(stringResource(R.string.hsapps_save_local)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.hsapps_cancel)) } }
     )
 }
