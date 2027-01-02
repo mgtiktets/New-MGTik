@@ -629,6 +629,8 @@ internal abstract class BaseDialect : UserManDialect {
         return removedProfile
     }
 
+    protected open suspend fun migratePackageAssignments(api: RouterApi, oldName: String, newName: String) = Unit
+
     override suspend fun renamePackage(api: RouterApi, oldName: String, newName: String): Boolean {
         val profId = api.idOf(umProfilePath, "name", oldName) ?: return false
         if (!oldName.equals(newName, ignoreCase = true) && api.idOf(umProfilePath, "name", newName) != null) {
@@ -638,6 +640,13 @@ internal abstract class BaseDialect : UserManDialect {
         val newDerived = limitationName(newName)
         val before = linksOf(api, oldName)
         api.set(umProfilePath, profId, mapOf("name" to newName, "name-for-users" to newName))
+        try {
+            migratePackageAssignments(api, oldName, newName)
+        } catch (e: Throwable) {
+            // لا نترك Profile باسم جديد مع إسنادات لم تُرحَّل؛ نحاول إعادة الاسم الأصلي قبل إعادة الخطأ.
+            try { api.set(umProfilePath, profId, mapOf("name" to oldName, "name-for-users" to oldName)) } catch (_: Exception) { }
+            throw e
+        }
         // Limitation المشتق يُعاد تسميته فقط إن كان خاصاً بهذه الباقة؛ المشترك مع Profile آخر يبقى باسمه
         val derivedId = api.idOf(umLimitationPath, "name", oldDerived)
         val derivedIsPrivate = derivedId != null && api.print(umProfileLimitationPath, query = mapOf("limitation" to oldDerived), props = listOf("profile"))
