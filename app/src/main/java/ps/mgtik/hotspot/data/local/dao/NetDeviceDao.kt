@@ -100,6 +100,9 @@ interface NetDeviceDao {
         if (items.isNotEmpty()) insertEvidence(items)
     }
 
+    @Query("SELECT EXISTS(SELECT 1 FROM nd_event WHERE device_key = :key AND type = :type AND field = :field)")
+    suspend fun hasEvent(key: String, type: String, field: String): Boolean
+
     @Insert
     suspend fun insertEvents(items: List<NetEventEntity>)
 
