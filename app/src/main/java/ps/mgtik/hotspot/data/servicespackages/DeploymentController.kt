@@ -182,7 +182,7 @@ class DeploymentController @Inject constructor(
                 it.copy(
                     stage = StageResult.Staged(listOf(StagedFile(parsed.packageName, file.name, file.length())), false),
                     installVersion = parsed.version,
-                    pendingFiles = (it.pendingFiles + (file.name to file.length())),
+                    pendingFiles = (existingNames + (file.name to file.length())),
                     error = null
                 )
             }
