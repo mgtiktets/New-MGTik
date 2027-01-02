@@ -172,6 +172,21 @@ fun DeviceProfileScreen(
             KeyValue(stringResource(R.string.nd_iface), device.iface, mono = true)
         }
 
+        // أدلة الاتصال الشبكي منفصلة عن هوية الجهاز: لا تُعرض واجهة Bridge كوصلة فيزيائية مؤكدة.
+        SectionCard("معلومات الاتصال الشبكي") {
+            KeyValue("واجهة الراوتر المرصودة", device.iface, mono = true)
+            KeyValue("منفذ Bridge Host", device.attachmentPort, mono = true)
+            KeyValue("واجهة الجهاز المعلنة", device.remoteInterface, mono = true)
+            KeyValue("مصدر علاقة الجار", device.linkDetail)
+            if (device.parentId != null && device.linkSource != null) {
+                Text("أعلن الجهاز عن نفسه عبر Neighbor Discovery؛ هذا دليل جوار بروتوكولي وليس إثباتاً لمسار كابل مباشر.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else if (device.attachmentPort != null) {
+                Text("ظهر عنوان MAC على منفذ Bridge Host. قد يكون الجهاز خلف نقطة وصول أو سويتش، لذلك لا يُفترض أنه متصل مباشرة بالراوتر.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                Text("لا توجد حالياً أدلة كافية لإسناد الجهاز إلى منفذ أو جار شبكي محدد.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+
         // لماذا؟ — تفسير قابل للقراءة مبني على رموز أسباب موثقة
         SectionCard(stringResource(R.string.nd_explain_title)) {
             if (device.reasons.isNotEmpty()) {
