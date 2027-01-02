@@ -13,9 +13,12 @@ import ps.mgtik.hotspot.data.discovery.OuiRepository
 import ps.mgtik.hotspot.data.discovery.OuiStatus
 import ps.mgtik.hotspot.discovery.report.GroundTruth
 import ps.mgtik.hotspot.discovery.id.DeviceKind
+import ps.mgtik.hotspot.discovery.simulation.EnvironmentFault
+import ps.mgtik.hotspot.discovery.simulation.EnvironmentScale
+import ps.mgtik.hotspot.discovery.simulation.NetworkEnvironmentSimulator
 import javax.inject.Inject
 
-data class DiscoveryLabState(val running: Boolean = false, val report: String? = null, val updating: Boolean = false, val ouiLine: String? = null, val message: String? = null)
+data class DiscoveryLabState(val running: Boolean = false, val report: String? = null, val simulationReport: String? = null, val updating: Boolean = false, val ouiLine: String? = null, val message: String? = null)
 
 /**
  * مختبر الاكتشاف (للاختبار الميداني على شبكتك الفعلية): يشغّل التعرف على كل أجهزة الراوتر المتصل حالياً ويُنتج تقريراً منفصلاً لكل جهاز.
@@ -56,6 +59,27 @@ class DiscoveryLabViewModel @Inject constructor(
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (e: Exception) { "فشل التقرير: ${e.javaClass.simpleName}: ${e.message}" }
             _state.value = _state.value.copy(running = false, report = report)
+        }
+    }
+
+
+    /** Runs synthetic fixtures through the production record merger without touching Room or the router. */
+    fun simulate(scale: EnvironmentScale, fault: EnvironmentFault) {
+        viewModelScope.launch {
+            val env = NetworkEnvironmentSimulator.create(scale, fault)
+            val merged = env.resolve()
+            val conflictCount = merged.count { it.ipConflict }
+            val vlanCount = env.records.mapNotNull { it.extra["vid"] }.distinct().size
+            val lines = listOf(
+                "محاكاة معزولة — لا تتصل بالراوتر ولا تحفظ بيانات في سجل الأجهزة.",
+                "الحجم: ${scale.name} · الأجهزة المتوقعة: ${env.expectedDeviceCount}",
+                "الأجهزة الناتجة بعد دمج الأدلة: ${merged.size}",
+                "السجلات المولّدة: ${env.records.size} · مصادر متوقفة: ${env.unavailableSources.joinToString().ifEmpty { "لا يوجد" }}",
+                "شبكات VLAN الممثلة: $vlanCount · أجهزة بعناوين متعارضة: $conflictCount",
+                "السيناريو: ${fault.name}",
+                "ملاحظة: النتائج تختبر طبقة التطبيع والدمج فقط؛ لا تمثل قياس أداء أجهزة أو بروتوكولات حقيقية."
+            )
+            _state.value = _state.value.copy(simulationReport = lines.joinToString("\n"))
         }
     }
 
