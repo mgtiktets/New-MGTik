@@ -99,7 +99,17 @@ internal fun QueuePage(page: String, vm: QueueCenterViewModel, status: @Composab
                         MgtikCard(Modifier.fillMaxWidth()) {
                             Text("${s.user} (${s.address})", fontWeight = FontWeight.Bold)
                             Text("${if (s.pppoe) "برودباند" else "الهوتسبوت"}، " +
-                                "${if (s.radius) "يوزر مانجر / RADIUS" else "حساب محلي"}: ${s.policy.title}")
+                                "${if (s.radius) "جلسة معلّمة RADIUS" else "جلسة غير معلّمة RADIUS"}: ${s.policy.title}")
+                            if (s.matchedQueues.isNotEmpty()) {
+                                Text("الطوابير المطابقة مباشرة: ${s.matchedQueues.joinToString()}", style = MaterialTheme.typography.bodySmall)
+                            }
+                            if (s.groupQueues.isNotEmpty()) {
+                                Text("طوابير مجموعات تشمل العنوان: ${s.groupQueues.joinToString()}", style = MaterialTheme.typography.bodySmall)
+                            }
+                            if (s.policy == ps.mgtik.hotspot.domain.queue.SpeedSources.Policy.NONE) {
+                                Text("لم يُكتشف طابور Simple مطابق؛ قد تظل هناك حدود من البروفايل أو RADIUS أو Queue Tree.",
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                            }
                         }
                     }
                 }
