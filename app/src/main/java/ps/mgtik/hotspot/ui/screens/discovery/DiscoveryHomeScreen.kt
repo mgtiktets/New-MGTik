@@ -53,6 +53,9 @@ import ps.mgtik.hotspot.ui.designsystem.MgtikErrorState
 import ps.mgtik.hotspot.ui.designsystem.MgtikOfflineBanner
 import ps.mgtik.hotspot.ui.designsystem.MgtikSkeletonList
 import ps.mgtik.hotspot.ui.theme.Dimens
+import ps.mgtik.hotspot.discovery.core.SourceHealth
+import ps.mgtik.hotspot.discovery.core.SourceKind
+import ps.mgtik.hotspot.discovery.core.SourceHealthState
 
 /** الشاشة الرئيسية: ملخص الشبكة، مركز الاكتشاف، وتقدّم الجولة **الحقيقية** (من الراوتر). */
 @Composable
@@ -68,6 +71,7 @@ fun DiscoveryHomeScreen(
     onCancelActiveScan: () -> Unit,
     onOpenExplorer: (QuickFilter) -> Unit,
     onOpenDevice: (String) -> Unit = {},
+    sourceHealth: Map<SourceKind, SourceHealth> = emptyMap(),
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -77,14 +81,14 @@ fun DiscoveryHomeScreen(
             title = stringResource(R.string.nd_err_title), message = stringResource(R.string.nd_err_msg),
             onRetry = onRetry, modifier = modifier.fillMaxSize()
         )
-        else -> HomeContent(state, devices, interfaces, run, activeScan, onStart, onCancel, onStartActiveScan, onCancelActiveScan, onOpenExplorer, onOpenDevice, modifier)
+        else -> HomeContent(state, devices, interfaces, run, activeScan, onStart, onCancel, onStartActiveScan, onCancelActiveScan, onOpenExplorer, onOpenDevice, sourceHealth, modifier)
     }
 }
 
 @Composable
 private fun HomeContent(
     state: ScreenState, devices: List<DeviceUi>, interfaces: List<String>, run: LiveRunUi, activeScan: ActiveScanUi,
-    onStart: (DiscoveryMode, String, String) -> Unit, onCancel: () -> Unit, onStartActiveScan: (String) -> Unit, onCancelActiveScan: () -> Unit, onOpenExplorer: (QuickFilter) -> Unit, onOpenDevice: (String) -> Unit, modifier: Modifier
+    onStart: (DiscoveryMode, String, String) -> Unit, onCancel: () -> Unit, onStartActiveScan: (String) -> Unit, onCancelActiveScan: () -> Unit, onOpenExplorer: (QuickFilter) -> Unit, onOpenDevice: (String) -> Unit, sourceHealth: Map<SourceKind, SourceHealth>, modifier: Modifier
 ) {
     var mode by rememberSaveable { mutableStateOf(DiscoveryMode.FULL) }
     var range by rememberSaveable { mutableStateOf("") }
@@ -177,6 +181,32 @@ private fun HomeContent(
         )
 
         if (run.status != LiveRunStatus.IDLE) RunProgress(run)
+
+        if (sourceHealth.isNotEmpty()) {
+            SectionCard("صحة مصادر الاكتشاف") {
+                sourceHealth.toSortedMap(compareBy { it.name }).forEach { (source, health) ->
+                    val label = when (source) {
+                        SourceKind.ARP -> "ARP"
+                        SourceKind.DHCP_LEASE -> "DHCP Lease"
+                        SourceKind.BRIDGE_HOST -> "Bridge Host"
+                        SourceKind.NEIGHBOR -> "Neighbor Discovery"
+                    }
+                    val state = when (health.state) {
+                        SourceHealthState.HEALTHY -> "سليم"
+                        SourceHealthState.DEGRADED -> "متدهور / بيانات مخزنة"
+                        SourceHealthState.UNAVAILABLE -> "غير متاح"
+                        SourceHealthState.UNKNOWN -> "غير معروف"
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(label, style = MaterialTheme.typography.bodyMedium)
+                        Text(state, style = MaterialTheme.typography.labelMedium,
+                            color = if (health.state == SourceHealthState.UNAVAILABLE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text("فشل متتالٍ: ${health.consecutiveFailures} · آخر زمن استجابة: ${health.lastLatencyMillis?.let { "${it} ms" } ?: "—"} · آخر نجاح حي: ${health.lastLiveSuccessAtMillis?.let { java.text.DateFormat.getTimeInstance().format(java.util.Date(it)) } ?: "—"}",
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
 
         if (observedDevices.isNotEmpty()) {
             SectionCard("الأجهزة المكتشفة") {
