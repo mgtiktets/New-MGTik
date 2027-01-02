@@ -30,7 +30,7 @@ object RouterFeatureDependencies {
             pkg.scheduled != null -> State.PENDING_REBOOT
             pkg.availableOnly -> State.AVAILABLE_NOT_INSTALLED
             pkg.disabled -> State.DISABLED
-            systemVersion != null && (installedVersion == null || routerVersion == null) -> State.VERSION_UNKNOWN
+            systemVersion.isNullOrBlank() || installedVersion == null || routerVersion == null -> State.VERSION_UNKNOWN
             installedVersion != null && routerVersion != null && installedVersion != routerVersion -> State.VERSION_MISMATCH
             else -> State.READY
         }
