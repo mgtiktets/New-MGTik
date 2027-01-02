@@ -272,7 +272,7 @@ private fun UsersTab(
         // الوقت = مدة الاتصال التراكمية؛ إن تعذّر تحليلها يُنسخ النص كما قرأه الراوتر بدل تخمينه
         val uptimeText = LiveSessionRules.parseUptimeSeconds(u.uptime)?.let { formatLimitDuration(context, it) } ?: u.uptime.takeIf { it.isNotBlank() }
         clipboard.setText(AnnotatedString(HotspotUserCopyText.build(
-            copyLabels, u.name, u.password, uptimeText, formatLimitBytes(context, u.bytesIn + u.bytesOut), u.comment
+            copyLabels, u.name, u.password, uptimeText, formatLimitBytes(context, HotspotUserStats.totalBytes(u)), u.comment
         )))
         vm.notifyInfo(R.string.ud_user_data_copied)
     }
