@@ -45,11 +45,14 @@ import java.util.Date
 import java.util.Locale
 
 internal fun LazyListScope.lanItems(
-    lan: LanSnapshot?, devices: List<LanEntry>,
+    lan: LanSnapshot?, devices: List<LanEntry>, lanStale: Boolean,
     query: String, onQuery: (String) -> Unit, filter: LanFilter, onFilter: (LanFilter) -> Unit,
     enabled: Boolean, onAction: (NetAction) -> Unit, onRename: (LanEntry) -> Unit, onForget: (String) -> Unit,
     onOpenHotspotUser: (String) -> Unit, onOpenDeviceLogs: (String) -> Unit, onReserveAddress: () -> Unit
 ) {
+    if (lanStale && (lan == null || lan.unavailableSources.isEmpty())) item {
+        Text(stringResource(R.string.net_lan_read_stale))
+    }
     if (lan != null && lan.unavailableSources.isNotEmpty()) item {
         Text(stringResource(R.string.net_lan_partial_sources, lan.unavailableSources.sorted().joinToString()))
     }
