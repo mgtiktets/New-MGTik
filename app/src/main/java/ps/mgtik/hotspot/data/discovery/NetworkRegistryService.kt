@@ -87,6 +87,13 @@ class NetworkRegistryService @Inject constructor(
         return true
     }
 
+    /** تسجيل الجهاز مع تفعيل المراقبة صراحةً، حتى لو كان مسجلاً سابقاً مع إيقافها. */
+    suspend fun registerAndMonitor(deviceKey: String, name: String? = null, category: DeviceKind? = null, notes: String? = null): Boolean {
+        if (!register(deviceKey, name = name, category = category, monitored = true, notes = notes)) return false
+        val current = registry.registry(deviceKey) ?: return false
+        return update(deviceKey, current.displayName, category, current.critical, true, current.userUrl, current.notes)
+    }
+
     suspend fun update(deviceKey: String, name: String?, category: DeviceKind?, critical: Boolean, monitored: Boolean, userUrl: String?, notes: String?): Boolean {
         val r = registry.registry(deviceKey) ?: return false
         val d = devices.device(deviceKey)
