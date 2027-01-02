@@ -33,6 +33,12 @@ object ServiceAlerts {
      * Dynamic counter/capacity values are excluded only for known alert formats;
      * identifiers (service/server/pool names and IP addresses) remain intact.
      */
+    fun shouldPublish(alerts: List<String>, sameTarget: Boolean, previousSignature: String?): Boolean {
+        if (alerts.isEmpty()) return false
+        val signature = notificationSignature(alerts)
+        return !sameTarget || signature != previousSignature.orEmpty()
+    }
+
     fun notificationSignature(alerts: List<String>): String = alerts.map { alert ->
         when {
             alert.startsWith("RADIUS ") && alert.contains(": طلبات بلا رد") ->
