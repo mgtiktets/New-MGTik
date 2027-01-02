@@ -282,10 +282,13 @@ internal class UserManV7Dialect : BaseDialect() {
             if (renew) { if (state == "waiting") return }
             else if (state == null || state in LIVE_STATES) return
         }
+        val targetAssignmentsBefore = before.count { it.string("profile") == packageName }
         api.add(userProfile, mapOf("user" to userName, "profile" to packageName))
         val after = api.print(userProfile, query = mapOf("user" to userName), props = listOf(".id", "profile"))
-        if (after.size <= before.size) {
-            throw RouterApiException(ApiError(ERR_ACTIVATE_UNVERIFIED, "Package '$packageName' not visible for '$userName' after activation", retryable = true))
+        val targetAssignmentsAfter = after.count { it.string("profile") == packageName }
+        if (targetAssignmentsAfter <= targetAssignmentsBefore) {
+            // لا تكفي زيادة عدد الصفوف: قد تكون عملية متزامنة أضافت باقة أخرى بينما إسنادنا لم يظهر.
+            throw RouterApiException(ApiError(ERR_ACTIVATE_UNVERIFIED, "New assignment for package '$packageName' was not visible for '$userName' after activation", retryable = true))
         }
     }
 
