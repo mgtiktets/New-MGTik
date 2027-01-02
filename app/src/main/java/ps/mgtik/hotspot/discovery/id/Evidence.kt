@@ -62,14 +62,14 @@ data class ProbeTarget(
     val ip: String,
     val timeoutMs: Int = 3_000,
     val snmpCommunity: String? = null,
-    val snmpV3Credentials: SnmpV3Credentials? = null,
     val snmpPort: Int = 161,
     val ssdpPort: Int = 1900,
     val mdnsPort: Int = 5353,
     val httpPort: Int = 80,
     /** منافذ الإدارة المعروفة لفحص «مفتوح/مغلق» فقط (اتصال TCP بلا إرسال بيانات). */
     val managementPorts: List<Int> = listOf(80, 443, 8080, 8291),
-    val portTimeoutMs: Int = 1_500
+    val portTimeoutMs: Int = 1_500,
+    val snmpV3Credentials: SnmpV3Credentials? = null
 )
 
 /** وحدة تعرّف قابلة للإضافة/التعطيل دون المساس بغيرها. blocking (مهلة مقبس)؛ المنسّق يشغّلها خارج الخيط الرئيسي. */
