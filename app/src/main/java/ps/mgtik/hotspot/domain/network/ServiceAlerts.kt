@@ -20,6 +20,14 @@ data class HealthSample(
 )
 
 object ServiceAlerts {
+    /** مفتاح غير حساس للأسرار يميز نقطة الاتصال والجهاز الفعلي إن توفر معرّفه. */
+    fun targetIdentity(host: String, apiPort: Int, routerId: String): String =
+        "$host:$apiPort|$routerId"
+
+    /** عند تعذر فحص RADIUS نحتفظ بآخر baseline موثوق بدلاً من استبداله بعينة فارغة. */
+    fun radiusBaseline(previous: HealthSample?, current: HealthSample): List<RadiusCounters> =
+        if (current.radiusAvailable) current.radius else previous?.radius.orEmpty()
+
     /**
      * Stable identity for notification de-duplication.
      * Dynamic counter/capacity values are excluded only for known alert formats;
