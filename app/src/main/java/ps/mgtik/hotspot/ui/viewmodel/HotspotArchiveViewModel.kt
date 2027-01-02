@@ -44,7 +44,7 @@ data class ArchiveQuery(val text: String = "", val filter: String = "", val limi
 const val ARCHIVE_PAGE = 50
 
 internal fun nextArchiveLimit(current: Int): Int =
-    if (current < 0 || current > Int.MAX_VALUE - ARCHIVE_PAGE) Int.MAX_VALUE else current + ARCHIVE_PAGE
+    if (current < 0) ARCHIVE_PAGE else if (current > Int.MAX_VALUE - ARCHIVE_PAGE) Int.MAX_VALUE else current + ARCHIVE_PAGE
 
 data class ArchiveUi(
     val selected: Set<String> = emptySet(),
