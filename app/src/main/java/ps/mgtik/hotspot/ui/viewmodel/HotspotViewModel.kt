@@ -289,7 +289,10 @@ class HotspotViewModel @Inject constructor(
         if (s.loading || (s.loaded && !force)) return
         _uiState.value = _uiState.value.copy(users = s.copy(loading = true, errorResId = null))
         viewModelScope.launch {
-            val r = read { source.listUsers(it) }
+            val r = try { read { source.listUsers(it) } } catch (e: CancellationException) {
+                _uiState.update { it.copy(users = it.users.copy(loading = false)) }
+                throw e
+            }
             _uiState.update { it.copy(users = it.users.applying(r)) }
             // أسماء الراوتر تغيّرت ⇒ تُعاد الخطة كي تتخطى الموجود (لا تكرار)
             if (r is AppResult.Success && _uiState.value.genPlan != null) recomputePlan(reroll = true)
@@ -301,8 +304,11 @@ class HotspotViewModel @Inject constructor(
         if (s.loading || (s.loaded && !force)) return
         _uiState.value = _uiState.value.copy(profiles = s.copy(loading = true, errorResId = null))
         viewModelScope.launch {
-            val r = read { source.listProfiles(it) }
-            _uiState.value = _uiState.value.run { copy(profiles = profiles.applying(r)) }
+            val r = try { read { source.listProfiles(it) } } catch (e: CancellationException) {
+                _uiState.update { it.copy(profiles = it.profiles.copy(loading = false)) }
+                throw e
+            }
+            _uiState.update { it.copy(profiles = it.profiles.applying(r)) }
         }
     }
 
@@ -311,8 +317,11 @@ class HotspotViewModel @Inject constructor(
         if (s.loading || (s.loaded && !force)) return
         _uiState.value = _uiState.value.copy(sessions = s.copy(loading = true, errorResId = null))
         viewModelScope.launch {
-            val r = read { source.listSessions(it) }
-            _uiState.value = _uiState.value.run { copy(sessions = sessions.applying(r)) }
+            val r = try { read { source.listSessions(it) } } catch (e: CancellationException) {
+                _uiState.update { it.copy(sessions = it.sessions.copy(loading = false)) }
+                throw e
+            }
+            _uiState.update { it.copy(sessions = it.sessions.applying(r)) }
         }
     }
 
@@ -336,7 +345,10 @@ class HotspotViewModel @Inject constructor(
         if (s.loading || (s.loaded && !force)) return
         _uiState.update { it.copy(servers = s.copy(loading = true, errorResId = null)) }
         viewModelScope.launch {
-            val r = read { source.listServers(it) }
+            val r = try { read { source.listServers(it) } } catch (e: CancellationException) {
+                _uiState.update { it.copy(servers = it.servers.copy(loading = false)) }
+                throw e
+            }
             _uiState.update { it.copy(servers = it.servers.applying(r)) }
         }
     }
