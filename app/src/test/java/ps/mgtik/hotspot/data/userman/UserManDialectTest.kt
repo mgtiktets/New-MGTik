@@ -109,23 +109,23 @@ class UserManDialectTest {
     fun `limitation deletion is blocked while any profile references it`() = runBlocking {
         val api = FakeRouterApi()
         api.tables["/user-manager/limitation"] = mutableListOf(
-            mutableMapOf(".id" to "*l1", "name" to "shared-limit")
+            mutableMapOf(".id" to "*l1", "name" to "mgtik-shared-limit")
         )
         api.tables["/user-manager/profile"] = mutableListOf(
             mutableMapOf(".id" to "*p1", "name" to "profile-a"),
             mutableMapOf(".id" to "*p2", "name" to "profile-b")
         )
         api.tables["/user-manager/profile-limitation"] = mutableListOf(
-            mutableMapOf(".id" to "*r1", "profile" to "profile-a", "limitation" to "shared-limit"),
-            mutableMapOf(".id" to "*r2", "profile" to "profile-b", "limitation" to "shared-limit")
+            mutableMapOf(".id" to "*r1", "profile" to "profile-a", "limitation" to "mgtik-shared-limit"),
+            mutableMapOf(".id" to "*r2", "profile" to "profile-b", "limitation" to "mgtik-shared-limit")
         )
 
-        val error = runCatching { UserManV7Dialect().removeLimitation(api, "shared-limit") }.exceptionOrNull()
+        val error = runCatching { UserManV7Dialect().removeLimitation(api, "mgtik-shared-limit") }.exceptionOrNull()
 
         assertTrue(error is RouterCommandRejected)
         assertEquals(1, api.tables["/user-manager/limitation"]!!.size)
         assertEquals(2, api.tables["/user-manager/profile-limitation"]!!.size)
-        assertEquals(0, UserManV7Dialect().removeLimitations(api, listOf("shared-limit")))
+        assertEquals(0, UserManV7Dialect().removeLimitations(api, listOf("mgtik-shared-limit")))
     }
 
     @Test
