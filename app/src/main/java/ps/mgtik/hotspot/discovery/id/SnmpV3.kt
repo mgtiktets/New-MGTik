@@ -4,7 +4,6 @@ import org.snmp4j.PDU
 import org.snmp4j.Snmp as SnmpSession
 import org.snmp4j.ScopedPDU
 import org.snmp4j.TransportMapping
-import org.snmp4j.mp.MPv3
 import org.snmp4j.security.AuthHMAC192SHA256
 import org.snmp4j.security.PrivAES128
 import org.snmp4j.security.SecurityLevel
@@ -42,14 +41,13 @@ class SnmpV3Probe : IdentificationProbe {
             val protocols = SecurityProtocols.getInstance()
             protocols.addAuthenticationProtocol(AuthHMAC192SHA256())
             protocols.addPrivacyProtocol(PrivAES128())
-            val usm = USM(protocols, OctetString(MPv3.createLocalEngineID()), 0)
-            SecurityModels.getInstance().addSecurityModel(usm)
-
             val udpTransport = DefaultUdpTransportMapping()
             transport = udpTransport
             val snmpSession = SnmpSession(udpTransport)
             session = snmpSession
-            udpTransport.listen()
+            val localEngineId = OctetString(snmpSession.getMPv3().getLocalEngineID())
+            val usm = USM(protocols, localEngineId, 0)
+            SecurityModels.getInstance().addSecurityModel(usm)
             val securityName = OctetString(credentials.username)
             usm.addUser(securityName, UsmUser(
                 securityName,
@@ -58,6 +56,7 @@ class SnmpV3Probe : IdentificationProbe {
                 PrivAES128.ID,
                 OctetString(credentials.privacyPassphrase)
             ))
+            udpTransport.listen()
 
             val remote = GenericAddress.parse("udp:${target.ip}/${target.snmpPort}")
                 ?: return@guarded ProbeResult(protocol, EvSource.SNMP, Outcome.ERROR, detail = "invalid SNMP target address")
