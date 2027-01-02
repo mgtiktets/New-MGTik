@@ -312,6 +312,28 @@ class UserManDialectTest {
     }
 
     @Test
+    fun `v7 package rename migrates every user profile assignment`() = runBlocking {
+        val api = FakeRouterApi(); val d = UserManV7Dialect()
+        d.upsertPackage(api, spec)
+        api.tables["/user-manager/user"] = mutableListOf(
+            mutableMapOf(".id" to "*u1", "name" to "u1"),
+            mutableMapOf(".id" to "*u2", "name" to "u2")
+        )
+        api.tables["/user-manager/user-profile"] = mutableListOf(
+            mutableMapOf(".id" to "*a1", "user" to "u1", "profile" to "gold-1m", "state" to "used"),
+            mutableMapOf(".id" to "*a2", "user" to "u1", "profile" to "gold-1m", "state" to "running"),
+            mutableMapOf(".id" to "*a3", "user" to "u2", "profile" to "gold-1m", "state" to "waiting")
+        )
+
+        assertTrue(d.renamePackage(api, "gold-1m", "gold-2m"))
+
+        val assignments = api.tables["/user-manager/user-profile"]!!
+        assertEquals(3, assignments.size)
+        assertTrue(assignments.all { it["profile"] == "gold-2m" })
+        assertEquals(mapOf("u1" to "gold-2m", "u2" to "gold-2m"), d.userPackages(api))
+    }
+
+    @Test
     fun `rename restores the profile-limitation link under the new names`() = runBlocking {
         val api = FakeRouterApi(); val d = UserManV7Dialect()
         d.upsertPackage(api, spec)
