@@ -39,7 +39,7 @@ class NetworkServicesMonitor @Inject constructor(
         val data = (source.read(config, force = true) as? AppResult.Success)?.data ?: return
         val health = source.health(config)
         // لا نخلط خط الأساس بين منفذين أو جهازين مختلفين خلف عنوان الاتصال نفسه.
-        val target = "${config.host}:${config.apiPort}|${data.routerId}"
+        val target = ServiceAlerts.targetIdentity(config.host, config.apiPort, data.routerId)
         val sameTarget = prefs.getString("target", null) == target
         val previous = if (sameTarget) loadHealth() else null
         val states = if (sameTarget) prefs.getStringSet("states", emptySet()).orEmpty()
@@ -60,12 +60,11 @@ class NetworkServicesMonitor @Inject constructor(
             .putString("target", target)
             .putString("signature", signature)
             .putStringSet("states", data.report.statuses.values.map { "${it.service.name}=${it.state.name}" }.toSet())
-        // لا نمسح عدادات RADIUS السابقة بعينة فشل/غير مدعومة؛ نحتفظ بها للمقارنة بعد عودة الفحص.
-        if (health.radiusAvailable) {
-            edit.putStringSet("radius", health.radius.map {
-                "${it.server}|${it.requests}|${it.rejects}|${it.timeouts}"
-            }.toSet())
-        }
+        // لا نمسح عدادات RADIUS السابقة بعينة فشل/غير مدعومة.
+        val radiusBaseline = ServiceAlerts.radiusBaseline(previous, health)
+        edit.putStringSet("radius", radiusBaseline.map {
+            "${it.server}|${it.requests}|${it.rejects}|${it.timeouts}"
+        }.toSet())
         edit.apply()
     }
 
