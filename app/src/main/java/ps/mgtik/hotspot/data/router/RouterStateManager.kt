@@ -715,6 +715,9 @@ class RouterStateManager internal constructor(
 
     /** يعيد false إن بدأ انقطاع (إعادة تشغيل الراوتر) فتتوقف حلقة النبض. */
     private fun onPulseSuccess(cfg: RouterConfig, health: RouterHealth, rttMs: Long): Boolean {
+        val current = _status.value
+        // نتيجة نبضة من إعداد قديم لا يجوز أن تفتح بوابة العمليات أو تحدّث حالة نقطة اتصال أحدث.
+        if (current.state != RouterConnectionState.CONNECTED || !cfg.sameEndpoint(current.config)) return false
         failureWindow.onSuccess()
         flap.onStable(elapsedClock())
         qualityTracker.record(rttMs)
@@ -725,10 +728,9 @@ class RouterStateManager internal constructor(
             onRouterRebootedDetected(cfg)
             return false
         }
-        transition("pulse") {
-            if (it.state == RouterConnectionState.CONNECTED) {
-                // لا نكتب فوق حالة تغيّرت أثناء النبضة (إعدادات جديدة/محاولة أحدث)
-                connectionManager.setOperationGate(null) // نبضة ناجحة: العمليات مسموحة (قد تكون أُغلقت بفشل سابق عابر)
+        connectionManager.setOperationGate(null) // النبضة تخص الإعداد الحالي: العمليات مسموحة
+        val updated = transition("pulse") {
+            if (it.state == RouterConnectionState.CONNECTED && cfg.sameEndpoint(it.config)) {
                 it.copy(
                     health = health,
                     errorCode = null,
@@ -738,7 +740,7 @@ class RouterStateManager internal constructor(
                 )
             } else it
         }
-        return true
+        return updated
     }
 
     /**
@@ -755,9 +757,11 @@ class RouterStateManager internal constructor(
         while (!confirmed && rechecks < timing.failuresToConfirm) {
             rechecks++
             delay(timing.confirmDelayMs)
-            val current = _status.value.state
-            // غيّر أحدٌ الحالة أثناء الانتظار (فقد شبكة/ضبط/إعدادات جديدة): هو صاحب القرار الآن
-            if (current != RouterConnectionState.CONNECTED) return current == RouterConnectionState.CONFIGURING
+            val current = _status.value
+            // غيّر أحدٌ الحالة أو نقطة الاتصال أثناء الانتظار: لا نعتمد فشل إعداد قديم على الاتصال الجديد.
+            if (current.state != RouterConnectionState.CONNECTED || !cfg.sameEndpoint(current.config)) {
+                return current.state == RouterConnectionState.CONFIGURING
+            }
             if (configuring > 0) return true
             // لا نُسقط الاتصال تحت عملية جارية عليه (كان يقطعها بلا سبب)؛ الفحص نفسه يكشف الانقطاع الحقيقي
             if (!connectionManager.hasOperationInFlight()) connectionManager.reset()
