@@ -1,13 +1,17 @@
 package ps.mgtik.hotspot.ui.viewmodel
 
+import android.content.Context
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import ps.mgtik.hotspot.R
 import ps.mgtik.hotspot.core.result.AppResult
 import ps.mgtik.hotspot.data.userman.UmPackage
 import ps.mgtik.hotspot.data.userman.UmUser
@@ -76,8 +80,11 @@ data class UmUsersUiState(
 class UmUsersViewModel @Inject constructor(
     private val userMan: UserManSource,
     private val routerState: IRouterStateManager,
-    private val audit: IAuditRepository
+    private val audit: IAuditRepository,
+    @ApplicationContext private val appContext: Context
 ) : ViewModel() {
+    private fun message(@StringRes id: Int, vararg args: Any): String = appContext.getString(id, *args)
+
     private val _state = MutableStateFlow(UmUsersUiState())
     val state: StateFlow<UmUsersUiState> = _state.asStateFlow()
 
@@ -120,7 +127,7 @@ class UmUsersViewModel @Inject constructor(
     /** تنفيذ جماعي متسلسل على الراوتر مع تحقق مستقل لكل حساب؛ الفشل الجزئي لا يخفي نجاح بقية الحسابات. */
     fun setSelectedDisabled(disabled: Boolean) {
         val config = routerState.status.value.config.takeIf { it.host.isNotBlank() } ?: run {
-            _state.value = _state.value.copy(error = "Router is not configured")
+            _state.value = _state.value.copy(error = message(R.string.um_error_router_required))
             return
         }
         if (_state.value.saving) return
@@ -138,10 +145,10 @@ class UmUsersViewModel @Inject constructor(
                             recordAudit(
                                 if (disabled) "UM_USER_DISABLED" else "UM_USER_ENABLED",
                                 "User Manager account ${user.name}"
-                            )?.let { failures += "${user.name}: router updated, but audit logging failed: $it" }
-                        } else failures += "${user.name}: account no longer exists"
+                            )?.let { failures += message(R.string.um_error_bulk_audit, user.name, it) }
+                        } else failures += message(R.string.um_error_bulk_user_missing, user.name)
                         is AppResult.Error -> failures += "${user.name}: ${result.error.message}"
-                        is AppResult.Loading -> failures += "${user.name}: operation did not complete"
+                        is AppResult.Loading -> failures += message(R.string.um_error_bulk_incomplete, user.name)
                     }
                 }
             } catch (e: CancellationException) {
@@ -151,11 +158,11 @@ class UmUsersViewModel @Inject constructor(
                     },
                     selectedUsernames = _state.value.selectedUsernames - succeeded,
                     saving = false,
-                    notice = "Updated ${succeeded.size} of ${selected.size} accounts before cancellation"
+                    notice = message(R.string.um_notice_bulk_cancelled, succeeded.size, selected.size)
                 )
                 throw e
             } catch (e: Exception) {
-                failures += e.message ?: "Bulk User Manager operation failed"
+                failures += e.message ?: message(R.string.um_error_bulk_failed, e.message ?: "")
             }
             _state.value = _state.value.copy(
                 users = _state.value.users.map { user ->
@@ -163,7 +170,7 @@ class UmUsersViewModel @Inject constructor(
                 },
                 selectedUsernames = _state.value.selectedUsernames - succeeded,
                 saving = false,
-                notice = "Updated ${succeeded.size} of ${selected.size} accounts directly on User Manager",
+                notice = message(R.string.um_notice_bulk_updated, succeeded.size, selected.size),
                 error = failures.takeIf { it.isNotEmpty() }?.joinToString("\n")
             )
         }
@@ -198,7 +205,7 @@ class UmUsersViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.value = _state.value.copy(error = e.message ?: "User Manager refresh failed")
+                _state.value = _state.value.copy(error = e.message ?: message(R.string.um_error_refresh_failed, e.message ?: ""))
             } finally {
                 _state.value = _state.value.copy(loading = false)
                 if (needsAllPagesForFiltering()) loadAllPagesForFiltering()
@@ -234,7 +241,7 @@ class UmUsersViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.value = _state.value.copy(error = e.message ?: "Could not load the next User Manager page")
+                _state.value = _state.value.copy(error = e.message ?: message(R.string.um_error_next_page_failed, e.message ?: ""))
             } finally {
                 _state.value = _state.value.copy(loading = false)
                 if (needsAllPagesForFiltering()) loadAllPagesForFiltering()
@@ -282,7 +289,7 @@ class UmUsersViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.value = _state.value.copy(error = e.message ?: "Could not complete User Manager filtering")
+                _state.value = _state.value.copy(error = e.message ?: message(R.string.um_error_filter_failed, e.message ?: ""))
             } finally {
                 _state.value = _state.value.copy(loading = false)
             }
@@ -307,10 +314,10 @@ class UmUsersViewModel @Inject constructor(
                                 "User Manager account ${user.name}"
                             )
                             _state.value = _state.value.copy(
-                                error = auditFailure?.let { "RouterOS was updated, but audit logging failed: $it" }
+                                error = auditFailure?.let { message(R.string.um_error_audit_after_router, it) }
                             )
                         }
-                        _state.value = _state.value.copy(notice = if (result.data) "Updated on RouterOS" else "User no longer exists on RouterOS")
+                        _state.value = _state.value.copy(notice = if (result.data) message(R.string.um_notice_router_updated) else message(R.string.um_notice_router_user_missing))
                     }
                     is AppResult.Error -> _state.value = _state.value.copy(error = result.error.message)
                     is AppResult.Loading -> Unit
@@ -318,7 +325,7 @@ class UmUsersViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.value = _state.value.copy(error = e.message ?: "User Manager update failed")
+                _state.value = _state.value.copy(error = e.message ?: message(R.string.um_error_router_update_failed, e.message ?: ""))
             } finally {
                 _state.value = _state.value.copy(saving = false)
             }
@@ -346,16 +353,16 @@ class UmUsersViewModel @Inject constructor(
                                 users = _state.value.users.map {
                                     if (it.name.equals(user.name, true)) it.copy(comment = comment) else it
                                 },
-                                notice = "User details updated on RouterOS"
+                                notice = message(R.string.um_notice_user_details_updated)
                             )
                             val auditFailure = recordAudit("UM_USER_DETAILS_UPDATED", "User Manager account ${user.name}")
                             if (auditFailure != null) {
                                 _state.value = _state.value.copy(
-                                    error = "RouterOS was updated, but audit logging failed: $auditFailure"
+                                    error = message(R.string.um_error_audit_after_router, auditFailure)
                                 )
                             }
                         } else {
-                            _state.value = _state.value.copy(error = "User details could not be verified on RouterOS")
+                            _state.value = _state.value.copy(error = message(R.string.um_error_user_details_unverified))
                         }
                     }
                     is AppResult.Error -> _state.value = _state.value.copy(error = result.error.message)
@@ -364,7 +371,7 @@ class UmUsersViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.value = _state.value.copy(error = e.message ?: "User Manager details update failed")
+                _state.value = _state.value.copy(error = e.message ?: message(R.string.um_error_user_details_failed, e.message ?: ""))
             } finally {
                 _state.value = _state.value.copy(saving = false)
             }
@@ -387,7 +394,7 @@ class UmUsersViewModel @Inject constructor(
         }
         val name = username.trim()
         if (name.isBlank() || password.isBlank() || profileName.isBlank()) {
-            _state.value = _state.value.copy(error = "Username, password and profile are required")
+            _state.value = _state.value.copy(error = message(R.string.um_error_credentials_required))
             return
         }
         if (_state.value.saving) return
@@ -403,7 +410,7 @@ class UmUsersViewModel @Inject constructor(
                     disabled = false
                 )) {
                     is AppResult.Success -> {
-                        _state.value = _state.value.copy(notice = "Account created directly on User Manager")
+                        _state.value = _state.value.copy(notice = message(R.string.um_notice_account_created))
                         refresh()
                     }
                     is AppResult.Error -> _state.value = _state.value.copy(error = result.error.message)
@@ -412,7 +419,7 @@ class UmUsersViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.value = _state.value.copy(error = e.message ?: "User Manager account creation failed")
+                _state.value = _state.value.copy(error = e.message ?: message(R.string.um_error_account_create_failed, e.message ?: ""))
             } finally {
                 _state.value = _state.value.copy(saving = false)
             }
