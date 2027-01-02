@@ -26,11 +26,14 @@ fun UserManHomeScreen(onOpen: (String) -> Unit, viewModel: UserManHomeViewModel 
     val users by viewModel.userCount.collectAsState()
     val packages by viewModel.packageCount.collectAsState()
     val loading by viewModel.loading.collectAsState()
+    val packageReadiness by viewModel.packageReadiness.collectAsState()
     CenterHomeScreen(
         title = R.string.module_um,
         onOpen = onOpen,
         banner = {
-            CenterBanner(stringResource(state.messageRes())) {
+            CenterBanner(
+                packageReadiness?.let { "اعتماد حزمة user-manager: ${it.detail}" } ?: stringResource(state.messageRes())
+            ) {
                 Row {
                     MgtikButton(text = stringResource(R.string.module_um_rediscover), onClick = viewModel::rediscover, modifier = Modifier.weight(1f), enabled = state != UmAvailability.DISCOVERING, style = MgtikButtonStyle.Secondary)
                     MgtikButton(text = stringResource(R.string.net_refresh), onClick = viewModel::refreshCounts, modifier = Modifier.weight(1f), enabled = !loading, style = MgtikButtonStyle.Text)
