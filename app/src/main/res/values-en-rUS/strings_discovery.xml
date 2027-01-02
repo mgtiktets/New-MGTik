@@ -369,4 +369,25 @@
     <string name="nd_conf_vendor_score">Vendor confidence: %1$d%%</string>
     <string name="nd_conf_model_score">Model confidence: %1$d%%</string>
     <string name="nd_conf_kind_score">Classification confidence: %1$d%%</string>
+    <string name="nd_source_health_title">Discovery source health</string>
+    <string name="nd_protocol_health_title">Identification protocol health</string>
+    <string name="nd_health_ok">Healthy</string>
+    <string name="nd_health_degraded">Degraded / cached data</string>
+    <string name="nd_health_unavailable">Unavailable</string>
+    <string name="nd_health_unknown">Unknown</string>
+    <string name="nd_health_not_supported">Not supported / no response</string>
+    <string name="nd_health_failures">Consecutive failures: %1$d</string>
+    <string name="nd_health_latency">Last latency: %1$s</string>
+    <string name="nd_health_last_live">Last live success: %1$s</string>
+    <string name="nd_health_attempts">Attempts: %1$d</string>
+    <string name="nd_health_successes">Successes: %1$d</string>
+    <string name="nd_health_consecutive">Consecutive failures: %1$d</string>
+    <string name="nd_health_last_latency">Last latency: %1$s</string>
+    <string name="nd_snmpv3_show">Configure secure SNMPv3 (optional)</string>
+    <string name="nd_snmpv3_hide">Hide SNMPv3 settings</string>
+    <string name="nd_snmpv3_note">HMAC-SHA-256 authentication and AES-128 privacy. Credentials are temporary for this run and are not saved in settings or logs.</string>
+    <string name="nd_snmpv3_user">SNMPv3 Security Name</string>
+    <string name="nd_snmpv3_auth">Authentication passphrase (8+ characters)</string>
+    <string name="nd_snmpv3_privacy">Privacy passphrase (8+ characters)</string>
+    <string name="nd_snmpv3_invalid">Enter a username and both passphrases of at least 8 characters, or leave all fields empty.</string>
 </resources>
