@@ -126,16 +126,17 @@ class RouterViewModel @Inject constructor(
 
     fun testConnection(config: RouterConfig) {
         if (_uiState.value.isTesting || _uiState.value.isSaving) return
+        // احجز الفحص قبل إطلاق coroutine لمنع بدء فحصين متزامنين بالضغط السريع.
+        _uiState.update {
+            it.copy(
+                isTesting = true,
+                testResult = null,
+                testErrorRes = null,
+                savedButNotConnected = false,
+                testSteps = buildSteps(TestStepStatus.LOADING, TestStepStatus.IDLE, TestStepStatus.IDLE)
+            )
+        }
         viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isTesting = true,
-                    testResult = null,
-                    testErrorRes = null,
-                    savedButNotConnected = false,
-                    testSteps = buildSteps(TestStepStatus.LOADING, TestStepStatus.IDLE, TestStepStatus.IDLE)
-                )
-            }
             val result: AppResult<RouterInfo> = try {
                 testRouterConnectionUseCase(config)
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -177,16 +178,17 @@ class RouterViewModel @Inject constructor(
 
     private fun performSave(config: RouterConfig) {
         if (_uiState.value.isSaving || _uiState.value.isTesting) return
+        // احجز الحفظ قبل إطلاق coroutine لمنع طلبَي حفظ/اتصال متزامنين.
+        _uiState.update {
+            it.copy(
+                isSaving = true,
+                savedButNotConnected = false,
+                testResult = null,
+                testErrorRes = null,
+                testSteps = buildSteps(TestStepStatus.LOADING, TestStepStatus.IDLE, TestStepStatus.IDLE)
+            )
+        }
         viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isSaving = true,
-                    savedButNotConnected = false,
-                    testResult = null,
-                    testErrorRes = null,
-                    testSteps = buildSteps(TestStepStatus.LOADING, TestStepStatus.IDLE, TestStepStatus.IDLE)
-                )
-            }
             val outcome: RouterSaveOutcome = try {
                 saveRouterConfigUseCase(
                     config.copy(autoSyncIntervalSeconds = _uiState.value.savedConfig.autoSyncIntervalSeconds)
