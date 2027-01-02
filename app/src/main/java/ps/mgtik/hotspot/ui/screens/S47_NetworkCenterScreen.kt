@@ -328,7 +328,7 @@ fun S47_NetworkCenterScreen(
         )
     }
     state.message?.let { message ->
-        AlertDialog(
+        MgtikAlertDialog(
             onDismissRequest = viewModel::dismiss,
             text = { Text(stringResource(message)) },
             confirmButton = { MgtikButton(text = stringResource(R.string.net_ok), onClick = viewModel::dismiss, style = MgtikButtonStyle.Text) }
@@ -399,7 +399,7 @@ private fun InterfaceCard(
         if (iface.hotspots.isNotEmpty()) MgtikButton(text = "Hotspot ${iface.hotspots.joinToString { it.name }} · " + stringResource(R.string.net_manage_server), onClick = onManageServer, style = MgtikButtonStyle.Text)
         // منافذ Ethernet يملكها مركز السويتشات (تعطيل بتراجع تلقائي، وعدادات الأخطاء). هنا الواجهات المنطقية فقط.
         if (iface.type == "ether") {
-            TextButton(onClick = onOpenSwitching) { Text(stringResource(R.string.ctr_open_switching)) }
+            MgtikButton(text = stringResource(R.string.ctr_open_switching), onClick = onOpenSwitching, style = MgtikButtonStyle.Text)
         } else {
             Text(stringResource(R.string.net_counters, iface.errors, iface.drops, iface.linkDowns))
             MgtikButton(text = stringResource(if (iface.disabled) R.string.net_if_enable else R.string.net_if_disable), enabled = enabled, onClick = { onAction(NetAction.SetInterface(iface, !iface.disabled)) }, style = MgtikButtonStyle.Secondary)
