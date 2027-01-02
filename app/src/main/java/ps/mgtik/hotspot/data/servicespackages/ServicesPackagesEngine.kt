@@ -77,13 +77,35 @@ class ServicesPackagesEngine(
     }
 
     /** إدارة حزمة RouterOS؛ الأوامر لا تُطبّق فعلياً إلا بعد إعادة التشغيل. */
-    suspend fun managePackage(session: RouterSession, packageName: String, action: PackageAction): AppResult<List<RouterPackage>> =
+    suspend fun managePackage(
+        session: RouterSession,
+        packageName: String,
+        action: PackageAction,
+        confirmedAssessment: RouterFeatureDependencies.ChangeAssessment
+    ): AppResult<List<RouterPackage>> =
         session.run { api ->
             require(packageName.matches(Regex("[A-Za-z0-9._-]{1,80}"))) { "Invalid package name" }
             require(!packageName.equals("routeros", ignoreCase = true)) { "The core routeros package is protected" }
+
+            // أعد قراءة الاعتماديات وإصدار النظام داخل جلسة التنفيذ نفسها؛ لا تستخدم لقطة شاشة التأكيد القديمة.
+            val resource = InventoryParser.system(api.printSingle("/system/resource").toRow(), null)
             val rows = api.print("/system/package")
             val before = InventoryParser.packages(rows.map { it.toRow() })
-            val target = before.firstOrNull { it.name == packageName }
+            val dependencyAction = when (action) {
+                PackageAction.ENABLE -> RouterFeatureDependencies.ChangeAction.ENABLE
+                PackageAction.DISABLE -> RouterFeatureDependencies.ChangeAction.DISABLE
+                PackageAction.UNINSTALL -> RouterFeatureDependencies.ChangeAction.UNINSTALL
+                PackageAction.UNSCHEDULE -> RouterFeatureDependencies.ChangeAction.UNSCHEDULE
+            }
+            val currentAssessment = RouterFeatureDependencies.assessChange(
+                packageName, dependencyAction, before, resource?.version
+            )
+            if (currentAssessment != confirmedAssessment) {
+                throw RouterCommandRejected(
+                    "Router package state or dependent feature readiness changed after confirmation. Refresh and review the impact again."
+                )
+            }
+            val target = before.firstOrNull { it.name.equals(packageName, ignoreCase = true) }
                 ?: throw RouterCommandRejected("Package not found: $packageName")
             val targetRow = rows.firstOrNull { (it["name"] as? JsonPrimitive)?.content == packageName }
                 ?: throw RouterCommandRejected("Package row disappeared: $packageName")
