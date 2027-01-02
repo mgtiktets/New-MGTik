@@ -1221,7 +1221,12 @@ fun MgtikNavGraph(
             )
         }
         composable(Screen.ServicesPackages.route) {
-            ps.mgtik.hotspot.ui.screens.S50_ServicesPackagesScreen(onBack = { navController.popBackStack() })
+            ps.mgtik.hotspot.ui.screens.S50_ServicesPackagesScreen(
+                onBack = { navController.popBackStack() },
+                onOpenCenter = { route ->
+                    navController.navigate(route) { launchSingleTop = true }
+                }
+            )
         }
         composable(Screen.SwitchManager.route) {
             ps.mgtik.hotspot.ui.screens.S51_SwitchManagerScreen(
