@@ -114,6 +114,7 @@ private fun HomeContent(
         val tiles = listOf(
             Triple(R.string.nd_stat_total, observedDevices.size, QuickFilter.ALL),
             Triple(R.string.nd_stat_online, observedDevices.count { it.conn == ConnState.ONLINE }, QuickFilter.ALL),
+            Triple(R.string.nd_stat_ap, applyQuickFilter(observedDevices, QuickFilter.ACCESS_POINTS).size, QuickFilter.ACCESS_POINTS),
             Triple(R.string.nd_stat_unknown, applyQuickFilter(observedDevices, QuickFilter.UNKNOWN).size, QuickFilter.UNKNOWN),
             Triple(R.string.nd_stat_vendor, applyQuickFilter(observedDevices, QuickFilter.VENDOR_NO_MODEL).size, QuickFilter.VENDOR_NO_MODEL),
             Triple(R.string.nd_stat_new, observedDevices.count { it.isNew }, QuickFilter.NEW),
