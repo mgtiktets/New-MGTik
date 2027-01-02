@@ -56,18 +56,18 @@ class DiscoveryReporter @Inject constructor(
 
     suspend fun externalMonitoringEvent(deviceKey: String, provider: String, state: String, eventKey: String, at: Long) {
         val isUp = state == "UP"
-        val severity = if (isUp) OpsSeverity.INFO else OpsSeverity.ERROR
+        val severity = if (isUp) OpsSeverity.INFO else OpsSeverity.WARN
         ops.record(OpsEvent(
             timestampMs = at, source = OpsSource.APP, kind = OpsKind.EVENT, severity = severity,
-            status = if (isUp) OpsStatus.SUCCESS else OpsStatus.FAILED,
+            status = OpsStatus.NONE,
             correlationId = "external-monitor:$eventKey", operation = "nd.external.state",
             module = "discovery", target = deviceKey, transport = provider,
             errorMessage = "External monitoring reported $state"
         ))
         notifier.publish(AppEvent(
-            title = if (isUp) "عودة جهاز حسب المراقبة الخارجية" else "تنبيه مراقبة خارجية: الجهاز متوقف",
+            title = if (isUp) "الجهاز متصل حسب المراقبة الخارجية" else "تنبيه مراقبة خارجية: الجهاز غير متاح",
             message = "المصدر: $provider · الحالة: $state",
-            level = if (isUp) NotificationLevel.INFO else NotificationLevel.ERROR,
+            level = if (isUp) NotificationLevel.INFO else NotificationLevel.WARNING,
             source = NotificationSource.APP, targetType = NotificationTarget.NETWORK_DEVICE,
             targetId = deviceKey, dedupKey = "nd:external:$eventKey"
         ))
