@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +24,8 @@ import ps.mgtik.hotspot.domain.hotspot.HotspotAllowedApp
 import ps.mgtik.hotspot.domain.hotspot.HotspotAllowedApps
 import ps.mgtik.hotspot.domain.hotspot.HotspotAllowedAppsPlan
 import ps.mgtik.hotspot.domain.model.RouterConfig
+import ps.mgtik.hotspot.domain.model.LogSeverity
+import ps.mgtik.hotspot.domain.repository.IAuditRepository
 import ps.mgtik.hotspot.domain.usecase.GetRouterConfigUseCase
 import javax.inject.Inject
 
@@ -49,7 +52,8 @@ private data class AppliedPolicyRecord(
 class HotspotAllowedAppsViewModel @Inject constructor(
     @ApplicationContext context: Context,
     private val getRouterConfig: GetRouterConfigUseCase,
-    private val router: HotspotAllowedAppsRouter
+    private val router: HotspotAllowedAppsRouter,
+    private val auditRepository: IAuditRepository
 ) : ViewModel() {
     // السياسة التشغيلية تُنسخ احتياطياً؛ لقطة التراجع مرتبطة بهذا الراوتر والجهاز ولا تُنقل.
     private val prefs = context.getSharedPreferences("hotspot_allowed_apps_profiles", Context.MODE_PRIVATE)
@@ -60,6 +64,12 @@ class HotspotAllowedAppsViewModel @Inject constructor(
     val state = _state.asStateFlow()
 
     init { refresh() }
+
+    private suspend fun audit(action: String, detail: String, severity: LogSeverity = LogSeverity.INFO) {
+        withContext(NonCancellable) {
+            try { auditRepository.logAction(action, detail, severity) } catch (_: Exception) { /* audit is best-effort */ }
+        }
+    }
 
     private suspend fun config(): RouterConfig? =
         try { getRouterConfig().first().takeIf { it.host.isNotBlank() } }
@@ -201,6 +211,7 @@ class HotspotAllowedAppsViewModel @Inject constructor(
                 }
                 when (val result = router.apply(cfg, plan, apps)) {
                     is AppResult.Success -> {
+                        audit("hotspot.allowed_apps.apply", "Applied policy for profile; source list: ${result.data.sourceList}")
                         val old = readApplied(plan.profileName)
                         val record = AppliedPolicyRecord(
                             result.data.sourceList,
@@ -247,7 +258,10 @@ class HotspotAllowedAppsViewModel @Inject constructor(
                             }
                         }
                     }
-                    is AppResult.Error -> _state.update { it.copy(busy = false, error = result.error.message) }
+                    is AppResult.Error -> {
+                        audit("hotspot.allowed_apps.apply", "Policy application failed", LogSeverity.WARNING)
+                        _state.update { it.copy(busy = false, error = result.error.message) }
+                    }
                     is AppResult.Loading -> _state.update { it.copy(busy = false) }
                 }
             }
@@ -271,6 +285,7 @@ class HotspotAllowedAppsViewModel @Inject constructor(
                 }
                 when (val result = router.rollback(cfg, name, record.sourceList, record.originalAddressList)) {
                     is AppResult.Success -> {
+                        audit("hotspot.allowed_apps.rollback", "Rolled back policy for profile")
                         withContext(Dispatchers.IO) { runtimePrefs.edit().remove(appliedKey(name)).commit() }
                         volatileRollback = null
                         _state.update {
@@ -281,7 +296,10 @@ class HotspotAllowedAppsViewModel @Inject constructor(
                             )
                         }
                     }
-                    is AppResult.Error -> _state.update { it.copy(busy = false, error = result.error.message) }
+                    is AppResult.Error -> {
+                        audit("hotspot.allowed_apps.rollback", "Policy rollback failed", LogSeverity.WARNING)
+                        _state.update { it.copy(busy = false, error = result.error.message) }
+                    }
                     is AppResult.Loading -> _state.update { it.copy(busy = false) }
                 }
             }
