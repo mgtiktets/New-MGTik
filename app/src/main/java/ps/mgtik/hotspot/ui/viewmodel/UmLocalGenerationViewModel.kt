@@ -71,31 +71,38 @@ class UmLocalGenerationViewModel @Inject constructor(
         if (_state.value.loading) return
         viewModelScope.launch {
             _state.value = _state.value.copy(loading = true, error = null)
-            when (val result = userMan.listPackagesShared(config, force = true)) {
-                is AppResult.Success -> _state.value = _state.value.copy(
-                    profiles = result.data.map { p ->
-                        Profile(
-                            id = p.name,
-                            linkedProfileName = p.name,
-                            displayNameAr = p.name,
-                            displayNameEn = p.name,
-                            rateLimitTxKbps = p.txKbps,
-                            rateLimitRxKbps = p.rxKbps,
-                            sharedUsers = p.sharedUsers,
-                            limitUptimeSeconds = p.uptimeSeconds,
-                            limitTransferBytes = p.transferBytes,
-                            validityHours = ((p.validitySeconds ?: 0L) / 3600L).toInt(),
-                            validityUnlimited = p.validityUnlimited,
-                            sharedUnlimited = p.sharedUnlimited,
-                            validityStart = if (p.startMode == UmStartMode.ON_ASSIGN) VALIDITY_START_ASSIGNED else VALIDITY_START_FIRST_AUTH
-                        )
-                    }.sortedBy { it.linkedProfileName.lowercase() },
-                    loading = false,
-                    error = null,
-                    refreshedAt = System.currentTimeMillis()
-                )
-                is AppResult.Error -> _state.value = _state.value.copy(loading = false, error = result.error.message)
-                is AppResult.Loading -> _state.value = _state.value.copy(loading = false)
+            try {
+                when (val result = userMan.listPackagesShared(config, force = true)) {
+                    is AppResult.Success -> _state.value = _state.value.copy(
+                        profiles = result.data.map { p ->
+                            Profile(
+                                id = p.name,
+                                linkedProfileName = p.name,
+                                displayNameAr = p.name,
+                                displayNameEn = p.name,
+                                rateLimitTxKbps = p.txKbps,
+                                rateLimitRxKbps = p.rxKbps,
+                                sharedUsers = p.sharedUsers,
+                                limitUptimeSeconds = p.uptimeSeconds,
+                                limitTransferBytes = p.transferBytes,
+                                validityHours = ((p.validitySeconds ?: 0L) / 3600L).toInt(),
+                                validityUnlimited = p.validityUnlimited,
+                                sharedUnlimited = p.sharedUnlimited,
+                                validityStart = if (p.startMode == UmStartMode.ON_ASSIGN) VALIDITY_START_ASSIGNED else VALIDITY_START_FIRST_AUTH
+                            )
+                        }.sortedBy { it.linkedProfileName.lowercase() },
+                        error = null,
+                        refreshedAt = System.currentTimeMillis()
+                    )
+                    is AppResult.Error -> _state.value = _state.value.copy(error = result.error.message)
+                    is AppResult.Loading -> Unit
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.message ?: "Could not load User Manager profiles")
+            } finally {
+                _state.value = _state.value.copy(loading = false)
             }
         }
     }
@@ -129,25 +136,27 @@ class UmLocalGenerationViewModel @Inject constructor(
         )
         viewModelScope.launch {
             _state.value = _state.value.copy(isSubmitting = true, fieldErrors = emptyMap(), errorMessageResId = null)
-            val result = try {
-                startGenerationUseCase(request, key)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                AppResult.Error(ps.mgtik.hotspot.core.result.ApiError.mapThrowable(e))
-            }
-            when (result) {
-                is AppResult.Success -> {
-                    formKey = null
-                    _state.value = _state.value.copy(isSubmitting = false)
-                    eventChannel.send(UmLocalGenerationEvent.Started(result.data.executionId))
+            try {
+                val result = try {
+                    startGenerationUseCase(request, key)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    AppResult.Error(ps.mgtik.hotspot.core.result.ApiError.mapThrowable(e))
                 }
-                is AppResult.Error -> _state.value = _state.value.copy(
-                    isSubmitting = false,
-                    fieldErrors = result.error.fieldErrors?.mapValues { (_, code) -> GenerationMessages.forCode(code) } ?: emptyMap(),
-                    errorMessageResId = GenerationMessages.forCode(result.error.code)
-                )
-                is AppResult.Loading -> _state.value = _state.value.copy(isSubmitting = false)
+                when (result) {
+                    is AppResult.Success -> {
+                        formKey = null
+                        eventChannel.send(UmLocalGenerationEvent.Started(result.data.executionId))
+                    }
+                    is AppResult.Error -> _state.value = _state.value.copy(
+                        fieldErrors = result.error.fieldErrors?.mapValues { (_, code) -> GenerationMessages.forCode(code) } ?: emptyMap(),
+                        errorMessageResId = GenerationMessages.forCode(result.error.code)
+                    )
+                    is AppResult.Loading -> Unit
+                }
+            } finally {
+                _state.value = _state.value.copy(isSubmitting = false)
             }
         }
     }
