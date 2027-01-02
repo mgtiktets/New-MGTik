@@ -616,6 +616,12 @@ internal abstract class BaseDialect : UserManDialect {
     // ───────────── الباقة (Profile + Limitations) مع التراجع عند الفشل الجزئي ─────────────
 
     override suspend fun deletePackage(api: RouterApi, name: String): Boolean {
+        // الحارس داخل طبقة التنفيذ نفسها: لا نحذف Profile ما زال مستخدمون مسندين إليه،
+        // حتى لو استُدعيت العملية من مسار آخر غير شاشة إدارة الباقات.
+        val assignedUsers = usersOnPackage(api, name)
+        if (assignedUsers.isNotEmpty()) {
+            throw RouterCommandRejected("cannot delete package '${name}': assigned to " + assignedUsers.size + " user(s)")
+        }
         val removedProfile = removeProfile(api, name)
         // Limitation المشتق فقط، وفقط إن لم يعد مربوطاً بأي Profile آخر؛ المشترك والخارجي لا يُحذفان أبداً
         val derived = limitationName(name)
