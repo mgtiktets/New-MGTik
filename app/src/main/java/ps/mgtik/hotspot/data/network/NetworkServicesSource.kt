@@ -172,7 +172,10 @@ class NetworkServicesSource @Inject constructor(
                 "تعذر الفحص"
             }
             when (service) {
-                NetworkServices.Service.DNS -> lines += "تحليل google.com ثم ping: ${ping("google.com")}"
+                NetworkServices.Service.DNS -> {
+                    lines += "تحليل DNS: غير متحقق بشكل مستقل عبر واجهة الفحص الحالية"
+                    lines += "الوصول الشبكي (ICMP إلى 1.1.1.1): ${ping("1.1.1.1")}"
+                }
                 NetworkServices.Service.NTP -> {
                     val ntp = rows(api, NetworkServices.NTP_CLIENT).firstOrNull().orEmpty()
                     val clock = rows(api, NetworkServices.CLOCK).firstOrNull().orEmpty()
@@ -223,16 +226,15 @@ class NetworkServicesSource @Inject constructor(
         return lines
     }
 
-    /** فحص خفيف: تحليل اسم خارجي عبر ping وعدادات RADIUS. */
+    /** فحص خفيف: DNS غير محسوم مستقلاً؛ وICMP إلى IP ثابت يقيس الوصول فقط. */
     suspend fun health(config: RouterConfig): HealthSample {
         val result = manager.execute(config, kind = RouterOpKind.PROBE) { api ->
-            val dns = try {
-                val row = api.raw("/ping", mapOf("address" to "google.com", "count" to "1")).lastOrNull()?.toRow()
+            val icmp = try {
+                val row = api.raw("/ping", mapOf("address" to "1.1.1.1", "count" to "1")).lastOrNull()?.toRow()
                 (row?.get("received")?.toIntOrNull() ?: 0) > 0
             } catch (e: CancellationException) {
                 throw e
             } catch (e: RouterCommandRejected) {
-                // رفض الأمر قد يعني فشل التحليل أو عدم السماح بالأمر: لا يُحكم
                 null
             }
             val radius = try {
@@ -247,7 +249,7 @@ class NetworkServicesSource @Inject constructor(
             } catch (e: UnsupportedOperationException) {
                 emptyList()
             }
-            HealthSample(dns, radius)
+            HealthSample(dnsResolves = null, radius = radius, icmpReachable = icmp)
         }
         return (result as? AppResult.Success)?.data ?: HealthSample()
     }
