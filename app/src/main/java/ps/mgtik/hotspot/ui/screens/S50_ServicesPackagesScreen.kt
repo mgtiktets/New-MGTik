@@ -91,6 +91,7 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
     var confirmReboot by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<String?>(null) }
     var pendingPackageAction by remember { mutableStateOf<Pair<String, PackageAction>?>(null) }
+    var pendingPackageAction by remember { mutableStateOf<Pair<String, PackageAction>?>(null) }
     // بعد انتهاء نقل أو تثبيت تُقرأ حالة الراوتر من جديد
     LaunchedEffect(deployment.busy) {
         if (!deployment.busy && (deployment.stage != null || deployment.install != null)) viewModel.refresh()
@@ -120,6 +121,7 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
                 state.errorResId?.let { error ->
                     item { Text(stringResource(error), color = MaterialTheme.colorScheme.error) }
                 }
+                state.packageNotice?.let { notice -> item { Muted(notice) } }
                 if (tab == 4) activityTab(activity) { openEvent = it }
                 else if (tab == 3) deploymentTab(
                     deployment, selected,
@@ -173,6 +175,24 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
             destructive = true,
             onConfirm = viewModel::rebootAndInstall,
             onDismiss = { confirmReboot = false }
+        )
+    }
+    pendingPackageAction?.let { pending ->
+        val name = pending.first
+        val action = pending.second
+        val verb = when (action) {
+            PackageAction.ENABLE -> "تفعيل / تنزيل"
+            PackageAction.DISABLE -> "تعطيل"
+            PackageAction.UNINSTALL -> "إلغاء تثبيت"
+            PackageAction.UNSCHEDULE -> "إلغاء الإجراء المجدول"
+        }
+        MgtikConfirmSheet(
+            title = "$verb الحزمة $name",
+            body = "سيُرسل الأمر إلى RouterOS ويُجدول تطبيقه عند إعادة التشغيل. راجع اعتماد المراكز الأخرى على هذه الحزمة قبل المتابعة.",
+            confirmLabel = verb,
+            destructive = action == PackageAction.DISABLE || action == PackageAction.UNINSTALL,
+            onConfirm = { viewModel.managePackage(name, action); pendingPackageAction = null },
+            onDismiss = { pendingPackageAction = null }
         )
     }
     deleting?.let { name ->
@@ -267,7 +287,7 @@ private fun LazyListScope.overviewTab(state: ServicesPackagesUiState, inv: Inven
 
 // ---------- Packages ----------
 
-private fun LazyListScope.packagesTab(inv: Inventory, query: String, onQuery: (String) -> Unit, onOpenCenter: (String) -> Unit) {
+private fun LazyListScope.packagesTab(inv: Inventory, query: String, onQuery: (String) -> Unit, busy: Boolean, vm: ServicesPackagesViewModel, onOpenCenter: (String) -> Unit) {
     val packages = inv.packages
     if (packages == null) {
         item { Muted(sectionError(inv, ps.mgtik.hotspot.domain.servicespackages.Section.PACKAGES)) }
