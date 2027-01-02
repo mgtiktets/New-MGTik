@@ -131,6 +131,11 @@ object DiscoveryLiveMapper {
         val remoteInterface = ev.firstOrNull { it.source == "NEIGHBOR" && it.field == "SERVICES" && it.raw == "remote-interface" }?.value
         val neighborEvidenceAt = ev.firstOrNull { it.source == "NEIGHBOR" && it.field == "SERVICES" && it.raw == "neighbor-interface" }?.observedAt
         val discoveredBy = ev.firstOrNull { it.source == "NEIGHBOR" && it.field == "SERVICES" && it.raw == "discovered-by" }?.value
+        val neighborAge = ev.firstOrNull { it.source == "NEIGHBOR" && it.field == "SERVICES" && it.raw == "neighbor-age" }?.value
+        val topologyDetail = listOfNotNull(
+            discoveredBy?.takeIf { it.isNotBlank() }?.let { "Protocol: $it" },
+            neighborAge?.takeIf { it.isNotBlank() }?.let { "Neighbor age: $it" }
+        ).joinToString(" · ").ifBlank { null }
         val directNeighbor = "NEIGHBOR" in sources && !neighborInterface.isNullOrBlank()
         val learnedBehindPort = "BRIDGE_HOST" in sources && !d.port.isNullOrBlank() && d.presence == "PRESENT"
         return DeviceUi(
@@ -148,7 +153,7 @@ object DiscoveryLiveMapper {
             remoteInterface = remoteInterface,
             attachmentPort = d.port.takeIf { learnedBehindPort },
             attachmentSource = if (learnedBehindPort) Proto.BRIDGE_HOST else null,
-            linkDetail = discoveredBy,
+            linkDetail = topologyDetail,
             linkAgeMin = neighborEvidenceAt?.let { ageMin(now, it) }
         )
     }
