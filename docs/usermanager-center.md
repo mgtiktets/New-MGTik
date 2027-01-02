@@ -67,6 +67,7 @@ The current implementation is distributed across these layers:
 14. **Generation and archive cancellation:** local generation always releases its submitting state, profile refresh always releases loading, and local archive reads now rethrow cancellation while clearing loading in `finally`.
 15. **Cleanup audit outcomes:** cleanup now treats only `AppResult.Success` as a confirmed audit write. A failed start audit blocks deletion/clearing; failed batch/end audit writes for both per-item cleanup and whole-router-log clearing are recorded as `AUDIT_WARNING` entries in the local cleanup run record without changing verified router outcomes. The fallback local marker is best-effort.
 16. **Renewal audit outcome:** direct User Manager renewal no longer treats an uninspected audit call as success. It checks the returned `AppResult`; if the router renewal succeeds but the final audit write fails, the local operation state is marked `SUCCESS_AUDIT_FAILED` while the router result remains successful.
+17. **Account-list localization and filter consistency:** the visible/total account count now uses Arabic and English resources. If the assignment snapshot is unavailable after refresh, the subscription-state filter is reset to `ALL` so the UI does not silently retain a filter that cannot currently be evaluated.
 
 ## Remaining risks and work
 
