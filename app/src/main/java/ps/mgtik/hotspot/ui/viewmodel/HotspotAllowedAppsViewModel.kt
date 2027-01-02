@@ -98,6 +98,12 @@ class HotspotAllowedAppsViewModel @Inject constructor(
                     is AppResult.Loading -> _state.update { it.copy(loading = false) }
                 }
             }
+        }.also { job ->
+            job.invokeOnCompletion { cause ->
+                if (cause is CancellationException) {
+                    _state.update { it.copy(loading = false, busy = false, error = "تم إلغاء العملية؛ تحقّق من حالة الراوتر قبل إعادة المحاولة.") }
+                }
+            }
         }
     }
 
@@ -194,6 +200,12 @@ class HotspotAllowedAppsViewModel @Inject constructor(
                     is AppResult.Loading -> _state.update { it.copy(busy = false) }
                 }
             }
+        }.also { job ->
+            job.invokeOnCompletion { cause ->
+                if (cause is CancellationException) {
+                    _state.update { it.copy(loading = false, busy = false, error = "تم إلغاء العملية؛ تحقّق من حالة الراوتر قبل إعادة المحاولة.") }
+                }
+            }
         }
     }
 
@@ -265,6 +277,12 @@ class HotspotAllowedAppsViewModel @Inject constructor(
                     is AppResult.Loading -> _state.update { it.copy(busy = false) }
                 }
             }
+        }.also { job ->
+            job.invokeOnCompletion { cause ->
+                if (cause is CancellationException) {
+                    _state.update { it.copy(loading = false, busy = false, error = "تم إلغاء العملية؛ تحقّق من حالة الراوتر قبل إعادة المحاولة.") }
+                }
+            }
         }
     }
 
@@ -301,6 +319,12 @@ class HotspotAllowedAppsViewModel @Inject constructor(
                         _state.update { it.copy(busy = false, error = result.error.message) }
                     }
                     is AppResult.Loading -> _state.update { it.copy(busy = false) }
+                }
+            }
+        }.also { job ->
+            job.invokeOnCompletion { cause ->
+                if (cause is CancellationException) {
+                    _state.update { it.copy(loading = false, busy = false, error = "تم إلغاء العملية؛ تحقّق من حالة الراوتر قبل إعادة المحاولة.") }
                 }
             }
         }
