@@ -38,6 +38,7 @@ fun UserManHomeScreen(onOpen: (String) -> Unit, viewModel: UserManHomeViewModel 
                     MgtikButton(text = stringResource(R.string.module_um_rediscover), onClick = viewModel::rediscover, modifier = Modifier.weight(1f), enabled = state != UmAvailability.DISCOVERING, style = MgtikButtonStyle.Secondary)
                     MgtikButton(text = stringResource(R.string.net_refresh), onClick = viewModel::refreshCounts, modifier = Modifier.weight(1f), enabled = !loading, style = MgtikButtonStyle.Text)
                     MgtikButton(text = stringResource(R.string.module_um_setup), onClick = { onOpen(Screen.UserManSetup.route) }, modifier = Modifier.weight(1f), style = MgtikButtonStyle.Secondary)
+                    MgtikButton(text = "إدارة الحزمة", onClick = { onOpen(Screen.ServicesPackages.route) }, modifier = Modifier.weight(1f), style = MgtikButtonStyle.Text)
                 }
             }
         },
