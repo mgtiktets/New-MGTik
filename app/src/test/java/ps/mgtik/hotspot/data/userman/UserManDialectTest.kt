@@ -41,7 +41,12 @@ private class FakeRouterApi : RouterApi {
         attrs.forEach { (k, v) -> row[k] = v.toString() }
     }
 
-    override suspend fun remove(path: String, ref: String): Boolean = table(path).removeAll { it[".id"] == ref }
+    var interceptRemove: ((String, String) -> Boolean)? = null
+
+    override suspend fun remove(path: String, ref: String): Boolean {
+        if (interceptRemove?.invoke(path, ref) == true) throw RouterApiException("simulated remove failure")
+        return table(path).removeAll { it[".id"] == ref }
+    }
 
     override suspend fun setSingle(path: String, attrs: Map<String, Any?>) {
         val row = table(path).first()
@@ -126,6 +131,41 @@ class UserManDialectTest {
         assertEquals(1, api.tables["/user-manager/limitation"]!!.size)
         assertEquals(2, api.tables["/user-manager/profile-limitation"]!!.size)
         assertEquals(0, UserManV7Dialect().removeLimitations(api, listOf("mgtik-shared-limit")))
+    }
+
+    @Test
+    fun `bulk profile limitation update restores previous links and schedules after partial failure`() = runBlocking {
+        val api = FakeRouterApi()
+        api.tables["/user-manager/profile"] = mutableListOf(
+            mutableMapOf(".id" to "*p1", "name" to "profile-a")
+        )
+        api.tables["/user-manager/limitation"] = mutableListOf(
+            mutableMapOf(".id" to "*l1", "name" to "old-limit"),
+            mutableMapOf(".id" to "*l2", "name" to "new-limit")
+        )
+        api.tables["/user-manager/profile-limitation"] = mutableListOf(
+            mutableMapOf(".id" to "*r1", "profile" to "profile-a", "limitation" to "old-limit",
+                "from-time" to "08:00:00", "till-time" to "18:00:00", "weekdays" to "mon,tue")
+        )
+        var failOnce = true
+        api.interceptRemove = { path, _ ->
+            if (failOnce && path == "/user-manager/profile-limitation") {
+                failOnce = false
+                true
+            } else false
+        }
+
+        val error = runCatching {
+            UserManV7Dialect().setProfileLimitations(api, "profile-a", listOf("new-limit"))
+        }.exceptionOrNull()
+
+        assertNotNull(error)
+        val links = api.tables["/user-manager/profile-limitation"]!!
+        assertEquals(1, links.size)
+        assertEquals("old-limit", links.single()["limitation"])
+        assertEquals("08:00:00", links.single()["from-time"])
+        assertEquals("18:00:00", links.single()["till-time"])
+        assertEquals("mon,tue", links.single()["weekdays"])
     }
 
     @Test
