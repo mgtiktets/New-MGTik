@@ -31,6 +31,20 @@ class QueueDiagnosticsTest {
         assertEquals(3, report.disabled)
     }
 
+    @Test fun trimsCommaSeparatedTargetsAndNormalizesFlags() {
+        val report = QueueDiagnostics.analyze(
+            simple = listOf(
+                mapOf("name" to "broad", "target" to "10.0.0.0/24"),
+                mapOf("name" to "specific", "target" to " 10.0.0.8/32 ", "disabled" to "no"),
+                mapOf("name" to "off", "target" to "10.0.0.9/32", "disabled" to " YES ")
+            ),
+            tree = emptyList(), types = emptyList(), mangle = emptyList(), filter = emptyList()
+        )
+        assertEquals(1, report.disabled)
+        assertEquals(1, report.static)
+        assertEquals(listOf(Code.SHADOWED), report.findings.map { it.code })
+    }
+
     @Test fun duplicateAndFastTrack() = assertEquals(
         listOf(Code.DUPLICATE_TARGET, Code.FASTTRACK),
         codes(listOf(q("a", "10.0.0.5/32"), q("b", "10.0.0.5/32")), listOf(mapOf("action" to "fasttrack-connection")))
