@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import ps.mgtik.hotspot.R
 import ps.mgtik.hotspot.data.userman.UmAvailability
+import ps.mgtik.hotspot.data.userman.UmRadiusClientSnapshot
 import ps.mgtik.hotspot.ui.navigation.Screen
 import ps.mgtik.hotspot.ui.navigation.NavigationCatalog
 import ps.mgtik.hotspot.ui.viewmodel.UserManHomeViewModel
@@ -41,23 +42,11 @@ fun UserManHomeScreen(onOpen: (String) -> Unit, viewModel: UserManHomeViewModel 
     val packageReadiness by viewModel.packageReadiness.collectAsState()
     val radiusSnapshots by viewModel.radiusSnapshots.collectAsState()
     val radiusError by viewModel.radiusError.collectAsState()
-    val radiusSummary = radiusSnapshots?.let { rows ->
-        if (rows.isEmpty()) stringResource(R.string.um_home_radius_none) else rows.joinToString("\n") { row ->
-            val stats = row.stats
-            stringResource(
-                R.string.um_home_radius_stats,
-                row.address ?: row.id,
-                stats.requests?.toString() ?: stringResource(R.string.um_home_no_counters),
-                stats.accepts?.toString() ?: "—",
-                stats.rejects?.toString() ?: "—",
-                stats.timeouts?.toString() ?: "—",
-                stats.badReplies?.toString() ?: "—",
-                row.challenges?.toString() ?: "—",
-                row.accountingResponses?.toString() ?: "—",
-                row.otherReplies?.toString() ?: "—"
-            )
-        }
-    } ?: radiusError?.let { stringResource(R.string.um_home_radius_error, it) }
+    val radiusSummary = when {
+        radiusSnapshots != null -> userManagerRadiusSummary(radiusSnapshots!!)
+        radiusError != null -> stringResource(R.string.um_home_radius_error, radiusError!!)
+        else -> null
+    }
     CenterHomeScreen(
         title = R.string.module_um,
         onOpen = onOpen,
@@ -101,4 +90,28 @@ private fun UmAvailability.messageRes(): Int = when (this) {
     UmAvailability.PERMISSION_DENIED -> R.string.um_state_permission
     UmAvailability.ROUTER_OFFLINE -> R.string.um_state_router_offline
     UmAvailability.CHECK_FAILED -> R.string.um_state_check_failed
+}
+@Composable
+private fun userManagerRadiusSummary(rows: List<UmRadiusClientSnapshot>): String {
+    if (rows.isEmpty()) return stringResource(R.string.um_home_radius_none)
+    return buildString {
+        rows.forEachIndexed { index, row ->
+            if (index > 0) append("\n")
+            val stats = row.stats
+            append(
+                stringResource(
+                    R.string.um_home_radius_stats,
+                    row.address ?: row.id,
+                    stats.requests?.toString() ?: stringResource(R.string.um_home_no_counters),
+                    stats.accepts?.toString() ?: "—",
+                    stats.rejects?.toString() ?: "—",
+                    stats.timeouts?.toString() ?: "—",
+                    stats.badReplies?.toString() ?: "—",
+                    row.challenges?.toString() ?: "—",
+                    row.accountingResponses?.toString() ?: "—",
+                    row.otherReplies?.toString() ?: "—"
+                )
+            )
+        }
+    }
 }
