@@ -48,7 +48,7 @@ class FirewallSource @Inject constructor(private val manager: RouterConnectionMa
             check(new.isNotEmpty()) { "كل القواعد موجودة مسبقاً" }
 
             api.command("/system/backup/save", mapOf("name" to tag))
-            val event = "/$path remove [find where comment~\"^${tag}:\"]; /system scheduler remove [find where name=\"$tag\"]"
+            val event = "/ip firewall $table remove [find where comment~\"^${tag}:\"]; /system scheduler remove [find where name=\"$tag\"]"
             armGuard(api, tag, event)
             try {
                 new.forEach { rule ->
