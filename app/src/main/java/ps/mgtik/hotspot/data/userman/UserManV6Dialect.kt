@@ -221,6 +221,20 @@ internal class UserManV6Dialect(private val customer: String = "admin") : BaseDi
     // actual-profile (الجارية) فقط، و«user-profile» (حالات waiting/running/used) من v7 وليست موثَّقة في v6. لذا لا نطلب مساراً مخمَّناً
     // (كان طلباً فاشلاً في كل لقطة)؛ profileAssignments تبقى الافتراضية (فارغة) فتُعرض الباقة الجارية وحدها دون اختلاق حالات.
 
+    /**
+     * v6 exposes only actual-profile on the user row, with no independently writable user-profile table.
+     * Refuse an unsafe rename while users currently reference this package. The base flow restores the
+     * Profile name when this guard rejects the operation.
+     */
+    override suspend fun migratePackageAssignments(api: RouterApi, oldName: String, newName: String) {
+        val assigned = api.print(umUserPath, query = mapOf("actual-profile" to oldName), props = listOf("username", "actual-profile"))
+        if (assigned.isNotEmpty()) {
+            throw RouterCommandRejected(
+                "cannot safely rename v6 package '$oldName' while " + assigned.size + " user(s) have it as actual-profile"
+            )
+        }
+    }
+
     override suspend fun createUser(api: RouterApi, name: String, password: String, comment: String, packageName: String?, disabled: Boolean) {
         val attrs = buildMap<String, Any?> {
             put("customer", customer); put("username", name); put("password", password)
