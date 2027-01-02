@@ -102,7 +102,7 @@ private fun HomeContent(
     var snmpV3Auth by remember { mutableStateOf("") }
     var snmpV3Privacy by remember { mutableStateOf("") }
     val v3Any = snmpV3User.isNotBlank() || snmpV3Auth.isNotBlank() || snmpV3Privacy.isNotBlank()
-    val v3Credentials = if (snmpV3Expanded && v3Any) ps.mgtik.hotspot.discovery.id.SnmpV3Credentials(snmpV3User.trim(), snmpV3Auth, snmpV3Privacy) else null
+    val v3Credentials = if (v3Any) ps.mgtik.hotspot.discovery.id.SnmpV3Credentials(snmpV3User.trim(), snmpV3Auth, snmpV3Privacy) else null
     val v3Valid = !v3Any || v3Credentials?.valid == true
     // Router interfaces may arrive after the screen is first composed.
     LaunchedEffect(interfaces) {
