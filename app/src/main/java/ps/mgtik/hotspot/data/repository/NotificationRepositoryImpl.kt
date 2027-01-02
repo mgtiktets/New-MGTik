@@ -158,7 +158,7 @@ class NotificationRepositoryImpl @Inject constructor(
         AppResult.Error(ApiError(code = ApiError.CODE_UNEXPECTED_CLIENT, message = "No authenticated admin session"))
 
     private companion object {
-        const val TRAY_BATCH = 100
+        const val TRAY_BATCH = NotificationRetention.MAX_EVENTS
         const val SYNC_BATCH = 50
         const val MAX_SYNC_ROUNDS = NotificationRetention.MAX_EVENTS / SYNC_BATCH
     }
