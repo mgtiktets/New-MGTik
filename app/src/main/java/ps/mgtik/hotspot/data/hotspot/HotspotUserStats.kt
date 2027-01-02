@@ -14,6 +14,10 @@ import ps.mgtik.hotspot.domain.usecase.UserStatusResolver
  */
 object HotspotUserStats {
     /** Router counters are non-negative; saturate instead of wrapping at Long.MAX_VALUE. */
+    /** Returns null when an extension is negative or would overflow the RouterOS uptime value. */
+    fun extendedUptimeSeconds(current: Long, extension: Long): Long? =
+        if (current <= 0L || extension < 0L || current > Long.MAX_VALUE - extension) null else current + extension
+
     fun totalBytes(u: HotspotUser): Long {
         val upload = u.bytesIn.coerceAtLeast(0L)
         val download = u.bytesOut.coerceAtLeast(0L)
