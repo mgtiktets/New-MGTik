@@ -85,23 +85,24 @@ class UserManComponentService @Inject constructor(
     private fun <T> AppResult<T>.err(): ApiError? = (this as? AppResult.Error)?.error
     private fun unexpected() = ApiError.unexpectedClientError(IllegalStateException("Loading"))
 
+    private suspend fun writeAudit(action: String, detail: String): String? = try {
+        when (val result = audit.logAction(action, detail.take(900), LogSeverity.INFO)) {
+            is AppResult.Success -> null
+            is AppResult.Error -> result.error.message
+            is AppResult.Loading -> "Audit logging did not complete"
+        }
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        e.message ?: "Audit logging failed"
+    }
+
     private suspend fun record(op: String, target: String, log: UmOpLog, ok: Boolean) {
         cloud.appendLog(op, target, ok, log.summary())
-        val auditFailure = try {
-            when (val result = audit.logAction(
-                "UM_COMPONENT_${op.uppercase()}",
-                "$target ${log.summary()}".take(900),
-                if (ok) LogSeverity.INFO else LogSeverity.WARNING
-            )) {
-                is AppResult.Success -> null
-                is AppResult.Error -> result.error.message
-                is AppResult.Loading -> "Audit logging did not complete"
-            }
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            e.message ?: "Audit logging failed"
-        }
+        val auditFailure = writeAudit(
+            "UM_COMPONENT_${op.uppercase()}",
+            "$target ${log.summary()}"
+        )
         // لا نحوّل نجاح كتابة الراوتر والتحقق إلى فشل زائف بسبب تعذّر سجل التدقيق؛
         // نسجل فشل التدقيق في سجل عمليات المكوّن نفسه كمسار احتياطي.
         if (!auditFailure.isNullOrBlank()) {
@@ -414,7 +415,10 @@ class UserManComponentService @Inject constructor(
             UmComponentType.PROFILE -> g.profile(name)?.let { UmFingerprint.of(it) }
         } ?: return AppResult.Error(ApiError(ERR_NOT_FOUND, "Component not found on the router"))
         val res = cloud.record(type, name, ComponentOrigin.IMPORTED, fp)
-        if (res is AppResult.Success) audit.logAction("UM_COMPONENT_IMPORT", "${type.name.lowercase()}=$name", LogSeverity.INFO)
+        if (res is AppResult.Success) {
+            val auditFailure = writeAudit("UM_COMPONENT_IMPORT", "${type.name.lowercase()}=$name")
+            if (!auditFailure.isNullOrBlank()) cloud.appendLog("import_audit_failed", name, false, auditFailure)
+        }
         return res
     }
 
