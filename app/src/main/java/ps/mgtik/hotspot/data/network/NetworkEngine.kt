@@ -239,8 +239,11 @@ class NetworkEngine @Inject constructor(
         if (config.host.isBlank() || _providers.value.byWan.values.any { it.checking }) return
         if (_providers.value.host != config.host) _providers.value = ProvidersState(host = config.host)
         fun edit(change: (ProviderCheck) -> ProviderCheck) =
-            _providers.update { it.copy(byWan = it.byWan + (iface to change(it.byWan[iface] ?: ProviderCheck()))) }
-        edit { it.copy(sites = emptyList(), checking = true) }
+            _providers.update { current ->
+                if (current.host != config.host) current
+                else current.copy(byWan = current.byWan + (iface to change(current.byWan[iface] ?: ProviderCheck())))
+            }
+        edit { it.copy(identity = null, sites = emptyList(), checkedAtMs = null, checking = true) }
         try {
             // الهوية لكل مزود ممكنة فقط إن كان على واجهته عنوان عام (لا خلف مودم أو CGNAT)
             snapshot.raw.addresses.filter { it["interface"] == iface }
