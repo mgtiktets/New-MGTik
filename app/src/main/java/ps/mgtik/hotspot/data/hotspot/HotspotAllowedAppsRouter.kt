@@ -126,8 +126,10 @@ class HotspotAllowedAppsRouter @Inject constructor(
         sourceList: String,
         originalAddressList: String
     ) = connections.execute(config, kind = RouterOpKind.BULK) { api ->
-        val profile = rows(api, HotspotAllowedApps.PROFILE_PATH).firstOrNull { it["name"] == profileName }
-            ?: error("بروفايل Hotspot لم يعد موجوداً؛ لم تُحذف أي قاعدة.")
+        // Once rollback starts, finish the ordered cleanup even if the screen coroutine is cancelled.
+        withContext(NonCancellable) {
+            val profile = rows(api, HotspotAllowedApps.PROFILE_PATH).firstOrNull { it["name"] == profileName }
+                ?: error("بروفايل Hotspot لم يعد موجوداً؛ لم تُحذف أي قاعدة.")
         val currentProfileId = profile[".id"] ?: error("تعذر تحديد معرّف البروفايل الحالي.")
         check(profile["address-list"].orEmpty() == sourceList) {
             "تغيرت خاصية address-list يدوياً بعد التطبيق؛ لم أعدّل البروفايل أو القواعد."
@@ -139,8 +141,9 @@ class HotspotAllowedAppsRouter @Inject constructor(
         check(!remaining) { "بقيت عناصر مملوكة للميزة على الراوتر؛ لم أغيّر خاصية البروفايل." }
         api.set(HotspotAllowedApps.PROFILE_PATH, currentProfileId, mapOf("address-list" to originalAddressList))
         val verified = rows(api, HotspotAllowedApps.PROFILE_PATH).firstOrNull { it[".id"] == currentProfileId }
-        check(verified?.get("address-list").orEmpty() == originalAddressList) {
-            "لم يثبت استرجاع address-list إلى قيمته السابقة."
+            check(verified?.get("address-list").orEmpty() == originalAddressList) {
+                "لم يثبت استرجاع address-list إلى قيمته السابقة."
+            }
         }
     }
 
