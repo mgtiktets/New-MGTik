@@ -113,6 +113,21 @@ fun TopologyScreen(
             )
         }
 
+        SectionCard("أجهزة البنية التحتية") {
+            Text(
+                "نقاط الوصول والسويتشات والمكررات تُصنّف من أدلة الهوية المتاحة. ظهور الجهاز هنا لا يعني أن التطبيق قرأ عملاء Wi-Fi أو حالة الراديو؛ تُعرض هذه التفاصيل فقط عندما يوفر الجهاز بروتوكول إدارة وبيانات قابلة للقراءة.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (infrastructure.isEmpty()) {
+                EvidenceEmpty("لم يتم تأكيد أجهزة بنية تحتية بعد.", "شغّل جولة اكتشاف، ووفّر بيانات الإدارة أو SNMP عند الحاجة، ثم راجع أدلة تعريف كل جهاز.")
+            } else {
+                infrastructure.groupBy { it.kind }.forEach { (kind, rows) ->
+                    Text("${kind.name} · ${rows.size}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    rows.forEach { DeviceEvidenceCard(it, "تصنيف الجهاز: ${kind.name}") { onOpenDevice(it.id) } }
+                }
+            }
+        }
         SectionCard("جيران أعلنوا عن أنفسهم") {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
                 SummaryMetric("آخر قراءة ≤ 5 د", freshNeighbors.toString(), Modifier.weight(1f))
