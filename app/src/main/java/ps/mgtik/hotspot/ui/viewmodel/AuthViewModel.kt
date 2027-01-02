@@ -114,8 +114,11 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             val res = guard { resetPasswordUseCase(email.trim()) }
             _uiState.update {
-                if (res is AppResult.Error) it.copy(isPasswordActionLoading = false, passwordErrorResId = ErrorTranslator.resIdOf(res.error))
-                else it.copy(isPasswordActionLoading = false, passwordNoticeResId = R.string.password_reset_sent)
+                when (res) {
+                    is AppResult.Success -> it.copy(isPasswordActionLoading = false, passwordNoticeResId = R.string.password_reset_sent)
+                    is AppResult.Error -> it.copy(isPasswordActionLoading = false, passwordErrorResId = ErrorTranslator.resIdOf(res.error))
+                    AppResult.Loading -> it.copy(isPasswordActionLoading = false, passwordErrorResId = R.string.ERR_UNKNOWN)
+                }
             }
         }
     }
@@ -128,10 +131,18 @@ class AuthViewModel @Inject constructor(
         _uiState.update { it.copy(isPasswordActionLoading = true, passwordNoticeResId = null, passwordErrorResId = null) }
         viewModelScope.launch {
             val reauth = guard { reAuthenticateUseCase(AuthCredentials(email, currentPassword)) }
-            val res = if (reauth is AppResult.Error) reauth else guard { changePasswordUseCase(newPassword) }
+            // لا نتابع تغيير كلمة المرور إلا بعد نجاح إعادة المصادقة فعلياً؛ Loading ليس نجاحاً.
+            val res = when (reauth) {
+                is AppResult.Success -> guard { changePasswordUseCase(newPassword) }
+                is AppResult.Error -> reauth
+                AppResult.Loading -> AppResult.Error(ps.mgtik.hotspot.core.result.ApiError.unknownError("Re-authentication did not complete"))
+            }
             _uiState.update {
-                if (res is AppResult.Error) it.copy(isPasswordActionLoading = false, passwordErrorResId = ErrorTranslator.resIdOf(res.error))
-                else it.copy(isPasswordActionLoading = false, passwordNoticeResId = R.string.password_changed)
+                when (res) {
+                    is AppResult.Success -> it.copy(isPasswordActionLoading = false, passwordNoticeResId = R.string.password_changed)
+                    is AppResult.Error -> it.copy(isPasswordActionLoading = false, passwordErrorResId = ErrorTranslator.resIdOf(res.error))
+                    AppResult.Loading -> it.copy(isPasswordActionLoading = false, passwordErrorResId = R.string.ERR_UNKNOWN)
+                }
             }
         }
     }
