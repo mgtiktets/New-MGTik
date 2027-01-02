@@ -61,6 +61,7 @@ fun DeviceProfileScreen(
     onSaveLocal: (name: String, kind: Kind, note: String, onComplete: (Boolean, String?) -> Unit) -> Unit = { _, _, _, done -> done(false, "تعذر حفظ بيانات الجهاز.") },
     excluded: Boolean = false, onToggleExclude: () -> Unit = {}, onOpenDiagnostics: () -> Unit = {},
     onConfirmSuggestion: (Suggestion, name: String, note: String, onComplete: (Boolean, String?) -> Unit) -> Unit = { _, _, _, done -> done(false, "تعذر اعتماد الجهاز.") },
+    onRegisterAndMonitor: (name: String, kind: Kind, note: String, onComplete: (Boolean, String?) -> Unit) -> Unit = { _, _, _, done -> done(false, "تعذر تسجيل الجهاز.") },
     modifier: Modifier = Modifier
 ) {
     var edit by rememberSaveable(device.id) { mutableStateOf(ProfileEdit.NONE) }
@@ -73,6 +74,9 @@ fun DeviceProfileScreen(
     var suggestionDecision by rememberSaveable(device.id) { mutableStateOf<Boolean?>(null) }
     var suggestionSaving by rememberSaveable(device.id) { mutableStateOf(false) }
     var suggestionMessage by rememberSaveable(device.id) { mutableStateOf<String?>(null) }
+    var registerRunning by rememberSaveable(device.id) { mutableStateOf(false) }
+    var registerMessage by rememberSaveable(device.id) { mutableStateOf<String?>(null) }
+    var registerFailed by rememberSaveable(device.id) { mutableStateOf(false) }
     var menu by rememberSaveable(device.id) { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Dimens.ScreenHorizontalPadding), verticalArrangement = Arrangement.spacedBy(Dimens.SectionSpacing)) {
@@ -95,6 +99,16 @@ fun DeviceProfileScreen(
             Column {
                 IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.nd_more)) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text("تسجيل الجهاز وبدء مراقبته") }, enabled = !registerRunning, onClick = {
+                        menu = false
+                        registerRunning = true
+                        registerMessage = null
+                        onRegisterAndMonitor(localName, localKind, note) { success, message ->
+                            registerRunning = false
+                            registerFailed = !success
+                            registerMessage = message
+                        }
+                    })
                     DropdownMenuItem(text = { Text(stringResource(R.string.nd_act_rename)) }, onClick = { edit = ProfileEdit.NAME; menu = false })
                     DropdownMenuItem(text = { Text(stringResource(R.string.nd_act_set_type)) }, onClick = { edit = ProfileEdit.TYPE; menu = false })
                     DropdownMenuItem(text = { Text(stringResource(R.string.nd_act_note)) }, onClick = { edit = ProfileEdit.NOTE; menu = false })
@@ -105,6 +119,7 @@ fun DeviceProfileScreen(
             }
         }
         if (!device.manageable || device.ip == null) Text(stringResource(R.string.nd_admin_unavailable), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (registerRunning || registerMessage != null) Text(if (registerRunning) "جارٍ تسجيل الجهاز وتفعيل المراقبة…" else registerMessage.orEmpty(), style = MaterialTheme.typography.bodySmall, color = if (registerFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
 
         // تحرير مضمّن
         AnimatedVisibility(edit != ProfileEdit.NONE) {
