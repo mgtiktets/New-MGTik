@@ -227,7 +227,8 @@ internal class UserManV6Dialect(private val customer: String = "admin") : BaseDi
      * Profile name when this guard rejects the operation.
      */
     override suspend fun migratePackageAssignments(api: RouterApi, oldName: String, newName: String) {
-        val assigned = api.print(umUserPath, query = mapOf("actual-profile" to oldName), props = listOf("username", "actual-profile"))
+        val assigned = api.print(umUserPath, props = listOf("username", "actual-profile"))
+            .filter { it.string("actual-profile").equals(oldName, ignoreCase = true) }
         if (assigned.isNotEmpty()) {
             throw RouterCommandRejected(
                 "cannot safely rename v6 package '$oldName' while " + assigned.size + " user(s) have it as actual-profile"
