@@ -37,7 +37,9 @@ object SpeedSources {
             if (p.size != 4 || p.any { it !in 0..255 }) return null
             return p.fold(0L) { a, n -> (a shl 8) or n.toLong() }
         }
-        val prefix = subnet.substringAfter('/', "").toIntOrNull() ?: return false
+        val prefix = if ('/' in subnet) {
+            subnet.substringAfter('/').toIntOrNull() ?: return false
+        } else 32
         if (prefix !in 0..32) return false
         val a = ip(subnet.substringBefore('/')) ?: return false
         val b = ip(address) ?: return false
