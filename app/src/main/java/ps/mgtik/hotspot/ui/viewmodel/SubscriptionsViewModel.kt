@@ -18,6 +18,7 @@ import ps.mgtik.hotspot.R
 import ps.mgtik.hotspot.core.result.ApiError
 import ps.mgtik.hotspot.core.result.AppResult
 import ps.mgtik.hotspot.core.result.IdempotencyKeyProvider
+import ps.mgtik.hotspot.domain.model.AccountSource
 import ps.mgtik.hotspot.domain.model.NewSubscription
 import ps.mgtik.hotspot.domain.model.Subscription
 import ps.mgtik.hotspot.domain.model.SubscriptionExecution
@@ -44,6 +45,8 @@ data class SubscriptionsUiState(
     val isCreating: Boolean = false,
     /** معرّف اشتراك أُنشئ للتو (الواجهة تفتح تفاصيله ثم تستدعي consumeCreated). */
     val createdId: String? = null,
+    /** مصدر الخدمة الفعلي للاشتراك المنشأ؛ يمنع فتح التفاصيل في نطاق مالي أو خدمي خاطئ. */
+    val createdSource: AccountSource? = null,
     /** خطأ الإنشاء يُعرض داخل النموذج نفسه ليبقى المستخدم أمام بياناته. */
     @StringRes val createErrorResId: Int? = null,
     @StringRes val successMessageResId: Int? = null,
@@ -129,6 +132,7 @@ class SubscriptionsViewModel @Inject constructor(
                     is AppResult.Success -> it.copy(
                         isCreating = false,
                         createdId = res.data.id,
+                        createdSource = res.data.source,
                         successMessageResId = if (res.data.execution == SubscriptionExecution.SYNCED) R.string.msg_subscription_created else null,
                         warningMessageResId = if (res.data.execution == SubscriptionExecution.SYNCED) null else R.string.sub_msg_router_pending
                     )
@@ -139,7 +143,7 @@ class SubscriptionsViewModel @Inject constructor(
         }
     }
 
-    fun consumeCreated() = _uiState.update { it.copy(createdId = null) }
+    fun consumeCreated() = _uiState.update { it.copy(createdId = null, createdSource = null) }
 
     // ───────────── المحاسبة ─────────────
 
