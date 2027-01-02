@@ -182,8 +182,8 @@ class FirewallSource @Inject constructor(private val manager: RouterConnectionMa
     }
 
     private suspend fun armGuard(api: RouterApi, tag: String, event: String) {
-        // Mirror the network center's proven router-clock watchdog pattern: check every 10s,
-        // restore after the five-minute deadline, and keep retrying if a restore attempt errors.
+        // The scheduler starts at the router-clock deadline, then retries every 10s until the
+        // restore script succeeds and removes itself. A manual "rollback" can run it immediately.
         val clock = api.rows("/system/clock").firstOrNull()
             ?: error("ساعة الراوتر غير متاحة؛ لم يتم تنفيذ التغيير")
         val date = clock["date"] ?: error("تاريخ الراوتر غير متاح؛ لم يتم تنفيذ التغيير")
@@ -194,17 +194,18 @@ class FirewallSource @Inject constructor(private val manager: RouterConnectionMa
             this.time = parseRouterDateTime(date, time)
             add(java.util.Calendar.MINUTE, 5)
         }
-        val expiryTime = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).apply {
+        val startDate = java.text.SimpleDateFormat("MMM/dd/yyyy", java.util.Locale.US).apply {
+            timeZone = java.util.TimeZone.getTimeZone("UTC")
+        }.format(deadline.time).lowercase(java.util.Locale.US)
+        val startTime = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).apply {
             timeZone = java.util.TimeZone.getTimeZone("UTC")
         }.format(deadline.time)
-        val guardedEvent = ":if (([/system clock get date] != \"$date\") || " +
-            "([:totime [/system clock get time]] >= [:totime \"$expiryTime\"])) do={ $event }"
         api.add(GUARD, mapOf(
             "name" to tag,
-            "start-date" to date,
-            "start-time" to "00:00:00",
+            "start-date" to startDate,
+            "start-time" to startTime,
             "interval" to "10s",
-            "on-event" to guardedEvent,
+            "on-event" to event,
             "policy" to "read,write,policy,test",
             "disabled" to false
         ))
