@@ -1,12 +1,17 @@
 package ps.mgtik.hotspot.discovery.simulation
 
+import ps.mgtik.hotspot.discovery.monitor.MonitorPolicy
+import ps.mgtik.hotspot.discovery.monitor.Observation
+import ps.mgtik.hotspot.discovery.monitor.PresenceEvent
+import ps.mgtik.hotspot.discovery.monitor.PresenceRecord
+import ps.mgtik.hotspot.discovery.monitor.PresenceState
+import ps.mgtik.hotspot.discovery.monitor.PresenceTracker
+
 /**
  * Deterministic event-time lab for monitoring lifecycle semantics.
  *
- * This simulator is isolated from Room, live discovery and notification delivery. It validates
- * the conservative rules used by production monitoring: a failed observation source is not an
- * offline signal, stale/replayed evidence is ignored, IP changes do not change identity, and a
- * MAC change is surfaced for review rather than silently merged.
+ * Presence transitions use the same PresenceTracker state machine as live monitoring.
+ * This simulator remains isolated from Room, live discovery and notification delivery.
  */
 enum class LifecycleEventType {
     DEVICE_DISCOVERED, DUPLICATE_IGNORED, SOURCE_DOWN, SOURCE_RECOVERED,
@@ -55,17 +60,19 @@ data class LifecycleSimulationReport(
         devices.forEach { device ->
             appendLine("${device.id} | MAC=${device.mac} | IP=${device.ip} | ${if (device.online) "ONLINE" else "OFFLINE"} | misses=${device.missedObservations}")
         }
-        appendLine("ملاحظة: المحاكاة تتحقق من قواعد الأحداث والهوية، ولا تمثل قياساً لأداء الشبكة أو اتصالاً فعلياً بـ The Dude.")
+        appendLine("ملاحظة: استخدمت المحاكاة PresenceTracker المستخدم في المراقبة الحية؛ لكنها لا تمثل قياساً لأداء الشبكة أو اتصالاً فعلياً بـ The Dude.")
     }
 }
 
 object NetworkLifecycleSimulator {
     private const val MAX_EVIDENCE_AGE_MS = 5 * 60_000L
+    private val policy = MonitorPolicy(missesToSuspect = 1, missesToOffline = 2, graceMs = 0L, passiveOnlyGraceFactor = 1.0)
 
     fun run(startAtMillis: Long = 1_800_000_000_000L): LifecycleSimulationReport {
         var now = startAtMillis
         val events = ArrayList<LifecycleEvent>()
         val devices = linkedMapOf<String, LifecycleDevice>()
+        val presence = linkedMapOf<String, PresenceRecord>()
         val unavailable = linkedSetOf<String>()
         val seenEventIds = hashSetOf<String>()
         var staleRejected = 0
@@ -75,6 +82,37 @@ object NetworkLifecycleSimulator {
         fun emit(type: LifecycleEventType, id: String? = null, source: String? = null, detail: String) {
             events += LifecycleEvent(now, type, id, source, detail)
         }
+
+        fun applyPresence(deviceId: String, present: Boolean, ip: String?, valid: Boolean, source: String) {
+            val result = PresenceTracker.step(
+                prev = presence[deviceId],
+                obs = Observation(deviceId, present, ip, activeChannel = true),
+                snapshotValid = valid,
+                afterGap = false,
+                now = now,
+                policy = policy
+            )
+            presence[deviceId] = result.record
+            result.events.forEach { event ->
+                when (event) {
+                    is PresenceEvent.WentOffline -> emit(LifecycleEventType.DEVICE_OFFLINE, deviceId, source,
+                        "PresenceTracker confirmed offline after valid consecutive misses")
+                    is PresenceEvent.CameBack -> emit(LifecycleEventType.DEVICE_RECOVERED, deviceId, source,
+                        "PresenceTracker accepted fresh presence after outage")
+                    is PresenceEvent.BecameUnstable -> emit(LifecycleEventType.MISSED_OBSERVATION, deviceId, source,
+                        "flapping detected: ${event.transitions} transitions")
+                }
+            }
+            val record = result.record
+            val old = devices[deviceId]
+            if (old != null) devices[deviceId] = old.copy(
+                online = record.state != PresenceState.OFFLINE,
+                missedObservations = record.consecutiveMisses,
+                lastSeenAt = record.lastSeenAt,
+                ip = record.lastIp ?: old.ip
+            )
+        }
+
         fun evidence(eventId: String, observedAt: Long, deviceId: String, mac: String, ip: String, source: String) {
             if (eventId in seenEventIds) {
                 duplicateRejected++
@@ -88,23 +126,29 @@ object NetworkLifecycleSimulator {
                 return
             }
             if (source in unavailable) {
-                emit(LifecycleEventType.MISSED_OBSERVATION, deviceId, source, "source unavailable; no presence conclusion")
+                applyPresence(deviceId, present = false, ip = ip, valid = false, source = source)
+                emit(LifecycleEventType.MISSED_OBSERVATION, deviceId, source, "source unavailable; PresenceTracker received invalid snapshot")
                 return
             }
             val old = devices[deviceId]
             if (old == null) {
-                devices[deviceId] = LifecycleDevice(deviceId, mac, ip, true, 0, observedAt)
+                applyPresence(deviceId, present = true, ip = ip, valid = true, source = source)
+                val record = presence.getValue(deviceId)
+                devices[deviceId] = LifecycleDevice(deviceId, mac, ip, true, record.consecutiveMisses, record.lastSeenAt)
                 emit(LifecycleEventType.DEVICE_DISCOVERED, deviceId, source, "first valid evidence")
                 return
             }
             if (old.mac != mac) {
                 identityReviews++
-                devices[deviceId] = old.copy(ip = ip, online = true, missedObservations = 0, lastSeenAt = observedAt)
+                applyPresence(deviceId, present = true, ip = ip, valid = true, source = source)
+                devices[deviceId] = devices.getValue(deviceId).copy(ip = ip)
                 emit(LifecycleEventType.MAC_CHANGED_REVIEW, deviceId, source, "MAC changed; identity merge blocked pending review")
             } else {
+                val wasOffline = presence[deviceId]?.state == PresenceState.OFFLINE
                 if (old.ip != ip) emit(LifecycleEventType.IP_CHANGED, deviceId, source, "${old.ip} -> $ip; identity retained by MAC")
-                if (!old.online) emit(LifecycleEventType.DEVICE_RECOVERED, deviceId, source, "valid evidence restored presence")
-                devices[deviceId] = old.copy(ip = ip, online = true, missedObservations = 0, lastSeenAt = observedAt)
+                applyPresence(deviceId, present = true, ip = ip, valid = true, source = source)
+                if (wasOffline) Unit // DEVICE_RECOVERED was emitted by PresenceTracker above.
+                devices[deviceId] = devices.getValue(deviceId).copy(ip = ip)
             }
         }
 
@@ -116,7 +160,6 @@ object NetworkLifecycleSimulator {
         unavailable += "arp"
         emit(LifecycleEventType.SOURCE_DOWN, source = "arp", detail = "source health changed to unavailable")
         evidence("e3", now, "client-1", "02:A0:B0:00:00:01", "10.88.0.20", "arp")
-        // A different healthy source is still allowed to report the same device.
         evidence("e4", now, "client-1", "02:A0:B0:00:00:01", "10.88.0.20", "neighbor")
 
         now += 60_000L
@@ -130,18 +173,10 @@ object NetworkLifecycleSimulator {
         evidence("e8", now, "edge-ap-1", "18:FD:74:00:00:99", "10.88.0.2", "neighbor")
 
         now += 60_000L
-        // Two valid misses are only counted while the required source is healthy.
-        val client = devices.getValue("client-1")
-        val misses = client.missedObservations + 1
-        devices["client-1"] = client.copy(missedObservations = misses)
+        applyPresence("client-1", present = false, ip = "10.88.0.21", valid = true, source = "arp")
         emit(LifecycleEventType.MISSED_OBSERVATION, "client-1", "arp", "valid complete snapshot miss 1/2")
         now += 60_000L
-        val updated = devices.getValue("client-1")
-        val nextMisses = updated.missedObservations + 1
-        val offline = nextMisses >= 2
-        devices["client-1"] = updated.copy(online = !offline, missedObservations = nextMisses)
-        emit(if (offline) LifecycleEventType.DEVICE_OFFLINE else LifecycleEventType.MISSED_OBSERVATION,
-            "client-1", "arp", if (offline) "offline threshold reached after consecutive valid misses" else "valid miss")
+        applyPresence("client-1", present = false, ip = "10.88.0.21", valid = true, source = "arp")
 
         now += 60_000L
         evidence("e9", now, "client-1", "02:A0:B0:00:00:01", "10.88.0.22", "arp")
