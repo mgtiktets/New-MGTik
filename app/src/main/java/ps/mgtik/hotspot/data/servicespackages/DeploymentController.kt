@@ -148,7 +148,6 @@ class DeploymentController @Inject constructor(
         }
 
         var ftpEnabledByUs = false
-        var uploaded = false
         var uploadAttempted = false
         try {
             var ftp = inventory.services?.firstOrNull { it.kind == ServiceKind.FTP }
@@ -175,7 +174,6 @@ class DeploymentController @Inject constructor(
                     client.upload(file, file.name) { context.ensureActive(); _state.update { s -> s.copy(done = it) } }
                 }
             }
-            uploaded = true
             _state.update { it.copy(step = DeployStep.VERIFY_FILES) }
             val remote = engine.routerFiles(session)
             val remoteSize = (remote as? AppResult.Success)?.data?.get(file.name)
