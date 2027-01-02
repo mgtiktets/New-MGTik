@@ -22,6 +22,18 @@ import javax.inject.Inject
 enum class UmUsersFilter { ALL, ENABLED, DISABLED }
 enum class UmSubscriptionFilter { ALL, ACTIVE, WAITING, USED, EXPIRED, NO_PROFILE, NEEDS_REVIEW }
 
+internal fun requiresFullUserSnapshot(
+    query: String,
+    filter: UmUsersFilter,
+    profileFilter: String?,
+    subscriptionFilter: UmSubscriptionFilter
+): Boolean =
+    query.isNotBlank() ||
+        filter != UmUsersFilter.ALL ||
+        profileFilter != null ||
+        subscriptionFilter != UmSubscriptionFilter.ALL
+
+
 data class UmUsersUiState(
     val users: List<UmUser> = emptyList(),
     val profiles: List<UmPackage> = emptyList(),
@@ -230,11 +242,12 @@ class UmUsersViewModel @Inject constructor(
      * البحث والتصفية يجب أن يشملا اللقطة كلها لا الصفحة المرئية فقط.
      * الصفحات التالية تُقتطع من لقطة القراءة نفسها في الذاكرة؛ لا يُعاد طلب جدول المستخدمين من الراوتر.
      */
-    private fun needsAllPagesForFiltering(): Boolean =
-        _state.value.query.isNotBlank() ||
-            _state.value.filter != UmUsersFilter.ALL ||
-            _state.value.profileFilter != null ||
-            _state.value.subscriptionFilter != UmSubscriptionFilter.ALL
+    private fun needsAllPagesForFiltering(): Boolean = requiresFullUserSnapshot(
+        _state.value.query,
+        _state.value.filter,
+        _state.value.profileFilter,
+        _state.value.subscriptionFilter
+    )
 
     private fun loadAllPagesForFiltering() {
         if (_state.value.loading || _state.value.nextPage == null || !needsAllPagesForFiltering()) return
