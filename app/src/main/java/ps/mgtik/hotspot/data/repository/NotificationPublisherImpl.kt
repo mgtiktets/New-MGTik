@@ -2,7 +2,6 @@ package ps.mgtik.hotspot.data.repository
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CancellationException
 import ps.mgtik.hotspot.R
 import ps.mgtik.hotspot.domain.model.MgtikNotification
 import ps.mgtik.hotspot.domain.model.NotificationCategory
@@ -23,7 +22,7 @@ import javax.inject.Singleton
 /**
  * NotificationPublisherImpl - نقطة النشر الوحيدة للإشعارات. [publish] تنقّي النصوص وتحسب المعرّف وتكتب عبر [INotificationRepository]
  * (محلياً أولاً) وتُظهر إشعار النظام؛ والدوال الأربع القديمة أغلفة فوقها بسلوكها السابق (معرّفات PAY-/GEN-/QCF- ومفاتيح التفضيلات).
- * أي فشل في الكتابة (شبكة/جلسة/قاعدة بيانات) يُتجاهل عمداً: الإشعار ثانوي ولا يُفشل الدفع أو التوليد.
+ * فشل الحفظ المحلي يُعاد للمستدعي حتى لا تُعتمد حالة مصدر الحدث بصمت؛ فشل التسليم للنظام يبقى في الطابور للاستعادة.
  */
 @Singleton
 class NotificationPublisherImpl @Inject constructor(
