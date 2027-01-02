@@ -141,32 +141,32 @@ fun UserManStatusSummary(status: UmStatus, checkedAtMillis: Long) {
         color = if (status.isReady) ok else MaterialTheme.colorScheme.error
     )
     val radius = status.radiusDiagnostics
-    fun evidenceLabel(state: UmEvidenceState) = when (state) {
-        UmEvidenceState.VERIFIED -> "مؤكد من الإعدادات"
-        UmEvidenceState.MISSING -> "غير مطابق أو غير موجود"
-        UmEvidenceState.NOT_CONFIGURED -> "غير مهيأ"
-        UmEvidenceState.NOT_READABLE -> "تعذرت القراءة"
-        UmEvidenceState.UNKNOWN -> "غير معروف"
+    fun evidenceLabelRes(state: UmEvidenceState) = when (state) {
+        UmEvidenceState.VERIFIED -> R.string.um_evidence_verified
+        UmEvidenceState.MISSING -> R.string.um_evidence_missing
+        UmEvidenceState.NOT_CONFIGURED -> R.string.um_evidence_not_configured
+        UmEvidenceState.NOT_READABLE -> R.string.um_evidence_not_readable
+        UmEvidenceState.UNKNOWN -> R.string.um_evidence_unknown
     }
-    Text("تشخيص RADIUS (إعدادات فقط)", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-    Text("إدخال RADIUS على الراوتر: ${evidenceLabel(radius.routerRadiusEntry)}", style = MaterialTheme.typography.bodySmall)
-    Text("تطابق السر المشترك: ${evidenceLabel(radius.sharedSecret)}", style = MaterialTheme.typography.bodySmall)
-    Text("ملفات Hotspot تستخدم RADIUS: ${evidenceLabel(radius.hotspotProfiles)}", style = MaterialTheme.typography.bodySmall)
-    Text("المصادقة الفعلية: لم تُختبر؛ لا يوجد إثبات Access-Accept/Reject.", style = MaterialTheme.typography.bodySmall,
+    Text(stringResource(R.string.um_radius_diagnostics_title), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+    Text(stringResource(R.string.um_radius_router_entry, stringResource(evidenceLabelRes(radius.routerRadiusEntry))), style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(R.string.um_radius_secret_match, stringResource(evidenceLabelRes(radius.sharedSecret))), style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(R.string.um_radius_hotspot_profiles, stringResource(evidenceLabelRes(radius.hotspotProfiles))), style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(R.string.um_radius_auth_not_tested), style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
 
     val runtime = radius.runtime
-    Text("عدادات RADIUS التشغيلية", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+    Text(stringResource(R.string.um_radius_runtime_title), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
     when (runtime.state) {
         UmRadiusMonitorState.AVAILABLE -> {
-            Text("الطلبات: ${runtime.requests ?: "—"}  ·  قبول: ${runtime.accepts ?: "—"}  ·  رفض: ${runtime.rejects ?: "—"}", style = MaterialTheme.typography.bodySmall)
-            Text("إعادات الإرسال: ${runtime.resends ?: "—"}  ·  مهلات: ${runtime.timeouts ?: "—"}  ·  ردود غير صالحة: ${runtime.badReplies ?: "—"}", style = MaterialTheme.typography.bodySmall)
-            Text("طلبات معلّقة: ${runtime.pending ?: "—"}  ·  زمن آخر طلب: ${runtime.lastRequestRtt ?: "—"}", style = MaterialTheme.typography.bodySmall)
-            if (runtime.hasFailures) Text("توجد مؤشرات فشل/إعادة إرسال ضمن العدادات التراكمية؛ راقب تغيرها بين قراءتين.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+            Text(stringResource(R.string.um_radius_request_stats, runtime.requests?.toString() ?: "—", runtime.accepts?.toString() ?: "—", runtime.rejects?.toString() ?: "—"), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.um_radius_error_stats, runtime.resends?.toString() ?: "—", runtime.timeouts?.toString() ?: "—", runtime.badReplies?.toString() ?: "—"), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.um_radius_pending_stats, runtime.pending?.toString() ?: "—", runtime.lastRequestRtt ?: "—"), style = MaterialTheme.typography.bodySmall)
+            if (runtime.hasFailures) Text(stringResource(R.string.um_radius_failures_hint), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
         }
-        UmRadiusMonitorState.NO_MATCHING_CLIENT -> Text("لا يوجد عميل RADIUS مطابق لهذا الإعداد.", style = MaterialTheme.typography.bodySmall)
-        UmRadiusMonitorState.UNSUPPORTED -> Text("أمر مراقبة RADIUS غير مدعوم عبر وسيلة الاتصال الحالية أو رفضه الراوتر.", style = MaterialTheme.typography.bodySmall)
-        UmRadiusMonitorState.NO_DATA -> Text("لم تتوفر عدادات قابلة للقراءة.", style = MaterialTheme.typography.bodySmall)
+        UmRadiusMonitorState.NO_MATCHING_CLIENT -> Text(stringResource(R.string.um_radius_no_matching_client), style = MaterialTheme.typography.bodySmall)
+        UmRadiusMonitorState.UNSUPPORTED -> Text(stringResource(R.string.um_radius_unsupported), style = MaterialTheme.typography.bodySmall)
+        UmRadiusMonitorState.NO_DATA -> Text(stringResource(R.string.um_radius_no_data), style = MaterialTheme.typography.bodySmall)
     }
     if (status.packageInstalled) {
         Text(stringResource(R.string.um_counts_fmt, status.userCount, status.packageCount), style = MaterialTheme.typography.bodySmall)
@@ -252,7 +252,7 @@ fun UserManMaintenanceCard(viewModel: UserManViewModel, onOpenSetup: () -> Unit)
             } else {
                 Text(stringResource(R.string.um_orphans_found_fmt, list.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 list.take(5).forEach { Text(it, style = MaterialTheme.typography.labelSmall) }
-                if (list.size > 5) Text("…", style = MaterialTheme.typography.labelSmall)
+                if (list.size > 5) Text(stringResource(R.string.um_orphans_more), style = MaterialTheme.typography.labelSmall)
                 Button(onClick = { confirmClean = true }, enabled = !state.isBusy, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.um_orphans_clean))
                 }
