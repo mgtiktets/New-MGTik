@@ -626,14 +626,24 @@ class UserManSource @Inject constructor(
         names.size
     }
 
-    /** حذف مع تحقق بقراءة ثانية: true = حُذف، false = لم يكن موجوداً. */
-    suspend fun deleteAndVerify(config: RouterConfig, name: String): AppResult<Boolean> = run(config) { api, d ->
-        if (d.findUser(api, name) == null) return@run false
-        d.deleteUser(api, name)
-        if (d.findUser(api, name) != null) {
-            throw RouterApiException(ApiError(UserEditRules.ERR_ROUTER_DELETE_UNVERIFIED, "User $name still exists on the router after delete", retryable = true))
+    /**
+     * حذف مع تحقق بقراءة ثانية. إذا انقطع الرد بعد إرسال الحذف، نتحقق من غياب الحساب قبل
+     * إرجاع الخطأ حتى لا ندفع الواجهة إلى إعادة عملية ربما نجحت بالفعل.
+     */
+    suspend fun deleteAndVerify(config: RouterConfig, name: String): AppResult<Boolean> {
+        val result = run(config) { api, d ->
+            if (d.findUser(api, name) == null) return@run false
+            d.deleteUser(api, name)
+            if (d.findUser(api, name) != null) {
+                throw RouterApiException(ApiError(UserEditRules.ERR_ROUTER_DELETE_UNVERIFIED, "User $name still exists on the router after delete", retryable = true))
+            }
+            true
         }
-        true
+        if (result is AppResult.Error && UserOperationVerifier.isAmbiguousSendError(result.error.code)) {
+            val check = run(config) { api, d -> d.findUser(api, name) }
+            if (check is AppResult.Success && check.data == null) return AppResult.Success(true)
+        }
+        return result
     }
 
     /** يفرض حالة التعطيل (disabled) ويتحقق منها. false = المستخدم غير موجود. */
