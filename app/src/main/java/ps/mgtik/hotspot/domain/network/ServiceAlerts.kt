@@ -18,6 +18,23 @@ data class HealthSample(
 )
 
 object ServiceAlerts {
+    /**
+     * Stable identity for notification de-duplication.
+     * Dynamic counter/capacity values are excluded only for known alert formats;
+     * identifiers (service/server/pool names and IP addresses) remain intact.
+     */
+    fun notificationSignature(alerts: List<String>): String = alerts.map { alert ->
+        when {
+            alert.startsWith("RADIUS ") && alert.contains(": طلبات بلا رد") ->
+                alert.substringBefore(": طلبات بلا رد") + ": طلبات بلا رد"
+            alert.startsWith("RADIUS ") && alert.contains(": طلبات مرفوضة") ->
+                alert.substringBefore(": طلبات مرفوضة") + ": طلبات مرفوضة"
+            alert.startsWith("نطاق ") && alert.contains(" قارب على النفاد") ->
+                alert.substringBefore(" قارب على النفاد") + " قارب على النفاد"
+            else -> alert
+        }
+    }.distinct().sorted().joinToString("\n")
+
     fun capacity(tables: Map<String, List<Row>>): List<PoolUse> {
         val pools = tables[NS.POOL].orEmpty().associateBy { it.text("name") }
         val used = tables[NetworkPlans.POOL_USED]
