@@ -62,6 +62,43 @@ class UserManAvailabilityTest {
         assertEquals(UmAuthenticationEvidence.NOT_TESTED, evidence.authentication)
     }
 
+    @Test fun radiusMonitorParsesCountersAndDetectsFailureSignals() {
+        val stats = UmRadiusRuntimeStats.fromRow(
+            mapOf(
+                "pending" to "2", "requests" to "30", "accepts" to "20", "rejects" to "3",
+                "resends" to "4", "timeouts" to "2", "bad-replies" to "1", "last-request-rtt" to "120ms"
+            )
+        )
+        assertEquals(UmRadiusMonitorState.AVAILABLE, stats.state)
+        assertEquals(30L, stats.requests)
+        assertEquals(20L, stats.accepts)
+        assertEquals(3L, stats.rejects)
+        assertEquals(4L, stats.resends)
+        assertEquals(2L, stats.timeouts)
+        assertEquals(1L, stats.badReplies)
+        assertEquals(2L, stats.pending)
+        assertEquals("120ms", stats.lastRequestRtt)
+        assertTrue(stats.hasActivity)
+        assertTrue(stats.hasFailures)
+    }
+
+    @Test fun emptyOrMalformedRadiusMonitorDoesNotInventZeroCounters() {
+        val stats = UmRadiusRuntimeStats.fromRow(
+            mapOf("requests" to "unknown", "accepts" to null, "rejects" to "")
+        )
+        assertEquals(UmRadiusMonitorState.NO_DATA, stats.state)
+        assertEquals(null, stats.requests)
+        assertEquals(false, stats.hasActivity)
+        assertEquals(false, stats.hasFailures)
+    }
+
+    @Test fun zeroRadiusCountersAreAvailableAndNotAnAuthenticationProof() {
+        val stats = UmRadiusRuntimeStats.fromRow(mapOf("requests" to "0", "accepts" to "0", "rejects" to "0"))
+        assertEquals(UmRadiusMonitorState.AVAILABLE, stats.state)
+        assertEquals(false, stats.hasActivity)
+        assertEquals(UmAuthenticationEvidence.NOT_TESTED, UmRadiusDiagnostics(runtime = stats).authentication)
+    }
+
     @Test fun errorsStayDistinct() {
         assertEquals(UmAvailability.PERMISSION_DENIED, umAvailabilityOfError(ApiError.CODE_ROUTER_PERMISSION_DENIED))
         assertEquals(UmAvailability.ROUTER_OFFLINE, umAvailabilityOfError(ApiError.CODE_TIMEOUT))
