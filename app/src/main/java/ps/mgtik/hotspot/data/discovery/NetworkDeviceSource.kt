@@ -1,6 +1,9 @@
 package ps.mgtik.hotspot.data.discovery
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -20,6 +23,8 @@ import ps.mgtik.hotspot.discovery.core.MergeResult
 import ps.mgtik.hotspot.discovery.core.RawRecord
 import ps.mgtik.hotspot.discovery.core.RecordParsers
 import ps.mgtik.hotspot.discovery.core.SourceKind
+import ps.mgtik.hotspot.discovery.core.SourceHealth
+import ps.mgtik.hotspot.discovery.core.SourceHealthTracker
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -29,7 +34,8 @@ data class SourceOutcome(
     val rows: Int?,
     val error: ApiError?,
     val fromCache: Boolean,
-    val readAtMillis: Long?
+    val readAtMillis: Long?,
+    val durationMs: Long = 0L
 ) {
     val ok: Boolean get() = error == null
 }
@@ -59,6 +65,19 @@ class NetworkDeviceSource @Inject constructor(
     private val connectionManager: RouterConnectionManager,
     private val userMan: UserManSource
 ) {
+    private val healthLock = Any()
+    private val _sourceHealth = MutableStateFlow<Map<SourceKind, SourceHealth>>(emptyMap())
+    val sourceHealth: StateFlow<Map<SourceKind, SourceHealth>> = _sourceHealth.asStateFlow()
+
+    private fun recordHealth(outcome: SourceOutcome) = synchronized(healthLock) {
+        val next = SourceHealthTracker.record(
+            previous = _sourceHealth.value[outcome.source], source = outcome.source,
+            succeeded = outcome.ok, fromCache = outcome.fromCache, rows = outcome.rows,
+            latencyMillis = outcome.durationMs, error = outcome.error?.message,
+            nowMillis = System.currentTimeMillis()
+        )
+        _sourceHealth.value = _sourceHealth.value + (outcome.source to next)
+    }
     fun routerIdOf(config: RouterConfig) = "${config.host}:${config.port}:${config.username}"
 
     private fun resource(s: SourceKind) = when (s) {
@@ -114,18 +133,25 @@ class NetworkDeviceSource @Inject constructor(
         var ignored = 0
         for (s in SourceKind.entries.filter { it in sources }) {
             // الإلغاء (CancellationException) ينتشر من تلقاء نفسه ولا يُبتلع هنا
-            when (val res = readRows(config, s, force, priority)) {
+            val startedAt = System.nanoTime()
+            val res = try { readRows(config, s, force, priority) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { AppResult.Error(ApiError(ApiError.CODE_UNEXPECTED_CLIENT, e.message ?: e.javaClass.simpleName)) }
+            val durationMs = (System.nanoTime() - startedAt) / 1_000_000L
+            val outcome = when (res) {
                 is AppResult.Success -> {
                     var kept = 0
                     for (row in res.data.data) {
                         val r = RecordParsers.parse(s, row)
                         if (r == null) ignored++ else { records += r; kept++ }
                     }
-                    outcomes[s] = SourceOutcome(s, kept, null, res.data.fromCache, res.data.readAtMillis)
+                    SourceOutcome(s, kept, null, res.data.fromCache, res.data.readAtMillis, durationMs)
                 }
-                is AppResult.Error -> outcomes[s] = SourceOutcome(s, null, res.error, false, null)
-                is AppResult.Loading -> outcomes[s] = SourceOutcome(s, null, ApiError(ApiError.CODE_UNEXPECTED_CLIENT, "loading"), false, null)
+                is AppResult.Error -> SourceOutcome(s, null, res.error, false, null, durationMs)
+                is AppResult.Loading -> SourceOutcome(s, null, ApiError(ApiError.CODE_UNEXPECTED_CLIENT, "loading"), false, null, durationMs)
             }
+            outcomes[s] = outcome
+            recordHealth(outcome)
         }
         if (outcomes.isNotEmpty() && outcomes.values.none { it.ok }) {
             return AppResult.Error(outcomes.values.first().error!!)
