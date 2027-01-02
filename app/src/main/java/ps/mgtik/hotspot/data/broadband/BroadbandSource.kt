@@ -56,9 +56,10 @@ data class BroadbandData(
     /** عمليات تعطيل الاشتراكات المنتهية التي لم تنجح أثناء هذه القراءة. */
     val expiryErrors: List<String> = emptyList(),
     /** قائمة حزم RouterOS نفسها، مشتركة مع مركز الحزم. */
-    val routerPackages: List<RouterPackage>? = null
+    val routerPackages: List<RouterPackage>? = null,
+    val routerSystemVersion: String? = null
 ) {
-    val packageReadiness get() = RouterFeatureDependencies.evaluateAll(routerPackages)
+    val packageReadiness get() = RouterFeatureDependencies.evaluateAll(routerPackages, routerSystemVersion)
 }
 
 /** قراءة وتنفيذ مركز PPPoE فوق الاتصال المركزي وخدمة User Manager وسجل التدقيق الموجودة. */
@@ -187,11 +188,12 @@ class BroadbandSource @Inject constructor(
     private suspend fun readAll(config: RouterConfig, force: Boolean, managed: Set<String>?): BroadbandData {
         val id = key(config)
         val serial = routerId(config)
-        class Ppp(val secrets: List<Row>, val profiles: List<Row>, val pools: List<Row>, val sessions: List<B.Session>, val packages: List<RouterPackage>?)
+        class Ppp(val secrets: List<Row>, val profiles: List<Row>, val pools: List<Row>, val sessions: List<B.Session>, val packages: List<RouterPackage>?, val version: String?)
         suspend fun ppp() = router(config, RouterOpKind.PROBE) { api ->
             val packages = try { InventoryParser.packages(rows(api, "/system/package")) } catch (e: RouterCommandRejected) { null }
+            val version = try { rows(api, "/system/resource").firstOrNull()?.get("version") } catch (e: RouterCommandRejected) { null }
             Ppp(rows(api, B.SECRET).map { it - "password" }, rows(api, B.PROFILE), rows(api, B.POOL),
-                B.sessions(rows(api, B.ACTIVE)), packages)
+                B.sessions(rows(api, B.ACTIVE)), packages, version)
         }
         var state = ppp()
         val umResult = userMan.usageOverview(config, force)
@@ -246,7 +248,7 @@ class BroadbandSource @Inject constructor(
             overview?.packages?.values?.sortedBy { it.name }.orEmpty(), um.map { it.name }.filter { it !in linked }.sorted(),
             overview?.sessions.orEmpty().filter { it.username.lowercase() in own }.groupBy { it.username.lowercase() },
             overview != null, observed, id, expiredNow, state.sessions.count { s -> accounts.none { it.name == s.name } },
-            expiry, sync.conflicts, umIssue, expiryErrors, state.packages
+            expiry, sync.conflicts, umIssue, expiryErrors, state.packages, state.version
         )
     }
 
