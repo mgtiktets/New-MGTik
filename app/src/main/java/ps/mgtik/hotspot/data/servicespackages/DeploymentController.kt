@@ -137,15 +137,17 @@ class DeploymentController @Inject constructor(
             is AppResult.Loading -> throw IllegalStateException("Router inventory is loading")
         }
         val system = requireNotNull(inventory.system) { "تعذر قراءة إصدار الراوتر ومعماريته" }
-        val parsed = parseLocalPackageName(file.name)
-            ?: throw IllegalArgumentException("اسم الملف يجب أن يتضمن اسم الحزمة والإصدار والمعمارية")
-        require(RosVersion.parse(parsed.version) != null && RosVersion.parse(parsed.version) == RosVersion.parse(system.version)) { "إصدار الملف ${parsed.version} لا يطابق إصدار الراوتر ${system.version}" }
-        require(parsed.architecture.equals(system.architecture, ignoreCase = true)) {
-            "معمارية الملف ${parsed.architecture} لا تطابق معمارية الراوتر ${system.architecture}"
-        }
-        require(!parsed.packageName.equals("routeros", ignoreCase = true)) {
+        val request = PackageCatalog.request(system)
+            ?: throw IllegalArgumentException("إصدار الراوتر أو معماريته غير مدعومين")
+        val packageName = PackageCatalog.packageName(file.name, request)
+            ?: throw IllegalArgumentException("اسم الملف لا يطابق إصدار الراوتر ومعماريته")
+        require(!packageName.equals("routeros", ignoreCase = true)) {
             "حزمة النظام الأساسية لا تُرفع منفردة؛ استخدم مسار تحديث RouterOS الرسمي"
         }
+        val installed = requireNotNull(inventory.packages) { "تعذر قراءة الحزم المثبتة" }
+        val packageInfo = CatalogPackage(packageName, file.name, file.length())
+        val blocked = PackageCatalog.check(listOf(packageInfo), installed, system.freeStorageBytes)
+        require(blocked == null) { "تعذر تجهيز الحزمة: $blocked" }
 
         var ftpEnabledByUs = false
         var uploadAttempted = false
@@ -180,8 +182,8 @@ class DeploymentController @Inject constructor(
             require(remoteSize == file.length()) { "لم يطابق حجم الملف المرفوع؛ المتوقع ${file.length()} والفعلي $remoteSize" }
             _state.update {
                 it.copy(
-                    stage = StageResult.Staged(listOf(StagedFile(parsed.packageName, file.name, file.length())), false),
-                    installVersion = parsed.version,
+                    stage = StageResult.Staged(listOf(StagedFile(packageName, file.name, file.length())), false),
+                    installVersion = request.version,
                     pendingFiles = (existingNames + (file.name to file.length())),
                     error = null
                 )
@@ -200,17 +202,6 @@ class DeploymentController @Inject constructor(
                 }
             }
         }
-    }
-
-    private data class LocalPackageName(val packageName: String, val version: String, val architecture: String)
-
-    private fun parseLocalPackageName(name: String): LocalPackageName? {
-        val modern = Regex("^(.+?)-(\\d+\\.\\d+(?:\\.\\d+)?)-([A-Za-z0-9]+)\\.npk$", RegexOption.IGNORE_CASE)
-            .matchEntire(name)
-        if (modern != null) return LocalPackageName(modern.groupValues[1], modern.groupValues[2], modern.groupValues[3])
-        val legacy = Regex("^(.+?)-([A-Za-z0-9]+)-(\\d+\\.\\d+(?:\\.\\d+)?)\\.npk$", RegexOption.IGNORE_CASE)
-            .matchEntire(name)
-        return legacy?.let { LocalPackageName(it.groupValues[1], it.groupValues[3], it.groupValues[2]) }
     }
 
     /** يُستدعى بعد موافقة المستخدم على إعادة التشغيل فقط. */
