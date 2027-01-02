@@ -120,7 +120,7 @@ class QueueSource @Inject constructor(private val manager: RouterConnectionManag
                 throw e
             }
         }
-        if (linked !is AppResult.Success) removeUnified(config, path, g.name, emptyList())
+        if (linked !is AppResult.Success) removeUnified(config, path, g.name, ids)
         return linked
     }
 
