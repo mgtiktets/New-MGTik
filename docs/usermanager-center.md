@@ -54,14 +54,14 @@ The current implementation is distributed across these layers:
 1. **Filter/page race:** changing a search or filter while another list load was active could leave the filter applied only to the currently loaded page. The ViewModel now resumes full-snapshot loading after the active refresh/page operation finishes. The full-snapshot predicate is extracted and covered by a new unit test.
 2. **Cancellation state:** list refresh, next-page loading and full-snapshot filtering now release their loading state in `finally`, while rethrowing coroutine cancellation. Unexpected read exceptions are surfaced as state errors.
 3. **Bulk operation cancellation:** completed per-account enable/disable results are retained in UI state if the bulk operation is cancelled, and the saving state is released. This avoids presenting already changed router accounts as unchanged locally.
-4. **Setup and maintenance cancellation:** status checks, read checks, schema/logging/capability probes, settings save and database maintenance now release their busy flags in `finally` blocks.
+4. **Setup and maintenance cancellation:** status checks, read checks, schema/logging/capability probes, settings save and database maintenance now release their busy flags in `finally` blocks. Single-account enable/disable, details update and account creation also release the saving state when cancelled or when an unexpected exception occurs.
 5. **Home localization:** the User Manager home RADIUS summary, no-server/error states, package-readiness label and package-management action now use Arabic/English string resources rather than hardcoded Arabic copy.
 
 ## Remaining risks and work
 
 - **Server-side pagination:** not available through the currently used RouterOS API adapters. Large user tables still require a full read for each fresh snapshot. Do not describe this as backend paging.
 - **Very large datasets:** memory use and first-load latency should be measured against real routers with large user and session inventories.
-- **UI localization/RTL:** the home summary fixes above address visible hardcoded copy in the home banner, but the complete User Manager screen family still needs a systematic string-resource and RTL/LTR review. Some user-list ViewModel status/error text is currently authored as English strings.
+- **UI localization/RTL:** the home summary fixes above address visible hardcoded copy in the home banner, but the complete User Manager screen family still needs a systematic string-resource and RTL/LTR review. Some user-list ViewModel status/error text is currently authored as English strings. The user list also mixes shared MGTik components with a few direct Material 3 controls, so final design-system consistency still needs a screen-wide pass.
 - **Lifecycle coverage:** focused domain/data tests exist, but the ViewModel cancellation and concurrent-filter paths need dedicated coroutine/ViewModel tests. The new filter predicate test is not a substitute for those integration tests.
 - **Router compatibility:** run controlled validation on supported v6 and v7 versions, including permissions, missing package, customer configuration, profile/limitation relationships, session history, RADIUS and interrupted writes.
 - **Cross-center ownership:** User Manager users are distinct from local subscriber records and Hotspot users. Navigation intentionally exposes related subscriber, session, usage, package and archive services; integrations must preserve source ownership and must not silently treat these records as interchangeable.
@@ -69,7 +69,7 @@ The current implementation is distributed across these layers:
 
 ## Tests
 
-The repository already contains broad User Manager tests for dialect behavior, reads, paging, sessions, capabilities, limits, package/profile assignment, setup, operation verification and domain rules. This review added:
+The repository already contains 31 focused User Manager data tests and 16 related user-domain/use-case test files for dialect behavior, reads, paging, sessions, capabilities, limits, package/profile assignment, setup, operation verification and domain rules. This review added:
 
 - `ui/viewmodel/UmUsersFilteringTest.kt`: confirms when full-snapshot loading is required for text/status/profile/subscription filters.
 
