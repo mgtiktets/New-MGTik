@@ -23,7 +23,6 @@ class ExternalMonitoringBoundaryTest {
     private fun observation(
         mac: String? = "08:10:76:A1:44:9C",
         ip: String? = "192.168.88.20",
-        trust: MonitoringTrust = MonitoringTrust.VERIFIED_RELAY,
         observedAt: Long = now - 1_000L
     ) = ExternalDeviceObservation(
         provider = MonitoringProvider.THE_DUDE,
@@ -32,7 +31,6 @@ class ExternalMonitoringBoundaryTest {
         observedAtMillis = observedAt,
         receivedAtMillis = now,
         transport = MonitoringTransport.VERIFIED_WEBHOOK_RELAY,
-        trust = trust,
         state = MonitoredState.UP,
         mac = mac,
         ip = ip,
@@ -41,7 +39,7 @@ class ExternalMonitoringBoundaryTest {
     )
 
     @Test fun `valid external observation is normalized and deduplicated`() {
-        val result = ExternalMonitoringBoundary.validate(observation(mac = "08-10-76-a1-44-9c"), now)
+        val result = ExternalMonitoringBoundary.validate(observation(mac = "08-10-76-a1-44-9c"), MonitoringTrust.VERIFIED_RELAY, now)
         assertTrue(result is ObservationValidation.Accepted)
         val normalized = (result as ObservationValidation.Accepted).value
         assertEquals("08:10:76:A1:44:9C", normalized.normalizedMac)
@@ -49,19 +47,19 @@ class ExternalMonitoringBoundaryTest {
     }
 
     @Test fun `untrusted and expired observations are rejected`() {
-        val untrusted = ExternalMonitoringBoundary.validate(observation(trust = MonitoringTrust.UNVERIFIED), now)
+        val untrusted = ExternalMonitoringBoundary.validate(observation(), MonitoringTrust.UNVERIFIED, now)
         assertEquals(ObservationRejection.UNTRUSTED, (untrusted as ObservationValidation.Rejected).reason)
-        val expired = ExternalMonitoringBoundary.validate(observation(observedAt = now - 20 * 60_000L), now)
+        val expired = ExternalMonitoringBoundary.validate(observation(observedAt = now - 20 * 60_000L), MonitoringTrust.VERIFIED_RELAY, now)
         assertEquals(ObservationRejection.EXPIRED, (expired as ObservationValidation.Rejected).reason)
     }
 
     @Test fun `invalid mac is rejected rather than silently linked by ip`() {
-        val result = ExternalMonitoringBoundary.validate(observation(mac = "not-a-mac"), now)
+        val result = ExternalMonitoringBoundary.validate(observation(mac = "not-a-mac"), MonitoringTrust.VERIFIED_RELAY, now)
         assertEquals(ObservationRejection.INVALID_MAC, (result as ObservationValidation.Rejected).reason)
     }
 
     @Test fun `exact mac correlates automatically but ip remains review candidate`() {
-        val normalized = (ExternalMonitoringBoundary.validate(observation(), now) as ObservationValidation.Accepted).value
+        val normalized = (ExternalMonitoringBoundary.validate(observation(), MonitoringTrust.VERIFIED_RELAY, now) as ObservationValidation.Accepted).value
         assertEquals(
             ObservationCorrelation.EXACT_MAC,
             ExternalMonitoringBoundary.correlate(normalized, setOf("08-10-76-A1-44-9C"), emptySet())
@@ -82,14 +80,14 @@ class ExternalMonitoringBoundaryTest {
     }
 
     @Test fun `trust level must match the authenticated transport`() {
-        val spoofed = observation().copy(transport = MonitoringTransport.OPERATOR_IMPORT)
-        val result = ExternalMonitoringBoundary.validate(spoofed, now)
+        val mismatched = observation().copy(transport = MonitoringTransport.OPERATOR_IMPORT)
+        val result = ExternalMonitoringBoundary.validate(mismatched, MonitoringTrust.VERIFIED_RELAY, now)
         assertEquals(ObservationRejection.UNTRUSTED, (result as ObservationValidation.Rejected).reason)
     }
 
     @Test fun `future receive timestamp is rejected`() {
         val future = observation().copy(receivedAtMillis = now + 5 * 60_000L)
-        val result = ExternalMonitoringBoundary.validate(future, now)
+        val result = ExternalMonitoringBoundary.validate(future, MonitoringTrust.VERIFIED_RELAY, now)
         assertEquals(ObservationRejection.INVALID_TIME, (result as ObservationValidation.Rejected).reason)
     }
 }
