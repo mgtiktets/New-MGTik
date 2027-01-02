@@ -13,6 +13,9 @@ interface INotificationPublisher {
     /** النشر العام: تنقية ← حفظ محلي أولاً ← إشعار نظام ← مزامنة. لا يرمي (عدا إلغاء الكوروتين). */
     suspend fun publish(event: AppEvent)
 
+    /** يعيد محاولة تسليم عناصر شريط Android المحفوظة قبل توقف العملية. */
+    suspend fun recoverPendingTray()
+
     /** دفعة مسجَّلة بنجاح لفاتورة. */
     suspend fun paymentRecorded(paymentId: String, invoiceId: String, amountMinor: Long)
 
