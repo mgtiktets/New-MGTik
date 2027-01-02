@@ -38,13 +38,15 @@ class NetworkServicesMonitor @Inject constructor(
         // فشل الاتصال نفسه يتكفل به تنبيه انقطاع الراوتر المركزي
         val data = (source.read(config, force = true) as? AppResult.Success)?.data ?: return
         val health = source.health(config)
-        val host = prefs.getString("host", null)
-        val previous = if (host == config.host) loadHealth() else null
-        val states = if (host == config.host) prefs.getStringSet("states", emptySet()).orEmpty()
+        // لا نخلط خط الأساس بين منفذين أو جهازين مختلفين خلف عنوان الاتصال نفسه.
+        val target = "${config.host}:${config.apiPort}|${data.routerId}"
+        val sameTarget = prefs.getString("target", null) == target
+        val previous = if (sameTarget) loadHealth() else null
+        val states = if (sameTarget) prefs.getStringSet("states", emptySet()).orEmpty()
             .associate { it.substringBefore('=') to it.substringAfter('=') } else emptyMap()
         val alerts = ServiceAlerts.evaluate(data.report, ServiceAlerts.capacity(data.tables), health, previous, states)
         val signature = ServiceAlerts.notificationSignature(alerts)
-        if (alerts.isNotEmpty() && (host != config.host || signature != prefs.getString("signature", ""))) {
+        if (alerts.isNotEmpty() && (!sameTarget || signature != prefs.getString("signature", ""))) {
             publisher.publish(AppEvent(
                 title = "خدمات الشبكة تحتاج انتباهك",
                 message = alerts.take(5).joinToString("\n"),
@@ -54,12 +56,17 @@ class NetworkServicesMonitor @Inject constructor(
                 dedupKey = "NET-SERVICES"
             ))
         }
-        prefs.edit()
-            .putString("host", config.host)
+        val edit = prefs.edit()
+            .putString("target", target)
             .putString("signature", signature)
             .putStringSet("states", data.report.statuses.values.map { "${it.service.name}=${it.state.name}" }.toSet())
-            .putStringSet("radius", health.radius.map { "${it.server}|${it.requests}|${it.rejects}|${it.timeouts}" }.toSet())
-            .apply()
+        // لا نمسح عدادات RADIUS السابقة بعينة فشل/غير مدعومة؛ نحتفظ بها للمقارنة بعد عودة الفحص.
+        if (health.radiusAvailable) {
+            edit.putStringSet("radius", health.radius.map {
+                "${it.server}|${it.requests}|${it.rejects}|${it.timeouts}"
+            }.toSet())
+        }
+        edit.apply()
     }
 
     private fun loadHealth() = HealthSample(radius = prefs.getStringSet("radius", emptySet()).orEmpty().mapNotNull {
