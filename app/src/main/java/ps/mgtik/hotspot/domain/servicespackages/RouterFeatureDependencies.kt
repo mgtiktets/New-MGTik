@@ -15,7 +15,10 @@ object RouterFeatureDependencies {
     data class FeatureImpact(
         val feature: Feature,
         val readiness: Readiness,
-        val projectedState: State
+        /** الحالة المباشرة بعد الأمر: قد تبقى بانتظار إعادة تشغيل RouterOS. */
+        val projectedState: State,
+        /** الجاهزية المتوقعة بعد إعادة التشغيل وتطبيق تغيير الحزمة. */
+        val postRebootState: State
     )
 
     data class ChangeAssessment(
@@ -94,8 +97,13 @@ object RouterFeatureDependencies {
                         if (it.name.equals(packageName, ignoreCase = true)) it.copy(scheduled = null) else it
                     }
                 }
-                val projected = evaluate(feature, projectedPackages, systemVersion).state
-                FeatureImpact(feature, readiness, projected)
+                val afterReboot = evaluate(feature, projectedPackages, systemVersion).state
+                val immediate = when (action) {
+                    ChangeAction.ENABLE, ChangeAction.DISABLE, ChangeAction.UNINSTALL ->
+                        if (packages == null) State.UNKNOWN else State.PENDING_REBOOT
+                    ChangeAction.UNSCHEDULE -> afterReboot
+                }
+                FeatureImpact(feature, readiness, immediate, afterReboot)
             }
         return ChangeAssessment(packageName, action, impacts)
     }
