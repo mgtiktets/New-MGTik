@@ -81,16 +81,20 @@ class ServicesPackagesEngine(
         session.run { api ->
             require(packageName.matches(Regex("[A-Za-z0-9._-]{1,80}"))) { "Invalid package name" }
             require(!packageName.equals("routeros", ignoreCase = true)) { "The core routeros package is protected" }
-            val before = InventoryParser.packages(api.print("/system/package").map { it.toRow() })
+            val rows = api.print("/system/package")
+            val before = InventoryParser.packages(rows.map { it.toRow() })
             val target = before.firstOrNull { it.name == packageName }
                 ?: throw RouterCommandRejected("Package not found: $packageName")
+            val targetRow = rows.firstOrNull { (it["name"] as? JsonPrimitive)?.content == packageName }
+                ?: throw RouterCommandRejected("Package row disappeared: $packageName")
+            val targetRef = (targetRow[".id"] as? JsonPrimitive)?.content ?: packageName
             when (action) {
                 PackageAction.ENABLE -> if (!target.disabled && !target.availableOnly) throw RouterCommandRejected("Package is already enabled")
                 PackageAction.DISABLE -> if (target.disabled) throw RouterCommandRejected("Package is already disabled")
                 PackageAction.UNINSTALL -> if (target.availableOnly) throw RouterCommandRejected("Package is not installed")
                 PackageAction.UNSCHEDULE -> if (target.scheduled.isNullOrBlank()) throw RouterCommandRejected("No scheduled package action")
             }
-            api.action("/system/package", action.routerCommand, packageName)
+            api.action("/system/package", action.routerCommand, targetRef)
             InventoryParser.packages(api.print("/system/package").map { it.toRow() })
         }
 
