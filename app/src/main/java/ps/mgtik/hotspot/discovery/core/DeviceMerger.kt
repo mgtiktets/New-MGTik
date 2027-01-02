@@ -100,6 +100,13 @@ object DeviceMerger {
         val bridge = of(SourceKind.BRIDGE_HOST)
         val nbr = of(SourceKind.NEIGHBOR)
 
+        // لا نختار أول منفذ/واجهة من سجلات متعددة؛ ذلك يحوّل اختلاف الأدلة إلى علاقة طوبولوجيا زائفة.
+        fun unique(values: Iterable<String?>): String? = values.filterNotNull().map { it.trim() }.filter { it.isNotEmpty() }.distinct().singleOrNull()
+        val neighborInfo = LinkedHashMap<String, String>()
+        nbr.flatMap { it.extra.entries }.groupBy({ it.key }, { it.value }).forEach { (key, values) ->
+            unique(values)?.let { neighborInfo[key] = it }
+        }
+
         // أولوية العنوان الحالي: إيجار فعّال > ARP مكتمل > إيجار غير فعّال > جار
         val primary = lease.firstOrNull { it.active == true && it.ip != null }?.ip
             ?: arp.firstOrNull { it.active != false && it.ip != null }?.ip
@@ -112,17 +119,17 @@ object DeviceMerger {
             macClass = Mac.classify(a.mac),
             ips = ips,
             primaryIp = primary,
-            l3Interface = (arp.firstOrNull { it.iface != null } ?: lease.firstOrNull { it.iface != null })?.iface,
-            port = bridge.firstOrNull { it.iface != null }?.iface,
-            bridge = bridge.firstOrNull { it.bridge != null }?.bridge,
-            dhcpHostname = lease.firstNotNullOfOrNull { it.hostname },
-            neighborIdentity = nbr.firstNotNullOfOrNull { it.hostname },
-            clientId = lease.firstNotNullOfOrNull { it.clientId },
+            l3Interface = unique(arp.map { it.iface } + lease.map { it.iface }),
+            port = unique(bridge.map { it.iface }),
+            bridge = unique(bridge.map { it.bridge }),
+            dhcpHostname = unique(lease.map { it.hostname }),
+            neighborIdentity = unique(nbr.map { it.hostname }),
+            clientId = unique(lease.map { it.clientId }),
             comment = recs.firstNotNullOfOrNull { it.comment },
             sources = recs.map { it.source }.toCollection(LinkedHashSet()),
             leaseActive = lease.firstNotNullOfOrNull { it.active },
             arpComplete = arp.firstNotNullOfOrNull { it.active },
-            neighborInfo = nbr.fold(LinkedHashMap<String, String>()) { acc, record -> acc.apply { putAll(record.extra) } },
+            neighborInfo = neighborInfo,
             ipConflict = ips.any { it in conflictIps }
         )
     }
