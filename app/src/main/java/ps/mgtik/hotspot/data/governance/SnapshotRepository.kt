@@ -32,6 +32,10 @@ class SnapshotRepository @Inject constructor(
         }
     }
 
+    /** يحفظ لقطة مستوردة بعد تحليل RSC محلياً؛ لا يتصل بالراوتر ولا ينفذ محتواها. */
+    suspend fun saveImported(snapshot: ConfigSnapshot, name: String): String =
+        withContext(Dispatchers.IO) { save(snapshot, name) }
+
     suspend fun list(): List<SnapshotEntity> = dao.all()
 
     suspend fun delete(id: String) = dao.delete(id)
