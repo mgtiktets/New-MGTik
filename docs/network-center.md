@@ -66,6 +66,7 @@ The same configured router connection is the source of truth. Do not create a pa
 ## UI, localization and accessibility
 
 - Main center navigation uses the shared NavigationCatalog; the center home is composed with the shared center-card patterns.
+- Network Center and its LAN tab now use shared MGTik components for action buttons, filter chips, dropdowns, confirmation/rename dialogs, search and text inputs. Native Material controls remain only where they represent dedicated controls such as switches, progress indicators, layout and scaffold primitives.
 - Discovery uses shared MGTik design components for loading, offline, error and common form states, while some complex Material components remain.
 - The topology screen had Arabic-only literal labels despite an English resource set. These labels are now resource-backed in both Arabic and English, including device-type labels.
 - A full visual RTL/LTR pass is still required for long evidence strings, horizontal controls, tables and mixed Arabic/English technical values.
@@ -117,6 +118,6 @@ Do not label the Network Center production-ready until all of the following are 
 - Provider checks now clear old per-WAN results at the start and refuse to write results into a different router session; identity-probe exceptions are reported as unavailable rather than escaping the monitoring coroutine.
 - Network Engine no longer treats AppResult.Loading as a silent no-op: the previous snapshot is retained but marked stale and the loading flag is cleared. Unexpected cycle exceptions also retain the last snapshot and mark it stale.
 - Network Discovery topology static labels now use Arabic/English string resources, including localized device-kind labels.
-- The LAN device list now uses shared MGTik search/filter controls and a shared text-field/button pattern for local rename.
+- Network Center and LAN action buttons, filters, dropdowns and dialogs now use shared MGTik design-system components; direct Material action-button/dialog variants were removed from these two screens.
 
 No Build, unit tests, instrumentation tests or CI workflows were run as part of this audit.
