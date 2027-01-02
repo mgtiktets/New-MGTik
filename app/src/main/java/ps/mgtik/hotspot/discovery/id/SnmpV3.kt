@@ -42,11 +42,13 @@ class SnmpV3Probe : IdentificationProbe {
             val usm = USM(protocols, OctetString(MPv3.createLocalEngineID()), 0)
             SecurityModels.getInstance().addSecurityModel(usm)
 
-            transport = DefaultUdpTransportMapping()
-            session = Snmp(transport)
-            transport.listen()
+            val udpTransport = DefaultUdpTransportMapping()
+            transport = udpTransport
+            val snmpSession = Snmp(udpTransport)
+            session = snmpSession
+            udpTransport.listen()
             val securityName = OctetString(credentials.username)
-            session.usm.addUser(securityName, UsmUser(
+            usm.addUser(securityName, UsmUser(
                 securityName,
                 AuthHMAC192SHA256.ID,
                 OctetString(credentials.authPassphrase),
@@ -70,7 +72,7 @@ class SnmpV3Probe : IdentificationProbe {
                 add(VariableBinding(OID(Snmp.SYS_OBJECT_ID)))
                 add(VariableBinding(OID(Snmp.SYS_NAME)))
             }
-            val event = session.send(request, remoteTarget)
+            val event = snmpSession.send(request, remoteTarget)
             val response = event?.response
                 ?: return@guarded ProbeResult(protocol, EvSource.SNMP, Outcome.TIMEOUT, detail = "SNMPv3 authPriv request timed out")
             if (response.type == PDU.REPORT || response.errorStatus != PDU.noError) {
