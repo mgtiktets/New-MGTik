@@ -217,7 +217,8 @@ fun applyQuickFilter(list: List<DeviceUi>, f: QuickFilter): List<DeviceUi> = whe
     QuickFilter.REVIEW -> list.filter { it.ident == IdentState.NEEDS_REVIEW }
     QuickFilter.SMARTPHONES -> list.filter { it.kind == Kind.SMARTPHONE }
     QuickFilter.COMPUTERS -> list.filter { it.kind == Kind.COMPUTER || it.kind == Kind.LAPTOP }
-    QuickFilter.CAMERAS -> list.filter { it.kind == Kind.CAMERA }\n    QuickFilter.LAPTOPS -> list.filter { it.kind == Kind.LAPTOP }
+    QuickFilter.CAMERAS -> list.filter { it.kind == Kind.CAMERA }
+    QuickFilter.LAPTOPS -> list.filter { it.kind == Kind.LAPTOP }
     QuickFilter.KNOWN_VENDORS -> list.filter { !it.vendorActual.isNullOrBlank() || !it.vendorRegistered.isNullOrBlank() }
     QuickFilter.UNKNOWN_VENDORS -> list.filter { it.vendorActual.isNullOrBlank() && it.vendorRegistered.isNullOrBlank() }
 }
