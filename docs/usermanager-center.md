@@ -73,6 +73,9 @@ The current implementation is distributed across these layers:
 20. **Package activation verification under concurrency:** RouterOS v7 activation now confirms that the number of assignments for the requested package increased, rather than accepting any increase in the user's assignment-row count. This prevents an unrelated concurrent package assignment from being mistaken for successful activation. A focused fake-router regression test covers that race.
 21. **Package deletion guard at the dialect layer:** `BaseDialect.deletePackage` now checks the live user-to-package assignment map and refuses deletion while any user is assigned to that package. This protects both RouterOS v6 and v7 even when deletion is invoked outside the package screen; focused fake-router tests cover both dialects and verify that the profile, derived limitation, and link remain intact.
 
+22. **Independent Limitation deletion guard:** direct deletion now refuses while any Profile↔Limitation reference exists; it no longer silently detaches links. Bulk orphan cleanup applies the same reference check and skips linked limitations even when their names carry the application prefix.
+23. **Limitation rename integrity:** rename snapshots every referencing Profile and its schedule, creates any missing new-name links with the original `from-time`/`till-time`/`weekdays`, verifies the complete replacement set, and only then removes stale old-name links. Same-name rename is a no-op and occupied target names are rejected. A focused fake-router test covers two profiles with different schedules.
+
 ## Remaining risks and work
 
 - **Server-side pagination:** not available through the currently used RouterOS API adapters. Large user tables still require a full read for each fresh snapshot. Do not describe this as backend paging.
@@ -91,7 +94,7 @@ The repository already contains 31 focused User Manager data tests and 16 relate
 - `ui/viewmodel/UmUsersUiStateTest.kt`: covers case-insensitive username/comment/profile search, combined status/profile filters, subscription aggregation filtering and behavior when subscription data is unavailable.
 - `data/cleanup/CleanupDataTest.kt`: covers visibility of local audit-warning markers in cleanup run history.
 
-The maintenance RADIUS diagnostics and user-list ViewModel now use matching Arabic and English string resources. The list checkbox is routed through the shared MGTik design-system component.
+The maintenance RADIUS diagnostics and user-list ViewModel now use matching Arabic and English string resources. The list checkbox is routed through the shared MGTik design-system component. New regression tests also cover referenced Limitation deletion and schedule-preserving Limitation rename; they have not been executed.
 
 No Build, unit test, integration test, PR, CI workflow or GitHub Action was run as part of this review. Test source presence does not imply that the current branch passes those tests.
 
