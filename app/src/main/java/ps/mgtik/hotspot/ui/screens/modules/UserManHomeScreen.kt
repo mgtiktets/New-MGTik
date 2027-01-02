@@ -39,6 +39,14 @@ fun UserManHomeScreen(onOpen: (String) -> Unit, viewModel: UserManHomeViewModel 
     val packages by viewModel.packageCount.collectAsState()
     val loading by viewModel.loading.collectAsState()
     val packageReadiness by viewModel.packageReadiness.collectAsState()
+    val radiusSnapshots by viewModel.radiusSnapshots.collectAsState()
+    val radiusError by viewModel.radiusError.collectAsState()
+    val radiusSummary = radiusSnapshots?.let { rows ->
+        if (rows.isEmpty()) "RADIUS: لا توجد خوادم مهيأة" else rows.joinToString("\\n") { row ->
+            val stats = row.stats
+            "RADIUS ${row.address ?: row.id}: ${stats.requests?.let { "طلبات $it" } ?: "لا توجد عدادات"}, قبول ${stats.accepts ?: "—"}, رفض ${stats.rejects ?: "—"}, مهلات ${stats.timeouts ?: "—"}, ردود غير صالحة ${stats.badReplies ?: "—"}"
+        }
+    } ?: radiusError?.let { "تعذرت قراءة عدادات RADIUS: $it" }
     CenterHomeScreen(
         title = R.string.module_um,
         onOpen = onOpen,
