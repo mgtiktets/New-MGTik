@@ -114,19 +114,19 @@ class RoutingSource @Inject constructor(private val manager: RouterConnectionMan
 
         val script = RoutingCommandDialect.rollbackScript(version, tag, tableName)
         // Install the rollback guard first. If this fails, no route has been changed.
-        api.command("$SCHEDULER/add", mapOf(
+        api.add(SCHEDULER, mapOf(
             "name" to tag,
             "interval" to "00:05:00",
             "on-event" to script
         ))
         val guard = api.rows(SCHEDULER).firstOrNull { it["name"] == tag }
         if (!rollbackGuardArmed(guard)) {
-            guard?.get(".id")?.let { api.command("$SCHEDULER/remove", mapOf(".id" to it)) }
+            guard?.get(".id")?.let { api.remove(SCHEDULER, it) }
             error("تعذر التحقق من تفعيل حارس التراجع؛ لم تُضف أي مسارات")
         }
 
         try {
-            plan.forEach { api.command("${it.path}/add", it.attrs) }
+            plan.forEach { api.add(it.path, it.attrs) }
             val added = owned.flatMap { api.rows(it) }.count { it["comment"].orEmpty().startsWith("$tag:") }
             check(added == plan.size) { "لم يطابق عدد المسارات المضافة الخطة؛ سيبدأ التراجع" }
         } catch (e: Exception) {
@@ -141,7 +141,7 @@ class RoutingSource @Inject constructor(private val manager: RouterConnectionMan
             "انتهت مهلة الحماية أو لم تعد العملية موجودة"
         }
         val id = checkNotNull(guard[".id"]) { "تعذر تحديد حارس التراجع على الراوتر" }
-        api.command("$SCHEDULER/remove", mapOf(".id" to id))
+        api.remove(SCHEDULER, id)
     }
 
     suspend fun rollback(config: RouterConfig, tag: String) = manager.execute(config) { api ->
@@ -168,7 +168,7 @@ class RoutingSource @Inject constructor(private val manager: RouterConnectionMan
             rows(path).filter { it["comment"].orEmpty().startsWith("$tag:") }
                 .forEach { row ->
                     val id = row[".id"] ?: return@forEach
-                    command("$path/remove", mapOf(".id" to id))
+                    remove(path, id)
                 }
         }
         if (version == RouterOsMajorVersion.V7 && tableName != null) {
@@ -177,7 +177,7 @@ class RoutingSource @Inject constructor(private val manager: RouterConnectionMan
             if (!stillUsedByRoutes && !stillUsedByRules) {
                 rows("/routing/table").filter { it["name"] == tableName && it["comment"].orEmpty().startsWith("$tag:") }
                     .forEach { row ->
-                        row[".id"]?.let { command("/routing/table/remove", mapOf(".id" to it)) }
+                        row[".id"]?.let { remove("/routing/table", it) }
                     }
             }
         }
