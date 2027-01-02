@@ -7,7 +7,7 @@ import java.net.InetAddress
 import java.net.PortUnreachableException
 import java.net.SocketTimeoutException
 
-/** BER/SNMP أدنى ما يلزم لـ GET (v2c). لا SET ولا Walk ولا v3 (غير منفّذ). */
+/** BER/SNMP minimal GET implementation for SNMPv2c. SNMPv3 authPriv is implemented separately in [SnmpV3Probe]. No SET or table walk. */
 internal object Ber {
     fun len(n: Int): ByteArray = when {
         n < 0x80 -> byteArrayOf(n.toByte())
