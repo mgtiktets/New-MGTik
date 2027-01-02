@@ -172,6 +172,7 @@ class DeploymentController @Inject constructor(
             require(file.name !in existingNames) { "يوجد ملف بالاسم نفسه على الراوتر؛ احذفه أو غيّر اسم الملف أولاً" }
             _state.update { it.copy(step = DeployStep.TRANSFER, done = 0, total = file.length()) }
             val context = currentCoroutineContext()
+            uploadAttempted = true
             runInterruptible(Dispatchers.IO) {
                 FtpClient(config.host, port).use { client ->
                     client.login(config.username, config.password)
