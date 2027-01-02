@@ -14,6 +14,6 @@ class HotspotArchivePagingTest {
     }
 
     @Test fun invalid_negative_limit_is_recovered_safely() {
-        assertEquals(Int.MAX_VALUE, nextArchiveLimit(-1))
+        assertEquals(ARCHIVE_PAGE, nextArchiveLimit(-1))
     }
 }
