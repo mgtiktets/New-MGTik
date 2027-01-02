@@ -58,6 +58,7 @@ The current implementation is distributed across these layers:
 5. **Home localization:** the User Manager home RADIUS summary, no-server/error states, package-readiness label and package-management action now use Arabic/English string resources rather than hardcoded Arabic copy.
 6. **Refresh diagnostics:** a failed assignment-aggregate read is now included in the user-list refresh error selection instead of silently disabling subscription-state filters without explaining why.
 7. **Audit failure isolation:** a failed audit write no longer stops the remaining bulk account updates or falsely reports a successful RouterOS mutation as failed. The UI reports the audit-log failure separately from the router-side result.
+8. **Missing router feedback:** list paging/filter continuation and single/bulk account actions now expose a clear state error when no router is configured instead of silently returning.
 
 ## Remaining risks and work
 
