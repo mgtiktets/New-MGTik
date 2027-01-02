@@ -12,6 +12,10 @@ import ps.mgtik.hotspot.domain.model.NotificationTarget
 import ps.mgtik.hotspot.domain.notification.AppEvent
 import ps.mgtik.hotspot.domain.repository.INotificationPublisher
 import ps.mgtik.hotspot.ops.core.OpsEvent
+import ps.mgtik.hotspot.ops.core.OpsKind
+import ps.mgtik.hotspot.ops.core.OpsSeverity
+import ps.mgtik.hotspot.ops.core.OpsSource
+import ps.mgtik.hotspot.ops.core.OpsStatus
 import ps.mgtik.hotspot.ops.core.OpsRecorder
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -49,6 +53,25 @@ class DiscoveryReporter @Inject constructor(
         title = context.getString(R.string.nd_notif_identity_title, nameOf(d)), message = context.getString(R.string.nd_notif_identity_msg, field ?: "—", from ?: "—", to ?: "—"),
         level = NotificationLevel.WARNING, source = NotificationSource.ROUTEROS, targetType = NotificationTarget.NETWORK_DEVICE, targetId = d.key, dedupKey = "netdev:identity:${d.key}:$field:$to"
     ))
+
+    suspend fun externalMonitoringEvent(deviceKey: String, provider: String, state: String, eventKey: String, at: Long) {
+        val isUp = state == "UP"
+        val severity = if (isUp) OpsSeverity.INFO else OpsSeverity.ERROR
+        ops.record(OpsEvent(
+            timestampMs = at, source = OpsSource.APP, kind = OpsKind.EVENT, severity = severity,
+            status = if (isUp) OpsStatus.SUCCESS else OpsStatus.FAILED,
+            correlationId = "external-monitor:$eventKey", operation = "nd.external.state",
+            module = "discovery", target = deviceKey, transport = provider,
+            errorMessage = "External monitoring reported $state"
+        ))
+        notifier.publish(AppEvent(
+            title = if (isUp) "عودة جهاز حسب المراقبة الخارجية" else "تنبيه مراقبة خارجية: الجهاز متوقف",
+            message = "المصدر: $provider · الحالة: $state",
+            level = if (isUp) NotificationLevel.INFO else NotificationLevel.ERROR,
+            source = NotificationSource.APP, targetType = NotificationTarget.NETWORK_DEVICE,
+            targetId = deviceKey, dedupKey = "nd:external:$eventKey"
+        ))
+    }
 
     suspend fun conflict(d: MergedDevice) = alert(DeviceAlertType.CONFLICT, d.mac, false, AppEvent(
         title = context.getString(R.string.nd_notif_conflict_title, nameOf(d)), message = context.getString(R.string.nd_notif_conflict_msg),
