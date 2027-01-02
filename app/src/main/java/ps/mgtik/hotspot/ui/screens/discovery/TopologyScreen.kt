@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeviceUnknown
-import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Lan
 import androidx.compose.material.icons.filled.Router
 import androidx.compose.material3.Icon
@@ -149,7 +148,7 @@ fun TopologyScreen(
             } else {
                 learned.groupBy { it.attachmentPort ?: "منفذ غير محدد" }.toSortedMap().forEach { (port, rows) ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSM)) {
-                        Icon(Icons.Default.Hub, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Lan, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp))
                         Text(port, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text("· ${rows.size} MAC", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
