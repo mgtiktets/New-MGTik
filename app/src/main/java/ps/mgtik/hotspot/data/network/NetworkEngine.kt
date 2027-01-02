@@ -226,6 +226,10 @@ class NetworkEngine @Inject constructor(
         try {
             val found = diagnostics.identity()
             _providers.update { it.copy(phonePath = found, identityFailed = found == null) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            _providers.update { it.copy(identityFailed = true) }
         } finally {
             _providers.update { it.copy(identityLoading = false) }
         }
