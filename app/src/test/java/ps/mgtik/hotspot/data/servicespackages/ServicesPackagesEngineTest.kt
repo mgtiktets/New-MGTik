@@ -14,6 +14,8 @@ import ps.mgtik.hotspot.core.result.AppResult
 import ps.mgtik.hotspot.domain.servicespackages.ChangeWarning
 import ps.mgtik.hotspot.domain.servicespackages.Section
 import ps.mgtik.hotspot.domain.servicespackages.ServiceChange
+import ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies
+import ps.mgtik.hotspot.domain.servicespackages.RouterPackage
 import ps.mgtik.hotspot.ops.core.OpsEvent
 import ps.mgtik.hotspot.ops.core.OpsStatus
 
@@ -31,6 +33,11 @@ private class FakeRouter : RouterApi {
     var offline = false
     var addressKey = "address"
     var routerboardMissing = false
+    var rejectPackageActionWith: String? = null
+    var ignorePackageActions = false
+    var dropAfterPackageAction = false
+    var failPackageReadback = false
+    var failPackageInventory = false
     val packages = mutableListOf(mutableMapOf(".id" to "*pkg1", "name" to "user-manager", "version" to "6.49.23", "disabled" to "false"))
     val packageActions = mutableListOf<Pair<String, String?>>()
 
@@ -42,7 +49,10 @@ private class FakeRouter : RouterApi {
             "/ip/service" -> services.map(::json)
             "/system/resource" -> listOf(json(mapOf("version" to "6.49.23 (long-term)", "architecture-name" to "mmips")))
             "/system/routerboard" -> if (routerboardMissing) throw RouterCommandRejected("no such command") else listOf(json(mapOf("model" to "RB760iGS")))
-            "/system/package" -> packages.map(::json)
+            "/system/package" -> {
+                if (failPackageInventory || (failPackageReadback && packageActions.isNotEmpty())) throw java.io.IOException("package read failed")
+                packages.map(::json)
+            }
             "/system/package/update" -> listOf(json(mapOf("installed-version" to "6.49.23", "latest-version" to "6.49.23", "status" to "System is already up to date")))
             else -> emptyList()
         }
@@ -62,12 +72,16 @@ private class FakeRouter : RouterApi {
 
     override suspend fun action(path: String, action: String, ref: String?) {
         if (path == "/system/package") {
+            rejectPackageActionWith?.let { throw RouterCommandRejected(it) }
             packageActions += action to ref
             val row = packages.firstOrNull { it[".id"] == ref } ?: throw RouterCommandRejected("missing package id")
-            when (action) {
-                "enable", "disable", "uninstall" -> row["scheduled"] = "scheduled for $action"
-                "unschedule" -> row.remove("scheduled")
+            if (!ignorePackageActions) {
+                when (action) {
+                    "enable", "disable", "uninstall" -> row["scheduled"] = "scheduled for $action"
+                    "unschedule" -> row.remove("scheduled")
+                }
             }
+            if (dropAfterPackageAction) throw java.io.IOException("connection reset after package command")
         }
     }
     override suspend fun add(path: String, attrs: Map<String, Any?>) = error("unused")
@@ -161,28 +175,110 @@ class ServicesPackagesEngineTest {
         assertEquals(4, inv.services?.size)
     }
 
+    private fun assessment(name: String, action: PackageAction): RouterFeatureDependencies.ChangeAssessment {
+        val packages = router.packages.map {
+            RouterPackage(
+                name = it["name"].orEmpty(),
+                version = it["version"],
+                disabled = it["disabled"] == "true",
+                availableOnly = it["available"] == "true",
+                scheduled = it["scheduled"],
+                buildTime = it["build-time"]
+            )
+        }
+        val dependencyAction = when (action) {
+            PackageAction.ENABLE -> RouterFeatureDependencies.ChangeAction.ENABLE
+            PackageAction.DISABLE -> RouterFeatureDependencies.ChangeAction.DISABLE
+            PackageAction.UNINSTALL -> RouterFeatureDependencies.ChangeAction.UNINSTALL
+            PackageAction.UNSCHEDULE -> RouterFeatureDependencies.ChangeAction.UNSCHEDULE
+        }
+        return RouterFeatureDependencies.assessChange(name, dependencyAction, packages, "6.49.23")
+    }
+
+    private fun manage(name: String = "user-manager", action: PackageAction) =
+        runBlocking { engine.managePackage(FakeSession(router), name, action, assessment(name, action)) }
+
     @Test
     fun packageDisableUsesRouterIdAndConfirmsScheduledState() {
-        val result = runBlocking { engine.managePackage(FakeSession(router), "user-manager", PackageAction.DISABLE) }
-        assertTrue(result is AppResult.Success)
+        val result = manage(action = PackageAction.DISABLE)
+        assertTrue(result is PackageActionResult.Verified)
         assertEquals(listOf("disable" to "*pkg1"), router.packageActions)
-        assertEquals("scheduled for disable", (result as AppResult.Success).data.single().scheduled)
+        assertEquals("scheduled for disable", (result as PackageActionResult.Verified).packages.single().scheduled)
+        assertEquals(OpsStatus.SUCCESS, events.last().status)
+    }
+
+    @Test
+    fun allFourPackageActionsAreVerifiedByReadBack() {
+        assertTrue(manage(action = PackageAction.DISABLE) is PackageActionResult.Verified)
+        assertTrue(manage(action = PackageAction.UNSCHEDULE) is PackageActionResult.Verified)
+        router.packages.single()["disabled"] = "true"
+        assertTrue(manage(action = PackageAction.ENABLE) is PackageActionResult.Verified)
+        router.packages.single().remove("scheduled")
+        assertTrue(manage(action = PackageAction.UNINSTALL) is PackageActionResult.Verified)
+        assertEquals(listOf("disable", "unschedule", "enable", "uninstall"), router.packageActions.map { it.first })
+    }
+
+    @Test
+    fun staleConfirmationBlocksBeforeSendingCommand() {
+        val approved = assessment("user-manager", PackageAction.DISABLE)
+        router.packages.single()["version"] = "6.49.22"
+        val result = runBlocking {
+            engine.managePackage(FakeSession(router), "user-manager", PackageAction.DISABLE, approved)
+        }
+        assertTrue(result is PackageActionResult.Failed)
+        assertTrue(router.packageActions.isEmpty())
+    }
+
+    @Test
+    fun rejectedRouterActionIsNotReportedAsSuccess() {
+        router.rejectPackageActionWith = "failure: not allowed"
+        val result = manage(action = PackageAction.DISABLE)
+        assertEquals(PackageActionResult.Rejected("failure: not allowed"), result)
+        assertEquals(OpsStatus.FAILED, events.last().status)
+    }
+
+    @Test
+    fun ignoredPackageActionIsReportedAsNotApplied() {
+        router.ignorePackageActions = true
+        assertTrue(manage(action = PackageAction.DISABLE) is PackageActionResult.NotApplied)
+        assertEquals(OpsStatus.FAILED, events.last().status)
+    }
+
+    @Test
+    fun disconnectAfterPackageSendIsResolvedByIndependentReadBack() {
+        router.dropAfterPackageAction = true
+        assertTrue(manage(action = PackageAction.DISABLE) is PackageActionResult.Verified)
+        assertEquals(OpsStatus.SUCCESS, events.last().status)
+    }
+
+    @Test
+    fun failedReadBackAfterSendProducesUnknownNotSuccess() {
+        router.failPackageReadback = true
+        assertTrue(manage(action = PackageAction.DISABLE) is PackageActionResult.Unknown)
+        assertEquals(OpsStatus.FAILED, events.last().status)
+    }
+
+    @Test
+    fun unavailablePackageInventoryPreventsAnyMutation() {
+        router.failPackageInventory = true
+        assertTrue(manage(action = PackageAction.DISABLE) is PackageActionResult.Failed)
+        assertTrue(router.packageActions.isEmpty())
     }
 
     @Test
     fun availablePackageCannotBeEnabledAsIfAlreadyInstalled() {
         router.packages.clear()
         router.packages += mutableMapOf(".id" to "*pkg2", "name" to "wifi-qcom", "version" to "", "available" to "true")
-        val result = runBlocking { engine.managePackage(FakeSession(router), "wifi-qcom", PackageAction.ENABLE) }
-        assertTrue(result is AppResult.Error)
+        val result = manage("wifi-qcom", PackageAction.ENABLE)
+        assertTrue(result is PackageActionResult.Failed)
         assertTrue(router.packageActions.isEmpty())
     }
 
     @Test
     fun pendingPackageCannotReceiveASecondLifecycleAction() {
         router.packages.single()["scheduled"] = "scheduled for disable"
-        val result = runBlocking { engine.managePackage(FakeSession(router), "user-manager", PackageAction.ENABLE) }
-        assertTrue(result is AppResult.Error)
+        val result = manage(action = PackageAction.ENABLE)
+        assertTrue(result is PackageActionResult.Failed)
         assertTrue(router.packageActions.isEmpty())
     }
     @Test
