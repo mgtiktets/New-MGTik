@@ -3417,4 +3417,25 @@
     <string name="um_radius_unsupported">أمر مراقبة RADIUS غير مدعوم عبر وسيلة الاتصال الحالية أو رفضه الراوتر.</string>
     <string name="um_radius_no_data">لم تتوفر عدادات قابلة للقراءة.</string>
     <string name="um_orphans_more">…</string>
+
+    <string name="um_error_router_required">الراوتر غير مهيأ أو غير متصل.</string>
+    <string name="um_error_credentials_required">اسم المستخدم وكلمة المرور والباقة مطلوبة.</string>
+    <string name="um_error_refresh_failed">تعذر تحديث مستخدمي User Manager: %1$s</string>
+    <string name="um_error_next_page_failed">تعذر تحميل الصفحة التالية من User Manager: %1$s</string>
+    <string name="um_error_filter_failed">تعذر إكمال تصفية مستخدمي User Manager: %1$s</string>
+    <string name="um_error_bulk_failed">فشلت عملية User Manager الجماعية: %1$s</string>
+    <string name="um_error_bulk_user_missing">%1$s: الحساب لم يعد موجوداً.</string>
+    <string name="um_error_bulk_incomplete">%1$s: لم تكتمل العملية.</string>
+    <string name="um_error_bulk_audit">%1$s: تم تحديث الراوتر لكن فشل تسجيل التدقيق: %2$s</string>
+    <string name="um_notice_bulk_cancelled">تم تحديث %1$d من %2$d حساب قبل الإلغاء.</string>
+    <string name="um_notice_bulk_updated">تم تحديث %1$d من %2$d حساب مباشرةً في User Manager.</string>
+    <string name="um_error_audit_after_router">تم تحديث RouterOS، لكن فشل تسجيل التدقيق: %1$s</string>
+    <string name="um_notice_router_updated">تم التحديث على RouterOS.</string>
+    <string name="um_notice_router_user_missing">المستخدم لم يعد موجوداً على RouterOS.</string>
+    <string name="um_error_router_update_failed">فشل تحديث User Manager: %1$s</string>
+    <string name="um_notice_user_details_updated">تم تحديث تفاصيل المستخدم على RouterOS.</string>
+    <string name="um_error_user_details_unverified">تعذر التحقق من تحديث تفاصيل المستخدم على RouterOS.</string>
+    <string name="um_error_user_details_failed">فشل تحديث تفاصيل User Manager: %1$s</string>
+    <string name="um_notice_account_created">تم إنشاء الحساب مباشرةً في User Manager.</string>
+    <string name="um_error_account_create_failed">فشل إنشاء حساب User Manager: %1$s</string>
 </resources>
