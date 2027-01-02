@@ -56,6 +56,12 @@ class ExternalMonitoringEventService @Inject constructor(
         val type = if (normalized.source.state == MonitoredState.UP) "EXTERNAL_MONITOR_UP" else "EXTERNAL_MONITOR_DOWN"
         val eventField = "${normalized.source.provider}:${normalized.source.externalDeviceId}:${normalized.source.eventId ?: normalized.source.observedAtMillis}"
         if (dao.hasEvent(key, type, eventField)) return ExternalIngestResult.Duplicate
+        val providerPrefix = "${normalized.source.provider}:${normalized.source.externalDeviceId}:"
+        val previousStateEvent = dao.eventsOf(key, 100).firstOrNull {
+            it.field?.startsWith(providerPrefix) == true &&
+                (it.type == "EXTERNAL_MONITOR_UP" || it.type == "EXTERNAL_MONITOR_DOWN")
+        }
+        if (previousStateEvent?.type == type) return ExternalIngestResult.NoStateChange
 
         dao.insertEvents(listOf(NetEventEntity(
             routerId = routerId,
