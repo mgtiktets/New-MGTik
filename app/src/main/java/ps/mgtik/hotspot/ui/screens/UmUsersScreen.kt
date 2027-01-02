@@ -175,7 +175,7 @@ fun UmUsersScreen(
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("${state.visibleUsers.size} / ${state.totalCount}", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.um_users_count, state.visibleUsers.size, state.totalCount), style = MaterialTheme.typography.labelLarge)
                 state.notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
