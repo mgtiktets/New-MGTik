@@ -603,7 +603,13 @@ class HotspotViewModel @Inject constructor(
                 ) { done, total ->
                     _uiState.update { s -> s.copy(genRun = s.genRun?.copy(done = done, total = total)) }
                 }
-            } catch (e: CancellationException) { throw e } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
+            } catch (e: CancellationException) { _uiState.update { it.copy(busyId = null, genRun = it.genRun?.copy(running = false, cancelling = false, errorText = "Operation cancelled")) }; throw e } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
+            if (cfg != null && (r is AppResult.Success || r is AppResult.Error)) withContext(NonCancellable) {
+                try {
+                    if (r is AppResult.Success) auditRepository.logAction("hotspot.generation", "Created: ${r.data.added.size}; failed: ${r.data.failures.size}; not attempted: ${r.data.notAttempted}", if (r.data.failures.isEmpty() && r.data.notAttempted == 0) LogSeverity.INFO else LogSeverity.WARNING)
+                    else auditRepository.logAction("hotspot.generation", "Generation operation failed", LogSeverity.WARNING)
+                } catch (_: Exception) { /* batch log remains the detailed item ledger */ }
+            }
             if (cfg != null) when (r) {
                 is AppResult.Success -> batchLog.finish(batchId, RunStatus.COMPLETED, r.data.abortReason)
                 // خطأ كلي (مهلة/انقطاع): ما أُضيف مسجَّل عنصراً عنصراً والباقي مجهول
@@ -656,7 +662,13 @@ class HotspotViewModel @Inject constructor(
                     onItem = { i, ok, reason -> run.batchId?.let { id -> batchLog.item(id, target[i].index, ok, reason) }; countItem(ok) },
                     shouldStop = { cancelRequested }
                 ) { done, total -> _uiState.update { s -> s.copy(genRun = s.genRun?.copy(done = done, total = total)) } }
-            } catch (e: CancellationException) { throw e } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
+            } catch (e: CancellationException) { _uiState.update { it.copy(busyId = null, genRun = it.genRun?.copy(running = false, cancelling = false, errorText = "Operation cancelled")) }; throw e } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
+            if (cfg != null && (r is AppResult.Success || r is AppResult.Error)) withContext(NonCancellable) {
+                try {
+                    if (r is AppResult.Success) auditRepository.logAction("hotspot.generation.retry", "Retried: ${rows.size}; added: ${r.data.added.size}; failed: ${r.data.failures.size}", if (r.data.failures.isEmpty() && r.data.notAttempted == 0) LogSeverity.INFO else LogSeverity.WARNING)
+                    else auditRepository.logAction("hotspot.generation.retry", "Generation retry failed", LogSeverity.WARNING)
+                } catch (_: Exception) { }
+            }
             if (cfg != null && r is AppResult.Success) run.batchId?.let { batchLog.finish(it, RunStatus.COMPLETED, r.data.abortReason) }
             _uiState.update { s ->
                 val cur = s.genRun ?: return@update s.copy(busyId = null)
@@ -696,7 +708,7 @@ class HotspotViewModel @Inject constructor(
             val cfg = config()
             val r: AppResult<HotspotBulkOpResult> = if (cfg == null) AppResult.Error(ApiError.routerNotConfigured())
             else try { call(cfg) { d, t -> _uiState.update { s -> s.copy(bulk = HotspotBulkProgress(d, t)) } } }
-            catch (e: CancellationException) { throw e } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
+            catch (e: CancellationException) { _uiState.update { it.copy(busyId = null, bulk = null) }; throw e } catch (e: Exception) { AppResult.Error(ApiError.mapThrowable(e)) }
             if (r is AppResult.Success || r is AppResult.Error) {
                 withContext(NonCancellable) {
                     try {
