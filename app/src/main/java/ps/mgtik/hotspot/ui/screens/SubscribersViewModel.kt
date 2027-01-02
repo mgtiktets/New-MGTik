@@ -23,12 +23,15 @@ class SubscribersViewModel @Inject constructor(
     /** null = لم يُقرأ الراوتر (غير مضبوط أو تعذر). */
     private val _directory = MutableStateFlow<RouterDirectory?>(null)
     val directory = _directory.asStateFlow()
+    private val _directoryReadFailed = MutableStateFlow(false)
+    val directoryReadFailed = _directoryReadFailed.asStateFlow()
 
     fun refresh() {
         viewModelScope.launch {
             val config = router.status.value.config
             val result = if (config.host.isBlank()) null else executor.directory(config)
             _directory.value = (result as? AppResult.Success)?.data
+            _directoryReadFailed.value = result !is AppResult.Success
         }
     }
 
