@@ -37,7 +37,8 @@ data class DeploymentState(
     val pendingFiles: Map<String, Long> = emptyMap(),
     val error: String? = null,
     /** مضيف الراوتر الذي تخصّه هذه الحالة. */
-    val host: String? = null
+    val host: String? = null,
+    val installVersion: String? = null
 )
 
 /**
@@ -121,10 +122,98 @@ class DeploymentController @Inject constructor(
         refreshFiles(engine, session)
     }
 
+    /** رفع NPK اختاره المستخدم من الهاتف إلى جذر الراوتر بعد التحقق من الإصدار والمعمارية. */
+    fun uploadLocalPackage(config: RouterConfig, file: File, allowEnableFtp: Boolean) = launch(config) { engine, session ->
+        _state.update { it.copy(stage = null, install = null, catalog = null, step = DeployStep.PREFLIGHT) }
+        require(file.isFile && file.length() in 5..(200L * 1024 * 1024)) { "ملف NPK غير صالح أو يتجاوز 200 MiB" }
+        require(file.name.endsWith(".npk", ignoreCase = true)) { "اختر ملف .npk فقط" }
+        val magic = file.inputStream().use { input -> ByteArray(4).also { require(input.read(it) == 4) } }
+        require(magic.contentEquals(OfficialPackageSource.NPK_MAGIC)) { "ترويسة NPK غير صحيحة" }
+
+        val inventory = when (val result = repository.inventory(config)) {
+            is AppResult.Success -> result.data
+            is AppResult.Error -> throw IllegalStateException(result.error.message)
+            is AppResult.Loading -> throw IllegalStateException("Router inventory is loading")
+        }
+        val system = requireNotNull(inventory.system) { "تعذر قراءة إصدار الراوتر ومعماريته" }
+        val parsed = parseLocalPackageName(file.name)
+            ?: throw IllegalArgumentException("اسم الملف يجب أن يتضمن اسم الحزمة والإصدار والمعمارية")
+        require(parsed.version == system.version) { "إصدار الملف ${parsed.version} لا يطابق إصدار الراوتر ${system.version}" }
+        require(parsed.architecture.equals(system.architecture, ignoreCase = true)) {
+            "معمارية الملف ${parsed.architecture} لا تطابق معمارية الراوتر ${system.architecture}"
+        }
+        require(!parsed.packageName.equals("routeros", ignoreCase = true)) {
+            "حزمة النظام الأساسية لا تُرفع منفردة؛ استخدم مسار تحديث RouterOS الرسمي"
+        }
+
+        var ftpEnabledByUs = false
+        var uploaded = false
+        try {
+            var ftp = inventory.services?.firstOrNull { it.kind == ServiceKind.FTP }
+                ?: throw IllegalStateException("خدمة FTP غير متاحة")
+            if (ftp.disabled) {
+                require(allowEnableFtp) { "FTP معطّل؛ يلزم تأكيد تفعيله مؤقتاً" }
+                _state.update { it.copy(step = DeployStep.ENABLE_FTP) }
+                ftpEnabledByUs = true
+                val enabled = repository.engine.applyServiceChange(
+                    session, ServiceChange("ftp", disabled = false), ChangeWarning.entries.toSet()
+                )
+                ftp = (enabled as? ChangeResult.Verified)?.after
+                    ?: throw IllegalStateException("تعذر تفعيل FTP مؤقتاً")
+            }
+            val port = requireNotNull(ftp.port) { "منفذ FTP غير معروف" }
+            _state.update { it.copy(step = DeployStep.TRANSFER, done = 0, total = file.length()) }
+            val context = currentCoroutineContext()
+            runInterruptible(Dispatchers.IO) {
+                FtpClient(config.host, port).use { client ->
+                    client.login(config.username, config.password)
+                    client.upload(file, file.name) { context.ensureActive(); _state.update { s -> s.copy(done = it) } }
+                }
+            }
+            uploaded = true
+            _state.update { it.copy(step = DeployStep.VERIFY_FILES) }
+            val remote = engine.routerFiles(session)
+            val remoteSize = (remote as? AppResult.Success)?.data?.get(file.name)
+            require(remoteSize == file.length()) { "لم يطابق حجم الملف المرفوع؛ المتوقع ${file.length()} والفعلي $remoteSize" }
+            _state.update {
+                it.copy(
+                    stage = StageResult.Staged(listOf(StagedFile(parsed.packageName, file.name, file.length())), false),
+                    installVersion = parsed.version,
+                    pendingFiles = (it.pendingFiles + (file.name to file.length())),
+                    error = null
+                )
+            }
+        } catch (e: Exception) {
+            if (uploaded) engine.removeFile(session, file.name)
+            throw e
+        } finally {
+            if (ftpEnabledByUs) {
+                _state.update { it.copy(step = DeployStep.RESTORE_FTP) }
+                val restored = repository.engine.applyServiceChange(
+                    session, ServiceChange("ftp", disabled = true), ChangeWarning.entries.toSet()
+                )
+                if (restored !is ChangeResult.Verified) {
+                    _state.update { it.copy(error = "تم رفع الملف، لكن تعذّر إعادة FTP إلى حالته المعطّلة") }
+                }
+            }
+        }
+    }
+
+    private data class LocalPackageName(val packageName: String, val version: String, val architecture: String)
+
+    private fun parseLocalPackageName(name: String): LocalPackageName? {
+        val modern = Regex("^(.+?)-(\\d+\\.\\d+(?:\\.\\d+)?)-([A-Za-z0-9]+)\\.npk$", RegexOption.IGNORE_CASE)
+            .matchEntire(name)
+        if (modern != null) return LocalPackageName(modern.groupValues[1], modern.groupValues[2], modern.groupValues[3])
+        val legacy = Regex("^(.+?)-([A-Za-z0-9]+)-(\\d+\\.\\d+(?:\\.\\d+)?)\\.npk$", RegexOption.IGNORE_CASE)
+            .matchEntire(name)
+        return legacy?.let { LocalPackageName(it.groupValues[1], it.groupValues[3], it.groupValues[2]) }
+    }
+
     /** يُستدعى بعد موافقة المستخدم على إعادة التشغيل فقط. */
     fun rebootAndInstall(config: RouterConfig) = launch(config) { engine, session ->
         val staged = _state.value.stage as? StageResult.Staged ?: return@launch
-        val version = _state.value.catalog?.request?.version ?: return@launch
+        val version = _state.value.catalog?.request?.version ?: _state.value.installVersion ?: return@launch
         val result = engine.install(session, staged.files, version) { step -> _state.update { it.copy(step = step, done = 0, total = 0) } }
         _state.update {
             it.copy(
