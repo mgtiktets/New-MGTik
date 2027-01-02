@@ -150,4 +150,41 @@ class ServicesPackagesRulesTest {
         assertTrue(p.single().availableOnly)
         assertNull(p.single().version)
     }
+
+    @Test
+    fun packageImpactListsDependentCentersAndCurrentReadiness() {
+        val packages = listOf(
+            RouterPackage("user-manager", "7.15.2", false, false, null, null),
+            RouterPackage("ppp", "7.15.2", false, false, null, null)
+        )
+        val assessment = RouterFeatureDependencies.assessChange(
+            "user-manager", RouterFeatureDependencies.ChangeAction.DISABLE, packages, "7.15.2"
+        )
+        assertTrue(assessment.requiresImpactConfirmation)
+        assertEquals(listOf(RouterFeatureDependencies.Feature.USER_MANAGER), assessment.impacts.map { it.feature })
+        assertEquals(listOf("مركز User Manager", "مركز البرودباند"), assessment.affectedCenters)
+        assertEquals(1, assessment.currentlyReady.size)
+        assertEquals(RouterFeatureDependencies.State.DISABLED, assessment.impacts.single().projectedState)
+    }
+
+    @Test
+    fun packageImpactDoesNotTreatUnreadableInventoryAsMissing() {
+        val assessment = RouterFeatureDependencies.assessChange(
+            "user-manager", RouterFeatureDependencies.ChangeAction.UNINSTALL, null, "7.15.2"
+        )
+        assertEquals(RouterFeatureDependencies.State.UNKNOWN, assessment.impacts.single().readiness.state)
+        assertEquals(1, assessment.uncertain.size)
+        assertTrue(assessment.requiresImpactConfirmation)
+    }
+
+    @Test
+    fun packageImpactIsCaseInsensitiveAndNonDestructiveActionsDoNotWarn() {
+        val packages = listOf(RouterPackage("USER-MANAGER", "7.15.2", false, false, null, null))
+        val assessment = RouterFeatureDependencies.assessChange(
+            "USER-MANAGER", RouterFeatureDependencies.ChangeAction.ENABLE, packages, "7.15.2"
+        )
+        assertEquals(1, assessment.impacts.size)
+        assertFalse(assessment.requiresImpactConfirmation)
+    }
+
 }
