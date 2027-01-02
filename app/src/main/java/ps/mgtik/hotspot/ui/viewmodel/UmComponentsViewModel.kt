@@ -56,11 +56,19 @@ class UmComponentsViewModel @Inject constructor(
     fun refresh() {
         viewModelScope.launch {
             _state.update { it.copy(loading = it.overview == null, busy = true, loadErrorRes = null, loadErrorArg = null) }
-            val r = try { service.load() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { AppResult.Error(ApiError.unexpectedClientError(e)) }
-            when (r) {
-                is AppResult.Success -> _state.update { it.copy(loading = false, busy = false, overview = r.data) }
-                is AppResult.Error -> _state.update { it.copy(loading = false, busy = false, loadErrorRes = errorRes(r.error), loadErrorArg = errorArg(r.error)) }
-                else -> _state.update { it.copy(loading = false, busy = false) }
+            try {
+                when (val r = service.load()) {
+                    is AppResult.Success -> _state.update { it.copy(overview = r.data) }
+                    is AppResult.Error -> _state.update { it.copy(loadErrorRes = errorRes(r.error), loadErrorArg = errorArg(r.error)) }
+                    else -> Unit
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val error = ApiError.unexpectedClientError(e)
+                _state.update { it.copy(loadErrorRes = errorRes(error), loadErrorArg = errorArg(error)) }
+            } finally {
+                _state.update { it.copy(loading = false, busy = false) }
             }
         }
     }
@@ -93,23 +101,32 @@ class UmComponentsViewModel @Inject constructor(
         if (_state.value.busy) return
         viewModelScope.launch {
             _state.update { it.copy(busy = true, message = null) }
-            // استثناء غير متوقع لا يترك الشاشة مشغولة للأبد ولا يُسقط التطبيق: يظهر كفشل صريح
-            val outcome = try { block() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { AppResult.Error(ApiError.unexpectedClientError(e)) }
-            when (val r = outcome) {
-                is AppResult.Success -> {
-                    _state.update { it.copy(message = UmMessage(successRes), lastResultName = name(r.data)) }
-                    refresh()
-                }
-                is AppResult.Error -> {
-                    if (r.error.code == UserManComponentService.ERR_EXTERNAL_CHANGE && externalName != null) {
-                        _state.update { it.copy(busy = false, externalChangeFor = externalName) }
-                    } else {
-                        _state.update { it.copy(busy = false, message = UmMessage(errorRes(r.error), errorArg(r.error), isError = true)) }
+            var refreshStarted = false
+            try {
+                // استثناء غير متوقع لا يترك الشاشة مشغولة للأبد ولا يُسقط التطبيق: يظهر كفشل صريح
+                val outcome = try { block() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { AppResult.Error(ApiError.unexpectedClientError(e)) }
+                when (val r = outcome) {
+                    is AppResult.Success -> {
+                        _state.update { it.copy(message = UmMessage(successRes), lastResultName = name(r.data)) }
+                        refreshStarted = true
+                        refresh()
                     }
-                    // حتى عند الفشل نعيد القراءة: قد يكون الراوتر تغيّر جزئياً (والسجل يوضح التراجع)
-                    if (r.error.code != UserManComponentService.ERR_EXTERNAL_CHANGE) refresh()
+                    is AppResult.Error -> {
+                        if (r.error.code == UserManComponentService.ERR_EXTERNAL_CHANGE && externalName != null) {
+                            _state.update { it.copy(busy = false, externalChangeFor = externalName) }
+                        } else {
+                            _state.update { it.copy(message = UmMessage(errorRes(r.error), errorArg(r.error), isError = true)) }
+                        }
+                        // حتى عند الفشل نعيد القراءة: قد يكون الراوتر تغيّر جزئياً (والسجل يوضح التراجع)
+                        if (r.error.code != UserManComponentService.ERR_EXTERNAL_CHANGE) {
+                            refreshStarted = true
+                            refresh()
+                        }
+                    }
+                    else -> Unit
                 }
-                else -> _state.update { it.copy(busy = false) }
+            } finally {
+                if (!refreshStarted) _state.update { it.copy(busy = false) }
             }
         }
     }
@@ -152,13 +169,22 @@ class UmComponentsViewModel @Inject constructor(
         if (_state.value.busy) return
         viewModelScope.launch {
             _state.update { it.copy(busy = true, message = null, snapshots = emptyList(), snapshotsFor = null) }
-            when (val r = service.restore(snapshotId)) {
-                is AppResult.Success -> {
-                    val problems = r.data
-                    _state.update { it.copy(message = if (problems.isEmpty()) UmMessage(R.string.um_msg_restored) else UmMessage(R.string.um_msg_restored_partial, problems.joinToString("; "))) }
+            try {
+                when (val r = service.restore(snapshotId)) {
+                    is AppResult.Success -> {
+                        val problems = r.data
+                        _state.update { it.copy(message = if (problems.isEmpty()) UmMessage(R.string.um_msg_restored) else UmMessage(R.string.um_msg_restored_partial, problems.joinToString("; "))) }
+                    }
+                    is AppResult.Error -> _state.update { it.copy(message = UmMessage(errorRes(r.error), errorArg(r.error), isError = true)) }
+                    else -> Unit
                 }
-                is AppResult.Error -> _state.update { it.copy(message = UmMessage(errorRes(r.error), errorArg(r.error), isError = true)) }
-                else -> Unit
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val error = ApiError.unexpectedClientError(e)
+                _state.update { it.copy(message = UmMessage(errorRes(error), errorArg(error), isError = true)) }
+            } finally {
+                _state.update { it.copy(busy = false) }
             }
             refresh()
         }
