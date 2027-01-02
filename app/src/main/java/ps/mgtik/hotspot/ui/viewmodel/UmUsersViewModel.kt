@@ -118,19 +118,33 @@ class UmUsersViewModel @Inject constructor(
             _state.value = _state.value.copy(saving = true, error = null, notice = null)
             val succeeded = linkedSetOf<String>()
             val failures = mutableListOf<String>()
-            selected.forEach { user ->
-                when (val result = userMan.enforceDisabledState(config, user.name, disabled)) {
-                    is AppResult.Success -> if (result.data) {
-                        succeeded += user.name.lowercase()
-                        audit.logAction(
-                            if (disabled) "UM_USER_DISABLED" else "UM_USER_ENABLED",
-                            "User Manager account ${user.name}",
-                            LogSeverity.INFO
-                        )
-                    } else failures += "${user.name}: account no longer exists"
-                    is AppResult.Error -> failures += "${user.name}: ${result.error.message}"
-                    is AppResult.Loading -> failures += "${user.name}: operation did not complete"
+            try {
+                selected.forEach { user ->
+                    when (val result = userMan.enforceDisabledState(config, user.name, disabled)) {
+                        is AppResult.Success -> if (result.data) {
+                            succeeded += user.name.lowercase()
+                            audit.logAction(
+                                if (disabled) "UM_USER_DISABLED" else "UM_USER_ENABLED",
+                                "User Manager account ${user.name}",
+                                LogSeverity.INFO
+                            )
+                        } else failures += "${user.name}: account no longer exists"
+                        is AppResult.Error -> failures += "${user.name}: ${result.error.message}"
+                        is AppResult.Loading -> failures += "${user.name}: operation did not complete"
+                    }
                 }
+            } catch (e: CancellationException) {
+                _state.value = _state.value.copy(
+                    users = _state.value.users.map { user ->
+                        if (user.name.lowercase() in succeeded) user.copy(disabled = disabled) else user
+                    },
+                    selectedUsernames = _state.value.selectedUsernames - succeeded,
+                    saving = false,
+                    notice = "Updated ${succeeded.size} of ${selected.size} accounts before cancellation"
+                )
+                throw e
+            } catch (e: Exception) {
+                failures += e.message ?: "Bulk User Manager operation failed"
             }
             _state.value = _state.value.copy(
                 users = _state.value.users.map { user ->
