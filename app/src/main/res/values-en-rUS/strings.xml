@@ -3418,4 +3418,6 @@
     <string name="um_error_account_create_failed">User Manager account creation failed: %1$s</string>
     <string name="um_error_audit_write_failed">Could not write the audit log.</string>
     <string name="um_notice_account_created_audit_failed">Account created, but audit logging failed: %1$s</string>
+    <string name="um_error_generation_profiles_load">Could not load User Manager packages.</string>
+    <string name="um_error_archive_load">Could not read the local User Manager archive.</string>
 </resources>
