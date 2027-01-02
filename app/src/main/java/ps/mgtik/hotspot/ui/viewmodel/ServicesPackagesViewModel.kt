@@ -28,6 +28,7 @@ import ps.mgtik.hotspot.domain.servicespackages.Finding
 import ps.mgtik.hotspot.domain.servicespackages.Inventory
 import ps.mgtik.hotspot.domain.servicespackages.ServiceChange
 import ps.mgtik.hotspot.domain.servicespackages.ServiceRules
+import ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies
 import ps.mgtik.hotspot.domain.servicespackages.UpdateInfo
 import ps.mgtik.hotspot.domain.usecase.GetRouterConfigUseCase
 import ps.mgtik.hotspot.ops.core.OpsEvent
@@ -144,7 +145,7 @@ class ServicesPackagesViewModel @Inject constructor(
     }
 
     /** يرسل أمراً مجدولاً للحزمة ثم يعيد قراءة الحالة من الراوتر. */
-    fun managePackage(name: String, action: PackageAction) {
+    fun managePackage(name: String, action: PackageAction, confirmedAssessment: RouterFeatureDependencies.ChangeAssessment) {
         if (_state.value.busy || deployments.state.value.busy) return
         _state.update { it.copy(applying = true, packageNotice = null, lastResult = null) }
         viewModelScope.launch {
@@ -154,7 +155,7 @@ class ServicesPackagesViewModel @Inject constructor(
                 refresh()
                 return@launch
             }
-            when (val result = repository.managePackage(config, name, action)) {
+            when (val result = repository.managePackage(config, name, action, confirmedAssessment)) {
                 is AppResult.Success -> {
                     val item = result.data.firstOrNull { it.name == name }
                     val detail = item?.scheduled?.let { " · $it" } ?: " · أُعيدت قراءة الحالة من الراوتر"
