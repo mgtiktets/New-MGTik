@@ -16,10 +16,8 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,6 +35,11 @@ import ps.mgtik.hotspot.domain.network.LanFilter
 import ps.mgtik.hotspot.domain.network.LanSnapshot
 import ps.mgtik.hotspot.domain.network.LeaseOp
 import ps.mgtik.hotspot.ui.viewmodel.NetAction
+import ps.mgtik.hotspot.ui.designsystem.MgtikSearchField
+import ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip
+import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -58,10 +61,10 @@ internal fun LazyListScope.lanItems(
         }
     }
     item {
-        OutlinedTextField(query, onQuery, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.net_lan_search)) })
+        MgtikSearchField(query, onQuery, stringResource(R.string.net_lan_search))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             LanFilter.entries.forEach { f ->
-                FilterChip(selected = f == filter, onClick = { onFilter(f) }, label = { Text(stringResource(filterText(f))) })
+                MgtikFilterChip(selected = f == filter, onClick = { onFilter(f) }, label = stringResource(filterText(f)))
             }
         }
     }
@@ -118,9 +121,9 @@ internal fun RenameDeviceDialog(entry: LanEntry, onDismiss: () -> Unit, onSave: 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.net_lan_rename)) },
-        text = { OutlinedTextField(name, { name = it.take(40) }, singleLine = true, supportingText = { Text(stringResource(R.string.net_lan_rename_note)) }) },
-        confirmButton = { TextButton(onClick = { onSave(name) }) { Text(stringResource(R.string.net_apply)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.net_cancel)) } }
+        text = { MgtikTextField(value = name, onValueChange = { name = it.take(40) }, label = stringResource(R.string.net_lan_rename), hint = stringResource(R.string.net_lan_rename_note)) },
+        confirmButton = { MgtikButton(stringResource(R.string.net_apply), onClick = { onSave(name) }, style = MgtikButtonStyle.Text) },
+        dismissButton = { MgtikButton(stringResource(R.string.net_cancel), onClick = onDismiss, style = MgtikButtonStyle.Text) }
     )
 }
 
