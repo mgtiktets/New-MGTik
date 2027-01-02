@@ -543,7 +543,21 @@ class UserManSource @Inject constructor(
 
     suspend fun createUser(
         config: RouterConfig, name: String, password: String, comment: String, packageName: String?, disabled: Boolean
-    ): AppResult<Unit> = run(config) { api, d -> d.createUser(api, name, password, comment, packageName, disabled) }
+    ): AppResult<Unit> {
+        val result = run(config) { api, d ->
+            d.createUser(api, name, password, comment, packageName, disabled)
+            Unit
+        }
+        // انقطاع الرد بعد إرسال أمر الإنشاء لا يعني أن الراوتر لم ينشئ الحساب.
+        // نتحقق من الحساب قبل إرجاع فشل قد يدفع المستخدم لإعادة الإنشاء يدوياً.
+        if (result is AppResult.Error && UserOperationVerifier.isAmbiguousSendError(result.error.code)) {
+            val check = run(config) { api, d -> d.findUser(api, name) }
+            if (check is AppResult.Success &&
+                UserOperationVerifier.isSameUser(check.data, comment, password, packageName, disabled, requirePassword = false)
+            ) return AppResult.Success(Unit)
+        }
+        return result
+    }
 
     /**
      * إنشاء مصنّف النتيجة لمسار التوليد: Created، أو AlreadyExists (اسم مأخوذ)، أو Rejected (رفض الراوتر)،
