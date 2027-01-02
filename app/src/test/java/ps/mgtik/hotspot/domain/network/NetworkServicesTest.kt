@@ -22,6 +22,26 @@ class NetworkServicesTest {
     private fun N.Report.codes() = issues.map { it.code }.toSet()
 
 
+    @Test fun monitorTargetIdentitySeparatesPortsAndPhysicalRouters() {
+        val first = ServiceAlerts.targetIdentity("router.example", 8728, "serial-A")
+        assertEquals(first, ServiceAlerts.targetIdentity("router.example", 8728, "serial-A"))
+        assertNotEquals(first, ServiceAlerts.targetIdentity("router.example", 8729, "serial-A"))
+        assertNotEquals(first, ServiceAlerts.targetIdentity("router.example", 8728, "serial-B"))
+    }
+
+    @Test fun unavailableRadiusSamplePreservesLastTrustedBaseline() {
+        val previous = HealthSample(radius = listOf(
+            RadiusCounters("10.0.0.2", requests = 100, rejects = 3, timeouts = 2)
+        ))
+        val unavailable = HealthSample(radius = emptyList(), radiusAvailable = false)
+        assertEquals(previous.radius, ServiceAlerts.radiusBaseline(previous, unavailable))
+
+        val refreshed = HealthSample(radius = listOf(
+            RadiusCounters("10.0.0.2", requests = 120, rejects = 4, timeouts = 3)
+        ))
+        assertEquals(refreshed.radius, ServiceAlerts.radiusBaseline(previous, refreshed))
+    }
+
     @Test fun notificationSignatureIgnoresOnlyDynamicAlertMeasurements() {
         val first = ServiceAlerts.notificationSignature(listOf(
             "RADIUS 10.0.0.2: طلبات بلا رد (2)",
