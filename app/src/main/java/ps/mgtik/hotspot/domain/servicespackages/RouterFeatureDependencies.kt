@@ -8,7 +8,7 @@ object RouterFeatureDependencies {
         HOTSPOT("hotspot", "Hotspot", listOf("مركز خدمات الشبكة", "مركز الهوتسبوت"))
     }
 
-    enum class State { READY, DISABLED, PENDING_REBOOT, AVAILABLE_NOT_INSTALLED, MISSING, UNKNOWN }
+    enum class State { READY, DISABLED, PENDING_REBOOT, AVAILABLE_NOT_INSTALLED, MISSING, VERSION_MISMATCH, VERSION_UNKNOWN, UNKNOWN }
 
     data class Readiness(
         val feature: Feature,
@@ -20,14 +20,18 @@ object RouterFeatureDependencies {
     }
 
     /** null تعني أن قراءة /system/package لم تنجح؛ لا نستنتج أن الحزمة مفقودة. */
-    fun evaluate(feature: Feature, packages: List<RouterPackage>?): Readiness {
+    fun evaluate(feature: Feature, packages: List<RouterPackage>?, systemVersion: String? = null): Readiness {
         if (packages == null) return Readiness(feature, State.UNKNOWN, detail = "تعذرت قراءة قائمة الحزم")
         val pkg = packages.firstOrNull { it.name.equals(feature.packageName, ignoreCase = true) }
             ?: return Readiness(feature, State.MISSING, detail = "الحزمة ${feature.packageName} غير موجودة في قائمة الراوتر")
+        val installedVersion = RosVersion.parse(pkg.version)
+        val routerVersion = RosVersion.parse(systemVersion)
         val state = when {
             pkg.scheduled != null -> State.PENDING_REBOOT
             pkg.availableOnly -> State.AVAILABLE_NOT_INSTALLED
             pkg.disabled -> State.DISABLED
+            systemVersion != null && (installedVersion == null || routerVersion == null) -> State.VERSION_UNKNOWN
+            installedVersion != null && routerVersion != null && installedVersion != routerVersion -> State.VERSION_MISMATCH
             else -> State.READY
         }
         val detail = when (state) {
@@ -36,13 +40,15 @@ object RouterFeatureDependencies {
             State.PENDING_REBOOT -> "تغيير الحزمة ينتظر إعادة تشغيل الراوتر"
             State.AVAILABLE_NOT_INSTALLED -> "الحزمة متاحة للتنزيل لكنها غير مثبتة"
             State.MISSING -> "الحزمة غير موجودة"
+            State.VERSION_MISMATCH -> "إصدار الحزمة لا يطابق إصدار RouterOS؛ لا تعتبر الخدمة جاهزة"
+            State.VERSION_UNKNOWN -> "تعذر التحقق من توافق إصدار الحزمة مع RouterOS"
             State.UNKNOWN -> "حالة الحزمة غير معروفة"
         }
         return Readiness(feature, state, pkg.version, detail)
     }
 
-    fun evaluateAll(packages: List<RouterPackage>?): List<Readiness> =
-        Feature.entries.map { evaluate(it, packages) }
+    fun evaluateAll(packages: List<RouterPackage>?, systemVersion: String? = null): List<Readiness> =
+        Feature.entries.map { evaluate(it, packages, systemVersion) }
 
     /** المراكز التابعة لحزمة بعينها؛ تُستخدم لبناء روابط الاعتماد في الواجهات. */
     fun consumers(packageName: String): List<String> =
