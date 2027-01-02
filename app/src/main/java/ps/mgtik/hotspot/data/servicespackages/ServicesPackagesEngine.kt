@@ -30,6 +30,15 @@ interface RouterSession {
 
 enum class PackageAction(val routerCommand: String) { ENABLE("enable"), DISABLE("disable"), UNINSTALL("uninstall"), UNSCHEDULE("unschedule") }
 
+/** نتيجة موثقة لتغيير الحزمة؛ لا تُسمّى العملية ناجحة إلا بعد قراءة الحالة من الراوتر. */
+sealed interface PackageActionResult {
+    data class Scheduled(val packages: List<RouterPackage>, val action: PackageAction) : PackageActionResult
+    data class Rejected(val message: String) : PackageActionResult
+    data class NotApplied(val packages: List<RouterPackage>) : PackageActionResult
+    data class Unknown(val error: ApiError) : PackageActionResult
+    data class Failed(val error: ApiError) : PackageActionResult
+}
+
 /** نتيجة تغيير خدمة بعد إعادة قراءتها من الراوتر. */
 sealed interface ChangeResult {
     /** أُعيدت قراءة الخدمة وهي مطابقة للمطلوب. */
@@ -76,17 +85,52 @@ class ServicesPackagesEngine(
         )
     }
 
-    /** إدارة حزمة RouterOS؛ الأوامر لا تُطبّق فعلياً إلا بعد إعادة التشغيل. */
-    suspend fun managePackage(session: RouterSession, packageName: String, action: PackageAction): AppResult<List<RouterPackage>> =
-        session.run { api ->
+    /**
+     * يغيّر حالة الحزمة بعد إعادة فحص اعتمادياتها ومطابقة ما وافق عليه المستخدم،
+     * ثم يتحقق من النتيجة بقراءة مستقلة حتى لا يُعرض نجاح عند انقطاع الاتصال بعد الإرسال.
+     */
+    suspend fun managePackage(
+        session: RouterSession,
+        packageName: String,
+        action: PackageAction,
+        confirmedAssessment: RouterFeatureDependencies.ChangeAssessment
+    ): PackageActionResult {
+        val id = OpsCorrelation.newId()
+        val started = clock()
+        var sent = false
+        val write = session.run { api ->
             require(packageName.matches(Regex("[A-Za-z0-9._-]{1,80}"))) { "Invalid package name" }
             require(!packageName.equals("routeros", ignoreCase = true)) { "The core routeros package is protected" }
+
+            // لا تستخدم لقطة قديمة: اقرأ إصدار النظام والحزم داخل جلسة التنفيذ.
+            val system = InventoryParser.system(api.printSingle("/system/resource").toRow(), null)
             val rows = api.print("/system/package")
             val before = InventoryParser.packages(rows.map { it.toRow() })
-            val target = before.firstOrNull { it.name == packageName }
+            val dependencyAction = when (action) {
+                PackageAction.ENABLE -> RouterFeatureDependencies.ChangeAction.ENABLE
+                PackageAction.DISABLE -> RouterFeatureDependencies.ChangeAction.DISABLE
+                PackageAction.UNINSTALL -> RouterFeatureDependencies.ChangeAction.UNINSTALL
+                PackageAction.UNSCHEDULE -> RouterFeatureDependencies.ChangeAction.UNSCHEDULE
+            }
+            val currentAssessment = RouterFeatureDependencies.assessChange(
+                packageName, dependencyAction, before, system.version
+            )
+            if (currentAssessment != confirmedAssessment) {
+                throw RouterCommandRejected(
+                    "Package state or dependent feature readiness changed after confirmation. Refresh and review the impact again."
+                )
+            }
+            if (currentAssessment.uncertain.isNotEmpty()) {
+                throw RouterCommandRejected(
+                    "Dependent feature readiness is unknown. Resolve the package or RouterOS version reading before changing this package."
+                )
+            }
+
+            val target = before.firstOrNull { it.name.equals(packageName, ignoreCase = true) }
                 ?: throw RouterCommandRejected("Package not found: $packageName")
-            val targetRow = rows.firstOrNull { (it["name"] as? JsonPrimitive)?.content == packageName }
-                ?: throw RouterCommandRejected("Package row disappeared: $packageName")
+            val targetRow = rows.firstOrNull {
+                (it["name"] as? JsonPrimitive)?.content?.equals(packageName, ignoreCase = true) == true
+            } ?: throw RouterCommandRejected("Package row disappeared: $packageName")
             val targetRef = (targetRow[".id"] as? JsonPrimitive)?.content ?: packageName
             when (action) {
                 PackageAction.ENABLE -> {
@@ -103,24 +147,65 @@ class ServicesPackagesEngine(
             if (action != PackageAction.UNSCHEDULE && !target.scheduled.isNullOrBlank()) {
                 throw RouterCommandRejected("Package already has a pending action: ${target.scheduled}")
             }
+
+            sent = true
             api.action("/system/package", action.routerCommand, targetRef)
-            val after = InventoryParser.packages(api.print("/system/package").map { it.toRow() })
-            val changed = after.firstOrNull { it.name == packageName }
-                ?: throw RouterCommandRejected("Package disappeared after scheduling action")
-            val expected = when (action) {
-                PackageAction.ENABLE -> "enable"
-                PackageAction.DISABLE -> "disable"
-                PackageAction.UNINSTALL -> "uninstall"
-                PackageAction.UNSCHEDULE -> null
-            }
-            if (expected != null && changed.scheduled?.contains(expected, ignoreCase = true) != true) {
-                throw RouterCommandRejected("RouterOS did not confirm the scheduled ${action.routerCommand} action")
-            }
-            if (action == PackageAction.UNSCHEDULE && !changed.scheduled.isNullOrBlank()) {
-                throw RouterCommandRejected("RouterOS still reports a pending package action: ${changed.scheduled}")
-            }
-            after
         }
+
+        val result = if (!sent) {
+            val error = (write as? AppResult.Error)?.error
+                ?: ApiError.unknownError("Package action was not sent")
+            PackageActionResult.Failed(error)
+        } else {
+            when (val verification = session.probe { api ->
+                InventoryParser.packages(api.print("/system/package").map { it.toRow() })
+            }) {
+                is AppResult.Success -> {
+                    val after = verification.data
+                    val changed = after.firstOrNull { it.name.equals(packageName, ignoreCase = true) }
+                    val applied = when (action) {
+                        PackageAction.UNSCHEDULE -> changed != null && changed.scheduled.isNullOrBlank()
+                        PackageAction.ENABLE, PackageAction.DISABLE, PackageAction.UNINSTALL ->
+                            changed?.scheduled?.contains(action.routerCommand, ignoreCase = true) == true
+                    }
+                    when {
+                        applied -> PackageActionResult.Scheduled(after, action)
+                        write is AppResult.Error && write.error.code == ApiError.CODE_ROUTER_REJECTED ->
+                            PackageActionResult.Rejected(write.error.message)
+                        else -> PackageActionResult.NotApplied(after)
+                    }
+                }
+                is AppResult.Error -> PackageActionResult.Unknown(verification.error)
+                is AppResult.Loading -> PackageActionResult.Unknown(ApiError.unknownError("Package action was sent but read-back did not complete"))
+            }
+        }
+        logPackageAction(id, started, packageName, action, result)
+        return result
+    }
+
+    private fun logPackageAction(
+        id: String,
+        startedMs: Long,
+        packageName: String,
+        action: PackageAction,
+        result: PackageActionResult
+    ) {
+        val (status, response, error) = when (result) {
+            is PackageActionResult.Scheduled -> Triple(true, "VERIFIED scheduled=${result.packages.firstOrNull { it.name.equals(packageName, true) }?.scheduled}", null)
+            is PackageActionResult.Rejected -> Triple(false, "REJECTED ${result.message}", result.message)
+            is PackageActionResult.NotApplied -> Triple(false, "NOT_APPLIED", "RouterOS did not confirm the requested package state")
+            is PackageActionResult.Unknown -> Triple(false, "UNKNOWN ${result.error.message}", result.error.message)
+            is PackageActionResult.Failed -> Triple(false, "FAILED ${result.error.message}", result.error.message)
+        }
+        record(
+            event(
+                id, startedMs, OP_PACKAGE_ACTION, packageName, status,
+                request = "action=${action.routerCommand}",
+                response = response,
+                error = error
+            )
+        )
+    }
 
     /**
      * يطبّق تغييراً على خدمة: يقرأ الحالة الحالية ويعيد فحص المنع والتحذيرات عليها، يرسل الأمر، ثم يعيد القراءة
@@ -275,6 +360,7 @@ class ServicesPackagesEngine(
         const val MODULE = "services_packages"
         const val OP_PREFIX = "svcpkg:"
         const val OP_SERVICE_SET = "svcpkg:service-set"
+        const val OP_PACKAGE_ACTION = "svcpkg:package-action"
         const val OP_CHECK_UPDATES = "svcpkg:check-updates"
     }
 }
