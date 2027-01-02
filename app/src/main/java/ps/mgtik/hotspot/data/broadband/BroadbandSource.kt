@@ -28,6 +28,9 @@ import ps.mgtik.hotspot.domain.broadband.SubscriptionTag
 import ps.mgtik.hotspot.domain.model.LogSeverity
 import ps.mgtik.hotspot.domain.model.UserUsageState
 import ps.mgtik.hotspot.domain.network.Row
+import ps.mgtik.hotspot.domain.servicespackages.InventoryParser
+import ps.mgtik.hotspot.domain.servicespackages.RouterPackage
+import ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies
 import ps.mgtik.hotspot.domain.repository.IAuditRepository
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -51,8 +54,12 @@ data class BroadbandData(
     /** سبب عدم توفر User Manager، للتمييز بين غيابه وفشل الاتصال به. */
     val umIssue: String? = null,
     /** عمليات تعطيل الاشتراكات المنتهية التي لم تنجح أثناء هذه القراءة. */
-    val expiryErrors: List<String> = emptyList()
-)
+    val expiryErrors: List<String> = emptyList(),
+    /** قائمة حزم RouterOS نفسها، مشتركة مع مركز الحزم. */
+    val routerPackages: List<RouterPackage>? = null
+) {
+    val packageReadiness get() = RouterFeatureDependencies.evaluateAll(routerPackages)
+}
 
 /** قراءة وتنفيذ مركز PPPoE فوق الاتصال المركزي وخدمة User Manager وسجل التدقيق الموجودة. */
 @Singleton
@@ -180,10 +187,11 @@ class BroadbandSource @Inject constructor(
     private suspend fun readAll(config: RouterConfig, force: Boolean, managed: Set<String>?): BroadbandData {
         val id = key(config)
         val serial = routerId(config)
-        class Ppp(val secrets: List<Row>, val profiles: List<Row>, val pools: List<Row>, val sessions: List<B.Session>)
+        class Ppp(val secrets: List<Row>, val profiles: List<Row>, val pools: List<Row>, val sessions: List<B.Session>, val packages: List<RouterPackage>?)
         suspend fun ppp() = router(config, RouterOpKind.PROBE) { api ->
+            val packages = try { InventoryParser.packages(rows(api, "/system/package")) } catch (e: RouterCommandRejected) { null }
             Ppp(rows(api, B.SECRET).map { it - "password" }, rows(api, B.PROFILE), rows(api, B.POOL),
-                B.sessions(rows(api, B.ACTIVE)))
+                B.sessions(rows(api, B.ACTIVE)), packages)
         }
         var state = ppp()
         val umResult = userMan.usageOverview(config, force)
@@ -238,7 +246,7 @@ class BroadbandSource @Inject constructor(
             overview?.packages?.values?.sortedBy { it.name }.orEmpty(), um.map { it.name }.filter { it !in linked }.sorted(),
             overview?.sessions.orEmpty().filter { it.username.lowercase() in own }.groupBy { it.username.lowercase() },
             overview != null, observed, id, expiredNow, state.sessions.count { s -> accounts.none { it.name == s.name } },
-            expiry, sync.conflicts, umIssue, expiryErrors
+            expiry, sync.conflicts, umIssue, expiryErrors, state.packages
         )
     }
 
