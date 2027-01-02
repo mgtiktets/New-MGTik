@@ -12,10 +12,6 @@ class RscSnapshotImporter @Inject constructor(fingerprinter: SecretFingerprinter
     fun parse(text: String, routerId: String, rosVersion: String, now: Long = System.currentTimeMillis()): ConfigSnapshot {
         require(text.isNotBlank()) { "الملف فارغ" }
         require(!text.startsWith("\u001f\u008b")) { "الملف مضغوط أو ثنائي؛ ارفع تصدير RouterOS النصي بصيغة .rsc" }
-        require(text.any { it == '/' } && text.contains("add") || text.contains("set")) {
-            "لم يتم التعرف على محتوى تصدير RouterOS النصي"
-        }
-
         val rows = linkedMapOf<SectionId, MutableList<Map<String, String>>>()
         var current: SectionId? = null
         val knownPaths = SectionId.entries.sortedByDescending { it.path.length }
