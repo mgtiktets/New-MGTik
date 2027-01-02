@@ -15,18 +15,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.MenuAnchorType
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -45,6 +42,11 @@ import ps.mgtik.hotspot.domain.generation.CodeFormat
 import ps.mgtik.hotspot.domain.generation.GenerationRules
 import ps.mgtik.hotspot.domain.generation.PasswordType
 import ps.mgtik.hotspot.ui.components.bars.MgtikTopAppBar
+import ps.mgtik.hotspot.ui.designsystem.MgtikButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikButtonStyle
+import ps.mgtik.hotspot.ui.designsystem.MgtikFilterChip
+import ps.mgtik.hotspot.ui.designsystem.MgtikIconButton
+import ps.mgtik.hotspot.ui.designsystem.MgtikTextField
 import ps.mgtik.hotspot.ui.viewmodel.UmLocalGenerationViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -94,14 +96,10 @@ fun UmLocalGenerationScreen(
             MgtikTopAppBar(
                 title = { Text(stringResource(R.string.um_generate_title)) },
                 navigationIcon = {
-                    androidx.compose.material3.IconButton(onClick = onBack) {
-                        androidx.compose.material3.Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
+                    MgtikIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back), onBack)
                 },
                 actions = {
-                    androidx.compose.material3.IconButton(onClick = viewModel::refresh, enabled = !state.loading) {
-                        androidx.compose.material3.Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.net_refresh))
-                    }
+                    MgtikIconButton(Icons.Default.Refresh, stringResource(R.string.net_refresh), viewModel::refresh, enabled = !state.loading)
                 }
             )
         }
