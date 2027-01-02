@@ -330,6 +330,7 @@ fun S3_OverviewScreen(
                 }
             )
         }
+    ) { padding ->
     powerConfirmation?.let { action ->
         val shutdown = action == ps.mgtik.hotspot.ui.viewmodel.RouterPowerAction.SHUTDOWN
         AlertDialog(
@@ -340,7 +341,6 @@ fun S3_OverviewScreen(
             dismissButton = { TextButton(onClick = { powerConfirmation = null }) { Text("إلغاء") } }
         )
     }
-    ) { padding ->
         LazyColumn(
             state = listState,
             modifier = Modifier
