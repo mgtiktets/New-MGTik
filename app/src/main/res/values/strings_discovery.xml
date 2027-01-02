@@ -363,4 +363,6 @@
     <string name="nd_f_cameras">الكاميرات</string>
     <string name="nd_f_known_vendors">شركات معروفة</string>
     <string name="nd_f_unknown_vendors">شركات غير معروفة</string>
+    <string name="nd_kind_laptop">لابتوب</string>
+    <string name="nd_f_laptops">اللابتوبات</string>
 </resources>
