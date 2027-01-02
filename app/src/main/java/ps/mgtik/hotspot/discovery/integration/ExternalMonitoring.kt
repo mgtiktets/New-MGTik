@@ -36,7 +36,7 @@ data class ExternalDeviceObservation(
 )
 
 enum class ObservationRejection {
-    EMPTY_EXTERNAL_ID, INVALID_TIME, FUTURE_OBSERVATION, EXPIRED, UNTRUSTED, INVALID_MAC, OVERSIZED_IDENTIFIER
+    EMPTY_EXTERNAL_ID, INVALID_TIME, FUTURE_OBSERVATION, EXPIRED, UNTRUSTED, INVALID_MAC, OVERSIZED_IDENTIFIER, OVERSIZED_PAYLOAD
 }
 
 data class NormalizedExternalObservation(
@@ -98,6 +98,10 @@ object ExternalMonitoringBoundary {
         if (observation.externalDeviceId.length > 256 || (observation.eventId?.length ?: 0) > 256) {
             return ObservationValidation.Rejected(ObservationRejection.OVERSIZED_IDENTIFIER)
         }
+        if ((observation.ip?.length ?: 0) > 64 || (observation.hostname?.length ?: 0) > 253 ||
+            (observation.vendor?.length ?: 0) > 128 || (observation.model?.length ?: 0) > 128 ||
+            (observation.deviceKind?.length ?: 0) > 64
+        ) return ObservationValidation.Rejected(ObservationRejection.OVERSIZED_PAYLOAD)
         if (observation.observedAtMillis <= 0L || observation.receivedAtMillis <= 0L ||
             maxAgeMillis <= 0L || observation.receivedAtMillis < observation.observedAtMillis - MAX_FUTURE_SKEW_MS
         ) return ObservationValidation.Rejected(ObservationRejection.INVALID_TIME)
