@@ -131,23 +131,20 @@ fun UmLocalGenerationScreen(
                 }
             }
 
-            OutlinedTextField(
+            MgtikTextField(
                 value = countText, onValueChange = { countText = it.filter(Char::isDigit).take(5) },
-                label = { Text(stringResource(R.string.um_generate_count)) },
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true, modifier = Modifier.fillMaxWidth()
+                label = stringResource(R.string.um_generate_count),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Number)
             )
-            OutlinedTextField(
+            MgtikTextField(
                 value = prefix, onValueChange = { prefix = it.take(GenerationRules.MAX_PREFIX_LENGTH) },
-                label = { Text(stringResource(R.string.um_generate_prefix)) },
-                supportingText = { Text(stringResource(R.string.um_generate_prefix_hint)) },
-                singleLine = true, modifier = Modifier.fillMaxWidth()
+                label = stringResource(R.string.um_generate_prefix),
+                hint = stringResource(R.string.um_generate_prefix_hint)
             )
-            OutlinedTextField(
+            MgtikTextField(
                 value = lengthText, onValueChange = { lengthText = it.filter(Char::isDigit).take(2) },
-                label = { Text(stringResource(R.string.um_generate_code_length)) },
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true, modifier = Modifier.fillMaxWidth()
+                label = stringResource(R.string.um_generate_code_length),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Number)
             )
 
             Text(stringResource(R.string.um_generate_mode), style = MaterialTheme.typography.titleSmall)
@@ -188,17 +185,15 @@ fun UmLocalGenerationScreen(
                 }
             }
             if (password != PasswordType.SAME_AS_USERNAME) {
-                OutlinedTextField(
+                MgtikTextField(
                     value = passwordLengthText, onValueChange = { passwordLengthText = it.filter(Char::isDigit).take(2) },
-                    label = { Text(stringResource(R.string.um_generate_password_length)) },
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true, modifier = Modifier.fillMaxWidth()
+                    label = stringResource(R.string.um_generate_password_length),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
             }
-            OutlinedTextField(
+            MgtikTextField(
                 value = comment, onValueChange = { comment = it.take(GenerationRules.MAX_COMMENT_LENGTH) },
-                label = { Text(stringResource(R.string.um_generate_comment)) },
-                singleLine = true, modifier = Modifier.fillMaxWidth()
+                label = stringResource(R.string.um_generate_comment)
             )
 
             state.errorMessageResId?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
