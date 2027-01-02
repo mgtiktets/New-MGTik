@@ -127,7 +127,6 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
             }
         }
     }
-    var pendingPackageAction by remember { mutableStateOf<Pair<String, PackageAction>?>(null) }
     // بعد انتهاء نقل أو تثبيت تُقرأ حالة الراوتر من جديد
     LaunchedEffect(deployment.busy) {
         if (!deployment.busy && (deployment.stage != null || deployment.install != null)) viewModel.refresh()
