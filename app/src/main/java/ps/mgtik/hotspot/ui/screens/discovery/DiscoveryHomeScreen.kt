@@ -67,6 +67,7 @@ fun DiscoveryHomeScreen(
     onStartActiveScan: (String) -> Unit,
     onCancelActiveScan: () -> Unit,
     onOpenExplorer: (QuickFilter) -> Unit,
+    onOpenDevice: (String) -> Unit = {},
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -76,14 +77,14 @@ fun DiscoveryHomeScreen(
             title = stringResource(R.string.nd_err_title), message = stringResource(R.string.nd_err_msg),
             onRetry = onRetry, modifier = modifier.fillMaxSize()
         )
-        else -> HomeContent(state, devices, interfaces, run, activeScan, onStart, onCancel, onStartActiveScan, onCancelActiveScan, onOpenExplorer, modifier)
+        else -> HomeContent(state, devices, interfaces, run, activeScan, onStart, onCancel, onStartActiveScan, onCancelActiveScan, onOpenExplorer, onOpenDevice, modifier)
     }
 }
 
 @Composable
 private fun HomeContent(
     state: ScreenState, devices: List<DeviceUi>, interfaces: List<String>, run: LiveRunUi, activeScan: ActiveScanUi,
-    onStart: (DiscoveryMode, String, String) -> Unit, onCancel: () -> Unit, onStartActiveScan: (String) -> Unit, onCancelActiveScan: () -> Unit, onOpenExplorer: (QuickFilter) -> Unit, modifier: Modifier
+    onStart: (DiscoveryMode, String, String) -> Unit, onCancel: () -> Unit, onStartActiveScan: (String) -> Unit, onCancelActiveScan: () -> Unit, onOpenExplorer: (QuickFilter) -> Unit, onOpenDevice: (String) -> Unit, modifier: Modifier
 ) {
     var mode by rememberSaveable { mutableStateOf(DiscoveryMode.FULL) }
     var range by rememberSaveable { mutableStateOf("") }
@@ -176,6 +177,18 @@ private fun HomeContent(
         )
 
         if (run.status != LiveRunStatus.IDLE) RunProgress(run)
+
+        if (observedDevices.isNotEmpty()) {
+            SectionCard("الأجهزة المكتشفة") {
+                Text("تم رصد ${observedDevices.size} جهازاً. افتح أي جهاز لعرض هويته وأدلة اتصاله وتسجيله للمراقبة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                observedDevices.take(6).forEach { found ->
+                    DeviceRow(found, { onOpenDevice(found.id) })
+                }
+                if (observedDevices.size > 6) {
+                    MgtikButton(text = "عرض جميع الأجهزة (${observedDevices.size})", onClick = { onOpenExplorer(QuickFilter.ALL) }, modifier = Modifier.fillMaxWidth(), style = MgtikButtonStyle.Secondary)
+                }
+            }
+        }
 
         if (devices.isEmpty() && run.status == LiveRunStatus.IDLE) {
             MgtikEmptyStateWithAction(
