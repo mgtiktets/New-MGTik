@@ -101,6 +101,7 @@ fun SmartDiscoveryScreen(onBack: () -> Unit, initialDeviceKey: String? = null, o
                     onOpenAdmin = { vm.adminUrl(device.id) { url -> runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } },
                     onSaveLocal = { n, k, note, done -> vm.saveLocal(device.id, n, k, note, done) },
                     onConfirmSuggestion = { suggestion, name, note, done -> vm.adoptSuggestion(device.id, suggestion, name, note, done) },
+                    onRegisterAndMonitor = { name, kind, note, done -> vm.registerAndMonitor(device.id, name, kind, note, done) },
                     excluded = device.mac != null && device.mac in live.excluded, onToggleExclude = { device.mac?.let(vm::toggleExclude) }, onOpenDiagnostics = onOpenDiagnostics
                 )
                 else -> {
