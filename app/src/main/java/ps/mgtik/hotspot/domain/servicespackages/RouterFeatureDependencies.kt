@@ -10,6 +10,30 @@ object RouterFeatureDependencies {
 
     enum class State { READY, DISABLED, PENDING_REBOOT, AVAILABLE_NOT_INSTALLED, MISSING, VERSION_MISMATCH, VERSION_UNKNOWN, UNKNOWN }
 
+    /** العمليات التي قد تغيّر جاهزية المراكز المستهلكة للحزمة. */
+    enum class ChangeAction { ENABLE, DISABLE, UNINSTALL, UNSCHEDULE }
+
+    data class FeatureImpact(
+        val feature: Feature,
+        val readiness: Readiness,
+        /** الحالة المتوقعة بعد إعادة التشغيل؛ لا تعني أن الأمر نُفّذ بالفعل. */
+        val projectedState: State
+    )
+
+    data class ChangeAssessment(
+        val packageName: String,
+        val action: ChangeAction,
+        val impacts: List<FeatureImpact>
+    ) {
+        val destructive: Boolean get() = action == ChangeAction.DISABLE || action == ChangeAction.UNINSTALL
+        val affectedCenters: List<String> get() = impacts.flatMap { it.feature.centers }.distinct()
+        val currentlyReady: List<FeatureImpact> get() = impacts.filter { it.readiness.state == State.READY }
+        val uncertain: List<FeatureImpact> get() = impacts.filter {
+            it.readiness.state == State.UNKNOWN || it.readiness.state == State.VERSION_UNKNOWN
+        }
+        val requiresImpactConfirmation: Boolean get() = destructive && impacts.isNotEmpty()
+    }
+
     data class Readiness(
         val feature: Feature,
         val state: State,
@@ -49,6 +73,29 @@ object RouterFeatureDependencies {
 
     fun evaluateAll(packages: List<RouterPackage>?, systemVersion: String? = null): List<Readiness> =
         Feature.entries.map { evaluate(it, packages, systemVersion) }
+
+    /**
+     * يوضح أثر تغيير الحزمة على المراكز قبل إرسال أمر RouterOS.
+     * لا تُفسَّر القراءة المفقودة على أنها حزمة غير موجودة؛ تبقى الحالة UNKNOWN.
+     */
+    fun assessChange(
+        packageName: String,
+        action: ChangeAction,
+        packages: List<RouterPackage>?,
+        systemVersion: String?
+    ): ChangeAssessment {
+        val affected = Feature.entries.filter { it.packageName.equals(packageName, ignoreCase = true) }
+        val impacts = affected.map { feature ->
+            val readiness = evaluate(feature, packages, systemVersion)
+            val projected = when (action) {
+                ChangeAction.DISABLE -> State.DISABLED
+                ChangeAction.UNINSTALL -> State.MISSING
+                ChangeAction.ENABLE, ChangeAction.UNSCHEDULE -> readiness.state
+            }
+            FeatureImpact(feature, readiness, projected)
+        }
+        return ChangeAssessment(packageName, action, impacts)
+    }
 
     /** المراكز التابعة لحزمة بعينها؛ تُستخدم لبناء روابط الاعتماد في الواجهات. */
     fun consumers(packageName: String): List<String> =
