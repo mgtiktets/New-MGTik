@@ -22,7 +22,7 @@ Navigation is declared in NavigationCatalog.network and NavigationCatalog.advanc
 | Overview | Aggregates latest router snapshot, WAN states, findings, LAN device counts and event history shortcuts. | Values are only as current as the last successful router read. |
 | WAN monitoring | Analyzes WAN links, gateway/internet probes, state transitions, outages and recovery events. | A failed/unknown probe is not proof that a link is physically down. |
 | Interfaces | Reads interface state/rates and supports guarded enable/disable actions. | Management-interface protection depends on a fresh, complete snapshot. |
-| LAN | Reads DHCP leases, ARP, Bridge Host, Neighbor, pools, DNS, Hotspot active/cookie state and groups devices by learned port. | DHCP bound leases are not sufficient proof of current presence; a Bridge Host port is a learned MAC location, not a direct cable map. |
+| LAN | Reads DHCP leases, ARP, Bridge Host, Neighbor, pools, DNS, Hotspot active/cookie state and groups devices by learned port. Per-table read failures are preserved as unavailable-source evidence and shown as partial data. | DHCP bound leases are not sufficient proof of current presence; a Bridge Host port is a learned MAC location, not a direct cable map. Failed or rejected tables are never silently presented as a complete empty LAN snapshot. |
 | Provider checks | Per-WAN identity and reachability checks; DNS and speed test state are exposed separately. | ISP identity and path attribution are best-effort observations and can be unavailable or ambiguous. |
 | Speed test | Measures download/upload and latency and restores temporarily changed interface state with verification and watchdog support. | Must be validated on real multi-WAN and RouterOS v6/v7 devices before production use. |
 | Network history | Persists meaningful network events and forwards selected operational events to Operations. | Retention and local database growth need field validation at larger event volumes. |
@@ -74,7 +74,9 @@ The same configured router connection is the source of truth. Do not create a pa
 ## Error handling and performance
 
 - Network reads use the shared router read coordinator and request tags; the LAN tables use a slower cadence than the main interface/WAN snapshot.
-- The engine retains the last snapshot and marks it stale on failed reads; it must never present cached values as live.
+- The engine retains the last main and LAN snapshots on failed reads and marks them stale; the LAN tab explicitly labels failed/partial reads. It must never present cached values as live.
+- Failed LAN collection attempts are throttled using the LAN refresh interval instead of retrying on every foreground monitor tick.
+- Provider checks are scoped to the router host that started them; results from an older router session are not written into a newer session. Previous provider identity/site results are cleared when a fresh check begins.
 - Network action confirmation re-reads state and checks that the target router has not changed before applying the operation.
 - The action busy flag is now released in finally, including cancellation and unexpected exceptions.
 - An AppResult.Loading from a monitor read is now treated as an incomplete/stale refresh instead of leaving the previous loading state unresolved.
@@ -86,6 +88,7 @@ The same configured router connection is the source of truth. Do not create a pa
 Relevant test sources currently present include:
 
 - data/network/NetworkIntegrationTest.kt
+- domain/network/LanAnalyzerTest.kt (unavailable source propagation and DHCP-only presence semantics)
 - domain/network/NetworkDomainTest.kt, NetworkPlansTest.kt, NetworkServicesTest.kt, WanChecksTest.kt, WanDiscoveryTest.kt, WanTrafficTest.kt, and related domain tests.
 - discovery/OrchestratorTest.kt, DeviceMergerTest.kt, PresenceTrackerTest.kt, DiscoveryHealthAndSpecificityTest.kt, HistoryAndReportTest.kt, AccessAdoptionTest.kt, and related parser/probe tests.
 - core/network/RouterConnectionManagerInFlightTest.kt and router API contract tests.
@@ -110,6 +113,8 @@ Do not label the Network Center production-ready until all of the following are 
 ## Change log
 
 - Network Center action confirmation now clears its busy state in finally; cancellation is rethrown and unexpected exceptions produce the existing localized failure state.
+- LAN collection now carries rejected RouterOS table paths through LanRaw/LanSnapshot, labels partial data in Arabic and English, preserves cached LAN data as stale after a failed collection, and throttles retries.
+- Provider checks now clear old per-WAN results at the start and refuse to write results into a different router session; identity-probe exceptions are reported as unavailable rather than escaping the monitoring coroutine.
 - Network Engine no longer treats AppResult.Loading as a silent no-op: the previous snapshot is retained but marked stale and the loading flag is cleared. Unexpected cycle exceptions also retain the last snapshot and mark it stale.
 - Network Discovery topology static labels now use Arabic/English string resources, including localized device-kind labels.
 - The LAN device list now uses shared MGTik search/filter controls and a shared text-field/button pattern for local rename.
