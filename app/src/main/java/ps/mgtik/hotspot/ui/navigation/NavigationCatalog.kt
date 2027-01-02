@@ -46,7 +46,7 @@ internal object NavigationCatalog {
     )
 
     val userManagerMain = listOf(
-        NavigationEntry("monthly", Screen.Subscribers, R.string.subs_title, R.string.center_um_monthly_desc, icon = Icons.Default.Contacts, childRoutes = listOf("${Screen.SubscriptionForm.route}/user-manager", "${Screen.SubscriptionDetail.route}/{subscriptionId}?scope=USER_MANAGER")),
+        NavigationEntry("monthly", Screen.Subscribers, R.string.subs_title, R.string.subs_search, icon = Icons.Default.Contacts, childRoutes = listOf("${Screen.SubscriptionForm.route}/user-manager", "${Screen.SubscriptionDetail.route}/{subscriptionId}?scope=ALL")),
         NavigationEntry("accounts", Screen.UmUsers, R.string.drw_um_users, R.string.center_um_users_desc, icon = Icons.Default.People),
         NavigationEntry("connected", Screen.ActiveUsers, R.string.drawer_item_active_users, R.string.center_um_sessions_desc, "${Screen.ActiveUsers.route}/USER_MANAGER", Icons.Default.WifiTethering, listOf(Screen.UserWorkspace.route)),
         NavigationEntry("generation", Screen.UmGenerate, R.string.nav_generator, R.string.center_um_generation_desc, icon = Icons.Default.ConfirmationNumber),
