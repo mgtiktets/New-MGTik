@@ -38,7 +38,8 @@ data class NotificationEventEntity(
     @ColumnInfo(name = "repeat_count") val repeatCount: Int,
     @ColumnInfo(name = "is_read") val isRead: Boolean,
     @ColumnInfo(name = "occurred_at") val timestamp: Long,
-    val synced: Boolean
+    val synced: Boolean,
+    @ColumnInfo(name = "tray_pending") val trayPending: Boolean = false
 ) {
     fun toDomain(): MgtikNotification = MgtikNotification(
         id = id,
@@ -61,7 +62,7 @@ data class NotificationEventEntity(
     )
 
     companion object {
-        fun fromDomain(n: MgtikNotification, adminUid: String, synced: Boolean) = NotificationEventEntity(
+        fun fromDomain(n: MgtikNotification, adminUid: String, synced: Boolean, trayPending: Boolean = false) = NotificationEventEntity(
             id = n.id,
             adminUid = adminUid,
             title = n.title,
@@ -79,7 +80,8 @@ data class NotificationEventEntity(
             repeatCount = n.repeatCount,
             isRead = n.isRead,
             timestamp = n.timestamp,
-            synced = synced
+            synced = synced,
+            trayPending = trayPending
         )
     }
 }
