@@ -5,6 +5,7 @@ import ps.mgtik.hotspot.discovery.id.IdentificationProbe
 import ps.mgtik.hotspot.discovery.id.MdnsProbe
 import ps.mgtik.hotspot.discovery.id.PortProbe
 import ps.mgtik.hotspot.discovery.id.SnmpProbe
+import ps.mgtik.hotspot.discovery.id.SnmpV3Probe
 import ps.mgtik.hotspot.discovery.id.SsdpProbe
 import ps.mgtik.hotspot.discovery.monitor.MonitorPolicy
 
