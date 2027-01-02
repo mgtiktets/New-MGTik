@@ -308,12 +308,11 @@ class HotspotSource @Inject constructor(
             val names = targets.associate { it.id to it.name }
             runBulk(targets, onProgress) { id ->
                 val name = names.getValue(id)
-                val row = api.print(USER_PATH, query = mapOf("name" to name))
-                    .firstOrNull { it.string("name") == name && it.string(".id") == id }
+                val namedRows = api.print(USER_PATH, query = mapOf("name" to name))
+                    .filter { it.string("name") == name }
+                val row = namedRows.firstOrNull { it.string(".id") == id }
                 if (row == null) {
-                    val sameName = api.print(USER_PATH, query = mapOf("name" to name))
-                        .any { it.string("name") == name }
-                    if (sameName) throw RouterCommandRejected(USER_CHANGED)
+                    if (namedRows.isNotEmpty()) throw RouterCommandRejected(USER_CHANGED)
                     archiver.confirmGone(config.archiveKey(), id, name)
                 } else {
                     try {
