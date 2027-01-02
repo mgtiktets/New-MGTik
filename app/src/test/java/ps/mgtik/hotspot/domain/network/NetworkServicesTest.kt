@@ -22,6 +22,16 @@ class NetworkServicesTest {
     private fun N.Report.codes() = issues.map { it.code }.toSet()
 
 
+    @Test fun notificationPolicySuppressesDuplicatesAndRealertsOnChange() {
+        val active = listOf("RADIUS 10.0.0.2: طلبات بلا رد (2)")
+        val signature = ServiceAlerts.notificationSignature(active)
+        assertTrue(ServiceAlerts.shouldPublish(active, sameTarget = false, previousSignature = signature))
+        assertFalse(ServiceAlerts.shouldPublish(active, sameTarget = true, previousSignature = signature))
+        val changed = listOf("RADIUS 10.0.0.2: طلبات مرفوضة (1)")
+        assertTrue(ServiceAlerts.shouldPublish(changed, sameTarget = true, previousSignature = signature))
+        assertFalse(ServiceAlerts.shouldPublish(emptyList(), sameTarget = true, previousSignature = signature))
+        assertEquals("", ServiceAlerts.notificationSignature(emptyList()))
+    }
     @Test fun monitorTargetIdentitySeparatesPortsAndPhysicalRouters() {
         val first = ServiceAlerts.targetIdentity("router.example", 8728, "serial-A")
         assertEquals(first, ServiceAlerts.targetIdentity("router.example", 8728, "serial-A"))
