@@ -116,6 +116,9 @@ class ServicesPackagesEngine(
             if (expected != null && changed.scheduled?.contains(expected, ignoreCase = true) != true) {
                 throw RouterCommandRejected("RouterOS did not confirm the scheduled ${action.routerCommand} action")
             }
+            if (action == PackageAction.UNSCHEDULE && !changed.scheduled.isNullOrBlank()) {
+                throw RouterCommandRejected("RouterOS still reports a pending package action: ${changed.scheduled}")
+            }
             after
         }
 
