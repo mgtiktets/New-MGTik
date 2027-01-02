@@ -201,20 +201,20 @@ class ServicesPackagesEngineTest {
     @Test
     fun packageDisableUsesRouterIdAndConfirmsScheduledState() {
         val result = manage(action = PackageAction.DISABLE)
-        assertTrue(result is PackageActionResult.Scheduled)
+        assertTrue(result is PackageActionResult.Verified)
         assertEquals(listOf("disable" to "*pkg1"), router.packageActions)
-        assertEquals("scheduled for disable", (result as PackageActionResult.Scheduled).packages.single().scheduled)
+        assertEquals("scheduled for disable", (result as PackageActionResult.Verified).packages.single().scheduled)
         assertEquals(OpsStatus.SUCCESS, events.last().status)
     }
 
     @Test
     fun allFourPackageActionsAreVerifiedByReadBack() {
-        assertTrue(manage(action = PackageAction.DISABLE) is PackageActionResult.Scheduled)
-        assertTrue(manage(action = PackageAction.UNSCHEDULE) is PackageActionResult.Scheduled)
+        assertTrue(manage(action = PackageAction.DISABLE) is PackageActionResult.Verified)
+        assertTrue(manage(action = PackageAction.UNSCHEDULE) is PackageActionResult.Verified)
         router.packages.single()["disabled"] = "true"
-        assertTrue(manage(action = PackageAction.ENABLE) is PackageActionResult.Scheduled)
+        assertTrue(manage(action = PackageAction.ENABLE) is PackageActionResult.Verified)
         router.packages.single().remove("scheduled")
-        assertTrue(manage(action = PackageAction.UNINSTALL) is PackageActionResult.Scheduled)
+        assertTrue(manage(action = PackageAction.UNINSTALL) is PackageActionResult.Verified)
         assertEquals(listOf("disable", "unschedule", "enable", "uninstall"), router.packageActions.map { it.first })
     }
 
@@ -247,7 +247,7 @@ class ServicesPackagesEngineTest {
     @Test
     fun disconnectAfterPackageSendIsResolvedByIndependentReadBack() {
         router.dropAfterPackageAction = true
-        assertTrue(manage(action = PackageAction.DISABLE) is PackageActionResult.Scheduled)
+        assertTrue(manage(action = PackageAction.DISABLE) is PackageActionResult.Verified)
         assertEquals(OpsStatus.SUCCESS, events.last().status)
     }
 
