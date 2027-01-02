@@ -290,6 +290,8 @@ private fun LazyListScope.packagesTab(inv: Inventory, query: String, onQuery: (S
                         ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.PENDING_REBOOT -> "بانتظار إعادة التشغيل"
                         ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.AVAILABLE_NOT_INSTALLED -> "متاحة وغير مثبتة"
                         ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.MISSING -> "غير موجودة"
+                        ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.VERSION_MISMATCH -> "إصدار غير متوافق"
+                        ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.VERSION_UNKNOWN -> "تعذر التحقق من الإصدار"
                         ps.mgtik.hotspot.domain.servicespackages.RouterFeatureDependencies.State.UNKNOWN -> "غير معروفة"
                     }
                     Text(readiness.feature.title + " · " + status, fontWeight = FontWeight.SemiBold)
