@@ -129,7 +129,7 @@ class SubscriptionRouterExecutor @Inject constructor(
             is AppResult.Success -> AppResult.Success(local.data.copy(accounts = local.data.accounts +
                 um.data.map { DiscoveredRouterAccount(AccountSource.USER_MANAGER, it.name, it.packageName.orEmpty(), it.disabled) }
                     .filter { it.name.isNotBlank() }))
-            is AppResult.Error -> AppResult.Error(um.error)
+            is AppResult.Error -> if (um.error.code == ApiError.CODE_ROUTER_REJECTED) local else AppResult.Error(um.error)
             else -> local
         }
     }
