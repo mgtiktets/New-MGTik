@@ -127,6 +127,7 @@
     <string name="nd_summary_title">Network summary</string>
     <string name="nd_stat_total">Total discovered</string>
     <string name="nd_stat_online">Online now</string>
+    <string name="nd_stat_ap">Access points</string>
     <string name="nd_stat_unknown">Unknown</string>
     <string name="nd_stat_vendor">Vendor identified</string>
     <string name="nd_stat_new">New</string>
