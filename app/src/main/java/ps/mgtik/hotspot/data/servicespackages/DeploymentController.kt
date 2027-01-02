@@ -138,7 +138,7 @@ class DeploymentController @Inject constructor(
         val system = requireNotNull(inventory.system) { "تعذر قراءة إصدار الراوتر ومعماريته" }
         val parsed = parseLocalPackageName(file.name)
             ?: throw IllegalArgumentException("اسم الملف يجب أن يتضمن اسم الحزمة والإصدار والمعمارية")
-        require(parsed.version == system.version) { "إصدار الملف ${parsed.version} لا يطابق إصدار الراوتر ${system.version}" }
+        require(RosVersion.parse(parsed.version) != null && RosVersion.parse(parsed.version) == RosVersion.parse(system.version)) { "إصدار الملف ${parsed.version} لا يطابق إصدار الراوتر ${system.version}" }
         require(parsed.architecture.equals(system.architecture, ignoreCase = true)) {
             "معمارية الملف ${parsed.architecture} لا تطابق معمارية الراوتر ${system.architecture}"
         }
