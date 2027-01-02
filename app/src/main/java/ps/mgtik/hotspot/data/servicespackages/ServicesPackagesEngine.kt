@@ -76,17 +76,45 @@ class ServicesPackagesEngine(
         )
     }
 
-    /** إدارة حزمة RouterOS؛ الأوامر لا تُطبّق فعلياً إلا بعد إعادة التشغيل. */
-    suspend fun managePackage(session: RouterSession, packageName: String, action: PackageAction): AppResult<List<RouterPackage>> =
+    /** إدارة حزمة RouterOS؛ لا يُرسل الأمر إلا بعد مطابقة لقطة الاعتماديات التي وافق عليها المستخدم. */
+    suspend fun managePackage(
+        session: RouterSession,
+        packageName: String,
+        action: PackageAction,
+        confirmedAssessment: RouterFeatureDependencies.ChangeAssessment
+    ): AppResult<List<RouterPackage>> =
         session.run { api ->
             require(packageName.matches(Regex("[A-Za-z0-9._-]{1,80}"))) { "Invalid package name" }
             require(!packageName.equals("routeros", ignoreCase = true)) { "The core routeros package is protected" }
+
+            // اقرأ الحالة مباشرة قبل التغيير، ولا تعتمد على لقطة الشاشة التي قد تصبح قديمة.
+            val system = InventoryParser.system(api.printSingle("/system/resource").toRow(), null)
             val rows = api.print("/system/package")
             val before = InventoryParser.packages(rows.map { it.toRow() })
-            val target = before.firstOrNull { it.name == packageName }
+            val dependencyAction = when (action) {
+                PackageAction.ENABLE -> RouterFeatureDependencies.ChangeAction.ENABLE
+                PackageAction.DISABLE -> RouterFeatureDependencies.ChangeAction.DISABLE
+                PackageAction.UNINSTALL -> RouterFeatureDependencies.ChangeAction.UNINSTALL
+                PackageAction.UNSCHEDULE -> RouterFeatureDependencies.ChangeAction.UNSCHEDULE
+            }
+            val currentAssessment = RouterFeatureDependencies.assessChange(
+                packageName, dependencyAction, before, system.version
+            )
+            if (currentAssessment != confirmedAssessment) {
+                throw RouterCommandRejected(
+                    "Package state or dependent feature readiness changed after confirmation. Refresh and review the impact again."
+                )
+            }
+            if (currentAssessment.uncertain.isNotEmpty()) {
+                throw RouterCommandRejected(
+                    "Dependent feature readiness is unknown. Resolve the package or RouterOS version reading before changing this package."
+                )
+            }
+            val target = before.firstOrNull { it.name.equals(packageName, ignoreCase = true) }
                 ?: throw RouterCommandRejected("Package not found: $packageName")
-            val targetRow = rows.firstOrNull { (it["name"] as? JsonPrimitive)?.content == packageName }
-                ?: throw RouterCommandRejected("Package row disappeared: $packageName")
+            val targetRow = rows.firstOrNull {
+                (it["name"] as? JsonPrimitive)?.content?.equals(packageName, ignoreCase = true) == true
+            } ?: throw RouterCommandRejected("Package row disappeared: $packageName")
             val targetRef = (targetRow[".id"] as? JsonPrimitive)?.content ?: packageName
             when (action) {
                 PackageAction.ENABLE -> {
@@ -105,7 +133,7 @@ class ServicesPackagesEngine(
             }
             api.action("/system/package", action.routerCommand, targetRef)
             val after = InventoryParser.packages(api.print("/system/package").map { it.toRow() })
-            val changed = after.firstOrNull { it.name == packageName }
+            val changed = after.firstOrNull { it.name.equals(packageName, ignoreCase = true) }
                 ?: throw RouterCommandRejected("Package disappeared after scheduling action")
             val expected = when (action) {
                 PackageAction.ENABLE -> "enable"
