@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hsapps_title">Allowed applications profiles</string>
+    <string name="hsapps_back">Back</string>
+    <string name="hsapps_choose_profile">Choose a Hotspot profile</string>
+    <string name="hsapps_refresh">Refresh</string>
+    <string name="hsapps_explainer">Devices using this profile are added to a source list when they log in. Internet access is blocked except for selected destinations, while local networks remain available.</string>
+    <string name="hsapps_active_rollback">Policy is active on the router — rollback is available. To edit, roll back first, change the apps, then preview again.</string>
+    <string name="hsapps_active_no_rollback">Policy exists on the router, but its local recovery snapshot is unavailable; automatic rollback is disabled to preserve the original settings.</string>
+    <string name="hsapps_no_profiles">No Hotspot profiles were found on the router.</string>
+    <string name="hsapps_apps">Applications</string>
+    <string name="hsapps_apps_hint">Enable an app to include its domains in the allow policy.</string>
+    <string name="hsapps_add">Add</string>
+    <string name="hsapps_domain_count">%1$d domains</string>
+    <string name="hsapps_no_domains">No domains</string>
+    <string name="hsapps_edit_domains">Edit domains</string>
+    <string name="hsapps_delete">Delete</string>
+    <string name="hsapps_review_execute">Review and execute</string>
+    <string name="hsapps_local_only">App toggles and domain edits are saved locally only. Preview reads the router and shows commands without executing them.</string>
+    <string name="hsapps_preview">Preview RouterOS commands</string>
+    <string name="hsapps_rollback">Roll back this profile policy</string>
+    <string name="hsapps_preview_version">Live preview — RouterOS %1$s</string>
+    <string name="hsapps_profile_fmt">Profile: %1$s</string>
+    <string name="hsapps_user_list_fmt">User list: %1$s</string>
+    <string name="hsapps_warning_fmt">Warning: %1$s</string>
+    <string name="hsapps_no_changes">No changes; settings owned by this feature are already synchronized.</string>
+    <string name="hsapps_commands_after_approval">Commands to be sent after your approval</string>
+    <string name="hsapps_apply">Approve and apply to router</string>
+    <string name="hsapps_confirm_apply">Confirm policy application</string>
+    <string name="hsapps_apply_body">Allow rules and then a rule blocking the rest of the internet will be added for this profile only, before FastTrack and Accept rules. Items without this MGTIK feature tag will not be touched. Continue?</string>
+    <string name="hsapps_yes_apply">Yes, apply</string>
+    <string name="hsapps_cancel">Cancel</string>
+    <string name="hsapps_confirm_rollback">Confirm rollback</string>
+    <string name="hsapps_rollback_body">Only rules and entries owned by this feature will be removed, and the profile's original address-list value will be restored. No other rule will be deleted.</string>
+    <string name="hsapps_rollback_action">Roll back</string>
+    <string name="hsapps_choose_profile_hint">Choose a profile</string>
+    <string name="hsapps_add_app">Add application</string>
+    <string name="hsapps_edit_app_fmt">Edit %1$s</string>
+    <string name="hsapps_app_name">Application name</string>
+    <string name="hsapps_domains_label">Domains — one domain per line</string>
+    <string name="hsapps_domains_help">Enter full names such as api.example.com without * or https://</string>
+    <string name="hsapps_invalid_domains_fmt">Invalid domains: %1$s</string>
+    <string name="hsapps_shared_domain_warning">Warning: some of these domains are shared and may allow other services on the same IP addresses.</string>
+    <string name="hsapps_save_local">Save locally</string>
+</resources>
