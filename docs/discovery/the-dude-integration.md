@@ -28,7 +28,7 @@ The manual also documents a dynamic `dudes` service on UDP 514 while the server 
 
 ## Current code boundary
 
-`discovery/integration/ExternalMonitoring.kt` defines the provider-neutral input contract, validation, freshness checks, deduplication and conservative correlation rules. Its identity facts are deliberately marked `INFERRED` and use the existing low-reliability `EXTERNAL` evidence source. An adapter is still required to obtain and authenticate actual The Dude events; this file does not claim that a live The Dude connection exists.
+`discovery/integration/ExternalMonitoring.kt` defines the provider-neutral input contract, validation, freshness checks, deduplication and conservative correlation rules. `data/discovery/ExternalMonitoringEventService.kt` is the independent ingress-to-history boundary: it accepts only already-verified observations, writes exact-MAC matches into the device event history, and sends an app alert/operations event. IP-only matches are review-only; external UP/DOWN never changes RouterOS presence. A transport adapter is still required to obtain and authenticate actual The Dude events; this is not a live Dude socket/API client.
 
 ## Acceptance requirements before enabling a live adapter
 
@@ -38,3 +38,19 @@ The manual also documents a dynamic `dudes` service on UDP 514 while the server 
 - Verify MAC changes, IP reuse, duplicate events and clock skew.
 - Demonstrate source outage/recovery without deleting or hiding RouterOS inventory.
 - Keep all write operations disabled; the integration is read-only.
+
+
+## Current MGTik implementation status
+
+- RouterOS source health is tracked independently for ARP, DHCP lease, Bridge Host and Neighbor Discovery. Each source reports last attempt, last live success, latency, row count, consecutive failures and whether the last usable response came from cache. A failed source does not mark devices offline.
+- Identification protocol health is tracked independently for SNMPv3, SNMPv2c, SSDP, mDNS, HTTP and TCP management-port probes. A skipped probe does not count as a failure.
+- SNMPv3 GET is implemented through SNMP4J 2.8.19 with USM authPriv (HMAC-SHA-256 authentication and AES-128 privacy). Credentials are supplied only for a discovery run and are not persisted by this feature. It reads the system group only; no SET, walk or trap receiver is implemented. SNMPv2c remains available only when an operator explicitly supplies a community.
+- The device profile exposes per-field identity confidence and source-backed topology evidence. Topology observations distinguish L2 learned MAC location, L3 ARP resolution and Neighbor Discovery adjacency. Confidence labels describe evidence quality, not certainty of a physical cable.
+- The external event ingress stores accepted The Dude / generic NMS UP/DOWN events in the device timeline and routes them to the app alert and operations log. It requires an external verified relay or operator import to call it; no undocumented Dude endpoint, private database schema, or built-in network listener is assumed.
+
+### Security and operational limits
+
+- The SNMPv3 passphrases are held only in the discovery screen's in-memory state for the active UI session and passed to the current discovery run. They are not written to preferences, Room, diagnostics, or operations logs.
+- HMAC-SHA-256 and AES-128 are selected explicitly for authPriv. Devices that only support older SHA-1/DES configurations will not be silently downgraded by this probe.
+- The protocol/source health dashboards are process-memory telemetry. They reset when the app process is recreated; device observations and accepted external events remain persisted separately.
+- A live The Dude adapter still requires proof of a supported notification mechanism on the actual Dude installation and a separately authenticated relay. Until then, the ingress service is ready for an adapter but is not itself an inbound HTTP server.
