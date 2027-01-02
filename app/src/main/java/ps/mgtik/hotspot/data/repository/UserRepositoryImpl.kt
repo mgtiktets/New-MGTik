@@ -1194,8 +1194,19 @@ class UserRepositoryImpl @Inject constructor(
      * التنفيذ المباشر: الحساب موجود على الراوتر ← حسم الباقة ← إسناد صريح (renew) ← تسجيل النتيجة. ما بعد نجاح الراوتر لا يُعاد
      * بخطأ قابل للإعادة (إعادة الإسناد على v6 قد تُكرّره): فشل تسجيل السحابة يُسجَّل في السجل فقط والراوتر هو المرجع.
      */
+    private suspend fun writeRenewalAudit(action: String, detail: String, severity: LogSeverity): Boolean =
+        try {
+            when (auditRepo.logAction(action, detail, severity)) {
+                is AppResult.Success -> true
+                is AppResult.Error, is AppResult.Loading -> false
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            false
+        }
+
     override suspend fun renewUserPackage(recordUuid: String, idempotencyKey: String, skipQueue: Boolean, target: RenewTarget?): AppResult<UserOperationOutcome> {
-        auditRepo.logAction("RENEW_USER_PACKAGE", "Renewing package for user record: $recordUuid, package=${target?.routerProfileName ?: "current"}", LogSeverity.INFO)
         subscriptionManagedError(recordUuid)?.let { return it }
         if (target != null && (target.profileId.isBlank() || target.routerProfileName.isBlank())) {
             return AppResult.Error(ApiError(SingleUserRules.ERR_PROFILE_REQUIRED, "Renewal package is required"))
@@ -1216,13 +1227,17 @@ class UserRepositoryImpl @Inject constructor(
                 is AppResult.Success -> Unit
             }
             val now = java.util.Date(System.currentTimeMillis()).toSortableIso()
+            val auditOk = writeRenewalAudit(
+                "RENEW_USER_PACKAGE_LOCAL",
+                "Renewed User Manager profile $profileName for ${localRecord.routerUsername} on RouterOS only",
+                LogSeverity.INFO
+            )
             localCache.saveManagedUsers(listOf(localRecord.copy(
                 lastAction = "RENEW_USER_PACKAGE_LOCAL",
-                lastActionResult = "SUCCESS",
+                lastActionResult = if (auditOk) "SUCCESS" else "SUCCESS_AUDIT_FAILED",
                 lastActionAt = now,
                 updatedAt = now
             )))
-            auditRepo.logAction("RENEW_USER_PACKAGE_LOCAL", "Renewed User Manager profile $profileName for ${localRecord.routerUsername} on RouterOS only", LogSeverity.INFO)
             return AppResult.Success(UserOperationOutcome.COMPLETED)
         }
         if (target != null && (target.profileId.isBlank() || target.routerProfileName.isBlank())) {
@@ -1281,11 +1296,26 @@ class UserRepositoryImpl @Inject constructor(
         val newStatus = UserRenewRules.statusAfterRenew(record.status)
         val marked = cloudDataSource.markRenewed(recordUuid, newStatus, routerProfile, target?.profileId, "RENEW_USER_PACKAGE")
         if (marked is AppResult.Error) {
-            auditRepo.logAction("RENEW_USER_PACKAGE", "Renewed on router but the record update failed for $recordUuid: ${marked.error.code}", LogSeverity.ERROR)
+            writeRenewalAudit("RENEW_USER_PACKAGE", "Renewed on router but the record update failed for $recordUuid: ${marked.error.code}", LogSeverity.ERROR)
         } else {
             localCache.saveManagedUsers(listOf(record.copy(status = newStatus, syncStatus = UserSyncStatus.SYNCED, lastAction = "RENEW_USER_PACKAGE")))
         }
-        auditRepo.logAction("RENEW_USER_PACKAGE_DONE", "Package $routerProfile assigned to ${record.routerUsername} (previous assignments kept)", LogSeverity.INFO)
+        val auditOk = writeRenewalAudit(
+            "RENEW_USER_PACKAGE_DONE",
+            "Package $routerProfile assigned to ${record.routerUsername} (previous assignments kept)",
+            LogSeverity.INFO
+        )
+        if (!auditOk && marked !is AppResult.Error) {
+            val now = java.util.Date(System.currentTimeMillis()).toSortableIso()
+            localCache.saveManagedUsers(listOf(record.copy(
+                status = newStatus,
+                syncStatus = UserSyncStatus.SYNCED,
+                lastAction = "RENEW_USER_PACKAGE",
+                lastActionResult = "SUCCESS_AUDIT_FAILED",
+                lastActionAt = now,
+                updatedAt = now
+            )))
+        }
         return AppResult.Success(UserOperationOutcome.COMPLETED)
     }
 
