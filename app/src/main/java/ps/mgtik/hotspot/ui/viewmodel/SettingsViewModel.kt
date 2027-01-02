@@ -242,7 +242,14 @@ class SettingsViewModel @Inject constructor(
         if (_uiState.value.isTestingCloud) return
         _uiState.update { it.copy(isTestingCloud = true, cloudPingMs = null, cloudPingError = null) }
         viewModelScope.launch {
-            val res = settingsRepository.pingCloud()
+            val res = try {
+                settingsRepository.pingCloud()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                _uiState.update { it.copy(isTestingCloud = false) }
+                throw e
+            } catch (e: Exception) {
+                AppResult.Error(ApiError.mapThrowable(e))
+            }
             _uiState.update {
                 when (res) {
                     is AppResult.Success -> it.copy(isTestingCloud = false, cloudPingMs = res.data)
@@ -285,7 +292,14 @@ class SettingsViewModel @Inject constructor(
         if (_uiState.value.isCleaning) return
         _uiState.update { it.copy(isCleaning = true) }
         viewModelScope.launch {
-            val ok = withContext(Dispatchers.IO) { runCatching { tempDir().deleteRecursively() }.getOrDefault(false) }
+            val ok = try {
+                withContext(Dispatchers.IO) { tempDir().deleteRecursively() }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                _uiState.update { it.copy(isCleaning = false) }
+                throw e
+            } catch (_: Exception) {
+                false
+            }
             _uiState.update { it.copy(isCleaning = false, successMessageResId = if (ok) R.string.settings_success_cleaned else null, errorMessageResId = if (ok) null else R.string.ERR_UNKNOWN) }
             if (ok) refreshDiagnostics()
         }
@@ -296,7 +310,14 @@ class SettingsViewModel @Inject constructor(
         if (_uiState.value.isCleaning) return
         _uiState.update { it.copy(isCleaning = true) }
         viewModelScope.launch {
-            val res = auditRepo.clearOldLogs(LOG_RETENTION_DAYS)
+            val res = try {
+                auditRepo.clearOldLogs(LOG_RETENTION_DAYS)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                _uiState.update { it.copy(isCleaning = false) }
+                throw e
+            } catch (_: Exception) {
+                AppResult.Error(ApiError.unknownError("Failed to clear old audit logs"))
+            }
             _uiState.update {
                 if (res is AppResult.Success) it.copy(isCleaning = false, successMessageResId = R.string.settings_success_cleaned)
                 else it.copy(isCleaning = false, errorMessageResId = R.string.ERR_UNKNOWN)
