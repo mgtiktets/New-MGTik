@@ -25,6 +25,7 @@ import ps.mgtik.hotspot.discovery.core.RecordParsers
 import ps.mgtik.hotspot.discovery.core.SourceKind
 import ps.mgtik.hotspot.discovery.core.SourceHealth
 import ps.mgtik.hotspot.discovery.core.SourceHealthTracker
+import ps.mgtik.hotspot.discovery.core.EvidenceTopologyBuilder
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -51,7 +52,7 @@ data class DeviceCollection(
     val isPartial: Boolean get() = failed.isNotEmpty()
 }
 
-data class DeviceSnapshot(val collection: DeviceCollection, val merge: MergeResult, val routerId: String)
+data class DeviceSnapshot(val collection: DeviceCollection, val merge: MergeResult, val routerId: String, val topologyRelations: List<ps.mgtik.hotspot.discovery.core.TopologyRelation> = emptyList())
 
 /**
  * NetworkDeviceSource — Discovery Data Sources. يقرأ جداول RouterOS الأربعة **للقراءة فقط** عبر:
@@ -173,6 +174,8 @@ class NetworkDeviceSource @Inject constructor(
         }
         val id = routerIdOf(config)
         val merged = withContext(Dispatchers.Default) { DeviceMerger.merge(id, c.records) }
-        return AppResult.Success(DeviceSnapshot(c, merged, id))
+        val observedAt = c.outcomes.mapValues { it.value.readAtMillis }
+        val relations = EvidenceTopologyBuilder.relations(id, merged.devices, observedAt)
+        return AppResult.Success(DeviceSnapshot(c, merged, id, relations))
     }
 }
