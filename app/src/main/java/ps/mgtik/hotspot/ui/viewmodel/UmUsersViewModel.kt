@@ -210,6 +210,7 @@ class UmUsersViewModel @Inject constructor(
                     profiles = profileData ?: _state.value.profiles,
                     assignmentStates = assignmentData?.byUser ?: emptyMap(),
                     subscriptionStatesAvailable = assignmentData?.complete == true,
+                    subscriptionFilter = if (assignmentData?.complete == true) _state.value.subscriptionFilter else UmSubscriptionFilter.ALL,
                     error = (users as? AppResult.Error)?.error?.message
                         ?: (profiles as? AppResult.Error)?.error?.message
                         ?: (assignments as? AppResult.Error)?.error?.message
