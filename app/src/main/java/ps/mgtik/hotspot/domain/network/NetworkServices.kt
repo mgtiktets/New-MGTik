@@ -14,7 +14,23 @@ object NetworkServices {
     /** [from] تعتمد على [to]. [via] العنصر الذي ينشئ الاعتماد. */
     data class Dependency(val from: Service, val to: Service, val via: String)
 
-    data class Status(val service: Service, val state: State, val enabled: Int, val total: Int, val activeSessions: Int?)
+    enum class RuntimeState { HAS_ACTIVE_SESSIONS, CONFIGURED_IDLE, STOPPED, NOT_CONFIGURED, UNKNOWN }
+
+    data class Status(val service: Service, val state: State, val enabled: Int, val total: Int, val activeSessions: Int?) {
+        /**
+         * دليل التشغيل الفعلي منفصل عن سلامة الإعداد:
+         * جلسة موجبة تثبت وجود نشاط، والصفر يعني لا توجد جلسات مرصودة لا أن الخدمة معطلة.
+         * الخدمات التي لا تملك عداد جلسات موثوقاً تبقى UNKNOWN.
+         */
+        val runtimeState: RuntimeState get() = when {
+            activeSessions != null && activeSessions > 0 -> RuntimeState.HAS_ACTIVE_SESSIONS
+            activeSessions != null && state == State.STOPPED -> RuntimeState.STOPPED
+            activeSessions != null && state == State.NEEDS_SETUP -> RuntimeState.NOT_CONFIGURED
+            activeSessions != null && state == State.UNAVAILABLE -> RuntimeState.UNKNOWN
+            activeSessions != null && state in setOf(State.ENABLED, State.REVIEW, State.PROBLEM) -> RuntimeState.CONFIGURED_IDLE
+            else -> RuntimeState.UNKNOWN
+        }
+    }
 
     data class Report(val statuses: Map<Service, Status>, val issues: List<Issue>, val dependencies: List<Dependency>) {
         /** ما الذي يتأثر بتعطيل [service]، مباشرة أو بالتبعية. */
