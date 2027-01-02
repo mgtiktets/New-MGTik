@@ -119,7 +119,7 @@ object DeviceMerger {
             macClass = Mac.classify(a.mac),
             ips = ips,
             primaryIp = primary,
-            l3Interface = unique(arp.map { it.iface } + lease.map { it.iface }),
+            l3Interface = unique(arp.map { it.iface }) ?: unique(lease.map { it.iface }),
             port = unique(bridge.map { it.iface }),
             bridge = unique(bridge.map { it.bridge }),
             dhcpHostname = unique(lease.map { it.hostname }),
