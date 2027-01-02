@@ -57,10 +57,10 @@ object QueueDiagnostics {
         return Report(static, dynamic, (simple + tree).count { it.flag("disabled") }, tree.size, out)
     }
 
-    private fun Map<String, String>.flag(key: String) = this[key] == "true" || this[key] == "yes"
+    private fun Map<String, String>.flag(key: String) = this[key]?.trim()?.equals("true", true) == true || this[key]?.trim()?.equals("yes", true) == true
     private fun Map<String, String>.name() = this["name"].orEmpty()
     private fun Map<String, String>.parent() = this["parent"] ?: "none"
-    private fun Map<String, String>.targets() = this["target"].orEmpty().split(',').filter { it.isNotBlank() }
+    private fun Map<String, String>.targets() = this["target"].orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
 
     private fun covers(outer: String, inner: String): Boolean {
         val (a, p) = cidr(outer) ?: return false
