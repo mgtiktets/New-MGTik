@@ -308,16 +308,31 @@ class CleanupService @Inject constructor(
     private suspend fun clearLogsInternal(description: String): AppResult<ps.mgtik.hotspot.data.cleanup.LogsClearResult> {
         if (!running.compareAndSet(false, true)) return AppResult.Error(ApiError(ERR_BUSY, "Another cleanup is already running", retryable = true))
         try {
-            val start = audit.logAction(ACTION_START, "target=ROUTER_LOGS mode=clear-buffer filter=${description.take(200)}", LogSeverity.WARNING)
-            if (start is AppResult.Error) return AppResult.Error(start.error)
+            if (!writeAudit(ACTION_START, "target=ROUTER_LOGS mode=clear-buffer filter=${description.take(200)}", LogSeverity.WARNING)) {
+                return AppResult.Error(ApiError(ERR_AUDIT, "Cannot record log-clear start; operation was not started"))
+            }
+            val fallbackRecord = runCatching {
+                records.startRun("ROUTER_LOGS", "mode=clear-buffer filter=${description.take(200)}")
+            }.getOrNull()
             val run = history.begin(routerState.status.value.config.archiveKey(), "ROUTER_LOGS", description, "CLEAR_BUFFER", 0)
             val r = routerBackend.clearLogBuffer()
             history.finishLogClear(run, (r as? AppResult.Success)?.data, (r as? AppResult.Error)?.error?.message)
             if (r is AppResult.Success) {
                 val d = r.data
-                audit.logAction(ACTION_END, "target=ROUTER_LOGS before=${d.before} after=${d.after} restored=${d.restored} originalLines=${d.originalLines}",
-                    if (d.restored && d.after != null) LogSeverity.INFO else LogSeverity.WARNING)
-            } else audit.logAction(ACTION_END, "target=ROUTER_LOGS failed", LogSeverity.WARNING)
+                writeAudit(
+                    ACTION_END,
+                    "target=ROUTER_LOGS before=${d.before} after=${d.after} restored=${d.restored} originalLines=${d.originalLines}",
+                    if (d.restored && d.after != null) LogSeverity.INFO else LogSeverity.WARNING,
+                    fallbackRecord
+                )
+            } else {
+                val detail = when (r) {
+                    is AppResult.Error -> r.error.message
+                    is AppResult.Loading -> "log clear returned Loading"
+                    else -> "log clear failed"
+                }
+                writeAudit(ACTION_END, "target=ROUTER_LOGS failed: $detail", LogSeverity.WARNING, fallbackRecord)
+            }
             return r
         } finally { running.set(false) }
     }
