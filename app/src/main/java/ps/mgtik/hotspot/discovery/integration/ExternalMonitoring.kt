@@ -38,7 +38,7 @@ data class ExternalDeviceObservation(
 )
 
 enum class ObservationRejection {
-    EMPTY_EXTERNAL_ID, INVALID_TIME, FUTURE_OBSERVATION, EXPIRED, UNTRUSTED, INVALID_MAC
+    EMPTY_EXTERNAL_ID, INVALID_TIME, FUTURE_OBSERVATION, EXPIRED, UNTRUSTED, INVALID_MAC, OVERSIZED_IDENTIFIER
 }
 
 data class NormalizedExternalObservation(
@@ -94,18 +94,28 @@ object ExternalMonitoringBoundary {
         if (observation.externalDeviceId.isBlank()) {
             return ObservationValidation.Rejected(ObservationRejection.EMPTY_EXTERNAL_ID)
         }
+        if (observation.externalDeviceId.length > 256 || (observation.eventId?.length ?: 0) > 256) {
+            return ObservationValidation.Rejected(ObservationRejection.OVERSIZED_IDENTIFIER)
+        }
         if (observation.observedAtMillis <= 0L || observation.receivedAtMillis <= 0L ||
             maxAgeMillis <= 0L || observation.receivedAtMillis < observation.observedAtMillis - MAX_FUTURE_SKEW_MS
         ) return ObservationValidation.Rejected(ObservationRejection.INVALID_TIME)
+        if (observation.receivedAtMillis > nowMillis + MAX_FUTURE_SKEW_MS) {
+            return ObservationValidation.Rejected(ObservationRejection.INVALID_TIME)
+        }
         if (observation.observedAtMillis > nowMillis + MAX_FUTURE_SKEW_MS) {
             return ObservationValidation.Rejected(ObservationRejection.FUTURE_OBSERVATION)
         }
         if (nowMillis - observation.observedAtMillis > maxAgeMillis) {
             return ObservationValidation.Rejected(ObservationRejection.EXPIRED)
         }
-        if (observation.trust == MonitoringTrust.UNVERIFIED) {
-            return ObservationValidation.Rejected(ObservationRejection.UNTRUSTED)
+        val trustMatchesTransport = when (observation.trust) {
+            MonitoringTrust.VERIFIED_RELAY -> observation.transport == MonitoringTransport.VERIFIED_WEBHOOK_RELAY
+            MonitoringTrust.OPERATOR_CONFIRMED -> observation.transport == MonitoringTransport.OPERATOR_IMPORT ||
+                observation.transport == MonitoringTransport.ROUTEROS_LOG
+            MonitoringTrust.UNVERIFIED -> false
         }
+        if (!trustMatchesTransport) return ObservationValidation.Rejected(ObservationRejection.UNTRUSTED)
         val mac = observation.mac?.let { Mac.normalize(it) }
         if (observation.mac != null && mac == null) {
             return ObservationValidation.Rejected(ObservationRejection.INVALID_MAC)
