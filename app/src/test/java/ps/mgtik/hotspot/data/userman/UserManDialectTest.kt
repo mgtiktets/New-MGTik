@@ -169,6 +169,30 @@ class UserManDialectTest {
     }
 
     @Test
+    fun `profile deletion restores limitation links and schedules when profile removal fails`() = runBlocking {
+        val api = FakeRouterApi()
+        api.tables["/user-manager/profile"] = mutableListOf(
+            mutableMapOf(".id" to "*p1", "name" to "profile-a")
+        )
+        api.tables["/user-manager/profile-limitation"] = mutableListOf(
+            mutableMapOf(".id" to "*r1", "profile" to "profile-a", "limitation" to "limit-a",
+                "from-time" to "08:00:00", "till-time" to "18:00:00", "weekdays" to "mon,tue"),
+            mutableMapOf(".id" to "*r2", "profile" to "profile-a", "limitation" to "limit-b")
+        )
+        api.interceptRemove = { path, _ -> path == "/user-manager/profile" }
+
+        val error = runCatching { UserManV7Dialect().removeProfile(api, "profile-a") }.exceptionOrNull()
+
+        assertNotNull(error)
+        assertEquals(1, api.tables["/user-manager/profile"]!!.size)
+        val links = api.tables["/user-manager/profile-limitation"]!!
+        assertEquals(2, links.size)
+        assertEquals("08:00:00", links.first { it["limitation"] == "limit-a" }["from-time"])
+        assertEquals("18:00:00", links.first { it["limitation"] == "limit-a" }["till-time"])
+        assertEquals("mon,tue", links.first { it["limitation"] == "limit-a" }["weekdays"])
+    }
+
+    @Test
     fun `limitation rename recreates profile links with their original schedules`() = runBlocking {
         val api = FakeRouterApi()
         api.tables["/user-manager/limitation"] = mutableListOf(
