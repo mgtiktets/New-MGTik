@@ -201,6 +201,7 @@ class SettingsViewModel @Inject constructor(
             val info = try {
                 collectDiagnostics()
             } catch (e: kotlinx.coroutines.CancellationException) {
+                _uiState.update { it.copy(isDiagnosticsLoading = false) }
                 throw e
             } catch (e: Exception) {
                 null
@@ -273,6 +274,7 @@ class SettingsViewModel @Inject constructor(
             val res = try {
                 routerState.testConfig(config)
             } catch (e: kotlinx.coroutines.CancellationException) {
+                _uiState.update { it.copy(isTestingRouter = false) }
                 throw e
             } catch (e: Exception) {
                 AppResult.Error(ApiError.mapThrowable(e))
