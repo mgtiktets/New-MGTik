@@ -288,7 +288,7 @@ fun S50_ServicesPackagesScreen(onBack: () -> Unit, onOpenCenter: (String) -> Uni
             body = "سيُرسل الأمر إلى RouterOS ويُجدول تطبيقه عند إعادة التشغيل.\\n$impact",
             confirmLabel = verb,
             destructive = action == PackageAction.DISABLE || action == PackageAction.UNINSTALL,
-            onConfirm = { viewModel.managePackage(name, action); pendingPackageAction = null },
+            onConfirm = { viewModel.managePackage(name, action, assessment); pendingPackageAction = null },
             onDismiss = { pendingPackageAction = null }
         )
     }
