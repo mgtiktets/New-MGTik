@@ -192,7 +192,9 @@ class UmUsersViewModel @Inject constructor(
                     profiles = profileData ?: _state.value.profiles,
                     assignmentStates = assignmentData?.byUser ?: emptyMap(),
                     subscriptionStatesAvailable = assignmentData?.complete == true,
-                    error = (users as? AppResult.Error)?.error?.message ?: (profiles as? AppResult.Error)?.error?.message
+                    error = (users as? AppResult.Error)?.error?.message
+                        ?: (profiles as? AppResult.Error)?.error?.message
+                        ?: (assignments as? AppResult.Error)?.error?.message
                 )
             } catch (e: CancellationException) {
                 throw e
