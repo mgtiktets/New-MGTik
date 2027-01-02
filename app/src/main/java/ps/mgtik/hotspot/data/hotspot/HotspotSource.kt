@@ -302,17 +302,20 @@ class HotspotSource @Inject constructor(
 
     suspend fun bulkRemoveUsers(config: RouterConfig, targets: List<HotspotBulkTarget>, onProgress: (Int, Int) -> Unit): AppResult<HotspotBulkOpResult> =
         connectionManager.execute(config, kind = RouterOpKind.BULK) { api ->
-            // قراءة واحدة للجدول قبل البدء: فشلها يوقف العملية قبل أي حذف
-            val rows = api.print(USER_PATH).associateBy { it.string(".id").orEmpty() }
+            // لا نحتفظ بلقطة مستخدمين قديمة طوال الدفعة: اقرأ كل اسم ومعرّف مباشرة قبل أرشفته وحذفه.
+            // فشل القراءة الأولى لأي عنصر يوقف بقية الدفعة عبر runBulk، ولا يُحذف مستخدم ببيانات قديمة.
             val profiles = readHotspotProfiles(api)
             val names = targets.associate { it.id to it.name }
             runBulk(targets, onProgress) { id ->
                 val name = names.getValue(id)
-                val row = rows[id]
+                val row = api.print(USER_PATH, query = mapOf("name" to name))
+                    .firstOrNull { it.string("name") == name && it.string(".id") == id }
                 if (row == null) {
+                    val sameName = api.print(USER_PATH, query = mapOf("name" to name))
+                        .any { it.string("name") == name }
+                    if (sameName) throw RouterCommandRejected(USER_CHANGED)
                     archiver.confirmGone(config.archiveKey(), id, name)
                 } else {
-                    if (row.string("name") != name) throw RouterCommandRejected(USER_CHANGED)
                     try {
                         archiver.archiveAndRemove(api, config.archiveKey(), row, profiles[row.string("profile") ?: "default"], ArchiveReason.BULK)
                     } catch (e: ArchiveFailedException) {
